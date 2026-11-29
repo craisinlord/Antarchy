@@ -87,7 +87,7 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation ROLL_UP_ANIM = RawAnimation.begin().thenPlayAndHold("wheel_mode");
     private static final RawAnimation ROLLING_ANIM = RawAnimation.begin().thenLoop("roll");
-    private static final RawAnimation UNROLL_ANIM = RawAnimation.begin().thenPlay("normal_mode");
+    private static final RawAnimation UNROLL_ANIM = RawAnimation.begin().thenPlayAndHold("normal_mode");
 
     private static final int ANIM_NONE = 0;
     private static final int ANIM_ROLL_UP = 2;
@@ -386,14 +386,6 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
     private void setAnimationState(int state) {
         if (this.entityData.get(ANIMATION_STATE) != state) {
             this.entityData.set(ANIMATION_STATE, state);
-            String trigger = switch (state) {
-                case ANIM_ROLL_UP -> "wheel_mode";
-                case ANIM_UNROLL -> "normal_mode";
-                default -> null;
-            };
-            if (trigger != null) {
-                this.triggerAnim("main_controller", trigger);
-            }
         }
     }
 
@@ -428,16 +420,10 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<RollyPollyEntity>("main_controller", 2, this::mainAnimController)
-                .receiveTriggeredAnimations()
-                .triggerableAnim("wheel_mode", ROLL_UP_ANIM)
-                .triggerableAnim("normal_mode", UNROLL_ANIM));
+        controllers.add(new AnimationController<RollyPollyEntity>("main_controller", 2, this::mainAnimController));
     }
 
     private PlayState mainAnimController(AnimationTest<RollyPollyEntity> state) {
-        if (state.controller().isPlayingTriggeredAnimation()) {
-            return PlayState.CONTINUE;
-        }
         AnimationController<RollyPollyEntity> controller = state.controller();
         int transition = this.getAnimationState();
 
@@ -455,12 +441,12 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
                 controller.setAnimationSpeed(1.0D);
                 return state.setAndContinue(ROLLING_ANIM);
             }
-            if (controller.getCurrentRawAnimation() == null) {
-                controller.setAnimationSpeed(1.0D);
-                return state.setAndContinue(ROLL_UP_ANIM);
+            if (controller.getCurrentRawAnimation() == ROLLING_ANIM) {
+                controller.setAnimationSpeed(0.0D);
+                return PlayState.CONTINUE;
             }
-            controller.setAnimationSpeed(0.0D);
-            return PlayState.CONTINUE;
+            controller.setAnimationSpeed(1.0D);
+            return state.setAndContinue(ROLL_UP_ANIM);
         }
 
         controller.setAnimationSpeed(1.0D);

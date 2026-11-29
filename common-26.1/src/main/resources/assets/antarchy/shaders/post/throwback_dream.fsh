@@ -1,10 +1,9 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D InSampler;
 uniform sampler2D PrevSampler;
 
-layout(location = 0) in vec2 texCoord;
+in vec2 texCoord;
 
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
@@ -21,7 +20,7 @@ layout(std140) uniform ThrowbackDreamConfig {
     float Saturation;
 };
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 const float TAU = 6.28318530718;
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);

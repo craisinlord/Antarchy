@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.mixins;
 
+import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.item.NightmareSwordItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
@@ -18,7 +19,7 @@ public abstract class NightmareSwordDamageMixin {
             return amount;
         }
 
-        if (!(source.getEntity() instanceof Player attacker)) {
+        if (!(source.getEntity() instanceof Player attacker) || source.getDirectEntity() != attacker) {
             return amount;
         }
 
@@ -26,6 +27,10 @@ public abstract class NightmareSwordDamageMixin {
             return amount;
         }
 
-        return NightmareSwordItem.calculateDamage(attacker);
+        float baseDamage = (float) AntarchySettings.nightmareSwordBaseDamage();
+        if (baseDamage <= 0.0F) {
+            return amount;
+        }
+        return amount * NightmareSwordItem.calculateDamage(attacker) / baseDamage;
     }
 }

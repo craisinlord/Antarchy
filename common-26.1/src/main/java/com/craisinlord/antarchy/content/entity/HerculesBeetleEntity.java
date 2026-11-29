@@ -130,16 +130,16 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("fly");
-    private static final RawAnimation CRY_ANIM = RawAnimation.begin().thenPlay("cry");
-    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
-    private static final RawAnimation FLY_ATTACK_ANIM = RawAnimation.begin().thenPlay("fly_attack");
-    private static final RawAnimation CHARGE_START_ANIM = RawAnimation.begin().thenPlay("charge_start");
+    private static final RawAnimation CRY_ANIM = RawAnimation.begin().thenPlayAndHold("cry");
+    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlayAndHold("attack");
+    private static final RawAnimation FLY_ATTACK_ANIM = RawAnimation.begin().thenPlayAndHold("fly_attack");
+    private static final RawAnimation CHARGE_START_ANIM = RawAnimation.begin().thenPlayAndHold("charge_start");
     private static final RawAnimation CHARGE_ANIM = RawAnimation.begin().thenLoop("charge");
-    private static final RawAnimation KNOCKED_DOWN_ANIM = RawAnimation.begin().thenPlay("knocked_down");
+    private static final RawAnimation KNOCKED_DOWN_ANIM = RawAnimation.begin().thenPlayAndHold("knocked_down");
     private static final RawAnimation KNOCKED_DOWN_IDLE_ANIM = RawAnimation.begin().thenLoop("knocked_down_idle");
-    private static final RawAnimation GET_UP_ANIM = RawAnimation.begin().thenPlay("get_up");
-    private static final RawAnimation OPEN_WINGS_ANIM = RawAnimation.begin().thenPlay("open_wings");
-    private static final RawAnimation CLOSE_WINGS_ANIM = RawAnimation.begin().thenPlay("close_wings");
+    private static final RawAnimation GET_UP_ANIM = RawAnimation.begin().thenPlayAndHold("get_up");
+    private static final RawAnimation OPEN_WINGS_ANIM = RawAnimation.begin().thenPlayAndHold("open_wings");
+    private static final RawAnimation CLOSE_WINGS_ANIM = RawAnimation.begin().thenPlayAndHold("close_wings");
     private static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlayAndHold("death");
 
     private static final int CRY_TICKS = 30;
@@ -317,10 +317,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<HerculesBeetleEntity>("main_controller", 0, this::mainAnimController)
-                .triggerableAnim("cry", CRY_ANIM)
-                .triggerableAnim("attack", ATTACK_ANIM)
-                .triggerableAnim("charge_start", CHARGE_START_ANIM));
+        controllers.add(new AnimationController<HerculesBeetleEntity>("main_controller", 0, this::mainAnimController));
         controllers.add(new AnimationController<HerculesBeetleEntity>("flying_charge_controller", 0, this::flyingChargeAnimController));
     }
 
@@ -342,7 +339,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             case ANIM_OPEN_WINGS -> state.setAndContinue(OPEN_WINGS_ANIM);
             case ANIM_CLOSE_WINGS -> state.setAndContinue(CLOSE_WINGS_ANIM);
             case ANIM_DEATH -> state.setAndContinue(DEATH_ANIM);
-            default -> state.setAndContinue(IDLE_ANIM);
+            default -> state.setAndContinue(state.isMoving() ? WALK_ANIM : IDLE_ANIM);
         };
     }
 
@@ -1043,15 +1040,6 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     private void setAnimationState(int animationState) {
         if (this.entityData.get(ANIMATION_STATE) != animationState) {
             this.entityData.set(ANIMATION_STATE, animationState);
-            String trigger = switch (animationState) {
-                case ANIM_CRY -> "cry";
-                case ANIM_ATTACK -> "attack";
-                case ANIM_CHARGE_START -> "charge_start";
-                default -> null;
-            };
-            if (trigger != null) {
-                this.triggerAnim("main_controller", trigger);
-            }
         }
     }
 

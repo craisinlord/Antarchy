@@ -58,6 +58,9 @@ dependencies {
 
 loom {
     runs {
+        configureEach {
+            vmArg "-XX:StackShadowPages=32"
+        }
         gametest {
             server()
             name = "Game Test"

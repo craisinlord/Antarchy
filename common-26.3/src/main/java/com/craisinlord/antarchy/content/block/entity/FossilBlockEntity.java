@@ -3,6 +3,10 @@ package com.craisinlord.antarchy.content.block.entity;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.Fossils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.component.DataComponentGetter;
+import net.minecraft.core.component.DataComponentMap;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -14,6 +18,8 @@ import net.minecraft.world.level.storage.ValueOutput;
 import org.jetbrains.annotations.Nullable;
 
 public class FossilBlockEntity extends BlockEntity {
+    private static final String ENTITY_TAG = "Entity";
+
     @Nullable
     private Identifier entityId;
 
@@ -32,19 +38,48 @@ public class FossilBlockEntity extends BlockEntity {
     }
 
     @Override
+    protected void applyImplicitComponents(DataComponentGetter components) {
+        super.applyImplicitComponents(components);
+        Identifier id = components.get(AntarchyObjects.FOSSIL_ENTITY_COMPONENT.get());
+        if (id != null) {
+            this.entityId = id;
+        }
+    }
+
+    @Override
+    protected void collectImplicitComponents(DataComponentMap.Builder components) {
+        super.collectImplicitComponents(components);
+        Identifier id = this.entityId();
+        if (id != null) {
+            components.set(AntarchyObjects.FOSSIL_ENTITY_COMPONENT.get(), id);
+        }
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void removeComponentsFromTag(ValueOutput output) {
+        output.discard(ENTITY_TAG);
+    }
+
+    @Override
     protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
-        this.entityId = input.read("Entity", Identifier.CODEC).orElse(null);
+        this.entityId = input.read(ENTITY_TAG, Identifier.CODEC).orElse(null);
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
-        output.storeNullable("Entity", Identifier.CODEC, this.entityId);
+        output.storeNullable(ENTITY_TAG, Identifier.CODEC, this.entityId);
     }
 
     @Override
     public Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return this.saveCustomOnly(registries);
     }
 }

@@ -36,8 +36,10 @@ public final class Fossils {
             }
             found.sort(Comparator.comparing(Identifier::toString));
             cached = List.copyOf(found);
-            entities = cached;
-            entitiesBlacklist = blacklist;
+            if (!cached.isEmpty()) {
+                entities = cached;
+                entitiesBlacklist = blacklist;
+            }
         }
         return cached;
     }

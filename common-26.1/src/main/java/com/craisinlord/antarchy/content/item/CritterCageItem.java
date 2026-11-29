@@ -22,9 +22,11 @@ import net.minecraft.tags.TagKey;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -186,6 +188,9 @@ public class CritterCageItem extends Item {
 
     public static boolean canCapture(Entity entity) {
         if (entity == null || !entity.isAlive()) {
+            return false;
+        }
+        if (!(entity instanceof Mob) || entity instanceof Container) {
             return false;
         }
         if (entity instanceof Player) {

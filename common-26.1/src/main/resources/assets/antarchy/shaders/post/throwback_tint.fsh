@@ -1,9 +1,8 @@
 #version 330
-#extension GL_ARB_separate_shader_objects : require
 
 uniform sampler2D InSampler;
 
-layout(location = 0) in vec2 texCoord;
+in vec2 texCoord;
 
 layout(std140) uniform SamplerInfo {
     vec2 OutSize;
@@ -16,7 +15,7 @@ layout(std140) uniform ThrowbackTintConfig {
     float Prism;
 };
 
-layout(location = 0) out vec4 fragColor;
+out vec4 fragColor;
 
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 const vec3 WARM = vec3(1.04, 1.01, 0.95);
