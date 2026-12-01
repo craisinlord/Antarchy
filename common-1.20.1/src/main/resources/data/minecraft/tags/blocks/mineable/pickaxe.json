@@ -259,6 +259,10 @@
     "antarchy:tidestone_brick_wall",
     "antarchy:mossy_rockite_brick_stairs",
     "antarchy:mossy_rockite_brick_slab",
-    "antarchy:mossy_rockite_brick_wall"
+    "antarchy:mossy_rockite_brick_wall",
+    "antarchy:uranium_grate",
+    "antarchy:titanium_grate",
+    "antarchy:ultimate_trial_spawner",
+    "antarchy:ultimate_vault"
   ]
 }

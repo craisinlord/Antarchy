@@ -1,0 +1,9 @@
+{
+  "parent": "antarchy:block/template_ultimate_vault",
+  "textures": {
+    "bottom": "antarchy:block/ultimate_vault/ultimate_vault_bottom_ominous",
+    "front": "antarchy:block/ultimate_vault/ultimate_vault_front_off_ominous",
+    "side": "antarchy:block/ultimate_vault/ultimate_vault_side_off_ominous",
+    "top": "antarchy:block/ultimate_vault/ultimate_vault_top_ominous"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "antarchy:ultimate_dungeon/umbral_start",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "antarchy:ultimate_dungeon/umbral_1",
+        "processors": "antarchy:ultimate_dungeon_processor",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "antarchy:ultimate_dungeon/umbral_2",
+        "processors": "antarchy:ultimate_dungeon_processor",
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "antarchy:ultimate_dungeon/umbral_3",
+        "processors": "antarchy:ultimate_dungeon_processor",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

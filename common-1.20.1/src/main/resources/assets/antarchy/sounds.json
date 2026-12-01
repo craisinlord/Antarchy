@@ -3462,5 +3462,317 @@
         "volume": 0.65
       }
     ]
+  },
+  "block.ultimate_trial_spawner.about_to_spawn_item": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.about_to_spawn_item",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/about_to_spawn_item"
+    ]
+  },
+  "block.ultimate_trial_spawner.ambient": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.ambient",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/ambient1",
+      "antarchy:block/ultimate_trial_spawner/ambient2",
+      "antarchy:block/ultimate_trial_spawner/ambient3",
+      "antarchy:block/ultimate_trial_spawner/ambient4",
+      "antarchy:block/ultimate_trial_spawner/ambient5"
+    ]
+  },
+  "block.ultimate_trial_spawner.ambient_ominous": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.ambient_ominous",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/ambient_ominous1",
+      "antarchy:block/ultimate_trial_spawner/ambient_ominous2",
+      "antarchy:block/ultimate_trial_spawner/ambient_ominous3",
+      "antarchy:block/ultimate_trial_spawner/ambient_ominous4",
+      "antarchy:block/ultimate_trial_spawner/ambient_ominous5"
+    ]
+  },
+  "block.ultimate_trial_spawner.break": {
+    "subtitle": "subtitles.block.generic.break",
+    "sounds": [
+      {
+        "name": "antarchy:block/ultimate_trial_spawner/break1",
+        "volume": 0.9
+      },
+      {
+        "name": "antarchy:block/ultimate_trial_spawner/break2",
+        "volume": 0.9
+      },
+      {
+        "name": "antarchy:block/ultimate_trial_spawner/break3",
+        "volume": 0.9
+      }
+    ]
+  },
+  "block.ultimate_trial_spawner.close_shutter": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.close_shutter",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/close_shutter"
+    ]
+  },
+  "block.ultimate_trial_spawner.detect_player": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.detect_player",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/detect_player1",
+      {
+        "name": "antarchy:block/ultimate_trial_spawner/detect_player1",
+        "pitch": 0.95
+      },
+      "antarchy:block/ultimate_trial_spawner/detect_player2",
+      {
+        "name": "antarchy:block/ultimate_trial_spawner/detect_player2",
+        "pitch": 0.95
+      },
+      "antarchy:block/ultimate_trial_spawner/detect_player3",
+      {
+        "name": "antarchy:block/ultimate_trial_spawner/detect_player3",
+        "pitch": 0.95
+      }
+    ]
+  },
+  "block.ultimate_trial_spawner.eject_item": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.eject_item",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/eject_item1"
+    ]
+  },
+  "block.ultimate_trial_spawner.fall": {
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/step1",
+      "antarchy:block/ultimate_trial_spawner/step2",
+      "antarchy:block/ultimate_trial_spawner/step3",
+      "antarchy:block/ultimate_trial_spawner/step4",
+      "antarchy:block/ultimate_trial_spawner/step5"
+    ]
+  },
+  "block.ultimate_trial_spawner.hit": {
+    "subtitle": "subtitles.block.generic.hit",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/step1",
+      "antarchy:block/ultimate_trial_spawner/step2",
+      "antarchy:block/ultimate_trial_spawner/step3",
+      "antarchy:block/ultimate_trial_spawner/step4",
+      "antarchy:block/ultimate_trial_spawner/step5"
+    ]
+  },
+  "block.ultimate_trial_spawner.ominous_activate": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.ominous_activate",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/ominous_activate"
+    ]
+  },
+  "block.ultimate_trial_spawner.open_shutter": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.open_shutter",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/open_shutter"
+    ]
+  },
+  "block.ultimate_trial_spawner.place": {
+    "subtitle": "subtitles.block.generic.place",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/place1",
+      "antarchy:block/ultimate_trial_spawner/place2",
+      "antarchy:block/ultimate_trial_spawner/place3"
+    ]
+  },
+  "block.ultimate_trial_spawner.spawn_item": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.spawn_item",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/spawn_item1",
+      "antarchy:block/ultimate_trial_spawner/spawn_item2",
+      "antarchy:block/ultimate_trial_spawner/spawn_item3"
+    ]
+  },
+  "block.ultimate_trial_spawner.spawn_item_begin": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.spawn_item_begin",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/spawn_item_begin1",
+      "antarchy:block/ultimate_trial_spawner/spawn_item_begin2",
+      "antarchy:block/ultimate_trial_spawner/spawn_item_begin3"
+    ]
+  },
+  "block.ultimate_trial_spawner.spawn_mob": {
+    "subtitle": "subtitles.antarchy.block.ultimate_trial_spawner.spawn_mob",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/spawn1",
+      "antarchy:block/ultimate_trial_spawner/spawn2",
+      "antarchy:block/ultimate_trial_spawner/spawn3",
+      "antarchy:block/ultimate_trial_spawner/spawn4"
+    ]
+  },
+  "block.ultimate_trial_spawner.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/step1",
+      "antarchy:block/ultimate_trial_spawner/step2",
+      "antarchy:block/ultimate_trial_spawner/step3",
+      "antarchy:block/ultimate_trial_spawner/step4",
+      "antarchy:block/ultimate_trial_spawner/step5"
+    ]
+  },
+  "block.ultimate_vault.activate": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.activate",
+    "sounds": [
+      "antarchy:block/ultimate_vault/activate"
+    ]
+  },
+  "block.ultimate_vault.ambient": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.ambient",
+    "sounds": [
+      "antarchy:block/ultimate_vault/ambient1",
+      "antarchy:block/ultimate_vault/ambient2",
+      "antarchy:block/ultimate_vault/ambient3"
+    ]
+  },
+  "block.ultimate_vault.break": {
+    "subtitle": "subtitles.block.generic.break",
+    "sounds": [
+      "antarchy:block/ultimate_vault/break1",
+      "antarchy:block/ultimate_vault/break2",
+      "antarchy:block/ultimate_vault/break3",
+      "antarchy:block/ultimate_vault/break4"
+    ]
+  },
+  "block.ultimate_vault.close_shutter": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.close_shutter",
+    "sounds": [
+      "antarchy:block/ultimate_trial_spawner/close_shutter"
+    ]
+  },
+  "block.ultimate_vault.deactivate": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.deactivate",
+    "sounds": [
+      "antarchy:block/ultimate_vault/deactivate"
+    ]
+  },
+  "block.ultimate_vault.eject_item": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.eject_item",
+    "sounds": [
+      "antarchy:block/ultimate_vault/eject1",
+      "antarchy:block/ultimate_vault/eject2",
+      "antarchy:block/ultimate_vault/eject3"
+    ]
+  },
+  "block.ultimate_vault.fall": {
+    "sounds": [
+      "antarchy:block/ultimate_vault/step1",
+      "antarchy:block/ultimate_vault/step2",
+      "antarchy:block/ultimate_vault/step3",
+      "antarchy:block/ultimate_vault/step4",
+      "antarchy:block/ultimate_vault/step5",
+      "antarchy:block/ultimate_vault/step6",
+      "antarchy:block/ultimate_vault/step7",
+      "antarchy:block/ultimate_vault/step8"
+    ]
+  },
+  "block.ultimate_vault.hit": {
+    "subtitle": "subtitles.block.generic.hit",
+    "sounds": [
+      "antarchy:block/ultimate_vault/step1",
+      "antarchy:block/ultimate_vault/step2",
+      "antarchy:block/ultimate_vault/step3",
+      "antarchy:block/ultimate_vault/step4",
+      "antarchy:block/ultimate_vault/step5",
+      "antarchy:block/ultimate_vault/step6",
+      "antarchy:block/ultimate_vault/step7",
+      "antarchy:block/ultimate_vault/step8"
+    ]
+  },
+  "block.ultimate_vault.insert_item": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.insert_item",
+    "sounds": [
+      "antarchy:block/ultimate_vault/insert"
+    ]
+  },
+  "block.ultimate_vault.insert_item_fail": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.insert_item_fail",
+    "sounds": [
+      "antarchy:block/ultimate_vault/insert_fail"
+    ]
+  },
+  "block.ultimate_vault.open_shutter": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.open_shutter",
+    "sounds": [
+      "antarchy:block/ultimate_vault/open_shutter"
+    ]
+  },
+  "block.ultimate_vault.place": {
+    "subtitle": "subtitles.block.generic.place",
+    "sounds": [
+      "antarchy:block/ultimate_vault/place1",
+      "antarchy:block/ultimate_vault/place2",
+      "antarchy:block/ultimate_vault/place3",
+      "antarchy:block/ultimate_vault/place4"
+    ]
+  },
+  "block.ultimate_vault.reject_rewarded_player": {
+    "subtitle": "subtitles.antarchy.block.ultimate_vault.reject_rewarded_player",
+    "sounds": [
+      "antarchy:block/ultimate_vault/reject_rewarded_player"
+    ]
+  },
+  "block.ultimate_vault.step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      "antarchy:block/ultimate_vault/step1",
+      "antarchy:block/ultimate_vault/step2",
+      "antarchy:block/ultimate_vault/step3",
+      "antarchy:block/ultimate_vault/step4",
+      "antarchy:block/ultimate_vault/step5",
+      "antarchy:block/ultimate_vault/step6",
+      "antarchy:block/ultimate_vault/step7",
+      "antarchy:block/ultimate_vault/step8"
+    ]
+  },
+  "event.trial_omen": {
+    "subtitle": "subtitles.antarchy.event.trial_omen",
+    "sounds": [
+      "antarchy:event/trial_omen"
+    ]
+  },
+  "item.ultimate_mace.smash_air": {
+    "subtitle": "subtitles.antarchy.item.ultimate_mace.smash_air",
+    "sounds": [
+      "antarchy:item/ultimate_mace/smash_air1",
+      "antarchy:item/ultimate_mace/smash_air2",
+      "antarchy:item/ultimate_mace/smash_air3"
+    ]
+  },
+  "item.ultimate_mace.smash_ground": {
+    "subtitle": "subtitles.antarchy.item.ultimate_mace.smash_ground",
+    "sounds": [
+      "antarchy:item/ultimate_mace/smash_ground1",
+      "antarchy:item/ultimate_mace/smash_ground2",
+      "antarchy:item/ultimate_mace/smash_ground3",
+      "antarchy:item/ultimate_mace/smash_ground4"
+    ]
+  },
+  "item.ultimate_mace.smash_ground_heavy": {
+    "subtitle": "subtitles.antarchy.item.ultimate_mace.smash_ground",
+    "sounds": [
+      "antarchy:item/ultimate_mace/smash_ground_heavy"
+    ]
+  },
+  "item.ultimate_mace.leap": {
+    "subtitle": "subtitles.antarchy.item.ultimate_mace.leap",
+    "sounds": [
+      {
+        "name": "antarchy:item/ultimate_mace/wind_burst1",
+        "attenuation_distance": 8,
+        "pitch": 1.25
+      },
+      {
+        "name": "antarchy:item/ultimate_mace/wind_burst2",
+        "attenuation_distance": 8,
+        "pitch": 1.25
+      },
+      {
+        "name": "antarchy:item/ultimate_mace/wind_burst3",
+        "attenuation_distance": 8,
+        "pitch": 1.25
+      }
+    ]
   }
 }

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "antarchy:cut_uranium"
+  },
+  "result": {
+    "count": 1,
+    "id": "antarchy:uranium_grate"
+  }
+}
