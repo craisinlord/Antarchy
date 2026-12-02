@@ -89,7 +89,7 @@ public final class TearIdleSoundHandler {
         }
 
         private boolean isValid() {
-            return !this.tear.isRemoved() && this.tear.shouldPlayIdleSound();
+            return !this.tear.isRemoved() && this.tear.level() == Minecraft.getInstance().level && this.tear.shouldPlayIdleSound();
         }
 
         @Override
