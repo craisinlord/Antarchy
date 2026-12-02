@@ -149,6 +149,7 @@ public final class AntarchyConfigCatalog {
                 || name.startsWith("portalGunFancy")
                 || name.equals("portalGunCanPortalsResizeWhenCreated")
                 || name.equals("portalGunCanPortalProjectilesChunkload")
+                || name.equals("portalGunCanPortalsChunkload")
                 || name.equals("portalGunMaxShootDistance")
                 || name.equals("portalGunMinFloorExitSpeed")
                 || name.equals("portalGunMaxLiveViews")

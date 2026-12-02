@@ -195,6 +195,8 @@ public final class AntarchyFabricEvents {
             }
         });
 
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
+                com.craisinlord.antarchy.content.item.BasiliskChiselItem.tryPetrify(player, hand, entity));
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) ->
                 KrakenRitualManager.tryStart(player, world, hand, hitResult.getBlockPos()));
         UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -252,6 +254,7 @@ public final class AntarchyFabricEvents {
                 }
             }
             AntArrivalScheduler.tick(server);
+            com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader.tick(server);
             AntTransit.tick(server);
             invertedPlayers.retainAll(activeThisTick);
         });

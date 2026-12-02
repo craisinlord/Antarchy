@@ -11,7 +11,6 @@ import net.minecraft.world.level.Level;
 public final class AntarchySettings {
     private static boolean disableInfinityBookPortalCreation = true;
     private static boolean easterBunnyEnabled = true;
-    private static int easterBunnyNaturalSpawnChancePercent = 1;
     private static int easterBunnyMinLayCooldownSeconds = 180;
     private static int easterBunnyMaxLayCooldownSeconds = 360;
     private static boolean rainbowAntsLeadToInfinityDimensions = true;
@@ -442,7 +441,7 @@ public final class AntarchySettings {
     private static double bedBugAttackDamage = 4.0D;
     private static double bedBugMovementSpeed = 0.24D;
     private static double bedBugArmor = 2.0D;
-    private static boolean mobGearScalingEnabled = true;
+    private static boolean mobGearScalingEnabled = false;
     private static double mobGearSlotChance = 0.6D;
     private static double mobGearHelmetChance = 0.3D;
     private static double mobGearLowerTierChance = 0.25D;
@@ -589,6 +588,7 @@ public final class AntarchySettings {
     private static boolean portalGunCanFireThroughLiquid = false;
     private static boolean portalGunCanPortalsResizeWhenCreated = true;
     private static boolean portalGunCanPortalProjectilesChunkload = true;
+    private static boolean portalGunCanPortalsChunkload = true;
     private static boolean portalGunSeeThroughPortals = true;
     private static boolean portalGunFancyPortals = true;
     private static int portalGunMaxShootDistance = 10000;
@@ -785,10 +785,6 @@ public final class AntarchySettings {
 
     public static boolean easterBunnyEnabled() {
         return easterBunnyEnabled;
-    }
-
-    public static int easterBunnyNaturalSpawnChancePercent() {
-        return easterBunnyNaturalSpawnChancePercent;
     }
 
     public static int easterBunnyMinLayCooldownSeconds() {
@@ -1434,10 +1430,6 @@ public final class AntarchySettings {
         easterBunnyEnabled = value;
     }
 
-    public static void setEasterBunnyNaturalSpawnChancePercent(int value) {
-        easterBunnyNaturalSpawnChancePercent = value;
-    }
-
     public static void setEasterBunnyLayCooldownSeconds(int min, int max) {
         easterBunnyMinLayCooldownSeconds = Math.max(1, min);
         easterBunnyMaxLayCooldownSeconds = Math.max(easterBunnyMinLayCooldownSeconds, max);
@@ -1503,6 +1495,10 @@ public final class AntarchySettings {
         portalGunCanPortalProjectilesChunkload = value;
     }
 
+    public static void setPortalGunCanPortalsChunkload(boolean value) {
+        portalGunCanPortalsChunkload = value;
+    }
+
     public static void setPortalGunSeeThroughPortals(boolean value) {
         portalGunSeeThroughPortals = value;
     }
@@ -1548,6 +1544,7 @@ public final class AntarchySettings {
     public static boolean portalGunCanFireThroughLiquid() { return portalGunCanFireThroughLiquid; }
     public static boolean portalGunCanPortalsResizeWhenCreated() { return portalGunCanPortalsResizeWhenCreated; }
     public static boolean portalGunCanPortalProjectilesChunkload() { return portalGunCanPortalProjectilesChunkload; }
+    public static boolean portalGunCanPortalsChunkload() { return portalGunCanPortalsChunkload; }
     public static boolean portalGunSeeThroughPortals() { return portalGunSeeThroughPortals; }
     public static boolean portalGunFancyPortals() { return portalGunFancyPortals; }
     public static int portalGunMaxShootDistance() { return portalGunMaxShootDistance; }
@@ -2889,6 +2886,7 @@ public final class AntarchySettings {
 
     public static boolean mobGearScalingEnabled() { return mobGearScalingEnabled; }
     public static void setMobGearScalingEnabled(boolean value) { mobGearScalingEnabled = value; }
+
 
     public static double mobGearSlotChance() { return mobGearSlotChance; }
     public static void setMobGearSlotChance(double value) { mobGearSlotChance = value; }

@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.item;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.block.entity.PortalGunPortalBaseBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.PortalGunPortalCellAccess;
 import com.craisinlord.antarchy.content.block.entity.PortalGunPortalFaceRecord;
@@ -204,9 +205,20 @@ public class PortalGunItem extends Item implements GeoItem {
         return true;
     }
 
+    private static boolean isPortalBlockedAt(ServerLevel level, BlockPos pos) {
+        return level.structureManager().getStructureWithPieceAt(pos, AntarchyTags.Structures.PORTAL_GUN_BLOCKED).isValid();
+    }
+
     public void handlePortalImpact(ServerLevel level, LivingEntity shooter, ItemStack stack, UUID gunId, PortalGunPortalEntity.PortalSide side, BlockHitResult hitResult, Vec3 impactPos, int portalWidth, int portalHeight) {
         UUID portalOwnerId = getPortalOwnerId(stack, shooter.getUUID());
         PortalGunPortalEntity existing = this.findPlacedPortal(level, gunId, side);
+        if (isPortalBlockedAt(level, hitResult.getBlockPos()) || isPortalBlockedAt(level, BlockPos.containing(impactPos))) {
+            if (shooter instanceof Player player) {
+                player.sendOverlayMessage(Component.translatable("message.antarchy.portal_gun.blocked_structure"));
+            }
+            level.playSound(null, impactPos.x, impactPos.y, impactPos.z, PortalGunPortalEntity.sound("portal_gun_invalid_surface"), SoundSource.PLAYERS, 0.55F, 1.0F);
+            return;
+        }
         PortalGunPlacement placement = this.findPlacement(level, shooter, gunId, side, hitResult, existing, portalWidth, portalHeight);
         if (placement == null) {
             Antarchy.LOGGER.debug("Portal gun placement failed owner={} side={} hitBlock={} hitFace={} hitLocation={}", shooter.getUUID(), side, hitResult.getBlockPos(), hitResult.getDirection(), hitResult.getLocation());

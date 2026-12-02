@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "F",
+    "L",
+    "S"
+  ],
+  "key": {
+    "F": {
+      "item": "antarchy:basilisk_fang"
+    },
+    "L": {
+      "item": "minecraft:leather"
+    },
+    "S": {
+      "item": "minecraft:stick"
+    }
+  },
+  "result": {
+    "item": "antarchy:basilisk_chisel",
+    "count": 1
+  }
+}

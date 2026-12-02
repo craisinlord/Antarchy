@@ -61,6 +61,15 @@
               -1,
               0
             ]
+          },
+          {
+            "type": "minecraft:has_sturdy_face",
+            "offset": [
+              0,
+              -1,
+              0
+            ],
+            "direction": "up"
           }
         ]
       }

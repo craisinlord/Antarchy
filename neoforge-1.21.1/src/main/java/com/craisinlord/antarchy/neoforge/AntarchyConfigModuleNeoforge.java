@@ -79,7 +79,6 @@ public final class AntarchyConfigModuleNeoforge {
         AntarchySettings.setTermiteDestinationDimension(AntarchyMobsConfig.termiteDestinationDimension());
 
         AntarchySettings.setEasterBunnyEnabled(AntarchyMobsConfig.easterBunnyEnabled());
-        AntarchySettings.setEasterBunnyNaturalSpawnChancePercent(AntarchyMobsConfig.easterBunnyNaturalSpawnChancePercent());
         AntarchySettings.setEasterBunnyLayCooldownSeconds(AntarchyMobsConfig.easterBunnyMinLayCooldownSeconds(), AntarchyMobsConfig.easterBunnyMaxLayCooldownSeconds());
 
         AntarchySettings.setWaspHealth(AntarchyMobsConfig.waspHealth());
@@ -722,6 +721,7 @@ public final class AntarchyConfigModuleNeoforge {
         AntarchySettings.setPortalGunCanFireThroughLiquid(AntarchyMiscConfig.portalGunCanFireThroughLiquid());
         AntarchySettings.setPortalGunCanPortalsResizeWhenCreated(AntarchyMiscConfig.portalGunCanPortalsResizeWhenCreated());
         AntarchySettings.setPortalGunCanPortalProjectilesChunkload(AntarchyMiscConfig.portalGunCanPortalProjectilesChunkload());
+        AntarchySettings.setPortalGunCanPortalsChunkload(AntarchyMiscConfig.portalGunCanPortalsChunkload());
         AntarchySettings.setPortalGunSeeThroughPortals(AntarchyMiscConfig.portalGunSeeThroughPortals());
         AntarchySettings.setPortalGunFancyPortals(AntarchyMiscConfig.portalGunFancyPortals());
         AntarchySettings.setPortalGunMaxShootDistance(AntarchyMiscConfig.portalGunMaxShootDistance());

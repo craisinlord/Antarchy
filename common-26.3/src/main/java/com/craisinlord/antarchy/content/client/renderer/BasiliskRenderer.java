@@ -5,12 +5,17 @@ import com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderState;
+import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
-import com.geckolib.renderer.layer.builtin.TextureLayerGeoLayer;
+import com.geckolib.renderer.layer.GeoRenderLayer;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
 
 public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity, LivingEntityRenderState> {
     private static final DataTicket<Boolean> DEAD_OR_DYING = DataTicket.create("antarchy_basilisk_dead_or_dying", Boolean.class);
@@ -18,13 +23,26 @@ public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity, LivingEn
     public BasiliskRenderer(EntityRendererProvider.Context context) {
         super(context, new BasiliskModel());
         this.shadowRadius = 1.0F;
-        this.withRenderLayer(new TextureLayerGeoLayer<>(this, BasiliskModel.EMISSIVE_TEXTURE, RenderTypes::eyes));
+        this.withRenderLayer(new EmissiveLayer(this));
     }
 
     @Override
     public void addRenderData(BasiliskEntity animatable, Void relatedObject, LivingEntityRenderState renderState, float partialTick) {
         super.addRenderData(animatable, relatedObject, renderState, partialTick);
         renderState.addGeckolibData(DEAD_OR_DYING, animatable.isDeadOrDying());
+    }
+
+    @Override
+    public RenderType getRenderType(LivingEntityRenderState renderState, Identifier texture) {
+        if (renderState.getOrDefaultGeckolibData(BasiliskModel.GLIMMER_ECHO, false)) {
+            return RenderTypes.entityTranslucent(texture);
+        }
+        return super.getRenderType(renderState, texture);
+    }
+
+    @Override
+    public int getRenderColor(BasiliskEntity animatable, Void relatedObject, float partialTick) {
+        return GlimmerEchoRendering.renderColor(animatable.isGlimmerEcho(), super.getRenderColor(animatable, relatedObject, partialTick));
     }
 
     @Override
@@ -39,5 +57,28 @@ public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity, LivingEn
     @Override
     protected float getDeathMaxRotation(GeoRenderState renderState) {
         return 0.0F;
+    }
+
+    private static final class EmissiveLayer extends GeoRenderLayer<BasiliskEntity, Void, LivingEntityRenderState> {
+        private EmissiveLayer(GeoRenderer<BasiliskEntity, Void, LivingEntityRenderState> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks) {
+            if (!renderPassInfo.willRender()) {
+                return;
+            }
+            boolean glimmer = renderPassInfo.getOrDefaultGeckolibData(BasiliskModel.GLIMMER_ECHO, false);
+            RenderType emissiveType = RenderTypes.eyes(glimmer ? GlimmerEchoRendering.emissiveTexture("basilisk") : BasiliskModel.EMISSIVE_TEXTURE);
+            int color = glimmer ? GlimmerEchoRendering.emissiveColor() : -1;
+            PoseStack poseStack = renderPassInfo.poseStack();
+            renderTasks.order(1).submitCustomGeometry(poseStack, emissiveType, (pose, buffer) -> {
+                poseStack.pushPose();
+                poseStack.last().set(pose);
+                renderPassInfo.renderPosed(() -> renderPassInfo.model().render(renderPassInfo, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, color));
+                poseStack.popPose();
+            });
+        }
     }
 }

@@ -27,9 +27,14 @@ import com.craisinlord.antarchy.content.portalgun.PortalGunVariant;
 import java.util.EnumMap;
 import java.util.Map;
 import java.util.function.Consumer;
+import com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer;
+import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import java.util.function.Supplier;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.tags.TagKey;
+import net.minecraft.world.level.block.entity.BannerPattern;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -47,6 +52,8 @@ import net.minecraftforge.registries.RegistryObject;
 
 public final class AntarchyForgeItems {
     static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Antarchy.MODID);
+    private static final DeferredRegister<BannerPattern> BANNER_PATTERNS = DeferredRegister.create(Registries.BANNER_PATTERN, Antarchy.MODID);
+    public static final RegistryObject<BannerPattern> ANT_PATTERN = BANNER_PATTERNS.register("ant", () -> new BannerPattern("antarchy_ant"));
 
     public static final Tier ULTIMATE_TIER = new SimpleToolTier(
             3072,
@@ -457,6 +464,19 @@ public final class AntarchyForgeItems {
             () -> new BlockItem(AntarchyForgeBlocks.URANIUM_BARS.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<BlockItem> TITANIUM_BARS_ITEM = ITEMS.register("titanium_bars",
             () -> new BlockItem(AntarchyForgeBlocks.TITANIUM_BARS.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<BlockItem> URANIUM_GRATE_ITEM = ITEMS.register("uranium_grate",
+            () -> new BlockItem(AntarchyForgeBlocks.URANIUM_GRATE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<BlockItem> TITANIUM_GRATE_ITEM = ITEMS.register("titanium_grate",
+            () -> new BlockItem(AntarchyForgeBlocks.TITANIUM_GRATE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<BlockItem> ULTIMATE_TRIAL_SPAWNER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.ULTIMATE_TRIAL_SPAWNER);
+    public static final RegistryObject<BlockItem> ULTIMATE_VAULT_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.ULTIMATE_VAULT);
+    public static final RegistryObject<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final RegistryObject<BannerPatternItem> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
+            () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, new ResourceLocation(Antarchy.MODID, "pattern_item/ant")),
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final RegistryObject<UltimateMaceItem> ULTIMATE_MACE = ITEMS.register("ultimate_mace",
+            () -> new UltimateMaceItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().durability(2500)));
     public static final RegistryObject<BlockItem> ANTIMETAL_ITEM = ITEMS.register("antimetal",
             () -> new AntimetalBlockItem(AntarchyForgeBlocks.ANTIMETAL.get(), new Item.Properties()));
     public static final RegistryObject<BlockItem> POLISHED_ANTIMETAL_ITEM = ITEMS.register("polished_antimetal",
@@ -935,8 +955,8 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
             () -> new Item(new Item.Properties()
                     .stacksTo(64)
                     .food(new FoodProperties.Builder()
-                            .nutrition(14)
-                            .saturationMod(1.1F)
+                            .nutrition(12)
+                            .saturationMod(0.8F)
                             .build())));
     public static final RegistryObject<Item> HIGH_FRUCTOSE_CORN_SYRUP = ITEMS.register("high_fructose_corn_syrup",
             () -> new HighFructoseCornSyrupItem(new Item.Properties()
@@ -1006,6 +1026,25 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
     public static final RegistryObject<Item> BASILISK_FANG = ITEMS.registerSimpleItem("basilisk_fang", new Item.Properties().rarity(Rarity.RARE));
     public static final RegistryObject<BasiliskDaggerItem> BASILISK_DAGGER = ITEMS.register("basilisk_dagger",
             () -> new BasiliskDaggerItem(Tiers.IRON, new Item.Properties().rarity(Rarity.RARE), 4, -1.8F));
+    public static final RegistryObject<BasiliskChiselItem> BASILISK_CHISEL = ITEMS.register("basilisk_chisel",
+            () -> new BasiliskChiselItem(new Item.Properties().durability(2).rarity(Rarity.RARE)));
+    public static final RegistryObject<StatueItem> STATUE = ITEMS.register("statue",
+            () -> new StatueItem(AntarchyForgeBlocks.STATUE.get(), new Item.Properties().stacksTo(16)) {
+                @Override
+                public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+                    consumer.accept(new IClientItemExtensions() {
+                        private BlockEntityWithoutLevelRenderer renderer;
+
+                        @Override
+                        public BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                            if (this.renderer == null) {
+                                this.renderer = new StatueItemRenderer();
+                            }
+                            return this.renderer;
+                        }
+                    });
+                }
+            });
     public static final RegistryObject<Item> EMPEROR_SCORPION_STINGER = ITEMS.registerSimpleItem("emperor_scorpion_stinger", new Item.Properties().rarity(Rarity.RARE));
     public static final RegistryObject<ScorpionWhipItem> SCORPION_WHIP = ITEMS.register("scorpion_whip",
             () -> new ScorpionWhipItem(Tiers.IRON, new Item.Properties().rarity(Rarity.RARE).durability(384)));
@@ -1556,6 +1595,7 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
 
     public static void register(IEventBus modEventBus) {
         ITEMS.register(modEventBus);
+        BANNER_PATTERNS.register(modEventBus);
     }
 
     static Item cloudBucketItem() {

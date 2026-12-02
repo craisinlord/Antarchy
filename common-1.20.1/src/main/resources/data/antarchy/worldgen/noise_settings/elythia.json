@@ -259,7 +259,7 @@
       "reserve": "antarchy:elythia_reserve_mask",
       "river_level": "antarchy:elythia_river_level",
       "river_channel": "antarchy:elythia_river_channel",
-      "lumen": "antarchy:elythia_lumen_selector",
+      "lumen": 0.0,
       "floor": "antarchy:elythia_river_floor",
       "valley": "antarchy:elythia_river_valley",
       "sea_level": 100

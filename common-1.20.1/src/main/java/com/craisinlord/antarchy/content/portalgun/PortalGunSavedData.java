@@ -27,7 +27,11 @@ public final class PortalGunSavedData extends SavedData {
     private static final String BLUE_KEY = "Blue";
     private static final String ORANGE_KEY = "Orange";
     private static final String OWNER_KEY = "Owner";
+    private static final String PORTAL_CHUNKS_KEY = "PortalChunks";
+    private static final String PORTAL_KEY = "Portal";
+    private static final String CHUNK_KEY = "Chunk";
     private final Map<PairKey, PairRecord> pairs = new HashMap<>();
+    private final Map<UUID, Long> portalChunks = new HashMap<>();
 
     public static PortalGunSavedData create() {
         return new PortalGunSavedData();
@@ -45,6 +49,12 @@ public final class PortalGunSavedData extends SavedData {
             UUID orange = entryTag.hasUUID(ORANGE_KEY) ? entryTag.getUUID(ORANGE_KEY) : null;
             UUID owner = entryTag.hasUUID(OWNER_KEY) ? entryTag.getUUID(OWNER_KEY) : null;
             data.pairs.put(new PairKey(dimension, entryTag.getUUID(GUN_KEY)), new PairRecord(blue, orange, owner));
+        }
+        for (Tag rawChunk : tag.getList(PORTAL_CHUNKS_KEY, Tag.TAG_COMPOUND)) {
+            CompoundTag chunkTag = (CompoundTag) rawChunk;
+            if (chunkTag.hasUUID(PORTAL_KEY)) {
+                data.portalChunks.put(chunkTag.getUUID(PORTAL_KEY), chunkTag.getLong(CHUNK_KEY));
+            }
         }
         return data;
     }
@@ -68,6 +78,14 @@ public final class PortalGunSavedData extends SavedData {
             entries.add(entryTag);
         }
         tag.put(ENTRIES_KEY, entries);
+        ListTag chunks = new ListTag();
+        for (Map.Entry<UUID, Long> entry : this.portalChunks.entrySet()) {
+            CompoundTag chunkTag = new CompoundTag();
+            chunkTag.putUUID(PORTAL_KEY, entry.getKey());
+            chunkTag.putLong(CHUNK_KEY, entry.getValue());
+            chunks.add(chunkTag);
+        }
+        tag.put(PORTAL_CHUNKS_KEY, chunks);
         return tag;
     }
 
@@ -245,6 +263,42 @@ public final class PortalGunSavedData extends SavedData {
             discardIfLoaded(server, portalId);
         }
         return portalIds.size();
+    }
+
+    public static void trackPortalChunk(ServerLevel level, UUID portalId, long chunk) {
+        if (portalId == null) {
+            return;
+        }
+        PortalGunSavedData data = get(level.getServer());
+        Long previous = data.portalChunks.put(portalId, chunk);
+        if (previous == null || previous != chunk) {
+            data.setDirty();
+        }
+    }
+
+    public static Map<ResourceLocation, Set<Long>> linkedPortalChunks(MinecraftServer server) {
+        PortalGunSavedData data = get(server);
+        Map<ResourceLocation, Set<Long>> result = new HashMap<>();
+        Set<UUID> registered = new HashSet<>();
+        for (Map.Entry<PairKey, PairRecord> entry : data.pairs.entrySet()) {
+            PairRecord pair = entry.getValue();
+            addPortalIds(registered, pair);
+            if (pair.bluePortalId() == null || pair.orangePortalId() == null) {
+                continue;
+            }
+            Long blueChunk = data.portalChunks.get(pair.bluePortalId());
+            Long orangeChunk = data.portalChunks.get(pair.orangePortalId());
+            if (blueChunk == null || orangeChunk == null) {
+                continue;
+            }
+            Set<Long> chunks = result.computeIfAbsent(entry.getKey().dimension(), key -> new HashSet<>());
+            chunks.add(blueChunk);
+            chunks.add(orangeChunk);
+        }
+        if (data.portalChunks.keySet().retainAll(registered)) {
+            data.setDirty();
+        }
+        return result;
     }
 
     public static PortalGunPortalEntity findLoadedPortal(ServerLevel level, UUID gunId, PortalGunPortalEntity.PortalSide side) {

@@ -21,6 +21,7 @@ import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.enchantment.AntarchyEnchantments;
 import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
+import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
@@ -137,6 +138,8 @@ public final class AntarchyForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::onInvertedEffectRemoved);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::onInvertedEffectExpired);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateBowDamage);
+        MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateMaceDamage);
+        MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateMaceFall);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateCrossbowDamage);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleNightmareArmorDoubleDamage);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleBossMagicBurstMitigation);
@@ -155,6 +158,7 @@ public final class AntarchyForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleParalyzedRightClickItem);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleParalyzedEntityInteract);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleParalyzedEntityInteractSpecific);
+        MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleBasiliskChiselInteract);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::tickDreadAndIchor);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::tickScorpionWhips);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::tickWormHooks);
@@ -308,6 +312,7 @@ public final class AntarchyForgeEvents {
             return;
         }
         AntArrivalScheduler.tick(event.getServer());
+        PortalGunChunkLoader.tick(event.getServer());
         AntTransit.tick(event.getServer());
     }
 
@@ -926,6 +931,20 @@ public final class AntarchyForgeEvents {
 
         syncBloodglass((ServerPlayer) player);
     }
+    static void handleUltimateMaceDamage(LivingHurtEvent event) {
+        float amount = com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem.modifyIncomingDamage(event.getSource(), event.getAmount());
+        if (amount != event.getAmount()) {
+            event.setAmount(amount);
+        }
+    }
+
+    static void handleUltimateMaceFall(LivingFallEvent event) {
+        float distance = com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem.modifyFallDistance(event.getEntity(), event.getDistance());
+        if (distance != event.getDistance()) {
+            event.setDistance(distance);
+        }
+    }
+
     static void handleUltimateBowDamage(LivingHurtEvent event) {
         if (!UltimateGearHelper.isUltimateBowArrow(event.getSource().getDirectEntity())) {
             return;
@@ -1162,6 +1181,14 @@ public final class AntarchyForgeEvents {
     static void handleParalyzedEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
         if (isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    static void handleBasiliskChiselInteract(PlayerInteractEvent.EntityInteract event) {
+        InteractionResult result = BasiliskChiselItem.tryPetrify(event.getEntity(), event.getHand(), event.getTarget());
+        if (result != InteractionResult.PASS) {
+            event.setCancellationResult(result);
             event.setCanceled(true);
         }
     }

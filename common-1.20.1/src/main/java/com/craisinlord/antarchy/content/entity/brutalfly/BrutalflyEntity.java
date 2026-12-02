@@ -37,6 +37,7 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -178,6 +179,11 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final int COCOON_HATCH_ANIM_TICKS = 40;
     private static final int COCOON_IDLE_ANIM_TICKS = 70;
     private static final int POST_COCOON_INVULNERABLE_TICKS = 100;
+    private static final int AUTO_HATCH_INTERVAL_TICKS = 20 * 60 * 5;
+    private static final int AUTO_HATCH_JITTER_TICKS = 20 * 60;
+    private static final int AUTO_HATCH_CHECK_TICKS = 20;
+    private static final double AUTO_HATCH_PLAYER_RANGE = 32.0D;
+    private static final double AUTO_HATCH_GROUP_RANGE = 48.0D;
     private static final int BASE_XP_REWARD = 80;
     private static final int GLIMMER_XP_REWARD = BASE_XP_REWARD * 5;
     private static final double GLIMMER_ABANDON_RANGE = 48.0D;
@@ -238,6 +244,8 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
     private int cocoonAnimTicks;
     private boolean pendingHatchAnim;
     private int postCocoonInvulnerableTicks;
+    private boolean autoHatch;
+    private int autoHatchTicks;
     private int glimmerAbandonTicks;
 
     public BrutalflyEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -377,7 +385,7 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
 
         if (this.isGlimmerEcho()) {
             GlimmerEchoes.tickAmbient(this, 3, 4);
-            if (this.tickGlimmerAbandonment()) {
+            if (!this.isCocooned() && this.tickGlimmerAbandonment()) {
                 return;
             }
         }
@@ -486,6 +494,10 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
             return;
         }
 
+        if (this.autoHatch && this.tickAutoHatch()) {
+            return;
+        }
+
         if (this.cocoonAnimTicks > 0) {
             this.cocoonAnimTicks--;
             if (this.cocoonAnimTicks <= 0) {
@@ -503,7 +515,35 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
         }
     }
 
+    private boolean tickAutoHatch() {
+        if (this.tickCount % AUTO_HATCH_CHECK_TICKS != 0) {
+            return false;
+        }
+        if (this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), AUTO_HATCH_PLAYER_RANGE,
+                EntitySelector.NO_CREATIVE_OR_SPECTATOR) == null) {
+            return false;
+        }
+        this.autoHatchTicks += AUTO_HATCH_CHECK_TICKS;
+        int due = AUTO_HATCH_INTERVAL_TICKS + Math.floorMod(this.getUUID().hashCode(), AUTO_HATCH_JITTER_TICKS);
+        if (this.autoHatchTicks < due) {
+            return false;
+        }
+        this.startHatching();
+        return true;
+    }
+
+    private void delayNearbyAutoHatches() {
+        for (BrutalflyEntity other : this.level().getEntitiesOfClass(BrutalflyEntity.class,
+                this.getBoundingBox().inflate(AUTO_HATCH_GROUP_RANGE),
+                fly -> fly != this && fly.autoHatch && fly.isCocooned() && !fly.isHatching)) {
+            other.autoHatchTicks = 0;
+        }
+    }
+
     private void startHatching() {
+        if (this.autoHatch && !this.level().isClientSide) {
+            this.delayNearbyAutoHatches();
+        }
         this.isHatching = true;
         this.pendingHatchAnim = true;
         this.postCocoonInvulnerableTicks = POST_COCOON_INVULNERABLE_TICKS;
@@ -549,9 +589,6 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
             this.spitCooldown = this.scaledCooldown(this.spitCooldown);
             this.meleeCooldown = this.scaledCooldown(this.meleeCooldown);
             this.diveCooldown = this.scaledCooldown(this.diveCooldown);
-        }
-        if (glimmerEcho && this.isCocooned()) {
-            this.setCocooned(false, null);
         }
         this.xpReward = glimmerEcho ? GLIMMER_XP_REWARD : BASE_XP_REWARD;
         this.bossEvent.setName(this.getDisplayName());
@@ -605,9 +642,6 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
     }
 
     public void setCocooned(boolean cocooned, @Nullable BlockPos anchor) {
-        if (cocooned && this.isGlimmerEcho()) {
-            return;
-        }
         this.entityData.set(IS_COCOONED, cocooned);
         this.bossEvent.setVisible(!cocooned);
         this.anchorPos = anchor;
@@ -1520,6 +1554,8 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
         tag.putBoolean("PendingHatchAnim", this.pendingHatchAnim);
         tag.putInt("CocoonAnimTicks", this.cocoonAnimTicks);
         tag.putInt("PostCocoonInvulnerableTicks", this.postCocoonInvulnerableTicks);
+        tag.putBoolean("AutoHatch", this.autoHatch);
+        tag.putInt("AutoHatchTicks", this.autoHatchTicks);
         tag.putInt("PhaseStage", this.phaseStage);
         tag.putInt("PhaseTransitionTicks", this.phaseTransitionTicks);
         if (this.anchorPos != null) {
@@ -1536,12 +1572,16 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho {
         this.phaseStage = tag.contains("PhaseStage") ? Mth.clamp(tag.getInt("PhaseStage"), 0, 2) : this.stageForHealth();
         this.phaseTransitionTicks = Mth.clamp(tag.getInt("PhaseTransitionTicks"), 0, PHASE_TRANSITION_TICKS);
         this.postCocoonInvulnerableTicks = Math.max(0, tag.getInt("PostCocoonInvulnerableTicks"));
-        if (tag.getBoolean("IsCocooned") && !this.isGlimmerEcho()) {
+        if (tag.getBoolean("IsCocooned")) {
             BlockPos anchor = null;
             if (tag.contains("AnchorX")) {
                 anchor = new BlockPos(tag.getInt("AnchorX"), tag.getInt("AnchorY"), tag.getInt("AnchorZ"));
+            } else {
+                anchor = BlockPos.containing(this.getX(), this.getY() + 1.5D, this.getZ());
             }
             this.setCocooned(true, anchor);
+            this.autoHatch = tag.getBoolean("AutoHatch") || this.isGlimmerEcho();
+            this.autoHatchTicks = Math.max(0, tag.getInt("AutoHatchTicks"));
             this.cocoonHits = tag.getInt("CocoonHits");
             this.cocoonHitCooldownTicks = tag.getInt("CocoonHitCooldown");
             if (tag.getBoolean("IsHatching")) {

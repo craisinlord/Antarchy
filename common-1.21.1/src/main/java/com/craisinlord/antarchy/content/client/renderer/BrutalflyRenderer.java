@@ -55,7 +55,9 @@ public class BrutalflyRenderer extends GeoEntityRenderer<BrutalflyEntity> {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         if (animatable.isCocooned()) {
             this.shadowRadius = 0.25F;
-            poseStack.translate(0.0D, COCOONED_VISUAL_Y_OFFSET, 0.0D);
+            if (!isReRender) {
+                poseStack.translate(0.0D, COCOONED_VISUAL_Y_OFFSET, 0.0D);
+            }
         } else {
             this.shadowRadius = 1.35F;
         }

@@ -8,6 +8,8 @@ import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Predicate;
@@ -15,6 +17,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -53,6 +56,8 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
+import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -66,9 +71,12 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.animation.keyframe.event.builtin.AutoPlayingSoundKeyframeHandler;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class BasiliskEntity extends Monster implements GeoEntity {
+public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(BasiliskEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
+            SynchedEntityData.defineId(BasiliskEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final String GLIMMER_ECHO_OWNER_KEY = "GlimmerEchoOwner";
     private static final byte ATTACK_ENTITY_EVENT = 4;
     private static final ResourceKey<Biome> FUNGAL_RESERVE = ResourceKey.create(
             Registries.BIOME,
@@ -102,6 +110,7 @@ public class BasiliskEntity extends Monster implements GeoEntity {
     @Nullable private UUID pendingTargetId;
 
     private int preyPetrifyCooldown = AntarchySettings.basiliskPreyPetrifyCooldownTicks();
+    @Nullable private UUID glimmerEchoOwner;
 
     public BasiliskEntity(EntityType<? extends BasiliskEntity> entityType, Level level) {
         super(entityType, level);
@@ -113,6 +122,38 @@ public class BasiliskEntity extends Monster implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ANIMATION_STATE, ANIM_IDLE);
+        builder.define(GLIMMER_ECHO, false);
+    }
+
+    @Override
+    public boolean isGlimmerEcho() {
+        return this.entityData.get(GLIMMER_ECHO);
+    }
+
+    @Override
+    public void setGlimmerEcho(boolean glimmerEcho) {
+        this.entityData.set(GLIMMER_ECHO, glimmerEcho);
+        this.xpReward = glimmerEcho ? 0 : AntarchySettings.basiliskXpReward();
+    }
+
+    @Override
+    public void setGlimmerEchoOwner(@Nullable UUID owner) {
+        this.glimmerEchoOwner = owner;
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return this.isGlimmerEcho() ? Component.translatable("entity.antarchy.basilisk.glimmer") : super.getTypeName();
+    }
+
+    @Override
+    protected ResourceKey<LootTable> getDefaultLootTable() {
+        return this.isGlimmerEcho() ? BuiltInLootTables.EMPTY : super.getDefaultLootTable();
+    }
+
+    private float biteDamage() {
+        return (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                * GlimmerEchoes.ownerDamageMultiplier(this, this.glimmerEchoOwner);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -176,7 +217,7 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         if (this.level() instanceof ServerLevel serverLevel) {
             hurt = target.hurt(
                     AntarchyDamageSources.basiliskBite(serverLevel, this),
-                    (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                    this.biteDamage()
             );
         } else {
             hurt = super.doHurtTarget(target);
@@ -249,7 +290,7 @@ public class BasiliskEntity extends Monster implements GeoEntity {
 
             entity.hurt(
                     AntarchyDamageSources.basiliskBite(serverLevel, this),
-                    (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                    this.biteDamage()
             );
         }
     }
@@ -271,6 +312,13 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         if (this.isDeadOrDying()) {
             this.updateAnimationState();
             return;
+        }
+
+        if (!this.level().isClientSide && this.isGlimmerEcho()) {
+            GlimmerEchoes.tickAmbient(this, 8, 2);
+            if (GlimmerEchoes.tickOwnedSummon(this, this.glimmerEchoOwner)) {
+                return;
+            }
         }
 
         if (this.level().isClientSide) {
@@ -519,6 +567,10 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         super.addAdditionalSaveData(tag);
         tag.putInt(TAG_HISS_COOLDOWN, this.hissCooldown);
         tag.putInt(TAG_PREY_PETRIFY_COOLDOWN, this.preyPetrifyCooldown);
+        tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
+        if (this.glimmerEchoOwner != null) {
+            tag.putUUID(GLIMMER_ECHO_OWNER_KEY, this.glimmerEchoOwner);
+        }
     }
 
     @Override
@@ -530,6 +582,8 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         this.preyPetrifyCooldown = tag.contains(TAG_PREY_PETRIFY_COOLDOWN)
                 ? Math.max(0, tag.getInt(TAG_PREY_PETRIFY_COOLDOWN))
                 : AntarchySettings.basiliskPreyPetrifyCooldownTicks();
+        this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
+        this.glimmerEchoOwner = tag.hasUUID(GLIMMER_ECHO_OWNER_KEY) ? tag.getUUID(GLIMMER_ECHO_OWNER_KEY) : null;
         this.resetTransientCombatState();
         this.setAnimationState(ANIM_IDLE);
     }

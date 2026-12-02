@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserBaseParticleOptions;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserParticleOptions;
 import com.craisinlord.antarchy.content.effect.BleedingMobEffect;
+import com.craisinlord.antarchy.content.effect.TrialOmenMobEffect;
 import com.craisinlord.antarchy.content.effect.BloodMoonMobEffect;
 import com.craisinlord.antarchy.content.effect.BloodglassWardEffect;
 import com.craisinlord.antarchy.content.effect.CommandedMobEffect;
@@ -166,6 +167,9 @@ public final class AntarchyForgeMisc {
     private static final DeferredRegister<Codec<? extends BiomeSource>> BIOME_SOURCES = DeferredRegister.create(Registries.BIOME_SOURCE, Antarchy.MODID);
     private static final DeferredRegister<Codec<? extends DensityFunction>> DENSITY_FUNCTION_TYPES = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Antarchy.MODID);
     private static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Antarchy.MODID);
+    private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
+    public static final RegistryObject<net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
+            () -> () -> com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure.CODEC);
     private static final DeferredRegister<Codec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Antarchy.MODID);
     private static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, Antarchy.MODID);
@@ -230,6 +234,7 @@ public final class AntarchyForgeMisc {
     public static final RegistryObject<ShrinkMobEffect> SHRINKING_EFFECT = MOB_EFFECTS.register("shrinking", ShrinkMobEffect::new);
     public static final RegistryObject<GrowthMobEffect> GROWTH_EFFECT = MOB_EFFECTS.register("growth", GrowthMobEffect::new);
     public static final RegistryObject<RemembranceMobEffect> REMEMBRANCE = MOB_EFFECTS.register("remembrance", RemembranceMobEffect::new);
+    public static final RegistryObject<TrialOmenMobEffect> TRIAL_OMEN = MOB_EFFECTS.register("trial_omen", TrialOmenMobEffect::new);
     public static final RegistryObject<Potion> REMEMBRANCE_POTION = POTIONS.register("remembrance",
             () -> new Potion(new MobEffectInstance(REMEMBRANCE.get(), 3600)));
     public static final RegistryObject<Potion> LONG_REMEMBRANCE = POTIONS.register("long_remembrance",
@@ -293,6 +298,16 @@ public final class AntarchyForgeMisc {
     public static final RegistryObject<Fluid> FLOWING_LUMEN = FLUIDS.register("flowing_lumen",
             () -> new ForgeFlowingFluid.Flowing(lumenProperties()));
 
+    public static final RegistryObject<SimpleParticleType> ULTIMATE_TRIAL_SPAWNER_DETECTION = PARTICLE_TYPES.register("ultimate_trial_spawner_detection",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ULTIMATE_TRIAL_SPAWNER_DETECTION_OMINOUS = PARTICLE_TYPES.register("ultimate_trial_spawner_detection_ominous",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ULTIMATE_VAULT_CONNECTION = PARTICLE_TYPES.register("ultimate_vault_connection",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ULTIMATE_OMINOUS_SPAWNING = PARTICLE_TYPES.register("ultimate_ominous_spawning",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> TRIAL_OMEN_PARTICLE = PARTICLE_TYPES.register("trial_omen",
+            () -> new SimpleParticleType(false));
     public static final RegistryObject<SimpleParticleType> DREAM_FIRE_FLAME = PARTICLE_TYPES.register("dream_fire_flame",
             () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> WIND_LINE = PARTICLE_TYPES.register("wind_line",
@@ -553,6 +568,7 @@ public final class AntarchyForgeMisc {
         BIOME_SOURCES.register(modEventBus);
         DENSITY_FUNCTION_TYPES.register(modEventBus);
         STRUCTURE_PLACEMENTS.register(modEventBus);
+        STRUCTURE_TYPES.register(modEventBus);
         MATERIAL_RULES.register(modEventBus);
         ATTRIBUTES.register(modEventBus);
         MENU_TYPES.register(modEventBus);

@@ -6,6 +6,7 @@ import com.craisinlord.antarchy.content.block.*;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.BluestoneComparatorBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.StatueBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DimensionalTearMarkerBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DreamCampfireBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.FossilBlockEntity;
@@ -23,6 +24,10 @@ import com.craisinlord.antarchy.content.block.entity.UndertrialSpawnerBlockEntit
 import com.craisinlord.antarchy.content.block.entity.UpperBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.VortexLensBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.WaspNestBlockEntity;
+import com.craisinlord.antarchy.content.block.ultimatetrial.UltimateTrialSpawnerBlock;
+import com.craisinlord.antarchy.content.block.ultimatetrial.UltimateTrialSpawnerBlockEntity;
+import com.craisinlord.antarchy.content.block.ultimatetrial.UltimateVaultBlock;
+import com.craisinlord.antarchy.content.block.ultimatetrial.UltimateVaultBlockEntity;
 import com.craisinlord.antarchy.content.fluid.AntiwaterLiquidBlock;
 import com.craisinlord.antarchy.content.fluid.BileLiquidBlock;
 import com.craisinlord.antarchy.content.fluid.LumenLiquidBlock;
@@ -49,6 +54,7 @@ import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraftforge.common.ToolAction;
+import net.minecraftforge.common.util.ForgeSoundType;
 import net.minecraftforge.common.ToolActions;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.RegistryObject;
@@ -127,6 +133,8 @@ public final class AntarchyForgeBlocks {
             () -> new LucidAnchorBlock(BlockBehaviour.Properties.copy(Blocks.BEACON).strength(3.0F)));
     public static final RegistryObject<CritterCageBlock> CRITTER_CAGE_BLOCK = BLOCKS.register("critter_cage_block",
             () -> new CritterCageBlock(BlockBehaviour.Properties.of().strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
+    public static final RegistryObject<StatueBlock> STATUE = BLOCKS.register("statue",
+            () -> new StatueBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
     public static final RegistryObject<PortalGunPortalMasterBlock> PORTAL_GUN_PORTAL_MASTER = BLOCKS.register("portal_gun_portal_master",
             () -> new PortalGunPortalMasterBlock(AntarchyForgeBlocks::portalGunPortalMasterBlockEntityType, portalProperties()));
     public static final RegistryObject<PortalGunPortalBaseBlock> PORTAL_GUN_PORTAL_BASE = BLOCKS.register("portal_gun_portal_base",
@@ -907,6 +915,21 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
             () -> new IronBarsBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BARS).mapColor(MapColor.COLOR_YELLOW)));
     public static final RegistryObject<IronBarsBlock> TITANIUM_BARS = BLOCKS.register("titanium_bars",
             () -> new IronBarsBlock(BlockBehaviour.Properties.copy(Blocks.IRON_BARS).mapColor(MapColor.COLOR_LIGHT_BLUE)));
+    public static final RegistryObject<MetalGrateBlock> URANIUM_GRATE = BLOCKS.register("uranium_grate",
+            () -> new MetalGrateBlock(metalGrateProperties(MapColor.COLOR_YELLOW)));
+    public static final RegistryObject<MetalGrateBlock> TITANIUM_GRATE = BLOCKS.register("titanium_grate",
+            () -> new MetalGrateBlock(metalGrateProperties(MapColor.COLOR_LIGHT_BLUE)));
+    public static final RegistryObject<UltimateTrialSpawnerBlock> ULTIMATE_TRIAL_SPAWNER = BLOCKS.register("ultimate_trial_spawner",
+            () -> new UltimateTrialSpawnerBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM)
+                    .lightLevel(state -> state.getValue(UltimateTrialSpawnerBlock.STATE).lightLevel()).strength(50.0F)
+                    .sound(new ForgeSoundType(1.0F, 1.0F, AntarchyForgeSounds.BLOCK_ULTIMATE_TRIAL_SPAWNER_BREAK, AntarchyForgeSounds.BLOCK_ULTIMATE_TRIAL_SPAWNER_STEP,
+                            AntarchyForgeSounds.BLOCK_ULTIMATE_TRIAL_SPAWNER_PLACE, AntarchyForgeSounds.BLOCK_ULTIMATE_TRIAL_SPAWNER_HIT, AntarchyForgeSounds.BLOCK_ULTIMATE_TRIAL_SPAWNER_FALL))
+                    .noOcclusion().isViewBlocking((state, level, pos) -> false)));
+    public static final RegistryObject<UltimateVaultBlock> ULTIMATE_VAULT = BLOCKS.register("ultimate_vault",
+            () -> new UltimateVaultBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).noOcclusion()
+                    .sound(new ForgeSoundType(1.0F, 1.0F, AntarchyForgeSounds.BLOCK_ULTIMATE_VAULT_BREAK, AntarchyForgeSounds.BLOCK_ULTIMATE_VAULT_STEP,
+                            AntarchyForgeSounds.BLOCK_ULTIMATE_VAULT_PLACE, AntarchyForgeSounds.BLOCK_ULTIMATE_VAULT_HIT, AntarchyForgeSounds.BLOCK_ULTIMATE_VAULT_FALL))
+                    .lightLevel(state -> state.getValue(UltimateVaultBlock.STATE).lightLevel()).strength(50.0F).isViewBlocking((state, level, pos) -> false)));
     public static final RegistryObject<RotatedPillarBlock> ANTIMETAL = BLOCKS.register("antimetal",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.BASALT).sound(antimetalSoundType())));
     public static final RegistryObject<RotatedPillarBlock> POLISHED_ANTIMETAL = BLOCKS.register("polished_antimetal",
@@ -949,7 +972,7 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
                     .sound(SoundType.METAL)
                     .noOcclusion()
                     .isSuffocating((state, level, pos) -> false)
-                    .isViewBlocking((state, level, pos) -> false)));
+                    .noOcclusion().isViewBlocking((state, level, pos) -> false)));
     public static final RegistryObject<AmethystClusterBlock> SMALL_BLOOD_CRYSTAL_BUD = BLOCKS.register("small_blood_crystal_bud",
             () -> new AmethystClusterBlock(3, 4, BlockBehaviour.Properties.copy(Blocks.SMALL_AMETHYST_BUD)));
     public static final RegistryObject<AmethystClusterBlock> MEDIUM_BLOOD_CRYSTAL_BUD = BLOCKS.register("medium_blood_crystal_bud",
@@ -1135,6 +1158,11 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
                     CritterCageBlockEntity::new,
                     CRITTER_CAGE_BLOCK.get()
             ).build(null));
+    public static final RegistryObject<BlockEntityType<StatueBlockEntity>> STATUE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("statue",
+            () -> BlockEntityType.Builder.of(
+                    StatueBlockEntity::new,
+                    STATUE.get()
+            ).build(null));
     public static final RegistryObject<BlockEntityType<BluestoneComparatorBlockEntity>> BLUESTONE_COMPARATOR_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("bluestone_comparator",
             () -> BlockEntityType.Builder.of(
                     (pos, state) -> new BluestoneComparatorBlockEntity(pos, state, AntarchyForgeBlocks::bluestoneComparatorBlockEntityType),
@@ -1187,7 +1215,18 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
     public static final RegistryObject<BlockEntityType<UnderVaultBlockEntity>> UNDERVAULT_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("undervault",
             () -> BlockEntityType.Builder.of((pos, state) -> new UnderVaultBlockEntity(pos, state, AntarchyForgeBlocks::underVaultBlockEntityType), UNDERVAULT.get()).build(null));
 
+    public static final RegistryObject<BlockEntityType<UltimateTrialSpawnerBlockEntity>> ULTIMATE_TRIAL_SPAWNER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("ultimate_trial_spawner",
+            () -> BlockEntityType.Builder.of(UltimateTrialSpawnerBlockEntity::new, ULTIMATE_TRIAL_SPAWNER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<UltimateVaultBlockEntity>> ULTIMATE_VAULT_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("ultimate_vault",
+            () -> BlockEntityType.Builder.of(UltimateVaultBlockEntity::new, ULTIMATE_VAULT.get()).build(null));
+
     private AntarchyForgeBlocks() {}
+
+    private static BlockBehaviour.Properties metalGrateProperties(MapColor color) {
+        return BlockBehaviour.Properties.of().mapColor(color).strength(3.0F, 6.0F).sound(SoundType.COPPER).noOcclusion().requiresCorrectToolForDrops()
+                .isValidSpawn((state, level, pos, type) -> false).isRedstoneConductor((state, level, pos) -> false)
+                .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false);
+    }
 
     private static BlockEntityType<UndertrialSpawnerBlockEntity> undertrialSpawnerBlockEntityType() {
         return UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get();

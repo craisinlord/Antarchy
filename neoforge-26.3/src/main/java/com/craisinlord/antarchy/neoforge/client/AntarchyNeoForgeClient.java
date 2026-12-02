@@ -161,6 +161,8 @@ public final class AntarchyNeoForgeClient {
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.DREAM_CAMPFIRE_BLOCK_ENTITY.get(), CampfireRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.SEASHELL_BLOCK_ENTITY.get(), SeashellRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.LUCID_ANCHOR_BLOCK_ENTITY.get(), LucidAnchorBlockEntityRenderer::new);
+        com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses.bind();
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.STATUE_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.StatueRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.CRITTER_CAGE_BLOCK_ENTITY.get(), CritterCageRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get(), UndertrialSpawnerRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.UNDERVAULT_BLOCK_ENTITY.get(), UnderVaultRenderer::new);
@@ -387,6 +389,11 @@ public final class AntarchyNeoForgeClient {
                 return RockiteTint.color(pos.getY());
             }
         }), RockiteTint.blocks());
+    }
+
+    @SubscribeEvent
+    public static void registerSpecialModelRenderers(net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event) {
+        event.register(com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer.Unbaked.ID, com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent

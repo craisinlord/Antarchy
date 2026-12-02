@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.StatueBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DimensionalTearMarkerBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DreamCampfireBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.FossilBlockEntity;
@@ -86,6 +87,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -217,6 +219,7 @@ public final class AntarchyObjects {
     public static final Supplier<Item> MOGGLES = lookup(Registries.ITEM, "moggles");
     public static final Supplier<Item> REVERIE_BOTTLE = lookup(Registries.ITEM, "reverie_bottle");
     public static final Supplier<Item> CRITTER_CAGE = lookup(Registries.ITEM, "critter_cage");
+    public static final Supplier<Item> STATUE_ITEM = lookup(Registries.ITEM, "statue");
     public static final Supplier<Item> STINK_BUG_ITEM = lookup(Registries.ITEM, "stink_bug");
     @SuppressWarnings("unchecked")
     public static Supplier<Holder<MobEffect>> DREAD = (Supplier<Holder<MobEffect>>) UNBOUND;
@@ -270,6 +273,7 @@ public final class AntarchyObjects {
     public static final Supplier<Block> LOTUS = lookup(Registries.BLOCK, "lotus");
     public static final Supplier<Block> SEASHELL = lookup(Registries.BLOCK, "seashell");
     public static final Supplier<Block> CRITTER_CAGE_BLOCK = lookup(Registries.BLOCK, "critter_cage_block");
+    public static final Supplier<Block> STATUE_BLOCK = lookup(Registries.BLOCK, "statue");
     public static final Supplier<Block> LOAM = lookup(Registries.BLOCK, "loam");
     public static final Supplier<Block> PRIMORDIAL_LOAM = lookup(Registries.BLOCK, "primordial_loam");
     public static final Supplier<Block> PRIMORDIAL_GRASS = lookup(Registries.BLOCK, "primordial_grass");
@@ -280,6 +284,7 @@ public final class AntarchyObjects {
     public static final Supplier<BlockEntityType<HushweedBlockEntity>> HUSHWEED_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "hushweed");
     public static final Supplier<BlockEntityType<SeashellBlockEntity>> SEASHELL_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "seashell");
     public static final Supplier<BlockEntityType<CritterCageBlockEntity>> CRITTER_CAGE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "critter_cage_block");
+    public static final Supplier<BlockEntityType<StatueBlockEntity>> STATUE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "statue");
     public static final Supplier<BlockEntityType<LucidAnchorBlockEntity>> LUCID_ANCHOR_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "lucid_anchor");
     public static final Supplier<SimpleParticleType> STINKY_GAS = lookup(Registries.PARTICLE_TYPE, "stinky_gas");
     public static final Supplier<SimpleParticleType> BUG_SPRAY_PARTICLE = lookup(Registries.PARTICLE_TYPE, "bug_spray");

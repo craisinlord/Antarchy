@@ -1760,9 +1760,9 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     }
 
     private final class HerculesCombatGoal extends Goal {
-        private static final int REPATH_INTERVAL_TICKS = 4;
+        private static final int REPATH_INTERVAL_TICKS = 6;
         private static final int REPATH_FAILURE_INTERVAL_TICKS = 10;
-        private static final double REPATH_TARGET_MOVED_SQR = 1.0D;
+        private static final double REPATH_TARGET_MOVED_SQR = 9.0D;
 
         private long nextRepathTick;
         private boolean lastRepathStarted;

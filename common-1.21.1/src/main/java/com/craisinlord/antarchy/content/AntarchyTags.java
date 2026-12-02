@@ -12,6 +12,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.dimension.DimensionType;
+import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.material.Fluid;
 
 public final class AntarchyTags {
@@ -77,6 +78,7 @@ public final class AntarchyTags {
         public static final TagKey<EntityType<?>> NIGHTMARE_NO_ATTACK = TagKey.create(Registries.ENTITY_TYPE, id("nightmare_no_attack"));
         public static final TagKey<EntityType<?>> SIZE_CHANGING_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, id("size_changing_immune"));
         public static final TagKey<EntityType<?>> CRITTER_CAGE_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, id("critter_cage_blacklist"));
+        public static final TagKey<EntityType<?>> STATUE_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, id("statue_blacklist"));
         public static final TagKey<EntityType<?>> PARALYSIS_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, id("paralysis_immune"));
         public static final TagKey<EntityType<?>> UNDERSIDE_CEILING_SPAWNERS = TagKey.create(Registries.ENTITY_TYPE, id("underside_ceiling_spawners"));
         public static final TagKey<EntityType<?>> UNDERSIDE_CEILING_SHORT_GAP = TagKey.create(Registries.ENTITY_TYPE, id("underside_ceiling_short_gap"));
@@ -169,6 +171,14 @@ public final class AntarchyTags {
         public static final TagKey<DimensionType> NO_MANTIS_CLIMB = TagKey.create(Registries.DIMENSION_TYPE, id("no_mantis_climb"));
 
         private DimensionTypes() {
+        }
+    }
+
+    public static final class Structures {
+        public static final TagKey<Structure> PORTAL_GUN_BLOCKED = TagKey.create(Registries.STRUCTURE, id("portal_gun_blocked"));
+        public static final TagKey<Structure> ULTIMATE_DUNGEONS = TagKey.create(Registries.STRUCTURE, id("ultimate_dungeons"));
+
+        private Structures() {
         }
     }
 }

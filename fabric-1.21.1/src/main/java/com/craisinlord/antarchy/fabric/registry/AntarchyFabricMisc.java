@@ -26,6 +26,7 @@ import com.craisinlord.antarchy.content.menu.RoyalJudgmentMenu;
 import com.craisinlord.antarchy.content.recipe.AmericanizeRecipe;
 import com.craisinlord.antarchy.content.recipe.BigBerthaVariantRecipe;
 import com.craisinlord.antarchy.content.recipe.FossilCookingRecipes;
+import net.minecraft.world.item.crafting.RecipeType;
 import com.craisinlord.antarchy.content.recipe.PortalGunVariantRecipe;
 import com.craisinlord.antarchy.content.worldgen.OptionalBlockRule;
 import com.craisinlord.antarchy.content.worldgen.ants.BrownAntNestFeature;
@@ -273,6 +274,10 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTION_TYPES = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Antarchy.MODID);
     public static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Antarchy.MODID);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
+            () -> () -> com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure.CODEC);
+    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Antarchy.MODID);
     public static final DeferredRegister<MapCodec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
 
     public static final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATES = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, Antarchy.MODID);
@@ -307,6 +312,8 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, Antarchy.MODID);
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, Antarchy.MODID);
 
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<GlimmerVariant>> GLIMMER_VARIANT =
             DATA_COMPONENT_TYPES.register("glimmer_variant",

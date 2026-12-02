@@ -20,6 +20,7 @@ import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
 import com.craisinlord.antarchy.content.entity.ReverieEntity;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
+import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
@@ -169,6 +170,8 @@ public final class AntarchyFabricEvents {
                     ? (world.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME)
                     : InteractionResult.FAIL;
         });
+        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
+                com.craisinlord.antarchy.content.item.BasiliskChiselItem.tryPetrify(player, hand, entity));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
             if (player.getItemInHand(hand).getItem() instanceof PortalGunItem) {
                 return InteractionResult.FAIL;
@@ -215,6 +218,7 @@ public final class AntarchyFabricEvents {
                 }
             }
             AntArrivalScheduler.tick(server);
+            PortalGunChunkLoader.tick(server);
             invertedPlayers.retainAll(activeThisTick);
         });
     }

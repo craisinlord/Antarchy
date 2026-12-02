@@ -8,6 +8,8 @@ import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -18,11 +20,13 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -67,9 +71,12 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class BasiliskEntity extends Monster implements GeoEntity {
+public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(BasiliskEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
+            SynchedEntityData.defineId(BasiliskEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final String GLIMMER_ECHO_OWNER_KEY = "GlimmerEchoOwner";
     private static final byte ATTACK_ENTITY_EVENT = 4;
     private static final ResourceKey<Biome> FUNGAL_RESERVE = ResourceKey.create(
             Registries.BIOME,
@@ -103,6 +110,7 @@ public class BasiliskEntity extends Monster implements GeoEntity {
     @Nullable private UUID pendingTargetId;
 
     private int preyPetrifyCooldown = AntarchySettings.basiliskPreyPetrifyCooldownTicks();
+    @Nullable private UUID glimmerEchoOwner;
 
     public BasiliskEntity(EntityType<? extends BasiliskEntity> entityType, Level level) {
         super(entityType, level);
@@ -114,6 +122,40 @@ public class BasiliskEntity extends Monster implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ANIMATION_STATE, ANIM_IDLE);
+        builder.define(GLIMMER_ECHO, false);
+    }
+
+    @Override
+    public boolean isGlimmerEcho() {
+        return this.entityData.get(GLIMMER_ECHO);
+    }
+
+    @Override
+    public void setGlimmerEcho(boolean glimmerEcho) {
+        this.entityData.set(GLIMMER_ECHO, glimmerEcho);
+        this.xpReward = glimmerEcho ? 0 : AntarchySettings.basiliskXpReward();
+    }
+
+    @Override
+    public void setGlimmerEchoOwner(@Nullable UUID owner) {
+        this.glimmerEchoOwner = owner;
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return this.isGlimmerEcho() ? Component.translatable("entity.antarchy.basilisk.glimmer") : super.getTypeName();
+    }
+
+    @Override
+    protected void dropFromLootTable(ServerLevel level, DamageSource damageSource, boolean causedByPlayer) {
+        if (!this.isGlimmerEcho()) {
+            super.dropFromLootTable(level, damageSource, causedByPlayer);
+        }
+    }
+
+    private float biteDamage() {
+        return (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                * GlimmerEchoes.ownerDamageMultiplier(this, this.glimmerEchoOwner);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -178,7 +220,7 @@ public class BasiliskEntity extends Monster implements GeoEntity {
             hurt = target.hurtServer(
                     serverLevel,
                     AntarchyDamageSources.basiliskBite(serverLevel, this),
-                    (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                    this.biteDamage()
             );
         } else {
             hurt = super.doHurtTarget(level, target);
@@ -251,7 +293,7 @@ public class BasiliskEntity extends Monster implements GeoEntity {
 
             entity.hurt(
                     AntarchyDamageSources.basiliskBite(serverLevel, this),
-                    (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE)
+                    this.biteDamage()
             );
         }
     }
@@ -273,6 +315,13 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         if (this.isDeadOrDying()) {
             this.updateAnimationState();
             return;
+        }
+
+        if (!this.level().isClientSide() && this.isGlimmerEcho()) {
+            GlimmerEchoes.tickAmbient(this, 8, 2);
+            if (GlimmerEchoes.tickOwnedSummon(this, this.glimmerEchoOwner)) {
+                return;
+            }
         }
 
         if (this.level().isClientSide()) {
@@ -525,6 +574,10 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         super.addAdditionalSaveData(output);
         output.putInt(TAG_HISS_COOLDOWN, this.hissCooldown);
         output.putInt(TAG_PREY_PETRIFY_COOLDOWN, this.preyPetrifyCooldown);
+        output.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
+        if (this.glimmerEchoOwner != null) {
+            output.putString(GLIMMER_ECHO_OWNER_KEY, this.glimmerEchoOwner.toString());
+        }
     }
 
     @Override
@@ -536,6 +589,14 @@ public class BasiliskEntity extends Monster implements GeoEntity {
         this.preyPetrifyCooldown = input.getInt(TAG_PREY_PETRIFY_COOLDOWN)
                 .map(value -> Math.max(0, value))
                 .orElseGet(AntarchySettings::basiliskPreyPetrifyCooldownTicks);
+        this.setGlimmerEcho(input.getBooleanOr(GlimmerEchoes.SAVE_KEY, false));
+        this.glimmerEchoOwner = input.getString(GLIMMER_ECHO_OWNER_KEY).flatMap(value -> {
+            try {
+                return Optional.of(UUID.fromString(value));
+            } catch (IllegalArgumentException exception) {
+                return Optional.<UUID>empty();
+            }
+        }).orElse(null);
         this.resetTransientCombatState();
         this.setAnimationState(ANIM_IDLE);
     }

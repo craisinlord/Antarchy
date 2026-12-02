@@ -43,7 +43,7 @@ public final class ThoraxisUndersideManager {
     private static final int EFFECT_DURATION_TICKS = 50;
     private static final int EFFECT_REFRESH_THRESHOLD_TICKS = 10;
     private static final int DISCOVERY_INTERVAL_TICKS = 5;
-    private static final int SIMULATION_DISTANCE_MARGIN_CHUNKS = 1;
+    static final int SIMULATION_DISTANCE_MARGIN_CHUNKS = 1;
     private static final int MAX_FLIPS_PER_TICK = 8;
     private static final double SLOW_TICK_WARN_MS = 25.0D;
     private static final long DIAGNOSTIC_INTERVAL_TICKS = 100L;
@@ -78,6 +78,7 @@ public final class ThoraxisUndersideManager {
             return;
         }
 
+        UltimateDungeonZones.tick(level);
         TrackingState tracking = STATES.computeIfAbsent(level, ignored -> new TrackingState());
 
         long startNanos = System.nanoTime();
@@ -107,7 +108,10 @@ public final class ThoraxisUndersideManager {
                 }
                 boolean hasEffect = living.hasEffect(AntarchyObjects.INVERTED_EFFECT.get());
                 int threshold = hasEffect ? EXIT_UNDERSIDE_Y : ENTER_UNDERSIDE_Y;
-                if (living.getY() < threshold) {
+                if (hasEffect && inDungeon(living)) {
+                    living.removeEffect(AntarchyObjects.INVERTED_EFFECT.get());
+                    evicted.add(entity);
+                } else if (living.getY() < threshold && !inDungeon(living)) {
                     refreshInvertedEffect(living);
                     refreshedLiving++;
                 } else if (!hasEffect) {
@@ -122,7 +126,8 @@ public final class ThoraxisUndersideManager {
 
             UUID uuid = entity.getUUID();
             boolean tracked = tracking.forcedItems.contains(entity);
-            boolean shouldInvert = tracked ? entity.getY() < EXIT_UNDERSIDE_Y : entity.getY() < ENTER_UNDERSIDE_Y;
+            boolean shouldInvert = (tracked ? entity.getY() < EXIT_UNDERSIDE_Y : entity.getY() < ENTER_UNDERSIDE_Y)
+                    && !inDungeon(entity);
 
             if (shouldInvert) {
                 boolean needsFlip = GravityApi.getGravityDirection(entity) != GravityDirection.UP
@@ -222,7 +227,7 @@ public final class ThoraxisUndersideManager {
                 continue;
             }
 
-            if (player.isSpectator()) {
+            if (player.isSpectator() || inDungeon(player)) {
                 continue;
             }
 
@@ -396,7 +401,11 @@ public final class ThoraxisUndersideManager {
     }
 
     public static boolean isInUnderside(Entity entity) {
-        return isThoraxis(entity.level()) && entity.getY() < GRAVITY_FLIP_Y;
+        return isThoraxis(entity.level()) && entity.getY() < GRAVITY_FLIP_Y && !inDungeon(entity);
+    }
+
+    private static boolean inDungeon(Entity entity) {
+        return UltimateDungeonZones.contains(entity.level(), entity.getX(), entity.getY(), entity.getZ());
     }
 
     public static boolean isAboveUndersideExit(Entity entity) {

@@ -217,6 +217,9 @@ public final class AntarchyObjects {
     public static final Supplier<Item> MOGGLES = lookup(Registries.ITEM, "moggles");
     public static final Supplier<Item> REVERIE_BOTTLE = lookup(Registries.ITEM, "reverie_bottle");
     public static final Supplier<Item> CRITTER_CAGE = lookup(Registries.ITEM, "critter_cage");
+    public static final Supplier<Item> STATUE_ITEM = lookup(Registries.ITEM, "statue");
+    public static final Supplier<Block> STATUE_BLOCK = lookup(Registries.BLOCK, "statue");
+    public static final Supplier<BlockEntityType<com.craisinlord.antarchy.content.block.entity.StatueBlockEntity>> STATUE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "statue");
     public static final Supplier<Item> STINK_BUG_ITEM = lookup(Registries.ITEM, "stink_bug");
     @SuppressWarnings("unchecked")
     public static Supplier<Holder<MobEffect>> DREAD = (Supplier<Holder<MobEffect>>) UNBOUND;

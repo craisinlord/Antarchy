@@ -60,7 +60,7 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
     private static final TagKey<Block> FORGE_GLASS = TagKey.create(Registries.BLOCK, new ResourceLocation("forge", "glass"));
     private static final TagKey<Block> FORGE_GLASS_PANES = TagKey.create(Registries.BLOCK, new ResourceLocation("forge", "glass_panes"));
     private static final int MAX_TICKETED_PROJECTILES = 20;
-    private static final int PROJECTILE_TICKET_LEVEL = 31;
+    private static final int PROJECTILE_TICKET_DISTANCE = 2;
     private static final int MAX_CHUNK_WAIT_TICKS = 200;
     private static final int GENERATED_CHECK_RADIUS = 3;
     private static final TicketType<UUID> PROJECTILE_TICKET = TicketType.create("antarchy_portal_projectile", Comparator.comparing(UUID::toString));
@@ -411,7 +411,7 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
             PROJECTILE_TICKETS.remove(oldest.getKey());
         }
         for (ChunkPos chunk : chunks) {
-            serverLevel.getChunkSource().addRegionTicket(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_LEVEL, ticketId);
+            serverLevel.getChunkSource().addRegionTicket(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_DISTANCE, ticketId);
         }
         PROJECTILE_TICKETS.put(ticketId, new ProjectileTicket(serverLevel, List.copyOf(chunks)));
         this.ticketRegistered = true;
@@ -419,7 +419,7 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
 
     private static void removeTicket(UUID ticketId, ProjectileTicket ticket) {
         for (ChunkPos chunk : ticket.chunks()) {
-            ticket.level().getChunkSource().removeRegionTicket(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_LEVEL, ticketId);
+            ticket.level().getChunkSource().removeRegionTicket(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_DISTANCE, ticketId);
         }
     }
 

@@ -64,6 +64,7 @@ public final class AntarchyMiscConfig {
     private static final ModConfigSpec.BooleanValue PORTAL_GUN_CAN_FIRE_THROUGH_LIQUID;
     private static final ModConfigSpec.BooleanValue PORTAL_GUN_CAN_PORTALS_RESIZE_WHEN_CREATED;
     private static final ModConfigSpec.BooleanValue PORTAL_GUN_CAN_PORTAL_PROJECTILES_CHUNKLOAD;
+    private static final ModConfigSpec.BooleanValue PORTAL_GUN_CAN_PORTALS_CHUNKLOAD;
     private static final ModConfigSpec.BooleanValue PORTAL_GUN_SEE_THROUGH_PORTALS;
     private static final ModConfigSpec.BooleanValue PORTAL_GUN_FANCY_PORTALS;
     private static final ModConfigSpec.IntValue PORTAL_GUN_MAX_SHOOT_DISTANCE;
@@ -257,6 +258,7 @@ public final class AntarchyMiscConfig {
         PORTAL_GUN_CAN_FIRE_THROUGH_LIQUID = b.define("canFireThroughLiquid", false);
         PORTAL_GUN_CAN_PORTALS_RESIZE_WHEN_CREATED = b.define("canPortalsResizeWhenCreated", true);
         PORTAL_GUN_CAN_PORTAL_PROJECTILES_CHUNKLOAD = b.define("canPortalProjectilesChunkload", true);
+        PORTAL_GUN_CAN_PORTALS_CHUNKLOAD = b.comment("Linked portal gun portals keep their chunks loaded so they work at any distance within a dimension. Disable to reduce server load.").define("canPortalsChunkload", true);
         PORTAL_GUN_SEE_THROUGH_PORTALS = b.define("seeThroughPortals", true);
         PORTAL_GUN_FANCY_PORTALS = b.define("fancyPortals", true);
         PORTAL_GUN_MAX_SHOOT_DISTANCE = b.defineInRange("maxShootDistance", 10000, 1, Integer.MAX_VALUE);
@@ -403,6 +405,9 @@ public final class AntarchyMiscConfig {
     }
     public static boolean portalGunCanPortalProjectilesChunkload() {
         return PORTAL_GUN_CAN_PORTAL_PROJECTILES_CHUNKLOAD.get();
+    }
+    public static boolean portalGunCanPortalsChunkload() {
+        return PORTAL_GUN_CAN_PORTALS_CHUNKLOAD.get();
     }
     public static boolean portalGunSeeThroughPortals() {
         return PORTAL_GUN_SEE_THROUGH_PORTALS.get();

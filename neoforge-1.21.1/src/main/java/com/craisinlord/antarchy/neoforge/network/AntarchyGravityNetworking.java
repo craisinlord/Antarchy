@@ -70,6 +70,14 @@ public final class AntarchyGravityNetworking {
                 EyeOfStormPrimaryPayload.STREAM_CODEC,
                 AntarchyGravityNetworking::handleEyeOfStormPrimary
         ).playToServer(
+                com.craisinlord.antarchy.content.network.StatueBonePosePayload.TYPE,
+                com.craisinlord.antarchy.content.network.StatueBonePosePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        com.craisinlord.antarchy.content.item.StatueBoneSync.handlePayload(serverPlayer, payload);
+                    }
+                })
+        ).playToServer(
                 GravityGunScrollPayload.TYPE,
                 GravityGunScrollPayload.STREAM_CODEC,
                 AntarchyGravityNetworking::handleGravityGunScroll

@@ -182,6 +182,8 @@ public final class AntarchyFabricBlocks {
             () -> new LucidAnchorBlock(DeferredRegister.copyBlockProperties(Blocks.BEACON).strength(3.0F)));
     public static final DeferredBlock<FossilBlock> MYRMITE_FOSSIL = BLOCKS.register("myrmite_fossil", () -> new FossilBlock(nyxiteProperties()));
     public static final DeferredBlock<FossilBlock> BROODSTONE_FOSSIL = BLOCKS.register("broodstone_fossil", () -> new FossilBlock(broodstoneProperties()));
+    public static final DeferredBlock<com.craisinlord.antarchy.content.block.StatueBlock> STATUE = BLOCKS.register("statue",
+            () -> new com.craisinlord.antarchy.content.block.StatueBlock(DeferredRegister.blockProperties().mapColor(net.minecraft.world.level.material.MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
     public static final DeferredBlock<CritterCageBlock> CRITTER_CAGE_BLOCK = BLOCKS.register("critter_cage_block",
             () -> new CritterCageBlock(DeferredRegister.blockProperties().strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<PortalGunPortalMasterBlock> PORTAL_GUN_PORTAL_MASTER = BLOCKS.register("portal_gun_portal_master",
@@ -1162,6 +1164,10 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
 
     public static final DeferredBlock<IronBarsBlock> TITANIUM_BARS = BLOCKS.register("titanium_bars",
             () -> new IronBarsBlock(DeferredRegister.copyBlockProperties(Blocks.IRON_BARS).mapColor(MapColor.COLOR_LIGHT_BLUE)));
+    public static final DeferredBlock<com.craisinlord.antarchy.content.block.MetalGrateBlock> URANIUM_GRATE = BLOCKS.register("uranium_grate",
+            () -> new com.craisinlord.antarchy.content.block.MetalGrateBlock(DeferredRegister.copyBlockProperties(Blocks.WAXED_COPPER_GRATE).mapColor(MapColor.COLOR_YELLOW)));
+    public static final DeferredBlock<com.craisinlord.antarchy.content.block.MetalGrateBlock> TITANIUM_GRATE = BLOCKS.register("titanium_grate",
+            () -> new com.craisinlord.antarchy.content.block.MetalGrateBlock(DeferredRegister.copyBlockProperties(Blocks.WAXED_COPPER_GRATE).mapColor(MapColor.COLOR_LIGHT_BLUE)));
 
     public static final DeferredBlock<RotatedPillarBlock> ANTIMETAL = BLOCKS.register("antimetal",
             () -> new RotatedPillarBlock(DeferredRegister.copyBlockProperties(Blocks.BASALT).sound(antimetalSoundType())));
@@ -1426,6 +1432,11 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     LUCID_ANCHOR.get()
             ).build());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FossilBlockEntity>> FOSSIL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("fossil", () -> FabricBlockEntityTypeBuilder.create(FossilBlockEntity::new, MYRMITE_FOSSIL.get(), BROODSTONE_FOSSIL.get()).build());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.StatueBlockEntity>> STATUE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("statue",
+            () -> FabricBlockEntityTypeBuilder.create(
+                    com.craisinlord.antarchy.content.block.entity.StatueBlockEntity::new,
+                    STATUE.get()
+            ).build());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CritterCageBlockEntity>> CRITTER_CAGE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("critter_cage_block",
             () -> FabricBlockEntityTypeBuilder.create(
                     CritterCageBlockEntity::new,

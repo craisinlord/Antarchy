@@ -25,6 +25,9 @@
     "server": [
       "com.craisinlord.antarchy.fabric.AntarchyFabricServer"
     ],
+    "jei_mod_plugin": [
+      "com.craisinlord.antarchy.compat.jei.AntarchyJeiPlugin"
+    ],
     "modmenu": [
       "com.craisinlord.antarchy.fabric.client.AntarchyModMenuIntegration"
     ],

@@ -42,6 +42,8 @@ public final class AntarchyFabricClientNetworking {
         PortalGunMoonAimSync.setClientReporter(MoonSkyTracker::report);
         ClientPlayNetworking.registerGlobalReceiver(PortalGunIndicatorPayload.TYPE, (payload, context) ->
                 context.client().execute(() -> PortalGunIndicatorClientState.update(payload)));
+        ClientPlayNetworking.registerGlobalReceiver(com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.TYPE, (payload, context) ->
+                context.client().execute(() -> com.craisinlord.antarchy.content.worldgen.thoraxis.UltimateDungeonZones.receive(context.player().level(), payload.bounds())));
         ClientPlayNetworking.registerGlobalReceiver(BloodglassStatePayload.TYPE, (payload, context) ->
                 context.client().execute(() -> BloodglassClientState.update(payload.shieldsActive(), payload.shieldsMax())));
         ClientPlayNetworking.registerGlobalReceiver(TigerEyeCamouflageStatePayload.TYPE, (payload, context) ->

@@ -27,6 +27,8 @@ public final class AntarchyFabricRegistries {
         AntarchyFabricMisc.DENSITY_FUNCTION_TYPES.register();
         AntarchyFabricMisc.MATERIAL_RULES.register();
         AntarchyFabricMisc.STRUCTURE_PLACEMENTS.register();
+        AntarchyFabricMisc.STRUCTURE_TYPES.register();
+        AntarchyFabricMisc.STRUCTURE_PIECES.register();
         AntarchyFabricMisc.ENTITY_SUB_PREDICATES.register();
         AntarchyFabricMisc.MOB_EFFECTS.register();
         AntarchyFabricMisc.POTIONS.register();
@@ -34,6 +36,7 @@ public final class AntarchyFabricRegistries {
         AntarchyFabricMisc.MENUS.register();
         AntarchyFabricMisc.DATA_COMPONENT_TYPES.register();
         AntarchyFabricMisc.RECIPE_SERIALIZERS.register();
+        AntarchyFabricMisc.RECIPE_TYPES.register();
         AntarchyFabricCreativeModeTabs.CREATIVE_MODE_TABS.register();
         AntarchyFabricCreativeModeTabs.registerRedstoneTabEntries();
         AntarchyFabricMisc.POI_TYPES.register();

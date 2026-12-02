@@ -20,6 +20,8 @@ import com.craisinlord.antarchy.content.network.PortalGunPrimaryPayload;
 import com.craisinlord.antarchy.content.network.PortalGunResetPayload;
 import com.craisinlord.antarchy.content.network.RoyalGuardianSwordModeCyclePayload;
 import com.craisinlord.antarchy.content.network.TemporalTunerScrollPayload;
+import com.craisinlord.antarchy.content.network.StatueBonePosePayload;
+import com.craisinlord.antarchy.content.item.StatueBoneSync;
 import com.craisinlord.antarchy.content.portalgun.PortalGunIndicatorSync;
 import com.craisinlord.antarchy.content.portalgun.PortalGunMoonAimSync;
 import com.craisinlord.antarchy.content.portalgun.PortalGunResetManager;
@@ -33,7 +35,15 @@ public final class AntarchyGravityNetworking {
     }
 
     public static void register(AntarchyForgePayloadRegistrar registrar) {
-        registrar.playToClient(
+        registrar.playToServer(
+                StatueBonePosePayload.TYPE,
+                StatueBonePosePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        StatueBoneSync.handlePayload(serverPlayer, payload);
+                    }
+                })
+        ).playToClient(
                 PortalGunIndicatorPayload.TYPE,
                 PortalGunIndicatorPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> PortalGunIndicatorClientState.update(payload))

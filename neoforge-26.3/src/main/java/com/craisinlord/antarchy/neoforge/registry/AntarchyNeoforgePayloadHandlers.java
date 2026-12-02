@@ -120,6 +120,12 @@ public class AntarchyNeoforgePayloadHandlers {
                         KingJudgmentFlashClientState.trigger(payload.durationTicks()))
         );
         registrar.playToClient(
+                com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.TYPE,
+                com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() ->
+                        com.craisinlord.antarchy.content.worldgen.thoraxis.UltimateDungeonZones.receive(ctx.player().level(), payload.bounds()))
+        );
+        registrar.playToClient(
                 BloodglassStatePayload.TYPE,
                 BloodglassStatePayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() ->

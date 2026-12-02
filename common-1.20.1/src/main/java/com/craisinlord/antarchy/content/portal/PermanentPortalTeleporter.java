@@ -30,6 +30,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LevelEvent;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
@@ -39,6 +40,7 @@ public final class PermanentPortalTeleporter {
     private static final int SEARCH_RADIUS = 24;
     private static final int VERTICAL_SEARCH = 24;
     private static final int EXISTING_PORTAL_SEARCH_RADIUS = 128;
+    private static final int BORDER_MARGIN = SEARCH_RADIUS + 8;
     private static final int ELYTHIA_MIN_ARRIVAL_Y = ElythiaArrival.MIN_ARRIVAL_Y;
     private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
@@ -108,7 +110,7 @@ public final class PermanentPortalTeleporter {
     @Nullable
     private static Vec3 findArrivalPosition(ServerLevel source, Entity entity, ServerLevel destination, BlockPos preferredPos, PermanentPortalType type) {
         double scale = DimensionType.getTeleportationScale(source.dimensionType(), destination.dimensionType());
-        preferredPos = BlockPos.containing(preferredPos.getX() * scale, preferredPos.getY(), preferredPos.getZ() * scale);
+        preferredPos = clampInsideBorder(destination, preferredPos.getX() * scale, preferredPos.getY(), preferredPos.getZ() * scale);
         PermanentPortalShape existing = findExistingPortal(destination, preferredPos, type);
         if (existing != null) {
             Vec3 safePortalPosition = tryFindSafePosition(entity, destination, BlockPos.containing(existing.center()));
@@ -116,6 +118,7 @@ public final class PermanentPortalTeleporter {
         }
 
         preferredPos = ElythiaArrival.nearestPlateau(destination, preferredPos);
+        preferredPos = clampInsideBorder(destination, preferredPos.getX(), preferredPos.getY(), preferredPos.getZ());
         AntTeleportHelper.loadArrivalSearchArea(destination, preferredPos, SEARCH_RADIUS);
         Vec3 safe = findSafeArrivalPosition(entity, destination, preferredPos, type);
         if (safe != null) {
@@ -127,6 +130,18 @@ public final class PermanentPortalTeleporter {
         }
 
         return createFallbackPortal(destination, fallbackArrivalPos(destination, preferredPos, type), type);
+    }
+
+    private static BlockPos clampInsideBorder(ServerLevel destination, double x, double y, double z) {
+        WorldBorder border = destination.getWorldBorder();
+        double margin = BORDER_MARGIN;
+        double minX = border.getMinX() + margin;
+        double maxX = border.getMaxX() - margin;
+        double minZ = border.getMinZ() + margin;
+        double maxZ = border.getMaxZ() - margin;
+        double clampedX = minX <= maxX ? Mth.clamp(x, minX, maxX) : border.getCenterX();
+        double clampedZ = minZ <= maxZ ? Mth.clamp(z, minZ, maxZ) : border.getCenterZ();
+        return BlockPos.containing(clampedX, y, clampedZ);
     }
 
     private static BlockPos fallbackArrivalPos(ServerLevel destination, BlockPos preferredPos, PermanentPortalType type) {
@@ -376,6 +391,9 @@ public final class PermanentPortalTeleporter {
 
     private static boolean isValidArrivalPosition(ServerLevel destination, Vec3 safePos) {
         BlockPos standPos = BlockPos.containing(safePos);
+        if (!destination.getWorldBorder().isWithinBounds(standPos)) {
+            return false;
+        }
         if (destination.dimension() == PermanentPortalType.ELYTHIA.primaryDimension()) {
             BlockPos supportPos = standPos.below();
             if (!destination.hasChunkAt(standPos) || !destination.hasChunkAt(supportPos)) {

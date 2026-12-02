@@ -133,7 +133,6 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onLivingBreathe);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onLootTableLoad);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::registerBrewingRecipes);
-        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleNaturalRabbitReplacement);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleBlockToolModification);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onMobEffectApplicable);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, AntarchyNeoForgeEvents::keepEnvironmentInversion);
@@ -158,6 +157,7 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleParalyzedRightClickItem);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleParalyzedEntityInteract);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleParalyzedEntityInteractSpecific);
+        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleBasiliskChiselInteract);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickDreadAndIchor);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickScorpionWhips);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickWormHooks);
@@ -302,6 +302,7 @@ public final class AntarchyNeoForgeEvents {
 
     static void tickAntArrivals(ServerTickEvent.Post event) {
         AntArrivalScheduler.tick(event.getServer());
+        com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader.tick(event.getServer());
         AntTransit.tick(event.getServer());
     }
 
@@ -448,34 +449,6 @@ public final class AntarchyNeoForgeEvents {
         bedBug.finalizeSpawn(level, level.getCurrentDifficultyAt(bedPos),
                 MobSpawnType.EVENT, null);
         level.addFreshEntity(bedBug);
-    }
-
-    static void handleNaturalRabbitReplacement(MobSpawnEvent.PositionCheck event) {
-        if (!AntarchySettings.easterBunnyEnabled()) {
-            return;
-        }
-        if (event.getSpawnType() != MobSpawnType.NATURAL || !(event.getEntity() instanceof Rabbit rabbit)) {
-            return;
-        }
-        if (rabbit instanceof EasterBunnyEntity) {
-            return;
-        }
-
-        int chancePercent = AntarchySettings.easterBunnyNaturalSpawnChancePercent();
-        if (chancePercent <= 0 || event.getLevel().getRandom().nextInt(100) >= chancePercent) {
-            return;
-        }
-
-        ServerLevel level = (ServerLevel) event.getLevel();
-        EasterBunnyEntity easterBunny = AntarchyNeoforgeEntities.EASTER_BUNNY.get().create(level);
-        if (easterBunny == null) {
-            return;
-        }
-
-        easterBunny.moveTo(event.getX(), event.getY(), event.getZ(), rabbit.getYRot(), rabbit.getXRot());
-        easterBunny.finalizeSpawn(level, level.getCurrentDifficultyAt(event.getEntity().blockPosition()), MobSpawnType.NATURAL, null);
-        level.addFreshEntity(easterBunny);
-        event.setResult(MobSpawnEvent.PositionCheck.Result.FAIL);
     }
 
     static void handleDreadDeath(LivingDeathEvent event) {
@@ -1136,6 +1109,14 @@ public final class AntarchyNeoForgeEvents {
     static void handleParalyzedRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    static void handleBasiliskChiselInteract(PlayerInteractEvent.EntityInteract event) {
+        InteractionResult result = com.craisinlord.antarchy.content.item.BasiliskChiselItem.tryPetrify(event.getEntity(), event.getHand(), event.getTarget());
+        if (result != InteractionResult.PASS) {
+            event.setCancellationResult(result);
             event.setCanceled(true);
         }
     }

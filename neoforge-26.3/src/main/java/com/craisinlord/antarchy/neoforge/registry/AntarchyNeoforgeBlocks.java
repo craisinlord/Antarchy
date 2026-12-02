@@ -127,6 +127,8 @@ public final class AntarchyNeoforgeBlocks {
             id -> new LucidAnchorBlock(copyOf(id, Blocks.BEACON).strength(3.0F)));
     public static final DeferredBlock<FossilBlock> MYRMITE_FOSSIL = BLOCKS.register("myrmite_fossil", id -> new FossilBlock(nyxiteProperties(id)));
     public static final DeferredBlock<FossilBlock> BROODSTONE_FOSSIL = BLOCKS.register("broodstone_fossil", id -> new FossilBlock(broodstoneProperties(id)));
+    public static final DeferredBlock<com.craisinlord.antarchy.content.block.StatueBlock> STATUE = BLOCKS.register("statue",
+            id -> new com.craisinlord.antarchy.content.block.StatueBlock(propertiesOf(id).mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
     public static final DeferredBlock<CritterCageBlock> CRITTER_CAGE_BLOCK = BLOCKS.register("critter_cage_block",
             id -> new CritterCageBlock(propertiesOf(id).strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<PortalGunPortalMasterBlock> PORTAL_GUN_PORTAL_MASTER = BLOCKS.register("portal_gun_portal_master",
@@ -889,6 +891,10 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
             id -> new IronBarsBlock(copyOf(id, Blocks.IRON_BARS).mapColor(MapColor.COLOR_YELLOW)));
     public static final DeferredBlock<IronBarsBlock> TITANIUM_BARS = BLOCKS.register("titanium_bars",
             id -> new IronBarsBlock(copyOf(id, Blocks.IRON_BARS).mapColor(MapColor.COLOR_LIGHT_BLUE)));
+    public static final DeferredBlock<MetalGrateBlock> URANIUM_GRATE = BLOCKS.register("uranium_grate",
+            id -> new MetalGrateBlock(copyOf(id, Blocks.COPPER_GRATE.waxed().unaffected()).mapColor(MapColor.COLOR_YELLOW)));
+    public static final DeferredBlock<MetalGrateBlock> TITANIUM_GRATE = BLOCKS.register("titanium_grate",
+            id -> new MetalGrateBlock(copyOf(id, Blocks.COPPER_GRATE.waxed().unaffected()).mapColor(MapColor.COLOR_LIGHT_BLUE)));
     public static final DeferredBlock<RotatedPillarBlock> ANTIMETAL = BLOCKS.register("antimetal",
             id -> new RotatedPillarBlock(copyOf(id, Blocks.BASALT).sound(antimetalSoundType())));
     public static final DeferredBlock<RotatedPillarBlock> POLISHED_ANTIMETAL = BLOCKS.register("polished_antimetal",
@@ -1107,6 +1113,11 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     LUCID_ANCHOR.get()
             ));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FossilBlockEntity>> FOSSIL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("fossil", () -> new BlockEntityType<>(FossilBlockEntity::new, MYRMITE_FOSSIL.get(), BROODSTONE_FOSSIL.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.StatueBlockEntity>> STATUE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("statue",
+            () -> new BlockEntityType<>(
+                    com.craisinlord.antarchy.content.block.entity.StatueBlockEntity::new,
+                    STATUE.get()
+            ));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CritterCageBlockEntity>> CRITTER_CAGE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("critter_cage_block",
             () -> new BlockEntityType<>(
                     CritterCageBlockEntity::new,

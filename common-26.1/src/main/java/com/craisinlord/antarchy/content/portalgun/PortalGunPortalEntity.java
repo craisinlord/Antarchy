@@ -240,7 +240,11 @@ public class PortalGunPortalEntity extends PortalEntity {
 
     @Override
     protected boolean isStillValid(ServerLevel level) {
-        return this.gunId != null && this.isStillRegistered(level) && this.hasValidSurface();
+        boolean valid = this.gunId != null && this.isStillRegistered(level) && this.hasValidSurface();
+        if (valid && !this.isMoonPortal()) {
+            PortalGunSavedData.trackPortalChunk(level, this.getUUID(), this.chunkPosition().pack());
+        }
+        return valid;
     }
 
     @Override

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.neoforge.registry;
 
+import com.craisinlord.antarchy.content.block.MetalGrateBlock;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.*;
@@ -129,6 +130,8 @@ public final class AntarchyNeoforgeBlocks {
             () -> new LucidAnchorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BEACON).strength(3.0F)));
     public static final DeferredBlock<CritterCageBlock> CRITTER_CAGE_BLOCK = BLOCKS.register("critter_cage_block",
             () -> new CritterCageBlock(BlockBehaviour.Properties.of().strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
+    public static final DeferredBlock<com.craisinlord.antarchy.content.block.StatueBlock> STATUE = BLOCKS.register("statue",
+            () -> new com.craisinlord.antarchy.content.block.StatueBlock(BlockBehaviour.Properties.of().mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
     public static final DeferredBlock<PortalGunPortalMasterBlock> PORTAL_GUN_PORTAL_MASTER = BLOCKS.register("portal_gun_portal_master",
             () -> new PortalGunPortalMasterBlock(AntarchyNeoforgeBlocks::portalGunPortalMasterBlockEntityType, portalProperties()));
     public static final DeferredBlock<PortalGunPortalBaseBlock> PORTAL_GUN_PORTAL_BASE = BLOCKS.register("portal_gun_portal_base",
@@ -950,6 +953,10 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
             () -> new IronBarsBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BARS).mapColor(MapColor.COLOR_YELLOW)));
     public static final DeferredBlock<IronBarsBlock> TITANIUM_BARS = BLOCKS.register("titanium_bars",
             () -> new IronBarsBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BARS).mapColor(MapColor.COLOR_LIGHT_BLUE)));
+    public static final DeferredBlock<MetalGrateBlock> URANIUM_GRATE = BLOCKS.register("uranium_grate",
+            () -> new MetalGrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WAXED_COPPER_GRATE).mapColor(MapColor.COLOR_YELLOW)));
+    public static final DeferredBlock<MetalGrateBlock> TITANIUM_GRATE = BLOCKS.register("titanium_grate",
+            () -> new MetalGrateBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.WAXED_COPPER_GRATE).mapColor(MapColor.COLOR_LIGHT_BLUE)));
     public static final DeferredBlock<RotatedPillarBlock> ANTIMETAL = BLOCKS.register("antimetal",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BASALT).sound(antimetalSoundType())));
     public static final DeferredBlock<RotatedPillarBlock> POLISHED_ANTIMETAL = BLOCKS.register("polished_antimetal",

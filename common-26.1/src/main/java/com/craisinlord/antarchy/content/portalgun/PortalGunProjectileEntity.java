@@ -62,7 +62,7 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
     private static final TagKey<Block> GLASS_BLOCKS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_blocks"));
     private static final TagKey<Block> GLASS_PANES = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("c", "glass_panes"));
     private static final int MAX_TICKETED_PROJECTILES = 20;
-    private static final int PROJECTILE_TICKET_LEVEL = 31;
+    private static final int PROJECTILE_TICKET_RADIUS = 2;
     private static final int MAX_CHUNK_WAIT_TICKS = 200;
     private static final int GENERATED_CHECK_RADIUS = 3;
     public static final TicketType PROJECTILE_TICKET = new TicketType(TicketType.NO_TIMEOUT, TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION);
@@ -414,7 +414,7 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
         }
         for (ChunkPos chunk : chunks) {
             if (TICKETED_CHUNKS.merge(new TicketedChunk(serverLevel, chunk), 1, Integer::sum) == 1) {
-                serverLevel.getChunkSource().addTicketWithRadius(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_LEVEL);
+                serverLevel.getChunkSource().addTicketWithRadius(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_RADIUS);
             }
         }
         PROJECTILE_TICKETS.put(ticketId, new ProjectileTicket(serverLevel, List.copyOf(chunks)));
@@ -430,7 +430,7 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
             }
             if (count <= 1) {
                 TICKETED_CHUNKS.remove(key);
-                ticket.level().getChunkSource().removeTicketWithRadius(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_LEVEL);
+                ticket.level().getChunkSource().removeTicketWithRadius(PROJECTILE_TICKET, chunk, PROJECTILE_TICKET_RADIUS);
             } else {
                 TICKETED_CHUNKS.put(key, count - 1);
             }

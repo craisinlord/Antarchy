@@ -68,6 +68,7 @@ public final class AntarchyFabricNetworking {
         PayloadTypeRegistry.playS2C().register(AntarchyGameResultPayload.TYPE, AntarchyGameResultPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(PortalGunIndicatorPayload.TYPE, PortalGunIndicatorPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(BloodglassStatePayload.TYPE, BloodglassStatePayload.STREAM_CODEC);
+        PayloadTypeRegistry.playS2C().register(com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.TYPE, com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(TigerEyeCamouflageStatePayload.TYPE, TigerEyeCamouflageStatePayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(BloodCrystalKatanaTrailPayload.TYPE, BloodCrystalKatanaTrailPayload.STREAM_CODEC);
         PayloadTypeRegistry.playS2C().register(ScorpionWhipTetherPayload.TYPE, ScorpionWhipTetherPayload.STREAM_CODEC);
@@ -93,6 +94,7 @@ public final class AntarchyFabricNetworking {
         PayloadTypeRegistry.playC2S().register(RoyalMountActionPayload.TYPE, RoyalMountActionPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(RoyalMountVerticalPayload.TYPE, RoyalMountVerticalPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(GravityGunScrollPayload.TYPE, GravityGunScrollPayload.STREAM_CODEC);
+        PayloadTypeRegistry.playC2S().register(StatueBonePosePayload.TYPE, StatueBonePosePayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(TemporalTunerScrollPayload.TYPE, TemporalTunerScrollPayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(BigBerthaModeCyclePayload.TYPE, BigBerthaModeCyclePayload.STREAM_CODEC);
         PayloadTypeRegistry.playC2S().register(RoyalGuardianSwordModeCyclePayload.TYPE,
@@ -133,6 +135,8 @@ public final class AntarchyFabricNetworking {
                 context.server().execute(() -> handleRoyalMountAction(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(RoyalMountVerticalPayload.TYPE, (payload, context) ->
                 context.server().execute(() -> handleRoyalMountVertical(context.player(), payload)));
+        ServerPlayNetworking.registerGlobalReceiver(StatueBonePosePayload.TYPE, (payload, context) ->
+                context.server().execute(() -> com.craisinlord.antarchy.content.item.StatueBoneSync.handlePayload(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(GravityGunScrollPayload.TYPE, (payload, context) ->
                 context.server().execute(() -> handleGravityGunScroll(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(TemporalTunerScrollPayload.TYPE, (payload, context) ->

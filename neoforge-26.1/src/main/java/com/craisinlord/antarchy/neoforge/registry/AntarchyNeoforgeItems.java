@@ -404,6 +404,10 @@ public final class AntarchyNeoforgeItems {
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_GREEN_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TRUFFALO_TUFT_GREEN);
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_RED_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TRUFFALO_TUFT_RED);
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_BLACK_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TRUFFALO_TUFT_BLACK);
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.BasiliskChiselItem> BASILISK_CHISEL = ITEMS.register("basilisk_chisel",
+            id -> new com.craisinlord.antarchy.content.item.BasiliskChiselItem(itemProps(id).durability(2).rarity(Rarity.RARE)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.StatueItem> STATUE = ITEMS.register("statue",
+            id -> new com.craisinlord.antarchy.content.item.StatueItem(AntarchyNeoforgeBlocks.STATUE.get(), blockItemProps(id).stacksTo(16)));
     public static final DeferredItem<CritterCageItem> CRITTER_CAGE = ITEMS.register("critter_cage",
             id -> new CritterCageItem(itemProps(id).stacksTo(16)));
     public static final DeferredItem<BlockItem> DUPLICATOR_SAPLING_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.DUPLICATOR_SAPLING);
@@ -481,6 +485,21 @@ public final class AntarchyNeoforgeItems {
             id -> new BlockItem(AntarchyNeoforgeBlocks.URANIUM_BARS.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> TITANIUM_BARS_ITEM = ITEMS.register("titanium_bars",
             id -> new BlockItem(AntarchyNeoforgeBlocks.TITANIUM_BARS.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> URANIUM_GRATE_ITEM = ITEMS.register("uranium_grate",
+            id -> new BlockItem(AntarchyNeoforgeBlocks.URANIUM_GRATE.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> TITANIUM_GRATE_ITEM = ITEMS.register("titanium_grate",
+            id -> new BlockItem(AntarchyNeoforgeBlocks.TITANIUM_GRATE.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
+            id -> new Item(itemProps(id).rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
+            id -> new Item(itemProps(id).stacksTo(1).rarity(Rarity.EPIC)
+                    .delayedComponent(net.minecraft.core.component.DataComponents.PROVIDES_BANNER_PATTERNS, context -> context
+                            .lookupOrThrow(Registries.BANNER_PATTERN)
+                            .getOrThrow(net.minecraft.tags.TagKey.create(Registries.BANNER_PATTERN, Identifier.fromNamespaceAndPath("antarchy", "pattern_item/ant"))))));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem> ULTIMATE_MACE = ITEMS.register("ultimate_mace",
+            id -> new com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem(itemProps(id).stacksTo(1).rarity(Rarity.EPIC).fireResistant().durability(2500)
+                    .component(net.minecraft.core.component.DataComponents.TOOL, net.minecraft.world.item.MaceItem.createToolProperties())
+                    .component(net.minecraft.core.component.DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1))));
     public static final DeferredItem<BlockItem> ANTIMETAL_ITEM = ITEMS.register("antimetal",
             id -> new AntimetalBlockItem(AntarchyNeoforgeBlocks.ANTIMETAL.get(), blockItemProps(id)));
     public static final DeferredItem<BlockItem> POLISHED_ANTIMETAL_ITEM = ITEMS.register("polished_antimetal",
@@ -948,8 +967,8 @@ public static final DeferredItem<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = ITE
             id -> new Item(itemProps(id)
                     .stacksTo(64)
                     .food(new FoodProperties.Builder()
-                            .nutrition(14)
-                            .saturationModifier(1.1F)
+                            .nutrition(12)
+                            .saturationModifier(0.8F)
                             .build())));
     public static final DeferredItem<Item> HIGH_FRUCTOSE_CORN_SYRUP = ITEMS.register("high_fructose_corn_syrup",
             id -> new HighFructoseCornSyrupItem(itemProps(id)

@@ -5,6 +5,7 @@
   "refmap": "antarchy-forge.mixins.refmap.json",
   "compatibilityLevel": "JAVA_17",
   "mixins": [
+    "AbstractHorseInventoryAccessor",
     "AquiferSubstanceGuardMixin",
     "NeighborShapeUpdateUnloadedMixin",
     "NeighborUpdateMultiUnloadedMixin",
@@ -63,6 +64,10 @@
     "MilkBucketSizeResetMixin",
     "MinecartItemMixin",
     "MobCommandedTargetMixin",
+    "MobEquipmentDropChanceInvoker",
+    "SkeletonModdedBowMixin",
+    "LucidEyeParticlesMixin",
+    "MonsterUltimateTrialLightMixin",
     "NightmareArmorEffectImmunityMixin",
     "NightmareSwordDamageMixin",
     "PoiTypesAccessor",
@@ -108,6 +113,11 @@
     "ElythiaSleepSkipMixin"
   ],
   "client": [
+    "client.CompositeRenderTypeAccessor",
+    "client.CompositeStateAccessor",
+    "client.EmptyTextureStateShardAccessor",
+    "client.RenderStateShardAccessor",
+    "client.GeoModelStatueMixin",
     "client.AbstractMinecartRendererMixin",
     "client.AntTransitCameraMixin",
     "client.AntTransitGuiMixin",

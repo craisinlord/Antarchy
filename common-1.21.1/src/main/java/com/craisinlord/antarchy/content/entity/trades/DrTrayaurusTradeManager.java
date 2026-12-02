@@ -69,7 +69,6 @@ public final class DrTrayaurusTradeManager extends SimpleJsonResourceReloadListe
                 new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "uranium_ingot"), 4), Optional.empty(), new StackEntry(ResourceLocation.withDefaultNamespace("spyglass"), 1), 16, 1, 0.05F),
                 new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "titanium_ingot"), 6), Optional.empty(), new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "duct_tape"), 2), 12, 5, 0.05F),
                 new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "uranium_ingot"), 8), Optional.of(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "kraken_tooth"), 1)), new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "duplicator_sapling"), 1), 6, 10, 0.1F),
-                new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "titanium_ingot"), 10), Optional.empty(), new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "easter_bunny_spawn_egg"), 1), 3, 5, 0.05F),
                 new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "uranium_ingot"), 16), Optional.of(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "titanium_ingot"), 8)), new StackEntry(ResourceLocation.withDefaultNamespace("enchanted_golden_apple"), 1), 2, 20, 0.2F)
         );
     }

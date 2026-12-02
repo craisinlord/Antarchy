@@ -1,5 +1,10 @@
 package com.craisinlord.antarchy.fabric.registry;
 
+import com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem;
+import net.minecraft.tags.TagKey;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.MaceItem;
+import net.minecraft.world.item.BannerPatternItem;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.SizeRayProjectileEntity;
@@ -500,6 +505,16 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> URANIUM_BARS_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.URANIUM_BARS, new Item.Properties().rarity(Rarity.UNCOMMON));
 
     public static final DeferredItem<BlockItem> TITANIUM_BARS_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TITANIUM_BARS, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<BlockItem> URANIUM_GRATE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.URANIUM_GRATE, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<BlockItem> TITANIUM_GRATE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TITANIUM_GRATE, new Item.Properties().rarity(Rarity.UNCOMMON));
+    public static final DeferredItem<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<BannerPatternItem> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
+            () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath("antarchy", "pattern_item/ant")),
+                    new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+    public static final DeferredItem<UltimateMaceItem> ULTIMATE_MACE = ITEMS.register("ultimate_mace",
+            () -> new UltimateMaceItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().durability(2500)
+                    .component(DataComponents.TOOL, MaceItem.createToolProperties())));
 
     public static final DeferredItem<BlockItem> ANTIMETAL_ITEM = ITEMS.register("antimetal",
             () -> new AntimetalBlockItem(AntarchyFabricBlocks.ANTIMETAL.get(), new Item.Properties()));
@@ -1045,8 +1060,8 @@ public final class AntarchyFabricItems {
             () -> new Item(new Item.Properties()
                     .stacksTo(64)
                     .food(new FoodProperties.Builder()
-                            .nutrition(14)
-                            .saturationModifier(1.1F)
+                            .nutrition(12)
+                            .saturationModifier(0.8F)
                             .build())));
 
     public static final DeferredItem<Item> HIGH_FRUCTOSE_CORN_SYRUP = ITEMS.register("high_fructose_corn_syrup",
@@ -1137,6 +1152,10 @@ public final class AntarchyFabricItems {
 
     public static final DeferredItem<BasiliskDaggerItem> BASILISK_DAGGER = ITEMS.register("basilisk_dagger",
             () -> new BasiliskDaggerItem(Tiers.IRON, new Item.Properties().rarity(Rarity.RARE), 4, -1.8F));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.BasiliskChiselItem> BASILISK_CHISEL = ITEMS.register("basilisk_chisel",
+            () -> new com.craisinlord.antarchy.content.item.BasiliskChiselItem(new Item.Properties().durability(2).rarity(Rarity.RARE)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.StatueItem> STATUE = ITEMS.register("statue",
+            () -> new com.craisinlord.antarchy.content.item.StatueItem(AntarchyFabricBlocks.STATUE.get(), new Item.Properties().stacksTo(16)));
 
     public static final DeferredItem<Item> EMPEROR_SCORPION_STINGER = ITEMS.registerSimpleItem("emperor_scorpion_stinger", new Item.Properties().rarity(Rarity.RARE));
 

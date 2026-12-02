@@ -78,6 +78,14 @@ public final class AntarchyGravityNetworking {
                 TemporalTunerScrollPayload.STREAM_CODEC,
                 AntarchyGravityNetworking::handleTemporalTunerScroll
         ).playToServer(
+                com.craisinlord.antarchy.content.network.StatueBonePosePayload.TYPE,
+                com.craisinlord.antarchy.content.network.StatueBonePosePayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    if (context.player() instanceof ServerPlayer serverPlayer) {
+                        com.craisinlord.antarchy.content.item.StatueBoneSync.handlePayload(serverPlayer, payload);
+                    }
+                })
+        ).playToServer(
                 BigBerthaModeCyclePayload.TYPE,
                 BigBerthaModeCyclePayload.STREAM_CODEC,
                 AntarchyGravityNetworking::handleBigBerthaModeCycle

@@ -593,6 +593,7 @@ public final class AntarchySettings {
     private static boolean portalGunCanFireThroughLiquid = false;
     private static boolean portalGunCanPortalsResizeWhenCreated = true;
     private static boolean portalGunCanPortalProjectilesChunkload = true;
+    private static boolean portalGunCanPortalsChunkload = true;
     private static boolean portalGunSeeThroughPortals = true;
     private static boolean portalGunFancyPortals = true;
     private static int portalGunMaxShootDistance = 10000;
@@ -1460,6 +1461,10 @@ public final class AntarchySettings {
         portalGunCanPortalProjectilesChunkload = value;
     }
 
+    public static void setPortalGunCanPortalsChunkload(boolean value) {
+        portalGunCanPortalsChunkload = value;
+    }
+
     public static void setPortalGunSeeThroughPortals(boolean value) {
         portalGunSeeThroughPortals = value;
     }
@@ -1505,6 +1510,7 @@ public final class AntarchySettings {
     public static boolean portalGunCanFireThroughLiquid() { return portalGunCanFireThroughLiquid; }
     public static boolean portalGunCanPortalsResizeWhenCreated() { return portalGunCanPortalsResizeWhenCreated; }
     public static boolean portalGunCanPortalProjectilesChunkload() { return portalGunCanPortalProjectilesChunkload; }
+    public static boolean portalGunCanPortalsChunkload() { return portalGunCanPortalsChunkload; }
     public static boolean portalGunSeeThroughPortals() { return portalGunSeeThroughPortals; }
     public static boolean portalGunFancyPortals() { return portalGunFancyPortals; }
     public static int portalGunMaxShootDistance() { return portalGunMaxShootDistance; }

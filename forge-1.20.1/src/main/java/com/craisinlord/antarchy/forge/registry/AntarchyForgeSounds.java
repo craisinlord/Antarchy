@@ -273,6 +273,41 @@ public final class AntarchyForgeSounds {
     public static final RegistryObject<SoundEvent> HOVERBOARD_IDLE = registerSoundEvent("hoverboard_idle");
     public static final RegistryObject<SoundEvent> MUSIC_THROWBACK = registerSoundEvent("music.throwback");
     public static final RegistryObject<SoundEvent> PLAYER_HURT_CLASSIC = registerSoundEvent("entity.player.hurt_classic");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_ABOUT_TO_SPAWN_ITEM = registerSoundEvent("block.ultimate_trial_spawner.about_to_spawn_item");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_AMBIENT = registerSoundEvent("block.ultimate_trial_spawner.ambient");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_AMBIENT_OMINOUS = registerSoundEvent("block.ultimate_trial_spawner.ambient_ominous");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_BREAK = registerSoundEvent("block.ultimate_trial_spawner.break");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_CLOSE_SHUTTER = registerSoundEvent("block.ultimate_trial_spawner.close_shutter");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_DETECT_PLAYER = registerSoundEvent("block.ultimate_trial_spawner.detect_player");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_EJECT_ITEM = registerSoundEvent("block.ultimate_trial_spawner.eject_item");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_FALL = registerSoundEvent("block.ultimate_trial_spawner.fall");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_HIT = registerSoundEvent("block.ultimate_trial_spawner.hit");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_OMINOUS_ACTIVATE = registerSoundEvent("block.ultimate_trial_spawner.ominous_activate");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_OPEN_SHUTTER = registerSoundEvent("block.ultimate_trial_spawner.open_shutter");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_PLACE = registerSoundEvent("block.ultimate_trial_spawner.place");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_SPAWN_ITEM = registerSoundEvent("block.ultimate_trial_spawner.spawn_item");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_SPAWN_ITEM_BEGIN = registerSoundEvent("block.ultimate_trial_spawner.spawn_item_begin");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_SPAWN_MOB = registerSoundEvent("block.ultimate_trial_spawner.spawn_mob");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_TRIAL_SPAWNER_STEP = registerSoundEvent("block.ultimate_trial_spawner.step");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_ACTIVATE = registerSoundEvent("block.ultimate_vault.activate");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_AMBIENT = registerSoundEvent("block.ultimate_vault.ambient");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_BREAK = registerSoundEvent("block.ultimate_vault.break");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_CLOSE_SHUTTER = registerSoundEvent("block.ultimate_vault.close_shutter");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_DEACTIVATE = registerSoundEvent("block.ultimate_vault.deactivate");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_EJECT_ITEM = registerSoundEvent("block.ultimate_vault.eject_item");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_FALL = registerSoundEvent("block.ultimate_vault.fall");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_HIT = registerSoundEvent("block.ultimate_vault.hit");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_INSERT_ITEM = registerSoundEvent("block.ultimate_vault.insert_item");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_INSERT_ITEM_FAIL = registerSoundEvent("block.ultimate_vault.insert_item_fail");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_OPEN_SHUTTER = registerSoundEvent("block.ultimate_vault.open_shutter");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_PLACE = registerSoundEvent("block.ultimate_vault.place");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_REJECT_REWARDED_PLAYER = registerSoundEvent("block.ultimate_vault.reject_rewarded_player");
+    public static final RegistryObject<SoundEvent> BLOCK_ULTIMATE_VAULT_STEP = registerSoundEvent("block.ultimate_vault.step");
+    public static final RegistryObject<SoundEvent> EVENT_TRIAL_OMEN = registerSoundEvent("event.trial_omen");
+    public static final RegistryObject<SoundEvent> ITEM_ULTIMATE_MACE_SMASH_AIR = registerSoundEvent("item.ultimate_mace.smash_air");
+    public static final RegistryObject<SoundEvent> ITEM_ULTIMATE_MACE_SMASH_GROUND = registerSoundEvent("item.ultimate_mace.smash_ground");
+    public static final RegistryObject<SoundEvent> ITEM_ULTIMATE_MACE_SMASH_GROUND_HEAVY = registerSoundEvent("item.ultimate_mace.smash_ground_heavy");
+    public static final RegistryObject<SoundEvent> ITEM_ULTIMATE_MACE_LEAP = registerSoundEvent("item.ultimate_mace.leap");
 
     private AntarchyForgeSounds() {}
 

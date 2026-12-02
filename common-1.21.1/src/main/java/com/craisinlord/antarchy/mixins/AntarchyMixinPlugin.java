@@ -72,6 +72,8 @@ public final class AntarchyMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public void postApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo mixinInfo) {
-        RANGED_ATTACK_PATCHER.patch(targetClass);
+        if (!mixinClassName.endsWith(".SkeletonModdedBowMixin")) {
+            RANGED_ATTACK_PATCHER.patch(targetClass);
+        }
     }
 }

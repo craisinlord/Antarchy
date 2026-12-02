@@ -4,6 +4,7 @@
   "plugin": "com.craisinlord.antarchy.mixins.AntarchyMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "AbstractHorseInventoryAccessor",
     "AquiferSubstanceGuardMixin",
     "NeighborShapeUpdateUnloadedMixin",
     "NeighborUpdateMultiUnloadedMixin",
@@ -15,6 +16,13 @@
     "PortalGunItemEntityRemovalMixin",
     "RoyalBossMoveScanMixin",
     "PortalGunZombieMixin",
+    "SkeletonModdedBowMixin",
+    "LucidEyeParticlesMixin",
+    "RangedBowAttackGoalModdedBowMixin",
+    "ProjectileUtilModdedBowMixin",
+    "TrialSpawnerWaveMixin",
+    "TrialSpawnerHoverboardMixin",
+    "TrialSpawnerDataAccessor",
     "AbstractArrowAccessor",
     "FireBlockAccessor",
     "RangedAttributeAccessor",
@@ -102,6 +110,11 @@
     "ThrowbackFoodPropertiesMixin"
   ],
   "client": [
+    "client.RenderTypeAccessor",
+    "client.RenderSetupAccessor",
+    "client.RenderSetupTextureBindingAccessor",
+    "client.SpecialModelRenderersAccessor",
+    "client.RenderPassInfoStatueMixin",
     "client.PrimordialGrassChunkMixin",
     "client.PrimordialGrassLevelMixin",
     "client.PrimordialGrassDebugMixin",

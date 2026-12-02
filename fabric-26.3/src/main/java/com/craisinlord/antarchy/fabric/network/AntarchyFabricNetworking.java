@@ -72,6 +72,7 @@ public final class AntarchyFabricNetworking {
         PayloadTypeRegistry.clientboundPlay().register(ThoraxisBubbleUpdatePayload.TYPE, ThoraxisBubbleUpdatePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(AntarchyGameResultPayload.TYPE, AntarchyGameResultPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(PortalGunIndicatorPayload.TYPE, PortalGunIndicatorPayload.STREAM_CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.TYPE, com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BloodglassStatePayload.TYPE, BloodglassStatePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(TigerEyeCamouflageStatePayload.TYPE, TigerEyeCamouflageStatePayload.STREAM_CODEC);
         PayloadTypeRegistry.clientboundPlay().register(BloodCrystalKatanaTrailPayload.TYPE, BloodCrystalKatanaTrailPayload.STREAM_CODEC);
@@ -110,9 +111,12 @@ public final class AntarchyFabricNetworking {
         PayloadTypeRegistry.serverboundPlay().register(HerculesBeetleMountedAttackPayload.TYPE, HerculesBeetleMountedAttackPayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(HerculesBeetleMountedChargePayload.TYPE, HerculesBeetleMountedChargePayload.STREAM_CODEC);
         PayloadTypeRegistry.serverboundPlay().register(AntarchyGamePayload.TYPE, AntarchyGamePayload.STREAM_CODEC);
+        PayloadTypeRegistry.serverboundPlay().register(com.craisinlord.antarchy.content.network.StatueBonePosePayload.TYPE, com.craisinlord.antarchy.content.network.StatueBonePosePayload.STREAM_CODEC);
     }
 
     private static void registerServerReceivers() {
+        ServerPlayNetworking.registerGlobalReceiver(com.craisinlord.antarchy.content.network.StatueBonePosePayload.TYPE, (payload, context) ->
+                context.server().execute(() -> com.craisinlord.antarchy.content.item.StatueBoneSync.handlePayload(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(AntarchyGamePayload.TYPE, (payload, context) ->
                 context.server().execute(() -> AntarchyGameNetworkHandler.handle(context.player(), payload)));
         ServerPlayNetworking.registerGlobalReceiver(GravityGunPrimaryPayload.TYPE, (payload, context) ->

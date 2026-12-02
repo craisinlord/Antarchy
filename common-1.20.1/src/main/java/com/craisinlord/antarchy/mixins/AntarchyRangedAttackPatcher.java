@@ -16,11 +16,6 @@ final class AntarchyRangedAttackPatcher {
     private static final String DELTA_MOVEMENT_DESC = "(Lnet/minecraft/world/entity/LivingEntity;)Lnet/minecraft/world/phys/Vec3;";
     private static final String API_OWNER = "com/craisinlord/antarchy/content/gravity/GravityApi";
 
-    private enum AimMode {
-        BODY,
-        EYE
-    }
-
     int patch(ClassNode classNode) {
         int total = 0;
         for (MethodNode method : classNode.methods) {
@@ -58,7 +53,7 @@ final class AntarchyRangedAttackPatcher {
         return false;
     }
 
-    private AimMode detectAimMode(MethodNode method) {
+    private boolean detectAimMode(MethodNode method) {
         for (AbstractInsnNode insn = method.instructions.get(0); insn != null; insn = insn.getNext()) {
             if (!(insn instanceof MethodInsnNode call)) {
                 continue;
@@ -68,14 +63,14 @@ final class AntarchyRangedAttackPatcher {
                 continue;
             }
             if (isGetYScaled(call)) {
-                return AimMode.BODY;
+                return true;
             }
         }
-        return AimMode.EYE;
+        return false;
     }
 
     private int applyPatch(MethodNode method) {
-        AimMode mode = detectAimMode(method);
+        boolean bodyAim = detectAimMode(method);
         int total = 0;
         int ordX = 0;
         int ordZ = 0;
@@ -97,7 +92,7 @@ final class AntarchyRangedAttackPatcher {
                 list.set(cur, new MethodInsnNode(
                         Opcodes.INVOKESTATIC,
                         API_OWNER,
-                        mode == AimMode.BODY ? "rangedBodyTargetX" : "rangedEyeTargetX",
+                        bodyAim ? "rangedBodyTargetX" : "rangedEyeTargetX",
                         LIVING_DESC,
                         false
                 ));
@@ -111,14 +106,14 @@ final class AntarchyRangedAttackPatcher {
                 list.set(cur, new MethodInsnNode(
                         Opcodes.INVOKESTATIC,
                         API_OWNER,
-                        mode == AimMode.BODY ? "rangedBodyTargetZ" : "rangedEyeTargetZ",
+                        bodyAim ? "rangedBodyTargetZ" : "rangedEyeTargetZ",
                         LIVING_DESC,
                         false
                 ));
                 total++;
                 continue;
             }
-            if (mode == AimMode.BODY && isGetYScaled(call)) {
+            if (bodyAim && isGetYScaled(call)) {
                 if (ordYScaled++ != 0) {
                     continue;
                 }
@@ -132,7 +127,7 @@ final class AntarchyRangedAttackPatcher {
                 total++;
                 continue;
             }
-            if (mode == AimMode.EYE && isGetEyeY(call)) {
+            if (!bodyAim && isGetEyeY(call)) {
                 if (ordEyeY++ != 0) {
                     continue;
                 }

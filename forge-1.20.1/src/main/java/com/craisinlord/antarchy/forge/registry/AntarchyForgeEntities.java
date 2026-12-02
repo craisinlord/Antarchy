@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.block.ultimatetrial.UltimateOminousItemSpawner;
+
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
 import com.craisinlord.antarchy.content.entity.AntarchyBoatEntity;
@@ -192,6 +194,11 @@ public final class AntarchyForgeEntities {
                     .sized(1.5F, 0.6875F)
                     .clientTrackingRange(10)
                     .build("hoverboard"));
+    public static final RegistryObject<EntityType<UltimateOminousItemSpawner>> ULTIMATE_OMINOUS_ITEM_SPAWNER = ENTITY_TYPES.register("ultimate_ominous_item_spawner",
+            () -> EntityType.Builder.<UltimateOminousItemSpawner>of(UltimateOminousItemSpawner::new, MobCategory.MISC)
+                    .sized(0.25F, 0.25F)
+                    .clientTrackingRange(8)
+                    .build("ultimate_ominous_item_spawner"));
     public static final RegistryObject<EntityType<MolevoreEntity>> MOLEVORE = ENTITY_TYPES.register("molevore",
             () -> EntityType.Builder.of(MolevoreEntity::new, MobCategory.MONSTER)
                     .sized(1.95F, 1.1F)

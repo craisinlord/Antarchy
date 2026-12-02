@@ -23,6 +23,8 @@ import com.craisinlord.antarchy.content.client.screen.DorrieInventoryScreen;
 import com.craisinlord.antarchy.content.client.screen.GiantFryingPanScreen;
 import com.craisinlord.antarchy.content.client.screen.RoyalJudgmentScreen;
 import com.craisinlord.antarchy.content.item.CritterCageItem;
+import com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses;
+import com.craisinlord.antarchy.content.client.renderer.StatueRenderer;
 import com.craisinlord.antarchy.forge.registry.AntarchyForgeBlocks;
 import com.craisinlord.antarchy.forge.registry.AntarchyForgeEntities;
 import com.craisinlord.antarchy.forge.registry.AntarchyForgeItems;
@@ -114,8 +116,12 @@ public final class AntarchyForgeClient {
         event.registerBlockEntityRenderer(AntarchyForgeBlocks.SEASHELL_BLOCK_ENTITY.get(), SeashellRenderer::new);
         event.registerBlockEntityRenderer(AntarchyForgeBlocks.LUCID_ANCHOR_BLOCK_ENTITY.get(), LucidAnchorBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(AntarchyForgeBlocks.CRITTER_CAGE_BLOCK_ENTITY.get(), CritterCageRenderer::new);
+        StatueGeckoPoses.bind();
+        event.registerBlockEntityRenderer(AntarchyForgeBlocks.STATUE_BLOCK_ENTITY.get(), StatueRenderer::new);
         event.registerBlockEntityRenderer(AntarchyForgeBlocks.UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get(), UndertrialSpawnerRenderer::new);
         event.registerBlockEntityRenderer(AntarchyForgeBlocks.UNDERVAULT_BLOCK_ENTITY.get(), UnderVaultRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyForgeBlocks.ULTIMATE_TRIAL_SPAWNER_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialSpawnerRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyForgeBlocks.ULTIMATE_VAULT_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateVaultRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.EASTER_BUNNY.get(), context -> withParalyzedGeoLayer(new EasterBunnyRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.FLYING_SQUIRREL.get(), context -> withParalyzedGeoLayer(new FlyingSquirrelRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.CATERPILLAR.get(), context -> withParalyzedGeoLayer(new CaterpillarRenderer(context)));
@@ -130,6 +136,7 @@ public final class AntarchyForgeClient {
         event.registerEntityRenderer(AntarchyForgeEntities.MANTIS.get(), context -> withParalyzedGeoLayer(new MantisRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.ALPHA_MANTIS.get(), context -> withParalyzedGeoLayer(new AlphaMantisRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.HOVERBOARD.get(), HoverboardRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.ULTIMATE_OMINOUS_ITEM_SPAWNER.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateOminousItemSpawnerRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.MOLEVORE.get(), context -> withParalyzedGeoLayer(new MolevoreRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.FLYTRAP.get(), context -> withParalyzedGeoLayer(new FlytrapRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.OURANWOOD_BOAT_ENTITY.get(), context -> new OuranwoodBoatRenderer<>(context, OURANWOOD_BOAT_TEXTURE, false));
@@ -361,6 +368,11 @@ public final class AntarchyForgeClient {
     @SubscribeEvent
     public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
         event.registerSpriteSet(AntarchyForgeMisc.DREAM_FIRE_FLAME.get(), DreamFlameParticle.Provider::new);
+        event.registerSpriteSet(AntarchyForgeMisc.ULTIMATE_TRIAL_SPAWNER_DETECTION.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialParticles.DetectionProvider::new);
+        event.registerSpriteSet(AntarchyForgeMisc.ULTIMATE_TRIAL_SPAWNER_DETECTION_OMINOUS.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialParticles.DetectionProvider::new);
+        event.registerSpriteSet(AntarchyForgeMisc.ULTIMATE_VAULT_CONNECTION.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialParticles.VaultConnectionProvider::new);
+        event.registerSpriteSet(AntarchyForgeMisc.ULTIMATE_OMINOUS_SPAWNING.get(), com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialParticles.OminousSpawningProvider::new);
+        event.registerSpriteSet(AntarchyForgeMisc.TRIAL_OMEN_PARTICLE.get(), net.minecraft.client.particle.SpellParticle.Provider::new);
         event.registerSpriteSet(AntarchyForgeMisc.WIND_LINE.get(), WindLineParticle.Provider::new);
         event.registerSpriteSet(AntarchyForgeMisc.REMEMBRANCE_FLAME.get(), DreamFlameParticle.Provider::new);
         event.registerSpriteSet(AntarchyForgeMisc.REMEMBRANCE_MOTE.get(), RemembranceMoteParticle.Provider::new);
@@ -454,6 +466,10 @@ public final class AntarchyForgeClient {
             TigerEyeClientHooks.setCamouflageKeyTextSupplier(() -> AntarchyKeyBindings.TIGERS_EYE_CAMOUFLAGE.getTranslatedKeyMessage());
             ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.UNDERTRIAL_SPAWNER.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.UNDERVAULT.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.ULTIMATE_TRIAL_SPAWNER.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.ULTIMATE_VAULT.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.URANIUM_GRATE.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.TITANIUM_GRATE.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.MYRMITE_FOSSIL.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.BROODSTONE_FOSSIL.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyForgeBlocks.ANTIMETAL_RAIL.get(), RenderType.cutout());

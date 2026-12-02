@@ -129,6 +129,15 @@ public final class AntarchyFabricClientBootstrap {
                 (BlockEntityType) AntarchyFabricBlocks.LUCID_ANCHOR_BLOCK_ENTITY.get(),
                 (BlockEntityRendererProvider) LucidAnchorBlockEntityRenderer::new
         );
+        com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses.bind();
+        BlockEntityRendererRegistry.register(
+                (BlockEntityType) AntarchyFabricBlocks.STATUE_BLOCK_ENTITY.get(),
+                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.StatueRenderer::new
+        );
+        com.craisinlord.antarchy.mixins.client.SpecialModelRenderersAccessor.antarchy$idMapper().put(
+                com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer.Unbaked.ID,
+                com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer.Unbaked.MAP_CODEC
+        );
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.CRITTER_CAGE_BLOCK_ENTITY.get(),
                 (BlockEntityRendererProvider) CritterCageRenderer::new

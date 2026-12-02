@@ -21,6 +21,7 @@ import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.enchantment.AntarchyEnchantments;
 import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
+import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
@@ -153,6 +154,7 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleParalyzedRightClickItem);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleParalyzedEntityInteract);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleParalyzedEntityInteractSpecific);
+        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleBasiliskChiselInteract);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickDreadAndIchor);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickScorpionWhips);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickWormHooks);
@@ -259,6 +261,7 @@ public final class AntarchyNeoForgeEvents {
 
     static void tickAntArrivals(ServerTickEvent.Post event) {
         AntArrivalScheduler.tick(event.getServer());
+        PortalGunChunkLoader.tick(event.getServer());
         AntTransit.tick(event.getServer());
     }
 
@@ -1096,6 +1099,14 @@ public final class AntarchyNeoForgeEvents {
     static void handleParalyzedRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
+            event.setCanceled(true);
+        }
+    }
+
+    static void handleBasiliskChiselInteract(PlayerInteractEvent.EntityInteract event) {
+        InteractionResult result = com.craisinlord.antarchy.content.item.BasiliskChiselItem.tryPetrify(event.getEntity(), event.getHand(), event.getTarget());
+        if (result != InteractionResult.PASS) {
+            event.setCancellationResult(result);
             event.setCanceled(true);
         }
     }
