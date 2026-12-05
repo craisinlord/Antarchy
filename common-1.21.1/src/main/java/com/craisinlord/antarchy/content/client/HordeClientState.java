@@ -22,6 +22,7 @@ public final class HordeClientState {
     private static float intensity;
     private static int heartbeatDelayTicks;
     private static int ticksSinceSync;
+    private static int ticksSinceBeat = 1000;
 
     private HordeClientState() {
     }
@@ -35,6 +36,10 @@ public final class HordeClientState {
         return intensity;
     }
 
+    public static float beatPulse() {
+        return ticksSinceBeat >= 12 ? 0.0F : 1.0F - ticksSinceBeat / 12.0F;
+    }
+
     public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.level == null || minecraft.player == null || !minecraft.level.dimension().equals(CAVARYN) || !minecraft.player.isAlive()) {
@@ -42,6 +47,9 @@ public final class HordeClientState {
         }
 
         intensity += (targetIntensity - intensity) * 0.08F;
+        if (ticksSinceBeat < 1000) {
+            ticksSinceBeat++;
+        }
         if (minecraft.level == null || minecraft.player == null || minecraft.isPaused()) {
             return;
         }
@@ -83,6 +91,7 @@ public final class HordeClientState {
         float volume = 0.08F + scaledIntensity * 1.42F;
         float pitch = 0.85F + soundIntensity * 0.45F;
         heartbeatDelayTicks = Mth.clamp((int) (150.0F - scaledIntensity * 132.0F), 18, 150);
+        ticksSinceBeat = 0;
         minecraft.level.playLocalSound(
                 minecraft.player.getX(),
                 minecraft.player.getY(),
