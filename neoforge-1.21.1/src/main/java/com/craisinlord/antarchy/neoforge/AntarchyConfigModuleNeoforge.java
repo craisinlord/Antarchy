@@ -91,6 +91,7 @@ public final class AntarchyConfigModuleNeoforge {
         AntarchySettings.setBomberExplosionRadius(AntarchyMobsConfig.bomberExplosionRadius());
 
         AntarchySettings.setMobGearScalingEnabled(AntarchyMobsConfig.mobGearScalingEnabled());
+        AntarchySettings.setMobGearHoverboardChance(AntarchyMobsConfig.mobGearHoverboardChance());
         AntarchySettings.setMobGearSlotChance(AntarchyMobsConfig.mobGearSlotChance());
         AntarchySettings.setMobGearHelmetChance(AntarchyMobsConfig.mobGearHelmetChance());
         AntarchySettings.setMobGearLowerTierChance(AntarchyMobsConfig.mobGearLowerTierChance());

@@ -442,6 +442,7 @@ public final class AntarchySettings {
     private static double bedBugMovementSpeed = 0.24D;
     private static double bedBugArmor = 2.0D;
     private static boolean mobGearScalingEnabled = false;
+    private static double mobGearHoverboardChance = 0.08D;
     private static double mobGearSlotChance = 0.6D;
     private static double mobGearHelmetChance = 0.3D;
     private static double mobGearLowerTierChance = 0.25D;
@@ -2887,6 +2888,8 @@ public final class AntarchySettings {
     public static boolean mobGearScalingEnabled() { return mobGearScalingEnabled; }
     public static void setMobGearScalingEnabled(boolean value) { mobGearScalingEnabled = value; }
 
+    public static double mobGearHoverboardChance() { return mobGearHoverboardChance; }
+    public static void setMobGearHoverboardChance(double value) { mobGearHoverboardChance = value; }
 
     public static double mobGearSlotChance() { return mobGearSlotChance; }
     public static void setMobGearSlotChance(double value) { mobGearSlotChance = value; }

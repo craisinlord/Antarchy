@@ -272,6 +272,7 @@ public final class HoverboardTrailSystem {
             case BLACK -> rgb(0xFFFFFF);
             case MAGENTA -> rgb(0x00E5FF);
             case CYAN -> rgb(0xFF3DDB);
+            default -> DEFAULT_COLOR;
         };
     }
 

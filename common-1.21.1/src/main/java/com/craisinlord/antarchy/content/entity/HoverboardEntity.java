@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.mixins.LivingEntityJumpingAccessor;
 import com.craisinlord.anthology.effect.InvertedMobEffect;
@@ -30,11 +31,13 @@ import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -61,7 +64,13 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
     private static final double DAMPING = 0.955D;
     private static final double RIDER_Y_OFFSET = 0.65D;
 
+    private static final double MELEE_KEEP_DISTANCE = 1.5D;
+    private static final double RANGED_KEEP_DISTANCE = 9.0D;
+    private static final double RANGED_BACK_OFF_DISTANCE = 5.0D;
+    private static final double MOB_SPEED_FACTOR = 0.7D;
+
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private boolean dropsItem = true;
 
     public HoverboardEntity(EntityType<? extends HoverboardEntity> entityType, Level level) {
         super(entityType, level);
@@ -88,9 +97,27 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
         }
         this.ejectPassengers();
         this.playSound(SoundEvents.WOOD_BREAK, 1.0F, 1.0F);
-        this.spawnAtLocation(this.getDropStack());
+        if (this.dropsItem) {
+            this.spawnAtLocation(this.getDropStack());
+        }
         this.discard();
         return true;
+    }
+
+    public static boolean mountOnNewBoard(Mob rider, ServerLevelAccessor level) {
+        if (rider.isPassenger() || rider.isVehicle()) {
+            return false;
+        }
+        HoverboardEntity board = AntarchyObjects.HOVERBOARD.get().create(level.getLevel());
+        if (board == null) {
+            return false;
+        }
+        board.moveTo(rider.getX(), rider.getY(), rider.getZ(), rider.getYRot(), 0.0F);
+        board.dropsItem = false;
+        DyeColor[] colors = DyeColor.values();
+        board.setColor(rider.getRandom().nextInt(4) == 0 ? null : colors[rider.getRandom().nextInt(colors.length)]);
+        level.addFreshEntity(board);
+        return rider.startRiding(board, true);
     }
 
     @Override
@@ -128,12 +155,16 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
         if (this.getColor() != null) {
             tag.putString("Color", this.getColor().getName());
         }
+        if (!this.dropsItem) {
+            tag.putBoolean("NoDrop", true);
+        }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.setColor(tag.contains("Color") ? DyeColor.byName(tag.getString("Color"), null) : null);
+        this.dropsItem = !tag.getBoolean("NoDrop");
     }
 
     @Override
@@ -212,11 +243,53 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
             this.move(MoverType.SELF, this.getDeltaMovement());
             return;
         }
+        if (this.getFirstPassenger() instanceof Mob pilot && !this.level().isClientSide) {
+            this.travelPiloted(pilot);
+            return;
+        }
 
         this.setTrailActive(false);
         double verticalMotion = this.resolveVerticalMotion(false);
         Vec3 horizontalMotion = new Vec3(this.getDeltaMovement().x, 0.0D, this.getDeltaMovement().z).scale(DAMPING);
         this.setDeltaMovement(horizontalMotion.x, verticalMotion, horizontalMotion.z);
+        this.move(MoverType.SELF, this.getDeltaMovement());
+    }
+
+    private void travelPiloted(Mob pilot) {
+        LivingEntity target = pilot.getTarget();
+        double forward = 0.0D;
+        boolean climb = this.horizontalCollision;
+        if (target != null && target.isAlive()) {
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double distance = Math.sqrt(dx * dx + dz * dz);
+            float yaw = (float) (Mth.atan2(dz, dx) * Mth.RAD_TO_DEG) - 90.0F;
+            this.setYRot(yaw);
+            pilot.setYRot(yaw);
+            pilot.yBodyRot = yaw;
+            boolean ranged = pilot instanceof RangedAttackMob;
+            if (distance > (ranged ? RANGED_KEEP_DISTANCE : MELEE_KEEP_DISTANCE)) {
+                forward = 1.0D;
+            } else if (ranged && distance < RANGED_BACK_OFF_DISTANCE) {
+                forward = -0.6D;
+            }
+            climb |= target.getY() > this.getY() + 1.5D;
+        }
+        this.yRotO = this.getYRot();
+        this.yBodyRot = this.getYRot();
+        this.yHeadRot = this.getYRot();
+        this.setXRot(0.0F);
+        this.setTrailActive(forward > 0.0D);
+
+        Vec3 look = Vec3.directionFromRotation(0.0F, this.getYRot());
+        double maxSpeed = AntarchySettings.hoverboardMaxSpeed() * MOB_SPEED_FACTOR;
+        Vec3 horizontal = new Vec3(this.getDeltaMovement().x, 0.0D, this.getDeltaMovement().z).scale(DAMPING)
+                .add(look.scale(forward * AntarchySettings.hoverboardAcceleration() * MOB_SPEED_FACTOR));
+        double speed = horizontal.horizontalDistance();
+        if (speed > maxSpeed) {
+            horizontal = horizontal.scale(maxSpeed / speed);
+        }
+        this.setDeltaMovement(horizontal.x, this.resolveVerticalMotion(climb), horizontal.z);
         this.move(MoverType.SELF, this.getDeltaMovement());
     }
 
@@ -267,7 +340,7 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
-        if (!this.level().isClientSide) {
+        if (!this.level().isClientSide && this.dropsItem) {
             this.spawnAtLocation(this.getDropStack());
         }
     }

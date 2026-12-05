@@ -37,7 +37,6 @@ public final class AntarchyMobsConfig {
     private static final ModConfigSpec.ConfigValue<String> TERMITE_DESTINATION_DIMENSION;
 
     private static final ModConfigSpec.BooleanValue EASTER_BUNNY_ENABLED;
-    private static final ModConfigSpec.IntValue     EASTER_BUNNY_NATURAL_SPAWN_CHANCE_PERCENT;
     private static final ModConfigSpec.IntValue     EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS;
     private static final ModConfigSpec.IntValue     EASTER_BUNNY_MAX_LAY_COOLDOWN_SECONDS;
 
@@ -51,6 +50,7 @@ public final class AntarchyMobsConfig {
     private static final ModConfigSpec.DoubleValue BOMBER_EXPLOSION_RADIUS;
 
     private static final ModConfigSpec.BooleanValue MOB_GEAR_SCALING_ENABLED;
+    private static final ModConfigSpec.DoubleValue MOB_GEAR_HOVERBOARD_CHANCE;
     private static final ModConfigSpec.DoubleValue MOB_GEAR_SLOT_CHANCE;
     private static final ModConfigSpec.DoubleValue MOB_GEAR_HELMET_CHANCE;
     private static final ModConfigSpec.DoubleValue MOB_GEAR_LOWER_TIER_CHANCE;
@@ -496,12 +496,6 @@ public final class AntarchyMobsConfig {
                     "Blacklist tag: data/antarchy/tags/item/easter_bunny_spawn_egg_blacklist.json"
                 )
                 .define("enabled", true);
-        EASTER_BUNNY_NATURAL_SPAWN_CHANCE_PERCENT = b
-                .comment(
-                    "Percent chance a naturally spawned rabbit is replaced by an Easter Bunny.",
-                    "Only applies to natural and chunk-generation spawns. Easter Bunnies cannot be bred."
-                )
-                .defineInRange("naturalSpawnChancePercent", 1, 0, 100);
         EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS = b
                 .comment("Minimum seconds between spawn eggs laid by an adult Easter Bunny.")
                 .defineInRange("minLayCooldownSeconds", 180, 1, 86400);
@@ -1005,7 +999,8 @@ public final class AntarchyMobsConfig {
         b.pop();
 
         b.push("mobGear");
-        MOB_GEAR_SCALING_ENABLED = b.comment("If true, zombies and skeletons spawn with iron, diamond, netherite or Ultimate gear to match the armor of nearby players.").define("scalingEnabled", true);
+        MOB_GEAR_SCALING_ENABLED = b.comment("If true, zombies and skeletons spawn with iron, diamond, netherite or Ultimate gear to match the armor of nearby players.").define("scalingEnabled", false);
+        MOB_GEAR_HOVERBOARD_CHANCE = b.comment("Chance for a zombie or skeleton that gets scaled gear to spawn riding a hoverboard. Multiplied by the difficulty multiplier.").defineInRange("hoverboardChance", 0.08D, 0.0D, 1.0D);
         MOB_GEAR_SLOT_CHANCE = b.comment("Chance for each of the chestplate, leggings and boots slots to be filled. Rolled per slot.").defineInRange("slotChance", 0.6D, 0.0D, 1.0D);
         MOB_GEAR_HELMET_CHANCE = b.comment("Chance for the helmet slot to be filled. Kept lower because helmets stop undead burning in daylight.").defineInRange("helmetChance", 0.3D, 0.0D, 1.0D);
         MOB_GEAR_LOWER_TIER_CHANCE = b.comment("Chance for each piece to be one tier below the players' tier.").defineInRange("lowerTierChance", 0.25D, 0.0D, 1.0D);
@@ -1168,7 +1163,6 @@ public final class AntarchyMobsConfig {
     static String  termiteDestinationDimension()            { return TERMITE_DESTINATION_DIMENSION.get(); }
 
     static boolean easterBunnyEnabled()                     { return EASTER_BUNNY_ENABLED.get(); }
-    static int     easterBunnyNaturalSpawnChancePercent()   { return EASTER_BUNNY_NATURAL_SPAWN_CHANCE_PERCENT.get(); }
     static int     easterBunnyMinLayCooldownSeconds()       { return EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS.get(); }
     static int     easterBunnyMaxLayCooldownSeconds()       { return EASTER_BUNNY_MAX_LAY_COOLDOWN_SECONDS.get(); }
 
@@ -1182,6 +1176,7 @@ public final class AntarchyMobsConfig {
     static double  bomberExplosionRadius()                  { return BOMBER_EXPLOSION_RADIUS.get(); }
 
     static boolean mobGearScalingEnabled() { return MOB_GEAR_SCALING_ENABLED.get(); }
+    static double mobGearHoverboardChance() { return MOB_GEAR_HOVERBOARD_CHANCE.get(); }
     static double mobGearSlotChance() { return MOB_GEAR_SLOT_CHANCE.get(); }
     static double mobGearHelmetChance() { return MOB_GEAR_HELMET_CHANCE.get(); }
     static double mobGearLowerTierChance() { return MOB_GEAR_LOWER_TIER_CHANCE.get(); }

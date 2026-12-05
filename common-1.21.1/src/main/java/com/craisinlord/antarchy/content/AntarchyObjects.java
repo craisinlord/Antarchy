@@ -43,6 +43,7 @@ import com.craisinlord.antarchy.content.entity.ToreterrorEntity;
 import com.craisinlord.antarchy.content.entity.WaspEntity;
 import com.craisinlord.antarchy.content.entity.WaterBombEntity;
 import com.craisinlord.antarchy.content.entity.WormHookProjectileEntity;
+import com.craisinlord.antarchy.content.entity.HoverboardEntity;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyOrbEntity;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
@@ -134,6 +135,7 @@ public final class AntarchyObjects {
     public static final Supplier<EntityType<ReverieEntity>> REVERIE = lookup(Registries.ENTITY_TYPE, "reverie");
     public static final Supplier<EntityType<FlytrapEntity>> FLYTRAP = lookup(Registries.ENTITY_TYPE, "flytrap");
     public static final Supplier<EntityType<BrutalflyEntity>> BRUTALFLY = lookup(Registries.ENTITY_TYPE, "brutalfly");
+    public static final Supplier<EntityType<HoverboardEntity>> HOVERBOARD = lookup(Registries.ENTITY_TYPE, "hoverboard");
     public static final Supplier<EntityType<BrutalflyOrbEntity>> BRUTALFLY_ORB = lookup(Registries.ENTITY_TYPE, "brutalfly_orb");
     public static final Supplier<EntityType<HushProjectileEntity>> HUSH_PROJECTILE = lookup(Registries.ENTITY_TYPE, "hush_projectile");
     public static final Supplier<EntityType<ToreterrorEntity>> TORETERROR = lookup(Registries.ENTITY_TYPE, "toreterror");

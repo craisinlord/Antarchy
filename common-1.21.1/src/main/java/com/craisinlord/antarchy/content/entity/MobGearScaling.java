@@ -113,6 +113,10 @@ public final class MobGearScaling {
                 give(mob, EquipmentSlot.MAINHAND, weapon(weaponTier));
             }
         }
+        if (tier > NONE && !(mob instanceof Drowned) && !mob.isInWater()
+                && random.nextDouble() < AntarchySettings.mobGearHoverboardChance() * multiplier) {
+            HoverboardEntity.mountOnNewBoard(mob, level);
+        }
     }
 
     private static int rollTier(int tier, double higher, RandomSource random) {
