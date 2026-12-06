@@ -45,23 +45,6 @@
     },
     {
       "buy": {
-        "item": "antarchy:titanium_ingot",
-        "count": 10
-      },
-      "second_buy": {
-        "item": "antarchy:emperor_scorpion_stinger",
-        "count": 1
-      },
-      "sell": {
-        "item": "antarchy:easter_bunny_spawn_egg",
-        "count": 1
-      },
-      "max_uses": 3,
-      "villager_xp": 5,
-      "price_multiplier": 0.05
-    },
-    {
-      "buy": {
         "item": "antarchy:uranium_ingot",
         "count": 1
       },

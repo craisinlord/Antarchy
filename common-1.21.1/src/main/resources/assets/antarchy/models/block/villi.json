@@ -1,0 +1,269 @@
+{
+  "texture_size": [
+    32,
+    32
+  ],
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "villi": "antarchy:block/villi",
+    "particle": "antarchy:block/villi"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8,
+            3,
+            16,
+            4
+          ],
+          "texture": "#villi"
+        },
+        "east": {
+          "uv": [
+            8,
+            2,
+            16,
+            3
+          ],
+          "texture": "#villi"
+        },
+        "south": {
+          "uv": [
+            8,
+            3,
+            16,
+            4
+          ],
+          "texture": "#villi"
+        },
+        "west": {
+          "uv": [
+            16,
+            2,
+            8,
+            3
+          ],
+          "texture": "#villi"
+        },
+        "up": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#villi"
+        },
+        "down": {
+          "uv": [
+            0,
+            0,
+            8,
+            8
+          ],
+          "texture": "#villi",
+          "cullface": "down"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        2,
+        0
+      ],
+      "to": [
+        4,
+        5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            16,
+            0,
+            8,
+            1.5
+          ],
+          "texture": "#villi"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#villi"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        2,
+        0
+      ],
+      "to": [
+        8,
+        5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            16,
+            0,
+            8,
+            1.5
+          ],
+          "texture": "#villi"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#villi"
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        2,
+        0
+      ],
+      "to": [
+        12,
+        5,
+        16
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            16,
+            0,
+            8,
+            1.5
+          ],
+          "texture": "#villi"
+        },
+        "west": {
+          "uv": [
+            8,
+            0,
+            16,
+            1.5
+          ],
+          "texture": "#villi"
+        }
+      }
+    }
+  ],
+  "display": {
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.375,
+        0.375,
+        0.375
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        -135,
+        0
+      ],
+      "scale": [
+        0.4,
+        0.4,
+        0.4
+      ]
+    },
+    "ground": {
+      "translation": [
+        0,
+        3,
+        0
+      ],
+      "scale": [
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "gui": {
+      "rotation": [
+        30,
+        -135,
+        0
+      ],
+      "scale": [
+        0.625,
+        0.625,
+        0.625
+      ]
+    },
+    "fixed": {
+      "scale": [
+        0.5,
+        0.5,
+        0.5
+      ]
+    }
+  }
+}

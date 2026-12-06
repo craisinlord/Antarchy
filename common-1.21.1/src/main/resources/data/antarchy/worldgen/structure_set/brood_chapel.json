@@ -1,0 +1,22 @@
+{
+  "structures": [
+    {
+      "structure": "antarchy:brood_chapel",
+      "weight": 1
+    },
+    {
+      "structure": "antarchy:brood_chapel_myrmite",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1205200481,
+    "spacing": 20,
+    "separation": 8,
+    "exclusion_zone": {
+      "other_set": "antarchy:tigers_eye_shrine",
+      "chunk_count": 3
+    }
+  }
+}

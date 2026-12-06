@@ -229,6 +229,11 @@ public final class AntarchySoundEvents {
     public static Supplier<SoundEvent> HOVERBOARD_IDLE = (Supplier<SoundEvent>) UNBOUND;
     public static Supplier<SoundEvent> THROWBACK_MUSIC = (Supplier<SoundEvent>) UNBOUND;
     public static Supplier<SoundEvent> PLAYER_HURT_CLASSIC = (Supplier<SoundEvent>) UNBOUND;
+    public static Supplier<SoundEvent> CAVARYN_HIVE_ANSWER = (Supplier<SoundEvent>) UNBOUND;
+    public static Supplier<SoundEvent> CAVARYN_HIVE_STIR = (Supplier<SoundEvent>) UNBOUND;
+    public static Supplier<SoundEvent> CAVARYN_HIVE_HUNT = (Supplier<SoundEvent>) UNBOUND;
+    public static Supplier<SoundEvent> CAVARYN_HIVE_SWARM = (Supplier<SoundEvent>) UNBOUND;
+    public static Supplier<SoundEvent> CAVARYN_HIVE_RETREAT = (Supplier<SoundEvent>) UNBOUND;
 
     private AntarchySoundEvents() {
     }
@@ -677,5 +682,19 @@ public final class AntarchySoundEvents {
         HOVERBOARD_MOUNT = mount;
         HOVERBOARD_DISMOUNT = dismount;
         HOVERBOARD_IDLE = idle;
+    }
+
+    public static void bindCavarynHiveSounds(
+            Supplier<SoundEvent> answer,
+            Supplier<SoundEvent> stir,
+            Supplier<SoundEvent> hunt,
+            Supplier<SoundEvent> swarm,
+            Supplier<SoundEvent> retreat
+    ) {
+        CAVARYN_HIVE_ANSWER = answer;
+        CAVARYN_HIVE_STIR = stir;
+        CAVARYN_HIVE_HUNT = hunt;
+        CAVARYN_HIVE_SWARM = swarm;
+        CAVARYN_HIVE_RETREAT = retreat;
     }
 }

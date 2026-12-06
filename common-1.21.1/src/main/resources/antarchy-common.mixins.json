@@ -107,7 +107,10 @@
     "gravity.PlayerAttackMixin",
     "gravity.ServerChunkCacheAccessor",
     "compat.biolith.MultiNoiseBiomeSourceNullGuardMixin",
-    "time.PlayerTemporalTunerMixin"
+    "time.PlayerTemporalTunerMixin",
+    "BrushableBlockEntityAccessor",
+    "BrushItemAmberMixin",
+    "ShearsDispenseBroodWombMixin"
   ],
   "client": [
     "client.CompositeRenderTypeAccessor",
@@ -127,6 +130,7 @@
     "client.QueenMusicManagerMixin",
     "client.CavarynSkyMixin",
     "client.CavarynHordeFogMixin",
+    "client.SpiracleHazeFogMixin",
     "client.CavarynHordeLightTextureMixin",
     "client.CavarynDuskSkyMixin",
     "client.ElythiaLightTextureMixin",

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "antarchy:block/villi"
+    },
+    "facing=east": {
+      "model": "antarchy:block/villi",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "antarchy:block/villi",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "antarchy:block/villi",
+      "y": 270
+    }
+  }
+}

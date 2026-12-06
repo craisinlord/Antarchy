@@ -252,6 +252,13 @@ public class AntarchyForge {
         );
         AntarchySoundEvents.bindHoverboardSounds(AntarchyForgeSounds.HOVERBOARD_MOUNT, AntarchyForgeSounds.HOVERBOARD_DISMOUNT, AntarchyForgeSounds.HOVERBOARD_IDLE);
         AntarchySoundEvents.bindThrowbackSounds(AntarchyForgeSounds.MUSIC_THROWBACK, AntarchyForgeSounds.PLAYER_HURT_CLASSIC);
+        AntarchySoundEvents.bindCavarynHiveSounds(
+                AntarchyForgeSounds.CAVARYN_HIVE_ANSWER,
+                AntarchyForgeSounds.CAVARYN_HIVE_STIR,
+                AntarchyForgeSounds.CAVARYN_HIVE_HUNT,
+                AntarchyForgeSounds.CAVARYN_HIVE_SWARM,
+                AntarchyForgeSounds.CAVARYN_HIVE_RETREAT
+        );
         bindCommonObjects();
         if (isSupportedInfinityLoaded()) {
             InfinityCompat.bind(new ForgeInfinityCompat());

@@ -44,14 +44,17 @@
       "antarchy:cavaryn_glowcap_grotto_dressing",
       "antarchy:cavaryn_moleworm_warren_dressing",
       "antarchy:cavaryn_carapace_rift_dressing",
-      "antarchy:cavaryn_biowart_gut_dressing"
+      "antarchy:cavaryn_biowart_gut_dressing",
+      "antarchy:cavaryn_gut_fixtures"
     ],
     [],
     [],
     [
       "antarchy:myrmite_coal_ore",
       "antarchy:broodstone_uranium_ore",
-      "antarchy:broodstone_titanium_ore"
+      "antarchy:broodstone_titanium_ore",
+      "antarchy:crystallized_amber_lump",
+      "antarchy:amber_specimen"
     ],
     [
       "minecraft:large_dripstone",
@@ -64,7 +67,8 @@
     [
       "antarchy:moleworm_caves_creepvine",
       "antarchy:moleworm_caves_hanging_creeproots",
-      "antarchy:termite_nest"
+      "antarchy:termite_nest",
+      "antarchy:cavaryn_antennae"
     ],
     []
   ],

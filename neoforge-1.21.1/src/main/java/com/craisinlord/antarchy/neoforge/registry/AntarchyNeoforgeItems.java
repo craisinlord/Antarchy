@@ -505,6 +505,8 @@ public final class AntarchyNeoforgeItems {
             () -> new BlockItem(AntarchyNeoforgeBlocks.TITANIUM_GRATE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> BROOD_KEY = ITEMS.register("brood_key",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<BannerPatternItem> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
             () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath("antarchy", "pattern_item/ant")),
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
@@ -665,10 +667,33 @@ public final class AntarchyNeoforgeItems {
             () -> new BlockItem(AntarchyNeoforgeBlocks.BROODSTONE_DIAMOND_ORE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> BROODSTONE_EMERALD_ORE_ITEM = ITEMS.register("broodstone_emerald_ore",
             () -> new BlockItem(AntarchyNeoforgeBlocks.BROODSTONE_EMERALD_ORE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<FossilBlockItem> MYRMITE_FOSSIL_ITEM = ITEMS.register("myrmite_fossil",
-            () -> new FossilBlockItem(AntarchyNeoforgeBlocks.MYRMITE_FOSSIL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<FossilBlockItem> BROODSTONE_FOSSIL_ITEM = ITEMS.register("broodstone_fossil",
-            () -> new FossilBlockItem(AntarchyNeoforgeBlocks.BROODSTONE_FOSSIL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<FossilItem> SKULL_FOSSIL = ITEMS.register("skull_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> CLAW_FOSSIL = ITEMS.register("claw_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> FEATHER_FOSSIL = ITEMS.register("feather_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> TENTACLE_FOSSIL = ITEMS.register("tentacle_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> SHELL_FOSSIL = ITEMS.register("shell_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> LIMB_FOSSIL = ITEMS.register("limb_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> FIN_FOSSIL = ITEMS.register("fin_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> HORN_FOSSIL = ITEMS.register("horn_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> SCALE_FOSSIL = ITEMS.register("scale_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> EGG_FOSSIL = ITEMS.register("egg_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final DeferredItem<BlockItem> CRYSTALLIZED_AMBER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.CRYSTALLIZED_AMBER);
+    public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.register("brood_womb",
+            () -> new BlockItem(AntarchyNeoforgeBlocks.BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.SPIRACLE);
+    public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.VILLI);
+    public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ANTENNAE);
+    public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TALL_ANTENNAE);
     public static final DeferredItem<BlockItem> POLISHED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.POLISHED_NYXITE);
     public static final DeferredItem<BlockItem> CHISELED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.CHISELED_NYXITE);
     public static final DeferredItem<BlockItem> NYXITE_BRICKS_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.NYXITE_BRICKS);
@@ -1053,6 +1078,8 @@ public final class AntarchyNeoforgeItems {
             () -> new UltimateSwordItem(ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateSwordAttackDamage, -2.4F));
+    public static final DeferredItem<UltimateBrushItem> ULTIMATE_BRUSH = ITEMS.register("ultimate_brush",
+            () -> new UltimateBrushItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<UltimatePickaxeItem> ULTIMATE_PICKAXE = ITEMS.register("ultimate_pickaxe",
             () -> new UltimatePickaxeItem(ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),

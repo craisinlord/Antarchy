@@ -1,0 +1,253 @@
+package com.craisinlord.antarchy.content.fossil;
+
+import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.block.Fossils;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.Registry;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.tags.EntityTypeTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.FlyingMob;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.ambient.AmbientCreature;
+import net.minecraft.world.entity.animal.FlyingAnimal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import net.minecraft.world.level.biome.MobSpawnSettings;
+import org.jetbrains.annotations.Nullable;
+
+public final class FossilPools {
+    private static final String[] TENTACLE_WORDS = {"squid", "octopus", "jelly", "kraken", "tentacle"};
+    private static final String[] SHELL_WORDS = {"turtle", "tortoise", "snail", "shell", "armadillo", "nautilus", "shulker"};
+    private static final String[] FEATHER_WORDS = {"bird", "parrot", "owl", "chicken"};
+    private static final String[] CLAW_WORDS = {"spider", "scorpion", "crab", "mantis", "beetle", "ant"};
+    private static final String[] SCALE_WORDS = {"lizard", "snake", "croc", "dragon", "basilisk", "serpent"};
+    private static final String[] HORN_WORDS = {"goat", "cow", "ox", "ram", "bull", "rhino", "deer", "horn"};
+    private static final Map<EntityType<?>, Boolean> FLIERS = new ConcurrentHashMap<>();
+    private static final int COMMON_BIOME_COUNT = 8;
+    private static final int COMMON_MIN_WEIGHT = 3;
+    private static volatile SpawnCache spawnCache;
+
+    private FossilPools() {
+    }
+
+    public static Map<FossilType, List<EntityType<?>>> all(@Nullable Level level) {
+        Map<FossilType, List<EntityType<?>>> pools = new EnumMap<>(FossilType.class);
+        for (FossilType type : FossilType.values()) {
+            pools.put(type, new ArrayList<>());
+        }
+        for (ResourceLocation id : Fossils.entities()) {
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+            FossilType pool = classify(type, level);
+            if (pool != null) {
+                pools.get(pool).add(type);
+            }
+        }
+        return pools;
+    }
+
+    public static List<EntityType<?>> pool(FossilType fossil, @Nullable Level level) {
+        List<EntityType<?>> members = new ArrayList<>();
+        for (ResourceLocation id : Fossils.entities()) {
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+            if (classify(type, level) == fossil) {
+                members.add(type);
+            }
+        }
+        return members;
+    }
+
+    @Nullable
+    public static EntityType<?> pick(FossilType fossil, FossilRarity rarity, Level level, RandomSource random) {
+        List<EntityType<?>> members = pool(fossil, level);
+        if (members.isEmpty()) {
+            return null;
+        }
+        if (!fossil.hasRarity()) {
+            return members.get(random.nextInt(members.size()));
+        }
+        Map<FossilRarity, List<EntityType<?>>> byRarity = byMobRarity(members, level.registryAccess());
+        FossilRarity wanted = rarity.rollMobRarity(random);
+        List<EntityType<?>> group = nearestGroup(byRarity, wanted);
+        return group.get(random.nextInt(group.size()));
+    }
+
+    public static Map<FossilRarity, List<EntityType<?>>> byMobRarity(List<EntityType<?>> members, @Nullable RegistryAccess access) {
+        Map<FossilRarity, List<EntityType<?>>> groups = new EnumMap<>(FossilRarity.class);
+        for (FossilRarity rarity : FossilRarity.values()) {
+            groups.put(rarity, new ArrayList<>());
+        }
+        for (EntityType<?> member : members) {
+            FossilRarity mobRarity = mobRarity(member, access);
+            groups.get(mobRarity == null ? FossilRarity.COMMON : mobRarity).add(member);
+        }
+        return groups;
+    }
+
+    public static float chance(EntityType<?> mob, FossilRarity fossilRarity, Map<FossilRarity, List<EntityType<?>>> groups) {
+        float total = 0.0F;
+        for (FossilRarity wanted : FossilRarity.values()) {
+            List<EntityType<?>> group = nearestGroup(groups, wanted);
+            if (group.contains(mob)) {
+                total += fossilRarity.mobOdds(wanted) / 100.0F / group.size();
+            }
+        }
+        return total;
+    }
+
+    private static List<EntityType<?>> nearestGroup(Map<FossilRarity, List<EntityType<?>>> groups, FossilRarity wanted) {
+        FossilRarity[] all = FossilRarity.values();
+        for (int distance = 0; distance < all.length; distance++) {
+            int down = wanted.ordinal() - distance;
+            if (down >= 0 && !groups.get(all[down]).isEmpty()) {
+                return groups.get(all[down]);
+            }
+            int up = wanted.ordinal() + distance;
+            if (up < all.length && !groups.get(all[up]).isEmpty()) {
+                return groups.get(all[up]);
+            }
+        }
+        return List.of();
+    }
+
+    @Nullable
+    public static FossilRarity mobRarity(EntityType<?> type, @Nullable RegistryAccess access) {
+        for (FossilRarity rarity : FossilRarity.values()) {
+            if (type.is(rarity.mobTag())) {
+                return rarity;
+            }
+        }
+        if (access == null) {
+            return null;
+        }
+        int[] stats = spawnStats(access).get(type);
+        if (stats == null) {
+            return FossilRarity.RARE;
+        }
+        return stats[0] >= COMMON_BIOME_COUNT && stats[1] >= COMMON_MIN_WEIGHT ? FossilRarity.COMMON : FossilRarity.UNCOMMON;
+    }
+
+    private static Map<EntityType<?>, int[]> spawnStats(RegistryAccess access) {
+        Registry<Biome> biomes = access.registryOrThrow(Registries.BIOME);
+        SpawnCache cache = spawnCache;
+        if (cache != null && cache.biomes() == biomes) {
+            return cache.stats();
+        }
+        Map<EntityType<?>, int[]> stats = new HashMap<>();
+        for (Biome biome : biomes) {
+            Map<EntityType<?>, Integer> best = new HashMap<>();
+            for (MobCategory category : MobCategory.values()) {
+                for (MobSpawnSettings.SpawnerData data : biome.getMobSettings().getMobs(category).unwrap()) {
+                    best.merge(data.type, data.getWeight().asInt(), Math::max);
+                }
+            }
+            for (Map.Entry<EntityType<?>, Integer> entry : best.entrySet()) {
+                int[] entityStats = stats.computeIfAbsent(entry.getKey(), key -> new int[2]);
+                entityStats[0]++;
+                entityStats[1] = Math.max(entityStats[1], entry.getValue());
+            }
+        }
+        spawnCache = new SpawnCache(biomes, stats);
+        return stats;
+    }
+
+    private record SpawnCache(Registry<Biome> biomes, Map<EntityType<?>, int[]> stats) {
+    }
+
+    @Nullable
+    public static FossilType classify(EntityType<?> type, @Nullable Level level) {
+        if (type.is(AntarchyTags.Entities.FOSSIL_BLACKLIST)) {
+            return null;
+        }
+        for (FossilType fossil : FossilType.values()) {
+            if (type.is(fossil.poolTag())) {
+                return fossil;
+            }
+        }
+        String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath().toLowerCase(Locale.ROOT);
+        if (contains(name, TENTACLE_WORDS)) {
+            return FossilType.TENTACLE;
+        }
+        MobCategory category = type.getCategory();
+        if (type.is(EntityTypeTags.AQUATIC)
+                || category == MobCategory.WATER_CREATURE
+                || category == MobCategory.UNDERGROUND_WATER_CREATURE
+                || category == MobCategory.WATER_AMBIENT
+                || category == MobCategory.AXOLOTLS) {
+            return FossilType.FIN;
+        }
+        if (contains(name, SHELL_WORDS)) {
+            return FossilType.SHELL;
+        }
+        if (contains(name, FEATHER_WORDS) || flies(type, level)) {
+            return FossilType.FEATHER;
+        }
+        if (type.is(EntityTypeTags.UNDEAD)) {
+            return FossilType.SKULL;
+        }
+        if (type.is(EntityTypeTags.ARTHROPOD) || contains(name, CLAW_WORDS)) {
+            return FossilType.CLAW;
+        }
+        if (contains(name, SCALE_WORDS)) {
+            return FossilType.SCALE;
+        }
+        if (contains(name, HORN_WORDS)) {
+            return FossilType.HORN;
+        }
+        return FossilType.LIMB;
+    }
+
+    private static boolean contains(String name, String[] words) {
+        for (String part : name.split("_")) {
+            for (String word : words) {
+                if (part.equals(word) || part.equals(word + "s")) {
+                    return true;
+                }
+            }
+        }
+        for (String word : words) {
+            if (word.length() > 3 && name.contains(word)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean flies(EntityType<?> type, @Nullable Level level) {
+        Boolean cached = FLIERS.get(type);
+        if (cached != null) {
+            return cached;
+        }
+        if (level == null) {
+            return false;
+        }
+        boolean result = false;
+        try {
+            Entity entity = type.create(level);
+            if (entity != null) {
+                result = entity instanceof FlyingAnimal
+                        || entity instanceof FlyingMob
+                        || entity instanceof AmbientCreature
+                        || (entity instanceof Mob mob && mob.getNavigation() instanceof FlyingPathNavigation);
+                entity.discard();
+            }
+        } catch (RuntimeException ignored) {
+            result = false;
+        }
+        FLIERS.put(type, result);
+        return result;
+    }
+}

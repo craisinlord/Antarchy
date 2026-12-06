@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.fabric.client;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.BluestoneWireBlock;
-import com.craisinlord.antarchy.content.block.Fossils;
 import com.craisinlord.antarchy.content.block.RockiteTint;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import com.craisinlord.antarchy.content.client.AntarchyArchivePreviews;
@@ -58,6 +57,7 @@ import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
+import com.craisinlord.antarchy.content.client.FossilItemProperties;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -113,6 +113,27 @@ public final class AntarchyFabricClientBootstrap {
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.CRITTER_CAGE_BLOCK_ENTITY.get(),
                 (BlockEntityRendererProvider) CritterCageRenderer::new
+        );
+        BlockEntityRendererRegistry.register(
+                (BlockEntityType) AntarchyFabricBlocks.CRYSTALLIZED_AMBER_BLOCK_ENTITY.get(),
+                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.CrystallizedAmberRenderer::new
+        );
+        BlockEntityRendererRegistry.register(
+                (BlockEntityType) AntarchyFabricBlocks.BROOD_WOMB_BLOCK_ENTITY.get(),
+                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.BroodWombRenderer::new
+        );
+        BlockEntityRendererRegistry.register(
+                (BlockEntityType) AntarchyFabricBlocks.ANTENNAE_BLOCK_ENTITY.get(),
+                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.AntennaeRenderer::new
+        );
+        com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses.bind();
+        BlockEntityRendererRegistry.register(
+                (BlockEntityType) AntarchyFabricBlocks.STATUE_BLOCK_ENTITY.get(),
+                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.StatueRenderer::new
+        );
+        net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(
+                AntarchyFabricItems.STATUE.get(),
+                com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer::render
         );
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get(),
@@ -226,18 +247,6 @@ public final class AntarchyFabricClientBootstrap {
     }
 
     private static void registerColors() {
-        ColorProviderRegistry.BLOCK.register(
-                (state, level, pos, tintIndex) -> level != null && pos != null
-                        ? Fossils.color(Fossils.entityAt(level, pos), tintIndex)
-                        : -1,
-                AntarchyFabricBlocks.MYRMITE_FOSSIL.get(),
-                AntarchyFabricBlocks.BROODSTONE_FOSSIL.get()
-        );
-        ColorProviderRegistry.ITEM.register(
-                (stack, tintIndex) -> Fossils.color(Fossils.entityOf(stack), tintIndex),
-                AntarchyFabricItems.MYRMITE_FOSSIL_ITEM.get(),
-                AntarchyFabricItems.BROODSTONE_FOSSIL_ITEM.get()
-        );
         ColorProviderRegistry.BLOCK.register(
                 (state, level, pos, tintIndex) -> tintIndex == 0 ? bluestoneWireColor(state.getValue(BluestoneWireBlock.POWER)) : -1,
                 AntarchyFabricBlocks.BLUESTONE_WIRE.get()
@@ -363,6 +372,7 @@ public final class AntarchyFabricClientBootstrap {
         registry.register(AntarchyFabricMisc.DREAM_FIRE_FLAME.get(), DreamFlameParticle.Provider::new);
         registry.register(AntarchyFabricMisc.NIGHTMARE_FIRE_FLAME.get(), DreamFlameParticle.Provider::new);
         registry.register(AntarchyFabricMisc.STINKY_GAS.get(), HypnoticGasParticle.Provider::new);
+        registry.register(AntarchyFabricMisc.SPIRACLE_FOG.get(), HypnoticGasParticle.Provider::new);
         registry.register(AntarchyFabricMisc.STINKY_FLY.get(), FireflyParticle.Provider::new);
         registry.register(AntarchyFabricMisc.PEACH_LEAVES_PARTICLE.get(), PeachLeavesParticle.Provider::new);
         registry.register(AntarchyFabricMisc.BUG_SPRAY_PARTICLE.get(), BugSprayParticle.Provider::new);
@@ -442,8 +452,8 @@ public final class AntarchyFabricClientBootstrap {
         BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.GIANT_LILY_PAD.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.HUSHWEED.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.CRITTER_CAGE_BLOCK.get(), RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.MYRMITE_FOSSIL.get(), RenderType.cutout());
-        BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.BROODSTONE_FOSSIL.get(), RenderType.cutout());
+        BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.CRYSTALLIZED_AMBER.get(), RenderType.translucent());
+        BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.VILLI.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.POTTED_GLOWCAP_MUSHROOM.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.CORNEA_STALK.get(), RenderType.cutout());
         BlockRenderLayerMap.INSTANCE.putBlock(AntarchyFabricBlocks.CORN_CROP.get(), RenderType.cutout());
@@ -525,6 +535,7 @@ public final class AntarchyFabricClientBootstrap {
     }
 
     private static void registerItemProperties() {
+        FossilItemProperties.register();
         ItemProperties.register(AntarchyFabricItems.SNOUT_COMPASS.get(),
                 ResourceLocation.fromNamespaceAndPath("antarchy", "angle"),
                 SnoutCompassAngle::angle);

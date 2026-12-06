@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/brush",
+  "textures": {
+    "layer0": "antarchy:item/ultimate_brush"
+  }
+}

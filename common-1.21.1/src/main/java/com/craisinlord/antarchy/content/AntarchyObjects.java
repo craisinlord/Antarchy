@@ -6,7 +6,11 @@ import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.StatueBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DimensionalTearMarkerBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DreamCampfireBlockEntity;
-import com.craisinlord.antarchy.content.block.entity.FossilBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.CrystallizedAmberBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.SpiracleBlockEntity;
+import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
 import com.craisinlord.antarchy.content.block.entity.HushweedBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.LucidAnchorBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.RemembranceTorchBlockEntity;
@@ -76,6 +80,7 @@ import com.craisinlord.antarchy.content.menu.RoyalJudgmentMenu;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
+import com.craisinlord.antarchy.content.fossil.FossilRarity;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -289,6 +294,7 @@ public final class AntarchyObjects {
     public static final Supplier<BlockEntityType<StatueBlockEntity>> STATUE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "statue");
     public static final Supplier<BlockEntityType<LucidAnchorBlockEntity>> LUCID_ANCHOR_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "lucid_anchor");
     public static final Supplier<SimpleParticleType> STINKY_GAS = lookup(Registries.PARTICLE_TYPE, "stinky_gas");
+    public static final Supplier<SimpleParticleType> SPIRACLE_FOG = lookup(Registries.PARTICLE_TYPE, "spiracle_fog");
     public static final Supplier<SimpleParticleType> BUG_SPRAY_PARTICLE = lookup(Registries.PARTICLE_TYPE, "bug_spray");
     public static final Supplier<SimpleParticleType> NIGHTMARE_FIRE_FLAME = lookup(Registries.PARTICLE_TYPE, "nightmare_fire_flame");
     public static final Supplier<SimpleParticleType> STINKY_FLY = lookup(Registries.PARTICLE_TYPE, "stinky_fly");
@@ -298,6 +304,7 @@ public final class AntarchyObjects {
     public static final Supplier<SimpleParticleType> TEMPORAL_GLINT_FAST = lookup(Registries.PARTICLE_TYPE, "temporal_glint_fast");
     public static final Supplier<SimpleParticleType> LUCID_BOLT_IMPACT_SMALL = lookup(Registries.PARTICLE_TYPE, "lucid_bolt_impact_small");
     public static final Supplier<SimpleParticleType> LUCID_BOLT_IMPACT_LARGE = lookup(Registries.PARTICLE_TYPE, "lucid_bolt_impact_large");
+    public static final Supplier<DataComponentType<FossilRarity>> FOSSIL_RARITY_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "fossil_rarity");
     public static final Supplier<DataComponentType<Unit>> AMERICAN_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "american");
     public static final Supplier<EntityType<CritterCageProjectileEntity>> CRITTER_CAGE_PROJECTILE = lookup(Registries.ENTITY_TYPE, "critter_cage_projectile");
     public static final Supplier<EntityType<LaunchedAnvilEntity>> LAUNCHED_ANVIL = lookup(Registries.ENTITY_TYPE, "launched_anvil");
@@ -306,8 +313,14 @@ public final class AntarchyObjects {
     public static final Supplier<DataComponentType<ResourceLocation>> CRITTER_CAGE_ENTITY_TYPE_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "critter_cage_entity_type");
     public static final Supplier<DataComponentType<Integer>> CRITTER_CAGE_PRIMARY_COLOR_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "critter_cage_primary_color");
     public static final Supplier<DataComponentType<Integer>> CRITTER_CAGE_SECONDARY_COLOR_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "critter_cage_secondary_color");
-    public static final Supplier<DataComponentType<ResourceLocation>> FOSSIL_ENTITY_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "fossil_entity");
-    public static final Supplier<BlockEntityType<FossilBlockEntity>> FOSSIL_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "fossil");
+    public static final Supplier<Block> CRYSTALLIZED_AMBER = lookup(Registries.BLOCK, "crystallized_amber");
+    public static final Supplier<Block> BROOD_WOMB = lookup(Registries.BLOCK, "brood_womb");
+    public static final Supplier<Item> ULTIMATE_BRUSH = lookup(Registries.ITEM, "ultimate_brush");
+    public static final Supplier<BlockEntityType<CrystallizedAmberBlockEntity>> CRYSTALLIZED_AMBER_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "crystallized_amber");
+    public static final Supplier<BlockEntityType<BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "brood_womb");
+    public static final Supplier<BlockEntityType<SpiracleBlockEntity>> SPIRACLE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "spiracle");
+    public static final Supplier<BlockEntityType<AntennaeBlockEntity>> ANTENNAE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "antennae");
+    public static final Supplier<RecipeType<BileDigestionRecipe>> BILE_DIGESTION_RECIPE_TYPE = lookup(Registries.RECIPE_TYPE, "bile_digestion");
 
     private AntarchyObjects() {
     }

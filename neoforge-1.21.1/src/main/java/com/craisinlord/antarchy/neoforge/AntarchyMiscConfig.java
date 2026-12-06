@@ -289,8 +289,8 @@ public final class AntarchyMiscConfig {
 
         b.push("world");
         DUPLICATOR_TREE_ENABLED              = b.comment("If false, duplicator trees do not generate and duplicator saplings produce nothing.").define("duplicatorTreeEnabled",           true);
-        FOSSILS_ENABLED                      = b.comment("If false, Myrmite and Broodstone fossils no longer generate. Existing fossils still smelt into spawn eggs.").define("fossilsEnabled", true);
-        FOSSIL_ENTITY_BLACKLIST              = b.comment("Entity ids fossils can never contain. Use modid:* to exclude every entity from a mod. Fossils that already hold a blacklisted entity are rerolled to an allowed one.")
+        FOSSILS_ENABLED                      = b.comment("If false, Crystallized Amber no longer generates in Cavaryn.").define("fossilsEnabled", true);
+        FOSSIL_ENTITY_BLACKLIST              = b.comment("Entity ids that never appear in a fossil pool. Use modid:* to exclude every entity from a mod. The entity tag antarchy:fossil_blacklist also removes mobs from every pool.")
                 .defineListAllowEmpty("fossilEntityBlacklist", List.of(AntarchySettings.defaultFossilEntityBlacklist().split(",")), entry -> entry instanceof String);
         GLOW_VINES_UNDER_LEAVES              = b.comment("Whether glow vines can be placed and survive when attached under leaf blocks.")       .define("glowVinesUnderLeaves",             true);
         SWING_THROUGH_GRASS_ENABLED          = b.comment("If true, empty collision plants like grass do not block melee target picking.")      .define("swingThroughGrassEnabled",         true);

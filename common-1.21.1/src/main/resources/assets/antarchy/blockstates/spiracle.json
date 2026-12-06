@@ -1,0 +1,96 @@
+{
+  "variants": {
+    "facing=north,open=false,powered=false": {
+      "model": "antarchy:block/spiracle_closed"
+    },
+    "facing=north,open=false,powered=true": {
+      "model": "antarchy:block/spiracle_closed"
+    },
+    "facing=north,open=true,powered=false": {
+      "model": "antarchy:block/spiracle_open"
+    },
+    "facing=north,open=true,powered=true": {
+      "model": "antarchy:block/spiracle_open"
+    },
+    "facing=south,open=false,powered=false": {
+      "model": "antarchy:block/spiracle_closed",
+      "y": 180
+    },
+    "facing=south,open=false,powered=true": {
+      "model": "antarchy:block/spiracle_closed",
+      "y": 180
+    },
+    "facing=south,open=true,powered=false": {
+      "model": "antarchy:block/spiracle_open",
+      "y": 180
+    },
+    "facing=south,open=true,powered=true": {
+      "model": "antarchy:block/spiracle_open",
+      "y": 180
+    },
+    "facing=east,open=false,powered=false": {
+      "model": "antarchy:block/spiracle_closed",
+      "y": 90
+    },
+    "facing=east,open=false,powered=true": {
+      "model": "antarchy:block/spiracle_closed",
+      "y": 90
+    },
+    "facing=east,open=true,powered=false": {
+      "model": "antarchy:block/spiracle_open",
+      "y": 90
+    },
+    "facing=east,open=true,powered=true": {
+      "model": "antarchy:block/spiracle_open",
+      "y": 90
+    },
+    "facing=west,open=false,powered=false": {
+      "model": "antarchy:block/spiracle_closed",
+      "y": 270
+    },
+    "facing=west,open=false,powered=true": {
+      "model": "antarchy:block/spiracle_closed",
+      "y": 270
+    },
+    "facing=west,open=true,powered=false": {
+      "model": "antarchy:block/spiracle_open",
+      "y": 270
+    },
+    "facing=west,open=true,powered=true": {
+      "model": "antarchy:block/spiracle_open",
+      "y": 270
+    },
+    "facing=up,open=false,powered=false": {
+      "model": "antarchy:block/spiracle_closed",
+      "x": 270
+    },
+    "facing=up,open=false,powered=true": {
+      "model": "antarchy:block/spiracle_closed",
+      "x": 270
+    },
+    "facing=up,open=true,powered=false": {
+      "model": "antarchy:block/spiracle_open",
+      "x": 270
+    },
+    "facing=up,open=true,powered=true": {
+      "model": "antarchy:block/spiracle_open",
+      "x": 270
+    },
+    "facing=down,open=false,powered=false": {
+      "model": "antarchy:block/spiracle_closed",
+      "x": 90
+    },
+    "facing=down,open=false,powered=true": {
+      "model": "antarchy:block/spiracle_closed",
+      "x": 90
+    },
+    "facing=down,open=true,powered=false": {
+      "model": "antarchy:block/spiracle_open",
+      "x": 90
+    },
+    "facing=down,open=true,powered=true": {
+      "model": "antarchy:block/spiracle_open",
+      "x": 90
+    }
+  }
+}

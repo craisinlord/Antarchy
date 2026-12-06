@@ -24,7 +24,7 @@ import com.craisinlord.antarchy.content.menu.GiantFryingPanMenu;
 import com.craisinlord.antarchy.content.menu.RoyalJudgmentMenu;
 import com.craisinlord.antarchy.content.recipe.AmericanizeRecipe;
 import com.craisinlord.antarchy.content.recipe.BigBerthaVariantRecipe;
-import com.craisinlord.antarchy.content.recipe.FossilCookingRecipes;
+import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
 import net.minecraft.world.item.crafting.RecipeType;
 import com.craisinlord.antarchy.content.recipe.PortalGunVariantRecipe;
 import com.craisinlord.antarchy.content.worldgen.OptionalBlockRule;
@@ -53,7 +53,11 @@ import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynWormBoreDressing
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynWormBoreFunction;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.ChitinSpikeConfiguration;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.ChitinSpikeFeature;
-import com.craisinlord.antarchy.content.worldgen.cavaryn.FossilOreFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.BroodWombFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynAntennaeFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynGutFixturesFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.AmberSpecimenFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.CrystallizedAmberLumpFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.GroundMoltingVinesFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.HangingCreeprootsFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.MoltingVinesFeature;
@@ -84,6 +88,7 @@ import java.util.function.Function;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 import net.minecraft.advancements.critereon.EntitySubPredicate;
 import net.minecraft.core.Direction;
+import com.craisinlord.antarchy.content.fossil.FossilRarity;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -163,7 +168,11 @@ public final class AntarchyNeoforgeMisc {
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
     public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
             () -> () -> com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure.CODEC);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplateStructure>> TILED_TEMPLATE = STRUCTURE_TYPES.register("tiled_template",
+            () -> () -> com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplateStructure.CODEC);
     private static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Antarchy.MODID);
+    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType, net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> TILED_TEMPLATE_PIECE = STRUCTURE_PIECES.register("tiled_template_piece",
+            () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType) com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplatePiece::new);
     private static final DeferredRegister<MapCodec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
     private static final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATES = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, Antarchy.MODID);
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Antarchy.MODID);
@@ -180,6 +189,12 @@ public final class AntarchyNeoforgeMisc {
                     () -> DataComponentType.<GlimmerVariant>builder()
                             .persistent(GlimmerVariant.CODEC)
                             .networkSynchronized(GlimmerVariant.STREAM_CODEC)
+                            .build());
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FossilRarity>> FOSSIL_RARITY =
+            DATA_COMPONENT_TYPES.register("fossil_rarity",
+                    () -> DataComponentType.<FossilRarity>builder()
+                            .persistent(FossilRarity.CODEC)
+                            .networkSynchronized(FossilRarity.STREAM_CODEC)
                             .build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> AMERICAN =
             DATA_COMPONENT_TYPES.register("american",
@@ -211,16 +226,10 @@ public final class AntarchyNeoforgeMisc {
             RECIPE_SERIALIZERS.register("portal_gun_variant", () -> PortalGunVariantRecipe.SERIALIZER);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BigBerthaVariantRecipe>> BIG_BERTHA_VARIANT_SERIALIZER =
             RECIPE_SERIALIZERS.register("big_bertha_variant", () -> BigBerthaVariantRecipe.SERIALIZER);
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<ResourceLocation>> FOSSIL_ENTITY_COMPONENT =
-            DATA_COMPONENT_TYPES.register("fossil_entity",
-                    () -> DataComponentType.<ResourceLocation>builder()
-                            .persistent(ResourceLocation.CODEC)
-                            .networkSynchronized(ResourceLocation.STREAM_CODEC)
-                            .build());
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FossilCookingRecipes.Smelting>> FOSSIL_SMELTING_SERIALIZER =
-            RECIPE_SERIALIZERS.register("fossil_smelting", () -> FossilCookingRecipes.SMELTING_SERIALIZER);
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FossilCookingRecipes.Blasting>> FOSSIL_BLASTING_SERIALIZER =
-            RECIPE_SERIALIZERS.register("fossil_blasting", () -> FossilCookingRecipes.BLASTING_SERIALIZER);
+    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<BileDigestionRecipe>> BILE_DIGESTION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("bile_digestion", () -> BileDigestionRecipe.SERIALIZER);
+    public static final DeferredHolder<RecipeType<?>, RecipeType<BileDigestionRecipe>> BILE_DIGESTION_RECIPE_TYPE =
+            RECIPE_TYPES.register("bile_digestion", () -> BileDigestionRecipe.TYPE);
 
     public static final DeferredHolder<Attribute, Attribute> DOUBLE_DAMAGE_CHANCE = ATTRIBUTES.register(
             "double_damage_chance",
@@ -333,6 +342,8 @@ public final class AntarchyNeoforgeMisc {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> NIGHTMARE_FIRE_FLAME = PARTICLE_TYPES.register("nightmare_fire_flame",
             () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STINKY_GAS = PARTICLE_TYPES.register("stinky_gas",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SPIRACLE_FOG = PARTICLE_TYPES.register("spiracle_fog",
             () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> STINKY_FLY = PARTICLE_TYPES.register("stinky_fly",
             () -> new SimpleParticleType(true));
@@ -527,8 +538,16 @@ public final class AntarchyNeoforgeMisc {
             () -> new ChitinSpikeFeature(ChitinSpikeConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, CavarynBileVeinFeature> CAVARYN_BILE_VEINS = FEATURES.register("cavaryn_bile_veins",
             () -> new CavarynBileVeinFeature(NoneFeatureConfiguration.CODEC));
-    public static final DeferredHolder<Feature<?>, FossilOreFeature> FOSSIL_ORE = FEATURES.register("fossil_ore",
-            () -> new FossilOreFeature(OreConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, CrystallizedAmberLumpFeature> CRYSTALLIZED_AMBER_LUMP = FEATURES.register("crystallized_amber_lump",
+            () -> new CrystallizedAmberLumpFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, AmberSpecimenFeature> AMBER_SPECIMEN = FEATURES.register("amber_specimen",
+            () -> new AmberSpecimenFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, BroodWombFeature> BROOD_WOMB_FEATURE = FEATURES.register("brood_womb",
+            () -> new BroodWombFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, CavarynAntennaeFeature> CAVARYN_ANTENNAE = FEATURES.register("cavaryn_antennae",
+            () -> new CavarynAntennaeFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, CavarynGutFixturesFeature> CAVARYN_GUT_FIXTURES = FEATURES.register("cavaryn_gut_fixtures",
+            () -> new CavarynGutFixturesFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, CavarynBileCystFeature> CAVARYN_BILE_CYSTS = FEATURES.register("cavaryn_bile_cysts",
             () -> new CavarynBileCystFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, CavarynCreepvineFeature> CAVARYN_CREEPVINE = FEATURES.register("cavaryn_creepvine",

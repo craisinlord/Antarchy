@@ -1,0 +1,11 @@
+{
+  "type": "antarchy:bile_digestion",
+  "ingredient": {
+    "item": "minecraft:spider_eye"
+  },
+  "result": {
+    "id": "minecraft:fermented_spider_eye",
+    "count": 1
+  },
+  "time": 200
+}

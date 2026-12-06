@@ -28,8 +28,7 @@
       "replace_current_music": true
     }
   },
-  "spawn_costs": {
-  },
+  "spawn_costs": {},
   "carvers": {
     "air": [],
     "liquid": []
@@ -45,21 +44,16 @@
       "antarchy:cavaryn_glowcap_grotto_dressing",
       "antarchy:cavaryn_moleworm_warren_dressing",
       "antarchy:cavaryn_carapace_rift_dressing",
-      "antarchy:cavaryn_biowart_gut_dressing"
+      "antarchy:cavaryn_biowart_gut_dressing",
+      "antarchy:cavaryn_gut_fixtures"
     ],
     [],
     [],
     [
       "antarchy:broodstone_uranium_ore",
       "antarchy:broodstone_titanium_ore",
-      "antarchy:broodstone_copper_ore",
-      "antarchy:broodstone_iron_ore",
-      "antarchy:broodstone_gold_ore",
-      "antarchy:broodstone_redstone_ore",
-      "antarchy:broodstone_lapis_ore",
-      "antarchy:broodstone_diamond_ore",
-      "antarchy:broodstone_emerald_ore",
-      "antarchy:broodstone_fossil"
+      "antarchy:crystallized_amber_lump_rich",
+      "antarchy:amber_specimen_rich"
     ],
     [],
     [
@@ -73,13 +67,14 @@
       "antarchy:molting_vines",
       "antarchy:ground_molting_vines",
       "antarchy:springbug_egg_ceiling",
-      "antarchy:spit_bug_egg_patch"
+      "antarchy:spit_bug_egg_patch",
+      "antarchy:brood_womb_nursery",
+      "antarchy:cavaryn_antennae"
     ]
   ],
   "creature_spawn_probability": 0.98,
   "spawners": {
-    "monster": [
-    ],
+    "monster": [],
     "creature": [
       {
         "type": "antarchy:rolly_polly",
@@ -92,9 +87,9 @@
         "weight": 450,
         "minCount": 4,
         "maxCount": 8
-      }],
-    "ambient": [
+      }
     ],
+    "ambient": [],
     "axolotls": [],
     "underground_water_creature": [],
     "water_creature": [],

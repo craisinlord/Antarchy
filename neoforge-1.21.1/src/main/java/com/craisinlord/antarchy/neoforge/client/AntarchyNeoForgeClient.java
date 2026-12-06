@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.neoforge.client;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyAnthologyHooks;
 import com.craisinlord.antarchy.content.block.BluestoneWireBlock;
-import com.craisinlord.antarchy.content.block.Fossils;
 import com.craisinlord.antarchy.content.block.RockiteTint;
 import com.craisinlord.antarchy.content.client.AntarchyArchivePreviews;
 import com.craisinlord.antarchy.content.client.GlimmeringHudRenderer;
@@ -48,6 +47,7 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.CampfireRenderer;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import com.craisinlord.antarchy.content.client.FossilItemProperties;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
@@ -135,6 +135,9 @@ public final class AntarchyNeoForgeClient {
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.SEASHELL_BLOCK_ENTITY.get(), SeashellRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.LUCID_ANCHOR_BLOCK_ENTITY.get(), LucidAnchorBlockEntityRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.CRITTER_CAGE_BLOCK_ENTITY.get(), CritterCageRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.CRYSTALLIZED_AMBER_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.CrystallizedAmberRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.BROOD_WOMB_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.BroodWombRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.ANTENNAE_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.AntennaeRenderer::new);
         com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses.bind();
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.STATUE_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.StatueRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get(), UndertrialSpawnerRenderer::new);
@@ -299,13 +302,6 @@ public final class AntarchyNeoForgeClient {
     @SubscribeEvent
     public static void registerBlockColors(RegisterColorHandlersEvent.Block event) {
         event.register(
-                (state, level, pos, tintIndex) -> level != null && pos != null
-                        ? Fossils.color(Fossils.entityAt(level, pos), tintIndex)
-                        : -1,
-                AntarchyNeoforgeBlocks.MYRMITE_FOSSIL.get(),
-                AntarchyNeoforgeBlocks.BROODSTONE_FOSSIL.get()
-        );
-        event.register(
                 (state, level, pos, tintIndex) -> tintIndex == 0 ? bluestoneWireColor(state.getValue(BluestoneWireBlock.POWER)) : -1,
                 AntarchyNeoforgeBlocks.BLUESTONE_WIRE.get()
         );
@@ -339,11 +335,6 @@ public final class AntarchyNeoForgeClient {
 
     @SubscribeEvent
     public static void registerItemColors(RegisterColorHandlersEvent.Item event) {
-        event.register(
-                (stack, tintIndex) -> Fossils.color(Fossils.entityOf(stack), tintIndex),
-                AntarchyNeoforgeItems.MYRMITE_FOSSIL_ITEM.get(),
-                AntarchyNeoforgeItems.BROODSTONE_FOSSIL_ITEM.get()
-        );
         event.register(
                 (stack, tintIndex) -> FoliageColor.getDefaultColor(),
                 AntarchyNeoforgeItems.OURANWOOD_LEAVES_ITEM.get()
@@ -386,6 +377,7 @@ public final class AntarchyNeoForgeClient {
         event.registerSpriteSet(AntarchyNeoforgeMisc.DREAM_FIRE_FLAME.get(), DreamFlameParticle.Provider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.NIGHTMARE_FIRE_FLAME.get(), DreamFlameParticle.Provider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.STINKY_GAS.get(), HypnoticGasParticle.Provider::new);
+        event.registerSpriteSet(AntarchyNeoforgeMisc.SPIRACLE_FOG.get(), HypnoticGasParticle.Provider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.STINKY_FLY.get(), FireflyParticle.Provider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.PEACH_LEAVES_PARTICLE.get(), PeachLeavesParticle.Provider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.BUG_SPRAY_PARTICLE.get(), BugSprayParticle.Provider::new);
@@ -751,8 +743,8 @@ public final class AntarchyNeoForgeClient {
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.GIANT_LILY_PAD.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.HUSHWEED.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.CRITTER_CAGE_BLOCK.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.MYRMITE_FOSSIL.get(), RenderType.cutout());
-            ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.BROODSTONE_FOSSIL.get(), RenderType.cutout());
+            ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.CRYSTALLIZED_AMBER.get(), RenderType.translucent());
+            ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.VILLI.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.CORNEA_STALK.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.CORN_CROP.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.WILD_CORN.get(), RenderType.cutout());
@@ -838,6 +830,7 @@ public final class AntarchyNeoForgeClient {
     }
 
     private static void registerUltimateBowProperties() {
+        FossilItemProperties.register();
         ItemProperties.register(AntarchyNeoforgeItems.SNOUT_COMPASS.get(),
                 ResourceLocation.fromNamespaceAndPath("antarchy", "angle"),
                 SnoutCompassAngle::angle);

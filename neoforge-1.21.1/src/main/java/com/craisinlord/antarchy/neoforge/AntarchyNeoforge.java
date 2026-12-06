@@ -254,6 +254,14 @@ public class AntarchyNeoforge {
         );
         AntarchySoundEvents.bindHoverboardSounds(AntarchyNeoforgeSounds.HOVERBOARD_MOUNT, AntarchyNeoforgeSounds.HOVERBOARD_DISMOUNT, AntarchyNeoforgeSounds.HOVERBOARD_IDLE);
         AntarchySoundEvents.bindThrowbackSounds(AntarchyNeoforgeSounds.MUSIC_THROWBACK, AntarchyNeoforgeSounds.PLAYER_HURT_CLASSIC);
+        AntarchySoundEvents.bindCavarynHiveSounds(
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_ANSWER,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_STIR,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_HUNT,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_SWARM,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_RETREAT
+        );
+        AntarchySoundEvents.bindAmberSounds(AntarchyNeoforgeSounds.AMBER_CRACK, AntarchyNeoforgeSounds.AMBER_SHATTER);
         bindCommonObjects();
         if (isSupportedInfinityLoaded()) {
             InfinityCompat.bind(new NeoForgeInfinityCompat());

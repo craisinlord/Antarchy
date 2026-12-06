@@ -2596,6 +2596,52 @@
       }
     ]
   },
+  "cavaryn_hive_answer": {
+    "subtitle": "subtitles.antarchy.cavaryn_hive_answer",
+    "sounds": [
+      {
+        "name": "antarchy:ambient/cavaryn/hive/answer_1"
+      },
+      {
+        "name": "antarchy:ambient/cavaryn/hive/answer_2"
+      },
+      {
+        "name": "antarchy:ambient/cavaryn/hive/answer_3"
+      }
+    ]
+  },
+  "cavaryn_hive_stir": {
+    "subtitle": "subtitles.antarchy.cavaryn_hive_stir",
+    "sounds": [
+      {
+        "name": "antarchy:ambient/cavaryn/hive/stir"
+      }
+    ]
+  },
+  "cavaryn_hive_hunt": {
+    "subtitle": "subtitles.antarchy.cavaryn_hive_hunt",
+    "sounds": [
+      {
+        "name": "antarchy:ambient/cavaryn/hive/hunt"
+      }
+    ]
+  },
+  "cavaryn_hive_swarm": {
+    "subtitle": "subtitles.antarchy.cavaryn_hive_swarm",
+    "sounds": [
+      {
+        "name": "antarchy:ambient/cavaryn/hive/swarm"
+      }
+    ]
+  },
+  "cavaryn_hive_retreat": {
+    "subtitle": "subtitles.antarchy.cavaryn_hive_retreat",
+    "sounds": [
+      {
+        "name": "antarchy:ambient/cavaryn/hive/retreat"
+      }
+    ]
+  },
   "flytrap_attack": {
     "subtitle": "subtitles.antarchy.flytrap_attack",
     "sounds": [

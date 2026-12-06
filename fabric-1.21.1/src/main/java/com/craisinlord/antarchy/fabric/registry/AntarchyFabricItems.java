@@ -509,6 +509,8 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> TITANIUM_GRATE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TITANIUM_GRATE, new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
+    public static final DeferredItem<Item> BROOD_KEY = ITEMS.register("brood_key",
+            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<BannerPatternItem> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
             () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, ResourceLocation.fromNamespaceAndPath("antarchy", "pattern_item/ant")),
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
@@ -694,10 +696,33 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> BROODSTONE_LAPIS_ORE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BROODSTONE_LAPIS_ORE);
     public static final DeferredItem<BlockItem> BROODSTONE_DIAMOND_ORE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BROODSTONE_DIAMOND_ORE, new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<BlockItem> BROODSTONE_EMERALD_ORE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BROODSTONE_EMERALD_ORE, new Item.Properties().rarity(Rarity.UNCOMMON));
-    public static final DeferredItem<FossilBlockItem> MYRMITE_FOSSIL_ITEM = ITEMS.register("myrmite_fossil",
-            () -> new FossilBlockItem(AntarchyFabricBlocks.MYRMITE_FOSSIL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<FossilBlockItem> BROODSTONE_FOSSIL_ITEM = ITEMS.register("broodstone_fossil",
-            () -> new FossilBlockItem(AntarchyFabricBlocks.BROODSTONE_FOSSIL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<FossilItem> SKULL_FOSSIL = ITEMS.register("skull_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> CLAW_FOSSIL = ITEMS.register("claw_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> FEATHER_FOSSIL = ITEMS.register("feather_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> TENTACLE_FOSSIL = ITEMS.register("tentacle_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> SHELL_FOSSIL = ITEMS.register("shell_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> LIMB_FOSSIL = ITEMS.register("limb_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> FIN_FOSSIL = ITEMS.register("fin_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> HORN_FOSSIL = ITEMS.register("horn_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> SCALE_FOSSIL = ITEMS.register("scale_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<FossilItem> EGG_FOSSIL = ITEMS.register("egg_fossil",
+            () -> new FossilItem(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final DeferredItem<BlockItem> CRYSTALLIZED_AMBER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.CRYSTALLIZED_AMBER);
+    public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.register("brood_womb",
+            () -> new BlockItem(AntarchyFabricBlocks.BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.SPIRACLE);
+    public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.VILLI);
+    public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.ANTENNAE);
+    public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TALL_ANTENNAE);
 
     public static final DeferredItem<BlockItem> POLISHED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.POLISHED_NYXITE);
 
@@ -1219,6 +1244,8 @@ public final class AntarchyFabricItems {
                     -2.4F
             ));
 
+    public static final DeferredItem<UltimateBrushItem> ULTIMATE_BRUSH = ITEMS.register("ultimate_brush",
+            () -> new UltimateBrushItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<UltimatePickaxeItem> ULTIMATE_PICKAXE = ITEMS.register("ultimate_pickaxe",
             () -> new UltimatePickaxeItem(
                     ULTIMATE_TIER,

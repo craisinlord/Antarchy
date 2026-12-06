@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "antarchy:skull_fossil",
+    "antarchy:claw_fossil",
+    "antarchy:feather_fossil",
+    "antarchy:tentacle_fossil",
+    "antarchy:shell_fossil",
+    "antarchy:limb_fossil",
+    "antarchy:fin_fossil",
+    "antarchy:horn_fossil",
+    "antarchy:scale_fossil",
+    "antarchy:egg_fossil"
+  ]
+}

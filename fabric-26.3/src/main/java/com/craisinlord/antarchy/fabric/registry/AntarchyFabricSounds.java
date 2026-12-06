@@ -316,6 +316,11 @@ public final class AntarchyFabricSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STINK_BUG_IDLE = registerSoundEvent("stink_bug_idle");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HEARTBEAT = registerSoundEvent("cavaryn_heartbeat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_ANSWER = registerSoundEvent("cavaryn_hive_answer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_STIR = registerSoundEvent("cavaryn_hive_stir");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_HUNT = registerSoundEvent("cavaryn_hive_hunt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_SWARM = registerSoundEvent("cavaryn_hive_swarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_RETREAT = registerSoundEvent("cavaryn_hive_retreat");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> VENENATUS = registerSoundEvent("venenatus");
 

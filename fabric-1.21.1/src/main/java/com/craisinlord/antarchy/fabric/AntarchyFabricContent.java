@@ -329,6 +329,14 @@ public final class AntarchyFabricContent {
         );
         AntarchySoundEvents.bindHoverboardSounds(AntarchyFabricSounds.HOVERBOARD_MOUNT, AntarchyFabricSounds.HOVERBOARD_DISMOUNT, AntarchyFabricSounds.HOVERBOARD_IDLE);
         AntarchySoundEvents.bindThrowbackSounds(AntarchyFabricSounds.MUSIC_THROWBACK, AntarchyFabricSounds.PLAYER_HURT_CLASSIC);
+        AntarchySoundEvents.bindCavarynHiveSounds(
+                AntarchyFabricSounds.CAVARYN_HIVE_ANSWER,
+                AntarchyFabricSounds.CAVARYN_HIVE_STIR,
+                AntarchyFabricSounds.CAVARYN_HIVE_HUNT,
+                AntarchyFabricSounds.CAVARYN_HIVE_SWARM,
+                AntarchyFabricSounds.CAVARYN_HIVE_RETREAT
+        );
+        AntarchySoundEvents.bindAmberSounds(AntarchyFabricSounds.AMBER_CRACK, AntarchyFabricSounds.AMBER_SHATTER);
 
         AntarchyObjects.setGlimmeringEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.GLIMMERING));
         AntarchyObjects.setRemembranceEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.REMEMBRANCE));

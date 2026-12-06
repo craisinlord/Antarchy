@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "particle": "antarchy:block/chitin_block",
+    "north": "antarchy:block/spiracle_open",
+    "south": "antarchy:block/chitin_block",
+    "east": "antarchy:block/chitin_block",
+    "west": "antarchy:block/chitin_block",
+    "up": "antarchy:block/chitin_block",
+    "down": "antarchy:block/chitin_block"
+  }
+}

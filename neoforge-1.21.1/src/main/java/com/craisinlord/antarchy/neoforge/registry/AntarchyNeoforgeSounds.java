@@ -169,6 +169,11 @@ public final class AntarchyNeoforgeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> STINK_BUG_FART = registerSoundEvent("stink_bug_fart");
     public static final DeferredHolder<SoundEvent, SoundEvent> STINK_BUG_IDLE = registerSoundEvent("stink_bug_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HEARTBEAT = registerSoundEvent("cavaryn_heartbeat");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_ANSWER = registerSoundEvent("cavaryn_hive_answer");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_STIR = registerSoundEvent("cavaryn_hive_stir");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_HUNT = registerSoundEvent("cavaryn_hive_hunt");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_SWARM = registerSoundEvent("cavaryn_hive_swarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_RETREAT = registerSoundEvent("cavaryn_hive_retreat");
     public static final DeferredHolder<SoundEvent, SoundEvent> VENENATUS = registerSoundEvent("venenatus");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROLLY_POLLY_IDLE = registerSoundEvent("rolly_polly_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROLLY_POLLY_WHEEL_MODE = registerSoundEvent("rolly_polly_wheel_mode");
@@ -223,6 +228,10 @@ public final class AntarchyNeoforgeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> LOAM_PLACE = registerSoundEvent("loam_place");
     public static final DeferredHolder<SoundEvent, SoundEvent> PRIMORDIAL_LOAM_PLACE = registerSoundEvent("primordial_loam_place");
     public static final DeferredHolder<SoundEvent, SoundEvent> PRIMORDIAL_LOAM_STEP = registerSoundEvent("primordial_loam_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_BREAK = registerSoundEvent("amber_break");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_STEP = registerSoundEvent("amber_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_CRACK = registerSoundEvent("amber_crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_SHATTER = registerSoundEvent("amber_shatter");
     public static final DeferredHolder<SoundEvent, SoundEvent> UNDERTRIAL_DETECT_PLAYER1 = registerSoundEvent("undertrial_detect_player1");
     public static final DeferredHolder<SoundEvent, SoundEvent> UNDERTRIAL_DETECT_PLAYER2 = registerSoundEvent("undertrial_detect_player2");
 

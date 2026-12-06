@@ -1,0 +1,280 @@
+{
+  "type": "antarchy:tiled_template",
+  "biomes": "#antarchy:has_structure/brood_cathedral_biomes",
+  "step": "underground_structures",
+  "terrain_adaptation": "none",
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "piece",
+      "spawns": []
+    }
+  },
+  "size": [
+    203,
+    140,
+    148
+  ],
+  "floor_offset": 54,
+  "min_floor_y": 58,
+  "max_floor_y": 102,
+  "probe_radius": 40,
+  "biome_probe_height": 8,
+  "tiles": [
+    {
+      "template": "antarchy:brood_cathedral/tile_0_0",
+      "offset": [
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_0_1",
+      "offset": [
+        0,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_0_2",
+      "offset": [
+        0,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_0_3",
+      "offset": [
+        0,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_1_0",
+      "offset": [
+        32,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_1_1",
+      "offset": [
+        32,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_1_2",
+      "offset": [
+        32,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_1_3",
+      "offset": [
+        32,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_1_4",
+      "offset": [
+        32,
+        0,
+        128
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_2_0",
+      "offset": [
+        64,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_2_1",
+      "offset": [
+        64,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_2_2",
+      "offset": [
+        64,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_2_3",
+      "offset": [
+        64,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_2_4",
+      "offset": [
+        64,
+        0,
+        128
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_3_0",
+      "offset": [
+        96,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_3_1",
+      "offset": [
+        96,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_3_2",
+      "offset": [
+        96,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_3_3",
+      "offset": [
+        96,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_3_4",
+      "offset": [
+        96,
+        0,
+        128
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_4_0",
+      "offset": [
+        128,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_4_1",
+      "offset": [
+        128,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_4_2",
+      "offset": [
+        128,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_4_3",
+      "offset": [
+        128,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_4_4",
+      "offset": [
+        128,
+        0,
+        128
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_5_0",
+      "offset": [
+        160,
+        0,
+        0
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_5_1",
+      "offset": [
+        160,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_5_2",
+      "offset": [
+        160,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_5_3",
+      "offset": [
+        160,
+        0,
+        96
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_5_4",
+      "offset": [
+        160,
+        0,
+        128
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_6_1",
+      "offset": [
+        192,
+        0,
+        32
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_6_2",
+      "offset": [
+        192,
+        0,
+        64
+      ]
+    },
+    {
+      "template": "antarchy:brood_cathedral/tile_6_3",
+      "offset": [
+        192,
+        0,
+        96
+      ]
+    }
+  ]
+}

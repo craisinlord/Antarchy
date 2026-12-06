@@ -247,6 +247,13 @@ public class AntarchyNeoforge {
         );
         AntarchySoundEvents.bindHoverboardSounds(AntarchyNeoforgeSounds.HOVERBOARD_MOUNT, AntarchyNeoforgeSounds.HOVERBOARD_DISMOUNT, AntarchyNeoforgeSounds.HOVERBOARD_IDLE);
         AntarchySoundEvents.bindThrowbackSounds(AntarchyNeoforgeSounds.THROWBACK_MUSIC, AntarchyNeoforgeSounds.PLAYER_HURT_CLASSIC);
+        AntarchySoundEvents.bindCavarynHiveSounds(
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_ANSWER,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_STIR,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_HUNT,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_SWARM,
+                AntarchyNeoforgeSounds.CAVARYN_HIVE_RETREAT
+        );
         bindCommonObjects();
         AntarchyNeoForgeAttachments.register(modEventBus);
         AntarchyNeoForgeEvents.register(modEventBus);

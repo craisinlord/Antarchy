@@ -29,10 +29,12 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.protocol.game.ClientboundSoundPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
@@ -113,6 +115,14 @@ public final class CavarynHordeManager {
     private static final int DORMANT_RETRY_TICKS = 20 * 5;
     private static final int TRACKED_SPAWN_ROUNDS = 5;
     private static final double HORDE_FOLLOW_RANGE = 48.0D;
+    private static final int STAGE_CALM = 0;
+    private static final int STAGE_STIRRING = 1;
+    private static final int STAGE_HUNTING = 2;
+    private static final int STAGE_SWARMING = 3;
+    private static final int STIRRING_LEVEL = ATTENTION_THRESHOLD / 3;
+    private static final int HUNTING_LEVEL = ATTENTION_THRESHOLD * 2 / 3;
+    private static final int STAGE_DROP_MARGIN = 8;
+    private static final int ANSWER_COOLDOWN_TICKS = 20 * 6;
 
     private CavarynHordeManager() {
     }
@@ -318,6 +328,7 @@ public final class CavarynHordeManager {
             }
             if (encounter == null) {
                 tickDormantPressure(level, data, player, attention, currentArea, gameTime);
+                updateStage(player, attention);
             }
             AntarchyNetwork.sendToPlayer(player, new HordeIntensityPayload(attention.attention / (float) ATTENTION_THRESHOLD));
         }
@@ -366,9 +377,13 @@ public final class CavarynHordeManager {
                 data.setDirty();
             }
             if (encounter.phase == Phase.HERCULES && herculesCleared(level, encounter, gameTime)) {
-                if (herculesDefeated(level, encounter)) {
-                    for (ServerPlayer player : targetsFor(level, encounter)) {
+                boolean defeated = herculesDefeated(level, encounter);
+                for (ServerPlayer player : targetsFor(level, encounter)) {
+                    if (defeated) {
                         AntarchyAdvancementTriggers.hordePhaseChanged(player, "completed");
+                    }
+                    if (defeated || encounter.herculesIds.isEmpty()) {
+                        playHiveCue(player, AntarchySoundEvents.CAVARYN_HIVE_RETREAT.get(), 1.0F);
                     }
                 }
                 encounter.phase = Phase.RECOVERY;
@@ -457,7 +472,66 @@ public final class CavarynHordeManager {
         attention.add(amount);
         long latestNextSpawn = level.getGameTime() + dormantMinInterval(attention.attention);
         data.areaSpawnCooldowns.computeIfPresent(attention.areaKey, (area, nextSpawn) -> Math.min(nextSpawn, latestNextSpawn));
+        if (!updateStage(player, attention)) {
+            answer(level, player, attention);
+        }
         data.setDirty();
+    }
+
+    private static int stageFor(int attentionValue) {
+        if (attentionValue >= ATTENTION_THRESHOLD) {
+            return STAGE_SWARMING;
+        }
+        if (attentionValue >= HUNTING_LEVEL) {
+            return STAGE_HUNTING;
+        }
+        return attentionValue >= STIRRING_LEVEL ? STAGE_STIRRING : STAGE_CALM;
+    }
+
+    private static int stageFloor(int stage) {
+        return switch (stage) {
+            case STAGE_SWARMING -> ATTENTION_THRESHOLD;
+            case STAGE_HUNTING -> HUNTING_LEVEL;
+            case STAGE_STIRRING -> STIRRING_LEVEL;
+            default -> 0;
+        };
+    }
+
+    private static boolean updateStage(ServerPlayer player, PlayerAttention attention) {
+        int stage = Math.min(stageFor(attention.attention), STAGE_HUNTING);
+        if (stage > attention.announcedStage) {
+            attention.announcedStage = stage;
+            if (stage == STAGE_HUNTING) {
+                playHiveCue(player, AntarchySoundEvents.CAVARYN_HIVE_HUNT.get(), 1.0F);
+            } else {
+                playHiveCue(player, AntarchySoundEvents.CAVARYN_HIVE_STIR.get(), 1.0F);
+            }
+            return true;
+        }
+        while (attention.announcedStage > STAGE_CALM
+                && attention.attention < stageFloor(attention.announcedStage) - STAGE_DROP_MARGIN) {
+            attention.announcedStage--;
+        }
+        return false;
+    }
+
+    private static void answer(ServerLevel level, ServerPlayer player, PlayerAttention attention) {
+        long gameTime = level.getGameTime();
+        if (gameTime - attention.lastAnswerGameTime < ANSWER_COOLDOWN_TICKS) {
+            return;
+        }
+        attention.lastAnswerGameTime = gameTime;
+        float volume = Mth.lerp(attention.attention / (float) ATTENTION_THRESHOLD, 0.55F, 0.9F);
+        sendHiveSound(player, AntarchySoundEvents.CAVARYN_HIVE_ANSWER.get(), volume, 0.9F + level.getRandom().nextFloat() * 0.2F);
+    }
+
+    private static void playHiveCue(ServerPlayer player, SoundEvent sound, float volume) {
+        sendHiveSound(player, sound, volume, 1.0F);
+    }
+
+    private static void sendHiveSound(ServerPlayer player, SoundEvent sound, float volume, float pitch) {
+        player.connection.send(new ClientboundSoundPacket(BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound), SoundSource.HOSTILE,
+                player.getX(), player.getY(), player.getZ(), volume, pitch, player.getRandom().nextLong()));
     }
 
     private static int scaleActionAttention(ServerLevel level, int amount) {
@@ -498,6 +572,9 @@ public final class CavarynHordeManager {
         data.setDirty();
         for (ServerPlayer player : targetsFor(level, encounter)) {
             AntarchyAdvancementTriggers.hordePhaseChanged(player, "awakening");
+            playHiveCue(player, AntarchySoundEvents.CAVARYN_HIVE_SWARM.get(), 1.0F);
+            PlayerAttention attention = data.players.computeIfAbsent(player.getUUID(), ignored -> new PlayerAttention());
+            attention.announcedStage = STAGE_SWARMING;
         }
     }
 
@@ -939,6 +1016,8 @@ public final class CavarynHordeManager {
         private long areaKey;
         private long lastSeenGameTime;
         private long lastDisturbanceGameTime;
+        private int announcedStage;
+        private long lastAnswerGameTime;
 
         private void add(int amount) {
             this.attention = Mth.clamp(this.attention + amount, 0, ATTENTION_THRESHOLD);
@@ -956,6 +1035,7 @@ public final class CavarynHordeManager {
             tag.putLong("AreaKey", this.areaKey);
             tag.putLong("LastSeenGameTime", this.lastSeenGameTime);
             tag.putLong("LastDisturbanceGameTime", this.lastDisturbanceGameTime);
+            tag.putInt("AnnouncedStage", this.announcedStage);
             return tag;
         }
 
@@ -966,6 +1046,7 @@ public final class CavarynHordeManager {
             attention.areaKey = tag.getLongOr("AreaKey", 0L);
             attention.lastSeenGameTime = tag.getLongOr("LastSeenGameTime", 0L);
             attention.lastDisturbanceGameTime = tag.getLongOr("LastDisturbanceGameTime", 0L);
+            attention.announcedStage = tag.getIntOr("AnnouncedStage", 0);
             return attention;
         }
     }

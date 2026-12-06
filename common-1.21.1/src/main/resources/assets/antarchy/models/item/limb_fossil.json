@@ -1,0 +1,20 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "antarchy:item/limb_fossil"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "antarchy:fossil_rarity": 0.5
+      },
+      "model": "antarchy:item/limb_fossil_uncommon"
+    },
+    {
+      "predicate": {
+        "antarchy:fossil_rarity": 1.0
+      },
+      "model": "antarchy:item/limb_fossil_rare"
+    }
+  ]
+}

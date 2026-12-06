@@ -1,0 +1,95 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.brood_womb",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 3,
+				"visible_bounds_height": 3.5,
+				"visible_bounds_offset": [0, 1.25, 0]
+			},
+			"bones": [
+				{
+					"name": "brood_womb",
+					"pivot": [0, 0, 0]
+				},
+				{
+					"name": "outside",
+					"parent": "brood_womb",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-7, 0, -7],
+							"size": [14, 24, 14],
+							"uv": {
+								"north": {"uv": [14, 57], "uv_size": [14, 24]},
+								"east": {"uv": [0, 57], "uv_size": [14, 24]},
+								"south": {"uv": [0, 57], "uv_size": [14, 24]},
+								"west": {"uv": [0, 57], "uv_size": [14, 24]},
+								"up": {"uv": [70, 74], "uv_size": [-14, -14]},
+								"down": {"uv": [71, 15], "uv_size": [-14, -14]}
+							}
+						},
+						{
+							"origin": [-7, 24, -7],
+							"size": [14, 8, 14],
+							"uv": {
+								"north": {"uv": [70, 58], "uv_size": [14, 8]},
+								"east": {"uv": [70, 58], "uv_size": [14, 8]},
+								"south": {"uv": [70, 58], "uv_size": [14, 8]},
+								"west": {"uv": [70, 58], "uv_size": [14, 8]},
+								"up": {"uv": [82, 44], "uv_size": [-14, -14]},
+								"down": {"uv": [82, 58], "uv_size": [-14, -14]}
+							}
+						}
+					]
+				},
+				{
+					"name": "base",
+					"parent": "brood_womb",
+					"pivot": [0, 0, 7],
+					"cubes": [
+						{"origin": [-7, 0, 8], "size": [14, 8, 0], "pivot": [0, 0, 8], "rotation": [-20, 0, 0], "uv": [40, 30]},
+						{"origin": [8, 0, -7], "size": [0, 8, 14], "pivot": [8, 0, 0], "rotation": [0, 0, 20], "uv": [40, 16]},
+						{"origin": [-7, 0, -8], "size": [14, 8, 0], "pivot": [0, 0, -8], "rotation": [20, 0, 0], "uv": [40, 30]},
+						{"origin": [-8, 0, -7], "size": [0, 8, 14], "pivot": [-8, 0, 0], "rotation": [0, 0, -20], "uv": [40, 16]},
+						{"origin": [-8, 0.05, -8], "size": [16, 0, 16], "uv": [40, 0]}
+					]
+				},
+				{
+					"name": "inside",
+					"parent": "brood_womb",
+					"pivot": [0, 0, 0],
+					"cubes": [
+						{
+							"origin": [-5, 0, -5],
+							"size": [10, 22, 10],
+							"uv": {
+								"north": {"uv": [10, 19], "uv_size": [10, 22]},
+								"east": {"uv": [0, 19], "uv_size": [10, 22]},
+								"south": {"uv": [30, 19], "uv_size": [10, 22]},
+								"west": {"uv": [20, 19], "uv_size": [10, 22]},
+								"up": {"uv": [10, 0], "uv_size": [10, 10]},
+								"down": {"uv": [20, 10], "uv_size": [10, -10]}
+							}
+						},
+						{
+							"origin": [-5, 22, -5],
+							"size": [10, 9, 10],
+							"uv": {
+								"north": {"uv": [10, 10], "uv_size": [10, 9]},
+								"east": {"uv": [0, 10], "uv_size": [10, 9]},
+								"south": {"uv": [30, 10], "uv_size": [10, 9]},
+								"west": {"uv": [20, 10], "uv_size": [10, 9]},
+								"up": {"uv": [10, 0], "uv_size": [10, 10]},
+								"down": {"uv": [20, 10], "uv_size": [10, -10]}
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}

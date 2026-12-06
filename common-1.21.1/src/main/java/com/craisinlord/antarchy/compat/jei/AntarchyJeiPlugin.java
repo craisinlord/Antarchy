@@ -11,6 +11,19 @@ import com.craisinlord.antarchy.content.recipe.CustomBrewingRecipes;
 import com.craisinlord.antos.content.AntOSObjects;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import com.craisinlord.antarchy.content.block.Fossils;
+import com.craisinlord.antarchy.content.fossil.FossilPools;
+import com.craisinlord.antarchy.content.fossil.FossilRarity;
+import com.craisinlord.antarchy.content.fossil.FossilType;
+import net.minecraft.client.server.IntegratedServer;
+import net.minecraft.core.RegistryAccess;
+import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.constants.RecipeTypes;
@@ -43,12 +56,79 @@ public class AntarchyJeiPlugin implements IModPlugin {
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(AntarchyObjects.GLIMMER_BOTTLE.get(), componentSubtype(AntarchyObjects.GLIMMER_VARIANT_COMPONENT.get()));
         registration.registerSubtypeInterpreter(AntOSObjects.FLOPPY_DISK.get(), componentSubtype(AntOSObjects.FLOPPY_DISK_COMPONENT.get()));
+        for (FossilType fossil : FossilType.values()) {
+            if (fossil.hasRarity() && !fossil.stack().isEmpty()) {
+                registration.registerSubtypeInterpreter(fossil.item(), componentSubtype(AntarchyObjects.FOSSIL_RARITY_COMPONENT.get()));
+            }
+        }
     }
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
         ItemStack hfcs = new ItemStack(CustomBrewingRecipes.highFructoseCornSyrupItem());
         registration.addRecipeCategories(new AmericanizeJeiRecipeCategory(registration.getJeiHelpers().getGuiHelper(), hfcs));
+        registration.addRecipeCategories(new BroodWombJeiRecipeCategory(registration.getJeiHelpers().getGuiHelper(), new ItemStack(AntarchyObjects.BROOD_WOMB.get())));
+        registration.addRecipeCategories(new BileDigestionJeiRecipeCategory(registration.getJeiHelpers().getGuiHelper(), bileIcon()));
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addRecipeCatalysts(BroodWombJeiRecipeCategory.TYPE, AntarchyObjects.BROOD_WOMB.get());
+        registration.addRecipeCatalyst(bileIcon(), BileDigestionJeiRecipeCategory.TYPE);
+    }
+
+    private static ItemStack bileIcon() {
+        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile_bucket")));
+    }
+
+    private static List<BroodWombJeiRecipeCategory.Recipe> broodWombRecipes() {
+        List<BroodWombJeiRecipeCategory.Recipe> recipes = new ArrayList<>();
+        Level level = Minecraft.getInstance().level;
+        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
+        RegistryAccess spawnAccess = server != null ? server.registryAccess() : null;
+        Map<FossilType, List<EntityType<?>>> pools = FossilPools.all(level);
+        for (FossilType fossil : FossilType.values()) {
+            List<EntityType<?>> pool = pools.get(fossil);
+            if (fossil.stack().isEmpty()) {
+                continue;
+            }
+            List<ItemStack> fossilStacks = new ArrayList<>();
+            if (fossil.hasRarity()) {
+                for (FossilRarity rarity : FossilRarity.values()) {
+                    fossilStacks.add(fossil.stack(rarity));
+                }
+            } else {
+                fossilStacks.add(fossil.stack());
+            }
+            Map<FossilRarity, List<EntityType<?>>> groups = fossil.hasRarity() && spawnAccess != null ? FossilPools.byMobRarity(pool, spawnAccess) : null;
+            for (EntityType<?> type : pool) {
+                ItemStack egg = Fossils.spawnEggStack(type);
+                if (egg.isEmpty()) {
+                    continue;
+                }
+                float[] chances = null;
+                if (groups != null) {
+                    chances = new float[FossilRarity.values().length];
+                    for (FossilRarity rarity : FossilRarity.values()) {
+                        chances[rarity.ordinal()] = FossilPools.chance(type, rarity, groups);
+                    }
+                }
+                recipes.add(new BroodWombJeiRecipeCategory.Recipe(fossilStacks, egg, pool.size(), chances));
+            }
+        }
+        return recipes;
+    }
+
+    private static List<BileDigestionRecipe> bileDigestionRecipes() {
+        Level level = Minecraft.getInstance().level;
+        if (level == null) {
+            return List.of();
+        }
+        List<BileDigestionRecipe> recipes = new ArrayList<>();
+        for (RecipeHolder<BileDigestionRecipe> holder : level.getRecipeManager().getAllRecipesFor(AntarchyObjects.BILE_DIGESTION_RECIPE_TYPE.get())) {
+            recipes.add(holder.value());
+        }
+        return recipes;
     }
 
     @Override
@@ -81,6 +161,8 @@ public class AntarchyJeiPlugin implements IModPlugin {
                 glimmerBottleDeer, GlimmerBottleItem.create(GlimmerVariant.APPLE_COW)));
 
         registration.addRecipes(RecipeTypes.BREWING, recipes);
+        registration.addRecipes(BroodWombJeiRecipeCategory.TYPE, broodWombRecipes());
+        registration.addRecipes(BileDigestionJeiRecipeCategory.TYPE, bileDigestionRecipes());
         if (AntarchySettings.americanizingEnabled()) {
             registration.addRecipes(AmericanizeJeiRecipeCategory.TYPE, List.of(americanizeDisplay()));
         }

@@ -1,5 +1,17 @@
 package com.craisinlord.antarchy.content.fluid;
 
+import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
+import java.util.Map;
+import java.util.Optional;
+import java.util.WeakHashMap;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.SingleRecipeInput;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import net.minecraft.core.BlockPos;
@@ -26,6 +38,7 @@ public class BileLiquidBlock extends LiquidBlock {
     private static final ResourceLocation BROODSTONE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "broodstone");
     private static final ResourceLocation MYRMITE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "myrmite");
     private static final int EFFECT_DURATION_TICKS = 100;
+    private static final Map<ItemEntity, Digestion> DIGESTING = new WeakHashMap<>();
 
     public BileLiquidBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {
         super(fluid, properties);
@@ -67,6 +80,11 @@ public class BileLiquidBlock extends LiquidBlock {
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
 
+        if (entity instanceof ItemEntity item && level instanceof ServerLevel serverLevel) {
+            digest(serverLevel, pos, item);
+            return;
+        }
+
         if (entity instanceof LivingEntity livingEntity) {
             if (!level.isClientSide) {
                 if (livingEntity.getType().is(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)) {
@@ -76,6 +94,51 @@ public class BileLiquidBlock extends LiquidBlock {
                 livingEntity.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, EFFECT_DURATION_TICKS, 0, false, true, true));
             }
         }
+    }
+
+    private static void digest(ServerLevel level, BlockPos pos, ItemEntity item) {
+        ItemStack stack = item.getItem();
+        if (stack.isEmpty() || !item.isAlive()) {
+            return;
+        }
+        SingleRecipeInput input = new SingleRecipeInput(stack);
+        Optional<RecipeHolder<BileDigestionRecipe>> match = level.getRecipeManager().getRecipeFor(AntarchyObjects.BILE_DIGESTION_RECIPE_TYPE.get(), input, level);
+        if (match.isEmpty()) {
+            DIGESTING.remove(item);
+            return;
+        }
+        BileDigestionRecipe recipe = match.get().value();
+        long now = level.getGameTime();
+        Digestion digestion = DIGESTING.computeIfAbsent(item, ignored -> new Digestion());
+        if (digestion.lastTick == now) {
+            return;
+        }
+        digestion.lastTick = now;
+        digestion.progress++;
+        if (digestion.progress % 8 == 0) {
+            level.sendParticles(ParticleTypes.BUBBLE_POP, item.getX(), item.getY() + 0.2D, item.getZ(), 3, 0.15D, 0.1D, 0.15D, 0.01D);
+        }
+        if (digestion.progress < recipe.time()) {
+            return;
+        }
+        DIGESTING.remove(item);
+        ItemStack result = recipe.assemble(input, level.registryAccess());
+        int total = result.getCount() * stack.getCount();
+        item.discard();
+        while (total > 0 && !result.isEmpty()) {
+            int count = Math.min(total, result.getMaxStackSize());
+            ItemEntity output = new ItemEntity(level, item.getX(), item.getY(), item.getZ(), result.copyWithCount(count));
+            output.setDeltaMovement(0.0D, 0.15D, 0.0D);
+            level.addFreshEntity(output);
+            total -= count;
+        }
+        level.playSound(null, pos, SoundEvents.SLIME_SQUISH, SoundSource.BLOCKS, 0.7F, 0.7F + level.random.nextFloat() * 0.2F);
+        level.sendParticles(ParticleTypes.ITEM_SLIME, item.getX(), item.getY() + 0.3D, item.getZ(), 8, 0.2D, 0.15D, 0.2D, 0.05D);
+    }
+
+    private static final class Digestion {
+        private int progress;
+        private long lastTick = -1L;
     }
 
     public static boolean isBile(FluidState fluidState) {

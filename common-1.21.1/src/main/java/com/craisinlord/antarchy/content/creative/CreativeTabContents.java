@@ -2,6 +2,8 @@ package com.craisinlord.antarchy.content.creative;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
+import com.craisinlord.antarchy.content.fossil.FossilRarity;
+import com.craisinlord.antarchy.content.fossil.FossilType;
 import com.craisinlord.antarchy.content.item.GiantFryingPanToolHelper;
 import com.craisinlord.antarchy.content.item.GlimmerBottleItem;
 import com.craisinlord.antarchy.content.item.royal.RoyalGearHelper;
@@ -393,8 +395,12 @@ public final class CreativeTabContents {
             entry("broodstone_lapis_ore", "building_blocks"),
             entry("broodstone_diamond_ore", "building_blocks"),
             entry("broodstone_emerald_ore", "building_blocks"),
-            entry("myrmite_fossil", "building_blocks"),
-            entry("broodstone_fossil", "building_blocks"),
+            entry("crystallized_amber", "building_blocks"),
+            entry("spiracle", "building_blocks"),
+            entry("villi", "building_blocks"),
+            entry("antennae", "building_blocks"),
+            entry("tall_antennae", "building_blocks"),
+            entry("brood_womb", "functional_blocks"),
             entry("bile_vein", "building_blocks"),
             entry("chitin_block", "building_blocks"),
             entry("chitin_spike", "building_blocks"),
@@ -515,6 +521,9 @@ public final class CreativeTabContents {
             entry("undertrial_spawner", "tools_and_utilities"),
             entry("undervault", "tools_and_utilities"),
             entry("undertrial_key", "tools_and_utilities"),
+            entry("ultimate_trial_key", "tools_and_utilities"),
+            entry("brood_key", "tools_and_utilities"),
+            entry("ant_banner_pattern", "ingredients"),
             entry("reverie_bottle", "tools_and_utilities"),
             entry("glimmer_bottle", "tools_and_utilities"),
             entry("snout_compass", "tools_and_utilities"),
@@ -535,6 +544,7 @@ public final class CreativeTabContents {
             entry("ultimate_axe", "tools_and_utilities"),
             entry("ultimate_shovel", "tools_and_utilities"),
             entry("ultimate_hoe", "tools_and_utilities"),
+            entry("ultimate_brush", "tools_and_utilities"),
             entry("battle_axe", "combat"),
             entry("big_bertha", "combat"),
             entry("big_betsy", "combat"),
@@ -655,6 +665,16 @@ public final class CreativeTabContents {
             entry("cooked_corndog", "ingredients"),
             entry("raw_venison", "ingredients"),
             entry("cooked_venison", "ingredients"),
+            entry("skull_fossil", "ingredients"),
+            entry("claw_fossil", "ingredients"),
+            entry("feather_fossil", "ingredients"),
+            entry("tentacle_fossil", "ingredients"),
+            entry("shell_fossil", "ingredients"),
+            entry("limb_fossil", "ingredients"),
+            entry("fin_fossil", "ingredients"),
+            entry("horn_fossil", "ingredients"),
+            entry("scale_fossil", "ingredients"),
+            entry("egg_fossil", "ingredients"),
             entry("raw_bug_meat", "ingredients"),
             entry("cooked_bug_meat", "ingredients"),
             entry("broodfruit", "ingredients"),
@@ -775,6 +795,13 @@ public final class CreativeTabContents {
                 }
                 continue;
             }
+            FossilType fossil = rarityFossil(entry.path());
+            if (fossil != null) {
+                for (FossilRarity rarity : FossilRarity.values()) {
+                    output.accept(fossil.stack(rarity));
+                }
+                continue;
+            }
             output.accept(item(entry.path()));
         }
         for (String potionPath : ANTARCHY_POTION_FAMILIES) {
@@ -803,6 +830,13 @@ public final class CreativeTabContents {
             if ("glimmer_bottle".equals(entry.path())) {
                 for (GlimmerVariant variant : GlimmerVariant.values()) {
                     output.accept(GlimmerBottleItem.create(variant));
+                }
+                continue;
+            }
+            FossilType fossil = rarityFossil(entry.path());
+            if (fossil != null) {
+                for (FossilRarity rarity : FossilRarity.values()) {
+                    output.accept(fossil.stack(rarity));
                 }
                 continue;
             }
@@ -840,6 +874,15 @@ public final class CreativeTabContents {
             matched = true;
         }
         return matched;
+    }
+
+    private static FossilType rarityFossil(String path) {
+        for (FossilType type : FossilType.values()) {
+            if (type.hasRarity() && type.itemId().getPath().equals(path)) {
+                return type;
+            }
+        }
+        return null;
     }
 
     private static boolean isUltimateArmor(String path) {
