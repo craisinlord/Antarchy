@@ -6,12 +6,12 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class NightmareBiteModel extends GeoModel<NightmareBiteEntity> {
-    private static final ResourceLocation PHASE_ONE_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/vfx/nightmare_bite.png");
-    private static final ResourceLocation PHASE_TWO_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/vfx/nightmare_bite_phase_2.png");
+    private static final ResourceLocation PHASE_ONE_TEXTURE = Antarchy.id("textures/vfx/nightmare_bite.png");
+    private static final ResourceLocation PHASE_TWO_TEXTURE = Antarchy.id("textures/vfx/nightmare_bite_phase_2.png");
 
     @Override
     public ResourceLocation getModelResource(NightmareBiteEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/nightmare_bite.geo.json");
+        return Antarchy.id("geo/nightmare_bite.geo.json");
     }
 
     @Override
@@ -21,6 +21,6 @@ public class NightmareBiteModel extends GeoModel<NightmareBiteEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(NightmareBiteEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/nightmare_bite.animation.json");
+        return Antarchy.id("animations/nightmare_bite.animation.json");
     }
 }

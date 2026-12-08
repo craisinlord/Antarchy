@@ -6,11 +6,11 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class NightmarePortalModel extends GeoModel<NightmarePortalEntity> {
-    public static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/vfx/nightmare_portal.png");
+    public static final ResourceLocation TEXTURE = Antarchy.id("textures/vfx/nightmare_portal.png");
 
     @Override
     public ResourceLocation getModelResource(NightmarePortalEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/nightmare_portal.geo.json");
+        return Antarchy.id("geo/nightmare_portal.geo.json");
     }
 
     @Override
@@ -20,6 +20,6 @@ public class NightmarePortalModel extends GeoModel<NightmarePortalEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(NightmarePortalEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/nightmare_portal.animation.json");
+        return Antarchy.id("animations/nightmare_portal.animation.json");
     }
 }

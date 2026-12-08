@@ -34,15 +34,16 @@ public abstract class AntimetalInversionMixin {
         if (entity instanceof Player player && player.isSpectator()) {
             return;
         }
+        MobEffectInstance existing = entity.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
+        if (existing != null && existing.getDuration() > 5) {
+            return;
+        }
         if (!antarchy$isDirectlyBelowAntimetal(entity)) {
             return;
         }
 
-        MobEffectInstance existing = entity.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
-        if (existing == null || existing.getDuration() <= 5) {
-            entity.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), ANTIMETAL_INVERTED_REFRESH_TICKS, 0, false, false, false));
-            antarchy$spawnInversionParticles(entity);
-        }
+        entity.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), ANTIMETAL_INVERTED_REFRESH_TICKS, 0, false, false, false));
+        antarchy$spawnInversionParticles(entity);
     }
 
     private static boolean antarchy$isDirectlyBelowAntimetal(LivingEntity entity) {
@@ -53,11 +54,12 @@ public abstract class AntimetalInversionMixin {
         int maxY = Mth.floor(bounds.maxY);
         int minZ = Mth.floor(bounds.minZ);
         int maxZ = Mth.floor(bounds.maxZ);
+        BlockPos.MutableBlockPos above = new BlockPos.MutableBlockPos();
 
         for (int x = minX; x <= maxX; x++) {
             for (int y = minY; y <= maxY; y++) {
                 for (int z = minZ; z <= maxZ; z++) {
-                    BlockPos above = new BlockPos(x, y + 1, z);
+                    above.set(x, y + 1, z);
                     if (entity.level().getBlockState(above).is(AntarchyTags.Blocks.ANTIMETAL_INVERSION_BLOCKS)) {
                         return true;
                     }

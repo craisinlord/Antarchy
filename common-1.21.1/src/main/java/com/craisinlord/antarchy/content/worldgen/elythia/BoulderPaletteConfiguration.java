@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -12,8 +13,8 @@ import net.minecraft.world.level.block.state.properties.SlabType;
 import net.minecraft.world.level.levelgen.feature.configurations.FeatureConfiguration;
 
 public record BoulderPaletteConfiguration(ResourceLocation block, ResourceLocation slab, boolean capped) implements FeatureConfiguration {
-    private static final ResourceLocation DEFAULT_BLOCK = ResourceLocation.fromNamespaceAndPath("antarchy", "rockite");
-    private static final ResourceLocation DEFAULT_SLAB = ResourceLocation.fromNamespaceAndPath("antarchy", "rockite_slab");
+    private static final ResourceLocation DEFAULT_BLOCK = Antarchy.id("rockite");
+    private static final ResourceLocation DEFAULT_SLAB = Antarchy.id("rockite_slab");
     public static final Codec<BoulderPaletteConfiguration> CODEC = RecordCodecBuilder.<BoulderPaletteConfiguration>create(instance -> instance.group(
             ResourceLocation.CODEC.optionalFieldOf("block", DEFAULT_BLOCK).forGetter(BoulderPaletteConfiguration::block),
             ResourceLocation.CODEC.optionalFieldOf("slab", DEFAULT_SLAB).forGetter(BoulderPaletteConfiguration::slab),

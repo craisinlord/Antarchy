@@ -22,7 +22,7 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public final class StatueStoneTextures {
-    public static final Identifier STONE_OVERLAY = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/misc/statue_stone.png");
+    public static final Identifier STONE_OVERLAY = Antarchy.id("textures/misc/statue_stone.png");
 
     private static final float BASE_SHADE = 0.45F;
     private static final float DETAIL_SHADE = 0.8F;
@@ -80,7 +80,7 @@ public final class StatueStoneTextures {
         }
         sourceImage.close();
 
-        Identifier id = Identifier.fromNamespaceAndPath(Antarchy.MODID, "statue_stone/" + source.getNamespace() + "/" + source.getPath());
+        Identifier id = Antarchy.id("statue_stone/" + source.getNamespace() + "/" + source.getPath());
         Minecraft.getInstance().getTextureManager().register(id, new PetrifiedTexture(id.toString(), result));
         return id;
     }

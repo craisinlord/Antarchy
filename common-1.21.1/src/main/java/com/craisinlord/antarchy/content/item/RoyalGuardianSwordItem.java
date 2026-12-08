@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.model.ResourceBackedGeoItemModel;
 import com.craisinlord.antarchy.content.client.renderer.AnimatedHeldItemRenderer;
@@ -34,11 +35,11 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class RoyalGuardianSwordItem extends SwordItem implements GeoItem {
-    private static final ResourceLocation MODEL_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "geo/royal_guardian_sword.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/item/royal_guardian/royal_guardian_sword.png");
-    private static final ResourceLocation ANIMATION_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "animations/static_item.animation.json");
-    private static final ResourceLocation REACH_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_guardian_sword_reach");
-    private static final ResourceLocation KNOCKBACK_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_guardian_sword_knockback");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/royal_guardian_sword.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/item/royal_guardian/royal_guardian_sword.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/static_item.animation.json");
+    private static final ResourceLocation REACH_MODIFIER_ID = Antarchy.id("royal_guardian_sword_reach");
+    private static final ResourceLocation KNOCKBACK_MODIFIER_ID = Antarchy.id("royal_guardian_sword_knockback");
     private static final String MODE_TAG = "antarchy.royal_guardian_sword.mode";
     private static final String DISCHARGE_READY_AT_TAG = "antarchy.royal_guardian_sword.discharge_ready_at";
     private final Tier tier;

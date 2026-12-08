@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.fabric.mixin.infinity;
 
-import com.craisinlord.antarchy.fabric.InfinityGenerationFailure;
+import com.craisinlord.antarchy.compat.infinity.InfinityGenerationFailure;
 import net.codexarchonic.infinity.access.MinecraftServerAccess;
 import net.codexarchonic.infinity.util.teleport.PortalCreator;
 import net.codexarchonic.infinity.util.teleport.WarpLogic;

@@ -20,14 +20,14 @@ import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
 public class DirectionalNyxiumBlock extends Block implements BonemealableBlock {
     public static final DirectionProperty VERTICAL_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
-    private static final ResourceLocation NYXITE_ID = new ResourceLocation(Antarchy.MODID, "nyxite");
-    private static final ResourceLocation NADIR_FERN_ID = new ResourceLocation(Antarchy.MODID, "nadir_fern");
-    private static final ResourceLocation DUSKBELL_ID = new ResourceLocation(Antarchy.MODID, "duskbell");
-    private static final ResourceLocation NADIR_SAPLING_ID = new ResourceLocation(Antarchy.MODID, "nadir_sapling");
-    private static final ResourceLocation WHIRLFLOWER_ID = new ResourceLocation(Antarchy.MODID, "whirlflower");
-    private static final ResourceLocation SPIRALING_VINES_ID = new ResourceLocation(Antarchy.MODID, "spiraling_vines");
-    private static final ResourceLocation NADIR_ROOTS_ID = new ResourceLocation(Antarchy.MODID, "nadir_roots");
-    private static final ResourceLocation VERDANT_ROOTS_ID = new ResourceLocation(Antarchy.MODID, "verdant_roots");
+    private static final ResourceLocation NYXITE_ID = Antarchy.id("nyxite");
+    private static final ResourceLocation NADIR_FERN_ID = Antarchy.id("nadir_fern");
+    private static final ResourceLocation DUSKBELL_ID = Antarchy.id("duskbell");
+    private static final ResourceLocation NADIR_SAPLING_ID = Antarchy.id("nadir_sapling");
+    private static final ResourceLocation WHIRLFLOWER_ID = Antarchy.id("whirlflower");
+    private static final ResourceLocation SPIRALING_VINES_ID = Antarchy.id("spiraling_vines");
+    private static final ResourceLocation NADIR_ROOTS_ID = Antarchy.id("nadir_roots");
+    private static final ResourceLocation VERDANT_ROOTS_ID = Antarchy.id("verdant_roots");
     private final Type type;
 
     public DirectionalNyxiumBlock(BlockBehaviour.Properties properties, Type type) {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.effect;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import java.util.UUID;
 import net.minecraft.core.Holder;
@@ -15,8 +16,8 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 
 public final class CommandedBehavior {
-    private static final ResourceLocation INVESTITURE_ATTACK = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_investiture_attack");
-    private static final ResourceLocation INVESTITURE_SPEED = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_investiture_speed");
+    private static final ResourceLocation INVESTITURE_ATTACK = Antarchy.id("royal_investiture_attack");
+    private static final ResourceLocation INVESTITURE_SPEED = Antarchy.id("royal_investiture_speed");
     private CommandedBehavior() {
     }
 

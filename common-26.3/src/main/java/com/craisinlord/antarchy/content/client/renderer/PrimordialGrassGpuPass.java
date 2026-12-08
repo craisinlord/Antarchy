@@ -24,7 +24,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -80,9 +79,9 @@ final class PrimordialGrassGpuPass {
     private static RenderPipeline createPipeline() {
         RenderPipeline cutout = RenderPipelines.CUTOUT_BLOCK;
         RenderPipeline.Builder builder = RenderPipeline.builder()
-                .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/primordial_grass"))
-                .withVertexShader(Identifier.fromNamespaceAndPath("antarchy", "core/primordial_grass"))
-                .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/primordial_grass"))
+                .withLocation(Antarchy.id("pipeline/primordial_grass"))
+                .withVertexShader(Antarchy.id("core/primordial_grass"))
+                .withFragmentShader(Antarchy.id("core/primordial_grass"))
                 .withVertexBinding(0, MESH_FORMAT)
                 .withVertexBinding(1, INSTANCE_FORMAT)
                 .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)

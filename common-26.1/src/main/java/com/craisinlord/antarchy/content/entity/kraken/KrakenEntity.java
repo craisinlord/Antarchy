@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.entity.kraken;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
@@ -25,13 +24,9 @@ import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -60,7 +55,6 @@ import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
@@ -80,7 +74,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -104,7 +97,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final String WATER_ANCHOR_KEY = "WaterAnchor";
 
     private static final int ATTACK_NONE = 0;
-    private static final int ATTACK_GRAB = 1;
+    static final int ATTACK_GRAB = 1;
     private static final int ATTACK_SWING_LEFT = 2;
     private static final int ATTACK_SWING_RIGHT = 3;
     private static final int ATTACK_SLAM = 4;
@@ -122,16 +115,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     private static final int BASE_XP_REWARD = 60;
     private static final int GLIMMER_XP_REWARD = BASE_XP_REWARD * 5;
-    private static final int MINION_CAP = 12;
-    private static final double MINION_COUNT_RANGE = 64.0D;
     private static final int ATTACK_SELECTION_RETRY_TICKS = 5;
-    private static final int GLIMMER_MINION_CAP_BONUS = 4;
-    private static final int GLIMMER_EXTRA_MINIONS = 1;
     private static final int GLIMMER_RING_DELAY_TICKS = 15;
     private static final double GLIMMER_RING_RADIUS = 20.0D;
     private static final float GLIMMER_RING_DAMAGE_FRACTION = 0.5F;
-    private static final double GLIMMER_STRIKE_HEIGHT = 20.0D;
-    private static final int PATROL_SEARCH_RETRY_TICKS = 10;
 
     private static final int ROAR_TICKS = 60;
     private static final int PHASE_TRANSITION_TOTAL_TICKS = 60;
@@ -140,7 +127,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final int TARGET_SWITCH_HOLD_TICKS = 100;
 
     private static final double STRIKE_BAND_BELOW = 4.0D;
-    private static final double STRIKE_BAND_ABOVE = 30.0D;
+    static final double STRIKE_BAND_ABOVE = 30.0D;
     private static final double GRAB_REACH = 9.0D;
     private static final double SWING_REACH = 11.0D;
     private static final double SLAM_RADIUS = 16.0D;
@@ -155,17 +142,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final int SLAM_LOCK_TICK = 28;
     private static final int SLAM_STRIKE_TICK = 20;
 
-    private static final int GRAB_TOTAL_TICKS = 64;
+    static final int GRAB_TOTAL_TICKS = 64;
     private static final int GRAB_CLIP_DELAY = 4;
-    private static final int GRAB_LOCK_ELAPSED = 8;
-    private static final int GRAB_CAPTURE_ELAPSED = 12;
-    private static final int GRAB_RELEASE_ELAPSED = 43;
-    private static final double GRAB_CAPTURE_RADIUS = 3.0D;
-    private static final double GRAB_CAPTURE_HEIGHT = 4.0D;
-    private static final double GRAB_MAX_PULL_SPEED = 1.2D;
-    private static final double GRAB_CORRECTION_DISTANCE_SQR = 64.0D;
     private static final float GRAB_BREAK_HEALTH_FRACTION = 0.04F;
-    private static final int GRAB_COOLDOWN_TICKS = 100;
     private static final int GRAB_WHIFF_EXTRA_COOLDOWN = 20;
 
     private static final int BREACH_TOTAL_TICKS = 40;
@@ -173,7 +152,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final int BREACH_ACTIVE_TICKS = 12;
     private static final double BREACH_MAX_SPEED = 2.2D;
     private static final double BREACH_OVERSHOOT = 6.0D;
-    private static final double BREACH_MIN_EDGE = 14.0D;
+    static final double BREACH_MIN_EDGE = 14.0D;
     private static final double BREACH_MAX_EDGE = 30.0D;
     private static final int BREACH_KITE_TICKS = 60;
     private static final int BREACH_COOLDOWN_TICKS = 300;
@@ -181,52 +160,26 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final int BREACH_RECOVERY_COOLDOWN = 30;
     private static final int BREACH_TERRAIN_EXTRA_COOLDOWN = 40;
 
-    private static final float ORBIT_RATE_PHASE_ONE = 0.018F;
-    private static final float ORBIT_RATE_PHASE_TWO = 0.026F;
-    private static final float ORBIT_RATE_EASE = 0.0012F;
-    private static final double ORBIT_RADIUS_PHASE_ONE = 14.0D;
-    private static final double ORBIT_RADIUS_PHASE_TWO = 11.0D;
-    private static final double ORBIT_WATER_BIAS = 0.06D;
-    private static final int DESTINATION_REFRESH_TICKS = 6;
     private static final float COMBAT_TURN_RATE = 6.0F;
     private static final float PATROL_TURN_RATE = 3.0F;
     private static final float MAX_BODY_PITCH = 15.0F;
 
-    private static final double WATERLINE_SUBMERGE = 18.0D;
     private static final double WATER_LEASH_RANGE = 64.0D;
     private static final double WATER_ACQUIRE_RANGE = 56.0D;
-    private static final double PATROL_RETURN_RANGE = 32.0D;
-    private static final int WATER_SAMPLE_INTERVAL = 40;
-    private static final int[] WATER_SAMPLE_RADII = {16, 32};
     private static final double FOLLOW_RANGE_LEEWAY = 1.25D;
-
-    private static final int STUCK_CHECK_INTERVAL = 40;
-    private static final int STUCK_LIFT_TICKS = 40;
-    private static final int STUCK_GIVE_UP_CHECKS = 6;
-    private static final double STUCK_MIN_DISTANCE_SQR = 36.0D;
-
-    private static final int STRIKE_TELEGRAPH_TICKS = 25;
-    private static final int STRIKE_TELEGRAPH_TICKS_PHASE_TWO = 20;
-    private static final double STRIKE_RADIUS = 3.0D;
-    private static final double STRIKE_REACH_ABOVE = 64.0D;
-    private static final int MAX_MARKED_STRIKES = 6;
-    private static final int STRIKE_NO_SKY_RETRY_TICKS = 20;
-    private static final int STORM_REFRESH_TICKS = 100;
-    private static final int STORM_DURATION_TICKS = 300;
 
     private static final double DAMAGE_RANGE_FALLOFF_SPAN = 45.0D;
     private static final double HITBOX_CREST_HEIGHT = 8.0D;
     private static final int RANGE_FEEDBACK_INTERVAL = 20;
 
-    private static final Map<ServerLevel, Set<UUID>> STORM_HOLDERS = new WeakHashMap<>();
     private static final double GLIMMER_ABANDON_RANGE = 80.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "entities/kraken_glimmer"));
+            Antarchy.id("entities/kraken_glimmer"));
 
-    private static final Identifier PHASE_TWO_SPEED_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "kraken_phase_two_speed");
-    private static final Identifier PHASE_TWO_FLYING_SPEED_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "kraken_phase_two_flying_speed");
-    private static final Identifier PHASE_TWO_DAMAGE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "kraken_phase_two_damage");
+    private static final Identifier PHASE_TWO_SPEED_ID = Antarchy.id("kraken_phase_two_speed");
+    private static final Identifier PHASE_TWO_FLYING_SPEED_ID = Antarchy.id("kraken_phase_two_flying_speed");
+    private static final Identifier PHASE_TWO_DAMAGE_ID = Antarchy.id("kraken_phase_two_damage");
     private static final double PHASE_TWO_SPEED_BONUS = 0.15D;
     private static final double PHASE_TWO_DAMAGE_BONUS = 4.0D;
     private static final AttributeModifier PHASE_TWO_SPEED = new AttributeModifier(PHASE_TWO_SPEED_ID, PHASE_TWO_SPEED_BONUS, AttributeModifier.Operation.ADD_MULTIPLIED_BASE);
@@ -241,63 +194,50 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final RawAnimation SLAM_ANIM = RawAnimation.begin().thenPlay("attack");
     private static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlay("death");
 
-    private static final Vec3 GRAB_ANCHOR_LOCAL = new Vec3(22.0D / 16.0D, 223.5D / 16.0D, -12.5D / 16.0D);
-
     private final ServerBossEvent bossEvent = new EntityLinkedServerBossEvent(this, Component.translatable("entity.antarchy.kraken"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
+    boolean orbitInitialized;
     @Nullable
-    private Vec3 patrolTarget;
-    private int patrolRetargetTicks;
-    private int patrolSearchRetryTicks;
-    private float orbitAngle;
-    private float orbitRate;
-    private boolean orbitInitialized;
+    Vec3 combatDestination;
     @Nullable
-    private Vec3 combatDestination;
-    private int destinationRefreshTicks;
-    @Nullable
-    private Vec3 progressDestination;
-    private double progressDistanceSqr;
-    private int progressCheckTicks;
-    private int stuckChecks;
-    private int stuckLiftTicks;
-    @Nullable
-    private BlockPos waterAnchor;
+    BlockPos waterAnchor;
     private int noTargetTicks;
     private int lastTargetSwitchTick;
     private int rangeFeedbackTick;
-    private boolean yawLocked;
+    boolean yawLocked;
     private boolean chainedSwing;
-    private int grabCooldown;
-    private boolean grabCaptured;
-    private float grabBreakDamage;
+    int grabCooldown;
+    boolean grabCaptured;
+    float grabBreakDamage;
     @Nullable
-    private Vec3 grabPoint;
+    Vec3 grabPoint;
     private int lungeCooldown;
-    private int kiteTicks;
+    int kiteTicks;
     private boolean lungeBlocked;
     private Vec3 lungeVelocity = Vec3.ZERO;
     private final Set<Integer> lungeHitIds = new HashSet<>();
-    private final List<MarkedStrike> markedStrikes = new ArrayList<>();
+    final List<MarkedStrike> markedStrikes = new ArrayList<>();
     private int attackCooldown;
-    private int actionTicks;
+    int actionTicks;
     private int phaseTransitionTicks;
-    private int phaseSummonCooldown;
+    int phaseSummonCooldown;
     private int lastAttackState;
     private boolean aggroTriggered;
-    private int grabbedTargetId = -1;
+    int grabbedTargetId = -1;
     private boolean spawnedPhaseMinions;
-    private int lightningStrikeCooldown;
-    private int lightningAmbientCooldown;
-    private int strafeRetargetTicks;
-    private float orbitDirection = 1.0F;
-    private boolean stormActive;
+    int lightningStrikeCooldown;
+    int lightningAmbientCooldown;
+    boolean stormActive;
     private int glimmerRingTicks;
     private int glimmerAbandonTicks;
 
     @Nullable
     private Entity[] multipartParts;
+    private final KrakenStorm storm = new KrakenStorm(this);
+    private final KrakenMinionSpawner minionSpawner = new KrakenMinionSpawner(this);
+    private final KrakenGrabAttack grabAttack = new KrakenGrabAttack(this);
+    private final KrakenMovement movement = new KrakenMovement(this);
 
     public KrakenEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -459,7 +399,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
         this.updateBossBarPlayers();
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-        this.tickWaterAnchor();
+        this.movement.tickWaterAnchor();
 
         if (this.attackCooldown > 0) {
             this.attackCooldown--;
@@ -475,7 +415,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         }
 
         LivingEntity target = this.resolveCombatTarget();
-        this.tickLightning(target);
+        this.storm.tickLightning(target);
 
         if (!this.isPhaseTwo() && this.phaseTransitionTicks <= 0 && this.getHealth() <= this.getMaxHealth() * 0.5F) {
             this.startPhaseTransition();
@@ -495,14 +435,14 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             if (this.noTargetTicks >= COMBAT_GRACE_TICKS) {
                 this.resetCombatState();
             }
-            this.tickPatrolMovement();
+            this.movement.tickPatrolMovement();
             this.finishServerTick(null);
             return;
         }
 
         this.noTargetTicks = 0;
         this.getLookControl().setLookAt(target, 25.0F, 20.0F);
-        this.tickStormOwnership(target);
+        this.storm.tickStormOwnership(target);
 
         if (!this.aggroTriggered) {
             this.startAggroRoar();
@@ -520,8 +460,8 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             return;
         }
 
-        this.tickPhaseTwoPressure(target);
-        this.tickPursuitMovement(target);
+        this.minionSpawner.tickPhaseTwoPressure(target);
+        this.movement.tickPursuitMovement(target);
 
         if (this.attackCooldown <= 0) {
             int nextAttack = this.chooseNextAttack(target);
@@ -574,7 +514,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return this.anchorDistanceSqr(entity) <= WATER_ACQUIRE_RANGE * WATER_ACQUIRE_RANGE;
     }
 
-    private double anchorDistanceSqr(Entity entity) {
+    double anchorDistanceSqr(Entity entity) {
         if (this.waterAnchor == null) {
             return 0.0D;
         }
@@ -665,7 +605,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         if (hurt && this.grabbedTargetId >= 0) {
             this.grabBreakDamage += Math.max(0.0F, preHealth - this.getHealth());
             if (this.grabBreakDamage >= this.getMaxHealth() * GRAB_BREAK_HEALTH_FRACTION) {
-                this.breakGrab();
+                this.grabAttack.breakGrab();
             }
         }
         return hurt;
@@ -800,7 +740,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        this.clearKrakenStorm();
+        this.storm.clearKrakenStorm();
         this.markedStrikes.clear();
         super.remove(reason);
         this.bossEvent.removeAllPlayers();
@@ -837,7 +777,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         this.dropFromLootTable(level, damageSource, causedByPlayer, GLIMMER_LOOT_TABLE);
     }
 
-    private int scaledCooldown(int ticks) {
+    int scaledCooldown(int ticks) {
         if (!this.isGlimmerEcho()) {
             return ticks;
         }
@@ -971,9 +911,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         }
 
         if (!this.spawnedPhaseMinions && this.phaseTransitionTicks <= PHASE_MINION_TICK) {
-            int room = this.minionRoom();
+            int room = this.minionSpawner.minionRoom();
             if (room > 0) {
-                this.spawnMinions(Math.min(room, 1 + this.random.nextInt(2)), target);
+                this.minionSpawner.spawnMinions(Math.min(room, 1 + this.random.nextInt(2)), target);
             }
             this.spawnedPhaseMinions = true;
         }
@@ -998,7 +938,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         switch (this.getAttackState()) {
             case ATTACK_GRAB -> {
                 this.dampMovement();
-                this.tickGrabAttack(target);
+                this.grabAttack.tickGrabAttack(target);
             }
             case ATTACK_SWING_LEFT -> {
                 this.dampMovement();
@@ -1045,83 +985,6 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             this.lungeHitIds.clear();
             this.playSound(AntarchySoundEvents.KRAKEN_FLYING_LOOP.get(), 2.5F, 0.7F);
         }
-    }
-
-    private void tickGrabAttack(LivingEntity target) {
-        int elapsed = GRAB_TOTAL_TICKS - this.actionTicks;
-        if (elapsed == GRAB_LOCK_ELAPSED) {
-            this.yawLocked = true;
-        }
-        if (elapsed < GRAB_CAPTURE_ELAPSED && elapsed % 3 == 0) {
-            this.sendGrabTelegraph();
-        }
-        if (elapsed == GRAB_CAPTURE_ELAPSED) {
-            this.tryCaptureGrab(target);
-        }
-
-        LivingEntity grabbedTarget = this.getGrabbedTarget();
-        if (grabbedTarget != null) {
-            if (!this.canHoldGrabbedTarget(grabbedTarget)) {
-                this.releaseGrab(false);
-            } else if (elapsed >= GRAB_RELEASE_ELAPSED) {
-                this.releaseGrab(true);
-            } else {
-                this.holdGrabbedTarget(grabbedTarget);
-                if (elapsed > GRAB_CAPTURE_ELAPSED && elapsed % 10 == 0 && this.level() instanceof ServerLevel serverLevel) {
-                    grabbedTarget.hurtServer(serverLevel, AntarchyDamageSources.krakenMauling(serverLevel, this), 4.0F * this.glimmerEchoDamageMultiplier());
-                }
-            }
-        }
-
-        if (--this.actionTicks <= 0) {
-            this.finishAttack(target);
-        }
-    }
-
-    private void sendGrabTelegraph() {
-        if (this.grabPoint != null && this.level() instanceof ServerLevel serverLevel) {
-            this.sendRing(serverLevel, this.grabPoint, GRAB_CAPTURE_RADIUS, GlimmerEchoes.particle(this, ParticleTypes.BUBBLE_POP));
-        }
-    }
-
-    private void tryCaptureGrab(LivingEntity target) {
-        if (this.grabPoint == null || !this.canBeGrabbed(target) || !this.hasClearStrike(target)) {
-            return;
-        }
-        double dx = target.getX() - this.grabPoint.x;
-        double dz = target.getZ() - this.grabPoint.z;
-        if (dx * dx + dz * dz > GRAB_CAPTURE_RADIUS * GRAB_CAPTURE_RADIUS || Math.abs(target.getY() - this.grabPoint.y) > GRAB_CAPTURE_HEIGHT) {
-            return;
-        }
-        this.grabbedTargetId = target.getId();
-        this.grabCaptured = true;
-        this.grabBreakDamage = 0.0F;
-        target.stopRiding();
-    }
-
-    private boolean canBeGrabbed(LivingEntity target) {
-        return target.isAlive() && target.getBbWidth() <= 2.5F && !(target instanceof Player player && (player.isCreative() || player.isSpectator()));
-    }
-
-    private boolean canHoldGrabbedTarget(LivingEntity target) {
-        return target.level() == this.level() && this.canBeGrabbed(target);
-    }
-
-    private void releaseGrab(boolean throwTarget) {
-        LivingEntity grabbedTarget = this.getGrabbedTarget();
-        if (throwTarget && grabbedTarget != null && grabbedTarget.isAlive()) {
-            this.knockAway(grabbedTarget, 2.0D, 1.8D);
-        }
-        if (this.grabbedTargetId >= 0) {
-            this.grabCooldown = this.scaledCooldown(GRAB_COOLDOWN_TICKS);
-        }
-        this.grabbedTargetId = -1;
-    }
-
-    private void breakGrab() {
-        this.releaseGrab(false);
-        this.actionTicks = Math.min(this.actionTicks, 15);
-        this.playSound(AntarchySoundEvents.KRAKEN_HURT.get(), 2.0F, 0.7F);
     }
 
     private void tickSwingAttack(LivingEntity target, boolean swingRight) {
@@ -1185,7 +1048,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         Vec3 direction = flat.normalize();
         double travel = this.edgeDistance(target) + BREACH_OVERSHOOT;
         double speed = Math.min(BREACH_MAX_SPEED, travel / BREACH_ACTIVE_TICKS);
-        double verticalSpeed = Mth.clamp((this.combatHeight(target.getX(), target.getZ(), target) - this.getY()) / BREACH_ACTIVE_TICKS, -0.3D, 0.3D);
+        double verticalSpeed = Mth.clamp((this.movement.combatHeight(target.getX(), target.getZ(), target) - this.getY()) / BREACH_ACTIVE_TICKS, -0.3D, 0.3D);
         this.lungeVelocity = new Vec3(direction.x * speed, verticalSpeed, direction.z * speed);
         this.yawLocked = true;
         this.playSound(AntarchySoundEvents.KRAKEN_ROAR.get(), 2.0F, 0.9F);
@@ -1209,7 +1072,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     }
 
     private void cancelCurrentAction() {
-        this.releaseGrab(false);
+        this.grabAttack.releaseGrab(false);
         this.setAttackState(ATTACK_NONE);
         this.setRoaring(false);
         this.actionTicks = 0;
@@ -1217,9 +1080,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         this.chainedSwing = false;
     }
 
-    private void finishAttack(@Nullable LivingEntity target) {
+    void finishAttack(@Nullable LivingEntity target) {
         int finished = this.getAttackState();
-        this.releaseGrab(false);
+        this.grabAttack.releaseGrab(false);
         this.yawLocked = false;
         this.actionTicks = 0;
         this.lastAttackState = finished;
@@ -1246,103 +1109,16 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         this.updateAnimationState();
     }
 
-    private void tickPursuitMovement(LivingEntity target) {
-        this.patrolTarget = null;
-        if (!this.orbitInitialized) {
-            this.orbitInitialized = true;
-            this.orbitAngle = (float) Mth.atan2(this.getZ() - target.getZ(), this.getX() - target.getX());
-            this.orbitRate = 0.0F;
-            this.strafeRetargetTicks = 100 + this.random.nextInt(100);
-        }
-        if (this.strafeRetargetTicks-- <= 0) {
-            this.strafeRetargetTicks = 100 + this.random.nextInt(100);
-            if (this.random.nextFloat() < 0.4F) {
-                this.orbitDirection *= -1.0F;
-            }
-        }
-        float wantedRate = this.orbitDirection * (this.isPhaseTwo() ? ORBIT_RATE_PHASE_TWO : ORBIT_RATE_PHASE_ONE);
-        this.orbitRate += Mth.clamp(wantedRate - this.orbitRate, -ORBIT_RATE_EASE, ORBIT_RATE_EASE);
-        this.orbitAngle += this.orbitRate;
-
-        if (this.edgeDistance(target) > BREACH_MIN_EDGE + 2.0D && this.getSensing().hasLineOfSight(target)) {
-            this.kiteTicks++;
-        } else {
-            this.kiteTicks = Math.max(0, this.kiteTicks - 2);
-        }
-
-        Vec3 destination;
-        if (this.stuckLiftTicks > 0) {
-            this.stuckLiftTicks--;
-            destination = this.position().add(0.0D, 6.0D, 0.0D);
-            this.combatDestination = null;
-        } else {
-            destination = this.resolveCombatDestination(target);
-            this.trackMovementProgress(destination, target);
-        }
-        this.getMoveControl().setWantedPosition(destination.x, destination.y, destination.z, this.isPhaseTwo() ? 1.2D : 1.1D);
-    }
-
-    private void tickPatrolMovement() {
-        if (this.stuckLiftTicks > 0) {
-            this.stuckLiftTicks--;
-            Vec3 lift = this.position().add(0.0D, 6.0D, 0.0D);
-            this.getMoveControl().setWantedPosition(lift.x, lift.y, lift.z, 0.45D);
-            return;
-        }
-        if (this.patrolRetargetTicks-- <= 0 || this.patrolTarget == null || this.position().distanceToSqr(this.patrolTarget) < 16.0D) {
-            this.patrolRetargetTicks = 120 + this.random.nextInt(80);
-            if (this.patrolSearchRetryTicks > 0) {
-                this.patrolSearchRetryTicks--;
-                this.patrolTarget = this.position();
-            } else {
-                this.patrolTarget = this.findPatrolTarget();
-            }
-        }
-
-        if (this.patrolTarget != null) {
-            Vec3 destination = this.patrolTarget;
-            this.trackMovementProgress(destination, null);
-            this.getMoveControl().setWantedPosition(destination.x, destination.y, destination.z, 0.45D);
-        }
-    }
-
-    private void trackMovementProgress(Vec3 destination, @Nullable LivingEntity target) {
-        if (++this.progressCheckTicks < STUCK_CHECK_INTERVAL) {
-            return;
-        }
-        this.progressCheckTicks = 0;
-        double distanceSqr = this.position().distanceToSqr(destination);
-        boolean sameGoal = this.progressDestination != null && this.progressDestination.distanceToSqr(destination) < 100.0D;
-        boolean madeProgress = !sameGoal || Math.sqrt(this.progressDistanceSqr) - Math.sqrt(distanceSqr) >= 1.0D;
-        this.progressDestination = destination;
-        this.progressDistanceSqr = distanceSqr;
-        if (madeProgress || distanceSqr <= STUCK_MIN_DISTANCE_SQR) {
-            this.stuckChecks = Math.max(0, this.stuckChecks - 1);
-            return;
-        }
-        this.stuckChecks++;
-        this.stuckLiftTicks = STUCK_LIFT_TICKS;
-        this.progressDestination = null;
-        this.orbitDirection *= -1.0F;
-        this.patrolTarget = null;
-        if (this.stuckChecks >= STUCK_GIVE_UP_CHECKS) {
-            this.stuckChecks = 0;
-            if (target != null && !this.getSensing().hasLineOfSight(target)) {
-                this.setTarget(null);
-            }
-        }
-    }
-
     private void resetCombatState() {
         this.cancelCurrentAction();
         this.aggroTriggered = false;
         this.spawnedPhaseMinions = this.isPhaseTwo();
         this.kiteTicks = 0;
         this.markedStrikes.clear();
-        this.clearKrakenStorm();
+        this.storm.clearKrakenStorm();
     }
 
-    private double edgeDistance(Entity entity) {
+    double edgeDistance(Entity entity) {
         return Math.max(0.0D, Math.sqrt(this.horizontalDistanceToSqr(entity)) - this.getBbWidth() * 0.5D);
     }
 
@@ -1351,7 +1127,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return relativeY >= -STRIKE_BAND_BELOW && relativeY <= above;
     }
 
-    private boolean isStrikeCandidate(LivingEntity entity) {
+    boolean isStrikeCandidate(LivingEntity entity) {
         if (entity == this || !entity.isAlive() || entity instanceof MissileSquidEntity || entity instanceof OctopusBombEntity) {
             return false;
         }
@@ -1361,7 +1137,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return entity == this.getTarget();
     }
 
-    private boolean hasClearStrike(LivingEntity entity) {
+    boolean hasClearStrike(LivingEntity entity) {
         Vec3 to = entity.getEyePosition();
         Vec3 flat = new Vec3(to.x - this.getX(), 0.0D, to.z - this.getZ());
         if (flat.lengthSqr() < 1.0E-4D) {
@@ -1396,7 +1172,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             return ATTACK_NONE;
         }
 
-        boolean canGrab = edge <= GRAB_REACH && this.grabCooldown <= 0 && this.canBeGrabbed(target);
+        boolean canGrab = edge <= GRAB_REACH && this.grabCooldown <= 0 && this.grabAttack.canBeGrabbed(target);
         boolean canSwing = edge <= SWING_REACH;
         boolean canSlam = Math.sqrt(this.horizontalDistanceToSqr(target)) <= SLAM_RADIUS && this.isWithinStrikeBand(target, SLAM_BAND_ABOVE);
 
@@ -1428,7 +1204,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         double travel = Math.min(this.edgeDistance(target) + BREACH_OVERSHOOT, BREACH_MAX_SPEED * BREACH_ACTIVE_TICKS);
         for (int sample = 1; sample <= 4; sample++) {
             Vec3 point = this.position().add(direction.scale(travel * sample / 4.0D));
-            if (!this.isBodyClearAt(point.x, point.y, point.z)) {
+            if (!this.movement.isBodyClearAt(point.x, point.y, point.z)) {
                 return false;
             }
         }
@@ -1517,61 +1293,14 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         }
     }
 
-    private void sendRing(ServerLevel serverLevel, Vec3 center, double radius, ParticleOptions particle) {
+    void sendRing(ServerLevel serverLevel, Vec3 center, double radius, ParticleOptions particle) {
         for (int point = 0; point < 8; point++) {
             double angle = point * Mth.TWO_PI / 8.0D;
             serverLevel.sendParticles(particle, center.x + Math.cos(angle) * radius, center.y + 0.2D, center.z + Math.sin(angle) * radius, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         }
     }
 
-    private void holdGrabbedTarget(LivingEntity target) {
-        Vec3 anchor = this.getGrabAnchorWorldPos();
-        Vec3 toAnchor = anchor.subtract(target.position());
-        Vec3 pull = toAnchor.scale(0.35D);
-        if (pull.lengthSqr() > GRAB_MAX_PULL_SPEED * GRAB_MAX_PULL_SPEED) {
-            pull = pull.normalize().scale(GRAB_MAX_PULL_SPEED);
-        }
-        target.stopRiding();
-        target.setDeltaMovement(pull);
-        target.resetFallDistance();
-        if (toAnchor.lengthSqr() > GRAB_CORRECTION_DISTANCE_SQR && this.actionTicks % 10 == 0) {
-            if (target instanceof ServerPlayer serverPlayer) {
-                serverPlayer.connection.teleport(anchor.x, anchor.y, anchor.z, target.getYRot(), target.getXRot());
-            } else {
-                target.snapTo(anchor.x, anchor.y, anchor.z, target.getYRot(), target.getXRot());
-            }
-        }
-        target.hurtMarked = true;
-    }
-
-    private Vec3 getGrabAnchorWorldPos() {
-        Vec3 localAnchor = this.getGrabAnchorOffset();
-        Vec3 rotatedAnchor = localToWorldOffset(localAnchor);
-        return this.position().add(rotatedAnchor);
-    }
-
-    private Vec3 getGrabAnchorOffset() {
-        if (this.getAttackState() != ATTACK_GRAB) {
-            return new Vec3(this.getBbWidth() * 0.65D, this.getBbHeight() * 0.28D, 0.0D);
-        }
-
-        double progress = Mth.clamp((GRAB_TOTAL_TICKS - this.actionTicks) / (double) GRAB_RELEASE_ELAPSED, 0.0D, 1.0D);
-        double forward = Mth.lerp(progress, this.getBbWidth() * 0.45D, GRAB_ANCHOR_LOCAL.z);
-        double vertical = Mth.lerp(progress, this.getBbHeight() * 0.18D, GRAB_ANCHOR_LOCAL.y);
-        double lateral = Mth.lerp(progress, this.getBbWidth() * 0.18D, GRAB_ANCHOR_LOCAL.x);
-        return new Vec3(lateral, vertical, forward);
-    }
-
-    private Vec3 localToWorldOffset(Vec3 localOffset) {
-        float bodyYawRadians = this.yBodyRot * Mth.DEG_TO_RAD;
-        double cos = Math.cos(bodyYawRadians);
-        double sin = Math.sin(bodyYawRadians);
-        double worldX = localOffset.x * cos - localOffset.z * sin;
-        double worldZ = localOffset.z * cos + localOffset.x * sin;
-        return new Vec3(worldX, localOffset.y, worldZ);
-    }
-
-    private void knockAway(LivingEntity target, double horizontalStrength, double verticalStrength) {
+    void knockAway(LivingEntity target, double horizontalStrength, double verticalStrength) {
         Vec3 direction = target.position().subtract(this.position());
         Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
         if (horizontal.lengthSqr() < 1.0E-4D) {
@@ -1584,386 +1313,6 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         horizontal = horizontal.normalize().scale(horizontalStrength);
         target.push(horizontal.x, verticalStrength, horizontal.z);
         target.hurtMarked = true;
-    }
-
-    @Nullable
-    private LivingEntity getGrabbedTarget() {
-        if (this.grabbedTargetId < 0) {
-            return null;
-        }
-
-        Entity entity = this.level().getEntity(this.grabbedTargetId);
-        return entity instanceof LivingEntity livingEntity ? livingEntity : null;
-    }
-
-    private void tickPhaseTwoPressure(LivingEntity target) {
-        if (!this.isPhaseTwo() || this.phaseSummonCooldown > 0) {
-            return;
-        }
-        int room = this.minionRoom();
-        if (room <= 0) {
-            this.phaseSummonCooldown = this.scaledCooldown(40);
-            return;
-        }
-        int extraMinions = this.isGlimmerEcho() ? GLIMMER_EXTRA_MINIONS : 0;
-        this.spawnMinions(Math.min(room, 1 + this.random.nextInt(2) + extraMinions), target);
-        this.phaseSummonCooldown = this.scaledCooldown(90 + this.random.nextInt(50));
-    }
-
-    private int minionRoom() {
-        int minionCap = this.isGlimmerEcho() ? MINION_CAP + GLIMMER_MINION_CAP_BONUS : MINION_CAP;
-        return minionCap - this.countOwnedMinions();
-    }
-
-    private int countOwnedMinions() {
-        AABB range = this.getBoundingBox().inflate(MINION_COUNT_RANGE);
-        UUID owner = this.getUUID();
-        return this.level().getEntitiesOfClass(OctopusBombEntity.class, range, bomb -> bomb.isAlive() && bomb.isOwnedByKraken(owner)).size()
-                + this.level().getEntitiesOfClass(MissileSquidEntity.class, range, squid -> squid.isAlive() && squid.isOwnedByKraken(owner)).size();
-    }
-
-    private void spawnMinions(int desiredCount, @Nullable LivingEntity currentTarget) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        int spawned = 0;
-
-        for (int attempt = 0; attempt < desiredCount * 4 && spawned < desiredCount; attempt++) {
-            Vec3 spawnPos = this.findBombSpawnPos(currentTarget);
-            boolean spawnBomb = this.random.nextBoolean();
-
-            if (spawnBomb) {
-                OctopusBombEntity bomb = AntarchyObjects.OCTOPUS_BOMB.get().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
-                if (bomb == null) {
-                    continue;
-                }
-                bomb.snapTo(spawnPos.x, spawnPos.y, spawnPos.z, this.getYRot(), 0.0F);
-                GlimmerEchoes.markSummon(this, bomb);
-                bomb.setKrakenOwner(this.getUUID());
-                bomb.applyConfiguredStats();
-                serverLevel.addFreshEntity(bomb);
-                bomb.launchAsProjectile(this, this.createBombLaunchVelocity(spawnPos, currentTarget));
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.BUBBLE), bomb.getX(), bomb.getY() + 0.4D, bomb.getZ(), 14, 0.3D, 0.25D, 0.3D, 0.03D);
-            } else {
-                MissileSquidEntity squid = AntarchyObjects.MISSILE_SQUID.get().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
-                if (squid == null) {
-                    continue;
-                }
-                squid.snapTo(spawnPos.x, spawnPos.y, spawnPos.z, this.getYRot(), 0.0F);
-                GlimmerEchoes.markSummon(this, squid);
-                squid.setKrakenOwner(this.getUUID());
-                squid.setSpawnedByKraken(true);
-                squid.setCanFly(true);
-                serverLevel.addFreshEntity(squid);
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.BUBBLE), squid.getX(), squid.getY() + 0.4D, squid.getZ(), 14, 0.3D, 0.25D, 0.3D, 0.03D);
-            }
-            spawned++;
-        }
-
-        if (spawned > 0) {
-            this.playSound(AntarchySoundEvents.KRAKEN_ROAR.get(), 1.8F, this.isPhaseTwo() ? 0.74F : 0.82F);
-        }
-    }
-
-    private Vec3 findBombSpawnPos(@Nullable LivingEntity currentTarget) {
-        Vec3 anchor = currentTarget != null ? currentTarget.position() : this.position();
-        for (int attempt = 0; attempt < 18; attempt++) {
-            double angle = this.random.nextDouble() * Mth.TWO_PI;
-            double radius = 7.0D + this.random.nextDouble() * 8.0D;
-            double height = 4.0D + this.random.nextDouble() * (this.isPhaseTwo() ? 6.0D : 4.0D);
-            BlockPos candidate = BlockPos.containing(
-                    anchor.x + Math.cos(angle) * radius,
-                    anchor.y + height,
-                    anchor.z + Math.sin(angle) * radius
-            );
-            if (this.isOpenFlightSpace(candidate)) {
-                return Vec3.atCenterOf(candidate);
-            }
-        }
-
-        return this.position().add(0.0D, this.getBbHeight() * 0.6D, 0.0D);
-    }
-
-    private Vec3 createBombLaunchVelocity(Vec3 spawnPos, @Nullable LivingEntity currentTarget) {
-        Vec3 aimPoint = currentTarget != null
-                ? currentTarget.getEyePosition()
-                : this.position().add(this.getViewVector(1.0F).scale(10.0D));
-        Vec3 direction = aimPoint.subtract(spawnPos);
-        if (direction.lengthSqr() < 1.0E-4D) {
-            direction = this.getViewVector(1.0F);
-        }
-
-        Vec3 spread = new Vec3(
-                (this.random.nextDouble() - 0.5D) * 0.18D,
-                (this.random.nextDouble() - 0.5D) * 0.12D,
-                (this.random.nextDouble() - 0.5D) * 0.18D
-        );
-        return direction.normalize().scale(this.isPhaseTwo() ? 1.45D : 1.2D).add(spread);
-    }
-
-    private boolean isOpenFlightSpace(BlockPos candidate) {
-        return (this.level().isEmptyBlock(candidate) || this.level().getFluidState(candidate).is(FluidTags.WATER))
-                && (this.level().isEmptyBlock(candidate.above()) || this.level().getFluidState(candidate.above()).is(FluidTags.WATER));
-    }
-
-    private Vec3 findPatrolTarget() {
-        if (this.waterAnchor != null && this.anchorDistanceSqr(this) > PATROL_RETURN_RANGE * PATROL_RETURN_RANGE) {
-            double x = this.waterAnchor.getX() + 0.5D;
-            double z = this.waterAnchor.getZ() + 0.5D;
-            return new Vec3(x, this.restingHeight(x, z), z);
-        }
-
-        BlockPos origin = this.blockPosition();
-        Vec3 landFallback = null;
-        for (int attempt = 0; attempt < 12; attempt++) {
-            double x = origin.getX() + this.random.nextInt(57) - 28 + 0.5D;
-            double z = origin.getZ() + this.random.nextInt(57) - 28 + 0.5D;
-            if (!this.level().hasChunkAt(BlockPos.containing(x, this.getY(), z))) {
-                continue;
-            }
-            double y = this.restingHeight(x, z);
-            if (!this.isBodyClearAt(x, y, z)) {
-                continue;
-            }
-            if (this.isWaterColumn(x, z)) {
-                return new Vec3(x, y, z);
-            }
-            if (landFallback == null) {
-                landFallback = new Vec3(x, y, z);
-            }
-        }
-
-        if (landFallback != null) {
-            return landFallback;
-        }
-        this.patrolSearchRetryTicks = PATROL_SEARCH_RETRY_TICKS;
-        return this.position();
-    }
-
-    private void tickWaterAnchor() {
-        if (this.waterAnchor == null) {
-            this.waterAnchor = this.blockPosition();
-        }
-        if (this.tickCount % WATER_SAMPLE_INTERVAL != 0) {
-            return;
-        }
-        if (this.isWaterColumn(this.getX(), this.getZ())) {
-            this.waterAnchor = this.blockPosition();
-            return;
-        }
-        for (int radius : WATER_SAMPLE_RADII) {
-            for (int direction = 0; direction < 8; direction++) {
-                double angle = direction * Mth.TWO_PI / 8.0D;
-                double x = this.getX() + Math.cos(angle) * radius;
-                double z = this.getZ() + Math.sin(angle) * radius;
-                if (this.isWaterColumn(x, z)) {
-                    this.waterAnchor = BlockPos.containing(x, this.getY(), z);
-                    return;
-                }
-            }
-        }
-    }
-
-    private boolean isWaterColumn(double x, double z) {
-        BlockPos column = BlockPos.containing(x, this.getY(), z);
-        if (!this.level().hasChunkAt(column)) {
-            return false;
-        }
-        int surface = this.level().getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
-        return this.level().getFluidState(new BlockPos(column.getX(), surface - 1, column.getZ())).is(FluidTags.WATER);
-    }
-
-    private double groundHeight(double x, double z) {
-        BlockPos column = BlockPos.containing(x, this.getY(), z);
-        if (!this.level().hasChunkAt(column)) {
-            return this.getY();
-        }
-        if (this.isWaterColumn(x, z)) {
-            return this.level().getHeight(Heightmap.Types.OCEAN_FLOOR, column.getX(), column.getZ()) + 1.0D;
-        }
-        return this.level().getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column.getX(), column.getZ()) + 1.0D;
-    }
-
-    private double restingHeight(double x, double z) {
-        double ground = this.groundHeight(x, z);
-        if (!this.isWaterColumn(x, z)) {
-            return ground;
-        }
-        BlockPos column = BlockPos.containing(x, this.getY(), z);
-        double surface = this.level().getHeight(Heightmap.Types.WORLD_SURFACE, column.getX(), column.getZ());
-        return Math.max(ground, surface - WATERLINE_SUBMERGE);
-    }
-
-    private double combatHeight(double x, double z, LivingEntity target) {
-        double ground = this.groundHeight(x, z);
-        double y = Mth.clamp(this.restingHeight(x, z), target.getY() - STRIKE_BAND_ABOVE + 4.0D, target.getY() + 2.0D);
-        return Math.max(ground, y);
-    }
-
-    private boolean isBodyClearAt(double x, double y, double z) {
-        AABB box = this.getDimensions(this.getPose()).makeBoundingBox(x, y, z);
-        BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
-        BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
-        if (!this.level().hasChunksAt(min, max)) {
-            return false;
-        }
-        return !this.level().getBlockCollisions(this, box).iterator().hasNext();
-    }
-
-    private Vec3 resolveCombatDestination(LivingEntity target) {
-        if (--this.destinationRefreshTicks > 0 && this.combatDestination != null) {
-            return this.combatDestination;
-        }
-        this.destinationRefreshTicks = DESTINATION_REFRESH_TICKS;
-
-        double radius = this.isPhaseTwo() ? ORBIT_RADIUS_PHASE_TWO : ORBIT_RADIUS_PHASE_ONE;
-        double x = target.getX() + Math.cos(this.orbitAngle) * radius;
-        double z = target.getZ() + Math.sin(this.orbitAngle) * radius;
-
-        if (!this.isWaterColumn(x, z) && this.waterAnchor != null) {
-            double anchorBearing = Mth.atan2(this.waterAnchor.getZ() + 0.5D - target.getZ(), this.waterAnchor.getX() + 0.5D - target.getX());
-            double difference = Mth.wrapDegrees((anchorBearing - this.orbitAngle) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
-            this.orbitAngle += (float) Mth.clamp(difference, -ORBIT_WATER_BIAS, ORBIT_WATER_BIAS);
-        }
-
-        double bob = Math.sin(this.tickCount * 0.05D) * 0.8D;
-        double y = this.combatHeight(x, z, target) + bob;
-        for (double raise = 0.0D; raise <= 16.0D; raise += 4.0D) {
-            if (this.isBodyClearAt(x, y + raise, z)) {
-                this.combatDestination = new Vec3(x, y + raise, z);
-                return this.combatDestination;
-            }
-        }
-        if (this.combatDestination == null) {
-            this.combatDestination = this.position();
-        }
-        return this.combatDestination;
-    }
-
-    private void tickLightning(@Nullable LivingEntity target) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        if (this.stormActive && --this.lightningAmbientCooldown <= 0) {
-            this.lightningAmbientCooldown = this.scaledCooldown(this.isPhaseTwo() ? 35 + this.random.nextInt(35) : 80 + this.random.nextInt(80));
-            int ambientBolts = this.isPhaseTwo() ? 4 : 2;
-            for (int i = 0; i < ambientBolts; i++) {
-                Vec3 strikePos = this.getRandomStormStrikePos(serverLevel);
-                if (serverLevel.hasChunkAt(BlockPos.containing(strikePos))) {
-                    this.spawnVisualLightning(serverLevel, strikePos);
-                }
-            }
-        }
-
-        this.tickMarkedStrikes(serverLevel);
-
-        if (target != null) {
-            if (--this.lightningStrikeCooldown <= 0) {
-                if (serverLevel.canSeeSky(target.blockPosition().above())) {
-                    this.lightningStrikeCooldown = this.scaledCooldown(this.isPhaseTwo() ? 40 + this.random.nextInt(30) : 60 + this.random.nextInt(80));
-                    this.markStrikes(serverLevel, target);
-                } else {
-                    this.lightningStrikeCooldown = STRIKE_NO_SKY_RETRY_TICKS;
-                }
-            }
-        } else {
-            this.lightningStrikeCooldown = Math.max(this.lightningStrikeCooldown, this.scaledCooldown(this.isPhaseTwo() ? 30 : 60));
-        }
-    }
-
-    private void markStrikes(ServerLevel serverLevel, LivingEntity target) {
-        int telegraph = this.isPhaseTwo() ? STRIKE_TELEGRAPH_TICKS_PHASE_TWO : STRIKE_TELEGRAPH_TICKS;
-        this.addMarkedStrike(serverLevel, target.getX(), target.getZ(), telegraph);
-        if (!this.isPhaseTwo()) {
-            return;
-        }
-        Vec3 lead = target.getDeltaMovement().multiply(telegraph, 0.0D, telegraph);
-        this.addMarkedStrike(serverLevel, target.getX() + lead.x, target.getZ() + lead.z, telegraph);
-        double angle = this.random.nextDouble() * Mth.TWO_PI;
-        double distance = 6.0D + this.random.nextDouble() * 4.0D;
-        this.addMarkedStrike(serverLevel, target.getX() + Math.cos(angle) * distance, target.getZ() + Math.sin(angle) * distance, telegraph);
-        this.playSound(SoundEvents.RESPAWN_ANCHOR_CHARGE, 2.0F, 1.2F);
-    }
-
-    private void addMarkedStrike(ServerLevel serverLevel, double x, double z, int telegraph) {
-        BlockPos column = BlockPos.containing(x, this.getY(), z);
-        if (this.markedStrikes.size() >= MAX_MARKED_STRIKES || !serverLevel.hasChunkAt(column)) {
-            return;
-        }
-        int y = serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING, column.getX(), column.getZ());
-        Vec3 position = new Vec3(x, y, z);
-        this.markedStrikes.add(new MarkedStrike(position, telegraph));
-        serverLevel.playSound(null, x, y, z, SoundEvents.RESPAWN_ANCHOR_CHARGE, SoundSource.HOSTILE, 1.5F, 1.6F);
-    }
-
-    private void tickMarkedStrikes(ServerLevel serverLevel) {
-        Iterator<MarkedStrike> strikes = this.markedStrikes.iterator();
-        while (strikes.hasNext()) {
-            MarkedStrike strike = strikes.next();
-            if (strike.ticks % 5 == 0) {
-                if (this.isGlimmerEcho()) {
-                    GlimmerEchoes.ring(serverLevel, strike.position, STRIKE_RADIUS, 16);
-                } else {
-                    this.sendRing(serverLevel, strike.position, STRIKE_RADIUS, ParticleTypes.ELECTRIC_SPARK);
-                }
-            }
-            if (--strike.ticks <= 0) {
-                this.resolveMarkedStrike(serverLevel, strike.position);
-                strikes.remove();
-            }
-        }
-    }
-
-    private void resolveMarkedStrike(ServerLevel serverLevel, Vec3 position) {
-        this.spawnVisualLightning(serverLevel, position);
-        AABB column = new AABB(position.x - STRIKE_RADIUS, position.y - 2.0D, position.z - STRIKE_RADIUS,
-                position.x + STRIKE_RADIUS, position.y + STRIKE_REACH_ABOVE, position.z + STRIKE_RADIUS);
-        double radiusSqr = STRIKE_RADIUS * STRIKE_RADIUS;
-        float damage = (this.isPhaseTwo() ? 12.0F : AntarchySettings.krakenLightningDamagePhaseOne()) * this.glimmerEchoDamageMultiplier();
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, column, this::isStrikeCandidate)) {
-            double dx = victim.getX() - position.x;
-            double dz = victim.getZ() - position.z;
-            if (dx * dx + dz * dz <= radiusSqr && serverLevel.canSeeSky(victim.blockPosition().above())) {
-                victim.hurtServer(serverLevel, AntarchyDamageSources.krakenLightning(serverLevel, this), damage);
-            }
-        }
-    }
-
-    private void tickStormOwnership(LivingEntity target) {
-        if (target instanceof Player && (!this.stormActive || this.tickCount % STORM_REFRESH_TICKS == 0)) {
-            this.setKrakenStormActive(true);
-        }
-    }
-
-    private void setKrakenStormActive(boolean active) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        if (active) {
-            this.stormActive = true;
-            STORM_HOLDERS.computeIfAbsent(serverLevel, level -> new HashSet<>()).add(this.getUUID());
-            serverLevel.getServer().setWeatherParameters(0, STORM_DURATION_TICKS, true, true);
-            return;
-        }
-
-        if (this.stormActive) {
-            this.stormActive = false;
-            Set<UUID> holders = STORM_HOLDERS.get(serverLevel);
-            if (holders != null) {
-                holders.remove(this.getUUID());
-                holders.removeIf(holder -> serverLevel.getEntity(holder) == null);
-                if (holders.isEmpty()) {
-                    STORM_HOLDERS.remove(serverLevel);
-                }
-            }
-        }
-    }
-
-    private void clearKrakenStorm() {
-        this.setKrakenStormActive(false);
     }
 
     private void updateBossBarPlayers() {
@@ -2031,39 +1380,6 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         }
     }
 
-    private Vec3 getRandomStormStrikePos(ServerLevel serverLevel) {
-        double lx = this.getX() + (this.random.nextDouble() - 0.5D) * 56.0D;
-        double lz = this.getZ() + (this.random.nextDouble() - 0.5D) * 56.0D;
-        int ly = serverLevel.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(lx), Mth.floor(lz));
-        return new Vec3(lx, ly, lz);
-    }
-
-    private void spawnVisualLightning(ServerLevel serverLevel, Vec3 strikePos) {
-        if (this.isGlimmerEcho()) {
-            this.spawnGlimmerStrike(serverLevel, strikePos);
-            return;
-        }
-
-        LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel, EntitySpawnReason.TRIGGERED);
-        if (bolt == null) {
-            return;
-        }
-
-        bolt.snapTo(strikePos.x, strikePos.y, strikePos.z);
-        bolt.setVisualOnly(true);
-        serverLevel.addFreshEntity(bolt);
-    }
-
-    private void spawnGlimmerStrike(ServerLevel serverLevel, Vec3 strikePos) {
-        GlimmerEchoes.column(serverLevel, strikePos, GLIMMER_STRIKE_HEIGHT, 60);
-        GlimmerEchoes.burst(serverLevel, strikePos.add(0.0D, GLIMMER_STRIKE_HEIGHT, 0.0D), 1.5D, 20);
-        GlimmerEchoes.burst(serverLevel, strikePos.add(0.0D, 0.5D, 0.0D), 1.2D, 36);
-        serverLevel.playSound(null, strikePos.x, strikePos.y, strikePos.z,
-                SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 4.0F, 1.3F + this.random.nextFloat() * 0.2F);
-        serverLevel.playSound(null, strikePos.x, strikePos.y, strikePos.z,
-                SoundEvents.AMETHYST_BLOCK_RESONATE, SoundSource.HOSTILE, 1.5F, 0.7F);
-    }
-
     private void tickClientParticles() {
         if (this.isRoaring() || this.getAnimationState() == ANIM_CRY || this.getAttackState() != ATTACK_NONE) {
             if (this.tickCount % 3 == 0) {
@@ -2123,7 +1439,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             this.setRoaring(false);
             this.setTarget(null);
             this.markedStrikes.clear();
-            this.clearKrakenStorm();
+            this.storm.clearKrakenStorm();
             this.setDeltaMovement(Vec3.ZERO);
             this.getNavigation().stop();
         }
@@ -2187,11 +1503,11 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         this.setAnimationState(ANIM_NONE);
     }
 
-    private static final class MarkedStrike {
-        private final Vec3 position;
-        private int ticks;
+    static final class MarkedStrike {
+        final Vec3 position;
+        int ticks;
 
-        private MarkedStrike(Vec3 position, int ticks) {
+        MarkedStrike(Vec3 position, int ticks) {
             this.position = position;
             this.ticks = ticks;
         }

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.menu.DorrieInventoryMenu;
 import com.craisinlord.anthology.gravity.GravityApi;
@@ -68,7 +69,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class DorrieEntity extends Animal implements GeoEntity {
-    private static final ResourceLocation CHEEP_ITEM_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "cheep");
+    private static final ResourceLocation CHEEP_ITEM_ID = Antarchy.id("cheep");
     private static final String INVENTORY_TAG = "Inventory";
     private static final int SADDLE_SLOT = 0;
     private static final int INVENTORY_SIZE = 17;

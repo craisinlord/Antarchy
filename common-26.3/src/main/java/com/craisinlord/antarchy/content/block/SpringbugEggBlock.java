@@ -43,7 +43,7 @@ public class SpringbugEggBlock extends Block {
     private static final int PLAYER_PROXIMITY_CHECK_INTERVAL = 200;
     private static final VoxelShape FLOOR_SHAPE = Block.box(1.5D, 0.0D, 1.5D, 14.5D, 16.0D, 14.5D);
     private static final VoxelShape CEILING_SHAPE = Block.box(1.5D, 0.0D, 1.5D, 14.5D, 16.0D, 14.5D);
-    private static final Identifier SPRINGBUG_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "springbug");
+    private static final Identifier SPRINGBUG_ID = Antarchy.id("springbug");
 
     public SpringbugEggBlock(BlockBehaviour.Properties properties) {
         super(properties);

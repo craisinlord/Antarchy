@@ -34,6 +34,8 @@ import com.craisinlord.antarchy.content.worldgen.ants.RainbowAntNestFeature;
 import com.craisinlord.antarchy.content.worldgen.ants.RedAntNestFeature;
 import com.craisinlord.antarchy.content.worldgen.ants.TermiteNestFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBileCystFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplateStructure;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplatePiece;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBileVeinFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBiomeSource;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBiowartGutDressingFeature;
@@ -141,6 +143,7 @@ import com.craisinlord.antarchy.content.worldgen.overworld.CornPatchFeature;
 import com.craisinlord.antarchy.content.worldgen.royal.RoyalTreeConfiguration;
 import com.craisinlord.antarchy.content.worldgen.royal.RoyalTreeFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.AntiwaterSpringsConfiguration;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.AntiwaterSpringsFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.BedBugNestFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.BedBugSurfaceClusterFeature;
@@ -184,6 +187,8 @@ import java.util.List;
 import java.util.Set;
 import java.util.function.Function;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
+import net.minecraft.world.level.levelgen.structure.StructureType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.advancements.critereon.EntitySubPredicate;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -279,14 +284,14 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTION_TYPES = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Antarchy.MODID);
     public static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Antarchy.MODID);
-    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
-            () -> () -> com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure.CODEC);
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplateStructure>> TILED_TEMPLATE = STRUCTURE_TYPES.register("tiled_template",
-            () -> () -> com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplateStructure.CODEC);
-    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Antarchy.MODID);
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType, net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType> TILED_TEMPLATE_PIECE = STRUCTURE_PIECES.register("tiled_template_piece",
-            () -> (net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType) com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplatePiece::new);
+    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
+    public static final DeferredHolder<StructureType<?>, StructureType<GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
+            () -> () -> GrandCavernStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<TiledTemplateStructure>> TILED_TEMPLATE = STRUCTURE_TYPES.register("tiled_template",
+            () -> () -> TiledTemplateStructure.CODEC);
+    public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Antarchy.MODID);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> TILED_TEMPLATE_PIECE = STRUCTURE_PIECES.register("tiled_template_piece",
+            () -> (StructurePieceType) TiledTemplatePiece::new);
     public static final DeferredRegister<MapCodec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
 
     public static final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATES = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, Antarchy.MODID);
@@ -294,7 +299,7 @@ public final class AntarchyFabricMisc {
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Antarchy.MODID);
 
     private static final TagKey<DamageType> BYPASSES_BLOODGLASS =
-            TagKey.create(Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("antarchy", "bypasses_bloodglass"));
+            TagKey.create(Registries.DAMAGE_TYPE, Antarchy.id("bypasses_bloodglass"));
 
     public static final DeferredHolder<Attribute, Attribute> DOUBLE_DAMAGE_CHANCE = ATTRIBUTES.register(
             "double_damage_chance",
@@ -379,7 +384,7 @@ public final class AntarchyFabricMisc {
                     10,
                     SoundEvents.ARMOR_EQUIP_DIAMOND,
                     AntarchyFabricItems::ultimateRepairIngredient,
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "ultimate_armor"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("ultimate_armor"))),
                     2.0F,
                     (float) AntarchySettings.ultimateArmorKnockbackResistance()
             ));
@@ -390,7 +395,7 @@ public final class AntarchyFabricMisc {
                     10,
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.of(AntarchyFabricItems.NIGHTMARE_SCALE.get()),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "nightmare_armor"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("nightmare_armor"))),
                     3.0F,
                     (float) AntarchySettings.nightmareArmorKnockbackResistance()
             ));
@@ -401,7 +406,7 @@ public final class AntarchyFabricMisc {
                     15,
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.of(AntarchyFabricItems.PRIMORDIAL_SCUTE.get()),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "primordial"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("primordial"))),
                     3.5F,
                     0.1F
             ));
@@ -412,7 +417,7 @@ public final class AntarchyFabricMisc {
                     30,
                     Holder.direct(AntarchyFabricSounds.BLOOD_CRYSTAL_ARMOR_EQUIP.get()),
                     AntarchyFabricItems::bloodCrystalRepairIngredient,
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "blood_crystal"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("blood_crystal"))),
                     0.0F,
                     0.0F
             ));
@@ -422,7 +427,7 @@ public final class AntarchyFabricMisc {
                     18,
                     SoundEvents.ARMOR_EQUIP_GOLD,
                     () -> Ingredient.of(AntarchyFabricItems.TIGERS_EYE.get()),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "tigers_eye"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("tigers_eye"))),
                     2.0F,
                     0.0F
             ));
@@ -433,7 +438,7 @@ public final class AntarchyFabricMisc {
                     12,
                     SoundEvents.ARMOR_EQUIP_GOLD,
                     () -> Ingredient.of(Items.GOLD_INGOT),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "moggles"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("moggles"))),
                     0.0F,
                     0.0F
             ));
@@ -444,7 +449,7 @@ public final class AntarchyFabricMisc {
                     25,
                     SoundEvents.ARMOR_EQUIP_GOLD,
                     () -> Ingredient.of(Items.GOLD_INGOT),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "fallen_king_crown"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("fallen_king_crown"))),
                     0.0F,
                     0.0F
             ));
@@ -455,7 +460,7 @@ public final class AntarchyFabricMisc {
                     AntarchySettings.royalArmorEnchantability(),
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.of(AntarchyFabricItems.KING_SCALE.get()),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "royal_guardian"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("royal_guardian"))),
                     0.0F,
                     0.0F
             ));
@@ -466,7 +471,7 @@ public final class AntarchyFabricMisc {
                     AntarchySettings.royalArmorEnchantability(),
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.of(AntarchyFabricItems.QUEEN_SCALE.get()),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "royal_assailant"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("royal_assailant"))),
                     0.0F,
                     0.0F
             ));
@@ -1055,7 +1060,7 @@ public final class AntarchyFabricMisc {
                     15,
                     SoundEvents.ARMOR_EQUIP_NETHERITE,
                     () -> Ingredient.of(Items.NETHERITE_BOOTS),
-                    List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "springy_boots"))),
+                    List.of(new ArmorMaterial.Layer(Antarchy.id("springy_boots"))),
                     3.0F,
                     0.1F
             ));

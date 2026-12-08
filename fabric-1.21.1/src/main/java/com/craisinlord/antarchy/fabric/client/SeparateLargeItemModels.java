@@ -46,6 +46,6 @@ public final class SeparateLargeItemModels {
     }
 
     private static Map.Entry<Item, ResourceLocation> entry(Item item, String modelPath) {
-        return Map.entry(item, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "item/" + modelPath));
+        return Map.entry(item, Antarchy.id("item/" + modelPath));
     }
 }

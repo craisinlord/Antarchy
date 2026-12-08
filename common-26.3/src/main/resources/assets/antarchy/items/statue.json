@@ -1,9 +1,0 @@
-{
-  "model": {
-    "type": "minecraft:special",
-    "base": "antarchy:item/statue",
-    "model": {
-      "type": "antarchy:statue"
-    }
-  }
-}

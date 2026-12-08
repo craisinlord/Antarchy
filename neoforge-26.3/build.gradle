@@ -16,6 +16,8 @@ tasks.withType(JavaCompile).configureEach {
     options.compilerArgs += ['-Xmaxerrs', '100000']
 }
 
+evaluationDependsOn(':common-26.3')
+
 sourceSets {
     main {
         java {

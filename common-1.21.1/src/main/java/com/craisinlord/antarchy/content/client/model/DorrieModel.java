@@ -7,13 +7,13 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class DorrieModel extends GeoModel<DorrieEntity> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/dorrie.png");
+            Antarchy.id("textures/entity/dorrie.png");
     private static final ResourceLocation TEXTURE_SADDLED =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/dorrie_saddle.png");
+            Antarchy.id("textures/entity/dorrie_saddle.png");
 
     @Override
     public ResourceLocation getModelResource(DorrieEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/dorrie.geo.json");
+        return Antarchy.id("geo/dorrie.geo.json");
     }
 
     @Override
@@ -23,6 +23,6 @@ public class DorrieModel extends GeoModel<DorrieEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(DorrieEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/dorrie.animation.json");
+        return Antarchy.id("animations/dorrie.animation.json");
     }
 }

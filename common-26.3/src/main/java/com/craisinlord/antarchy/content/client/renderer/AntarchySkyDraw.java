@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -43,14 +44,14 @@ public final class AntarchySkyDraw {
             .withBindGroupLayout(BindGroupLayouts.PROJECTION)
             .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
-            .withVertexShader(Identifier.fromNamespaceAndPath("antarchy", "core/antarchy_additive_texture"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/antarchy_additive_texture"))
+            .withVertexShader(Antarchy.id("core/antarchy_additive_texture"))
+            .withFragmentShader(Antarchy.id("core/antarchy_additive_texture"))
             .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX_COLOR)
             .withPrimitiveTopology(PrimitiveTopology.QUADS)
             .withCull(false)
             .buildSnippet();
     private static final RenderPipeline ADDITIVE_TEXTURE_PIPELINE = RenderPipeline.builder(ADDITIVE_TEXTURE_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/additive_texture"))
+            .withLocation(Antarchy.id("pipeline/additive_texture"))
             .withColorTargetState(new ColorTargetState(BlendFunction.LIGHTNING))
             .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
             .build();

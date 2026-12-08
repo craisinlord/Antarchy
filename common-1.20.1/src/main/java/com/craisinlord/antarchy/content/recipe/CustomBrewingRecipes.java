@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.recipe;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
@@ -15,10 +16,10 @@ import net.minecraft.world.item.alchemy.PotionUtils;
 import net.minecraft.world.item.alchemy.Potions;
 
 public final class CustomBrewingRecipes {
-    private static final ResourceLocation CORN_ID = new ResourceLocation("antarchy", "corn");
-    private static final ResourceLocation HIGH_FRUCTOSE_CORN_SYRUP_ID = new ResourceLocation("antarchy", "high_fructose_corn_syrup");
-    private static final ResourceLocation ROOT_BEER_ID = new ResourceLocation("antarchy", "root_beer");
-    private static final TagKey<Item> ROOTS = TagKey.create(Registries.ITEM, new ResourceLocation("antarchy", "roots"));
+    private static final ResourceLocation CORN_ID = Antarchy.id("corn");
+    private static final ResourceLocation HIGH_FRUCTOSE_CORN_SYRUP_ID = Antarchy.id("high_fructose_corn_syrup");
+    private static final ResourceLocation ROOT_BEER_ID = Antarchy.id("root_beer");
+    private static final TagKey<Item> ROOTS = TagKey.create(Registries.ITEM, Antarchy.id("roots"));
 
     private CustomBrewingRecipes() {
     }

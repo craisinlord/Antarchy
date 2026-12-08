@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "antarchy:block/primordial_moss/primordial_moss_block"
-  }
-}

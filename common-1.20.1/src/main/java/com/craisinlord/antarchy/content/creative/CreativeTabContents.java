@@ -879,7 +879,7 @@ public final class CreativeTabContents {
     }
 
     private static Item item(String path) {
-        return BuiltInRegistries.ITEM.get(new ResourceLocation(Antarchy.MODID, path));
+        return BuiltInRegistries.ITEM.get(Antarchy.id(path));
     }
 
     private static Item vanillaItem(String path) {
@@ -887,6 +887,6 @@ public final class CreativeTabContents {
     }
 
     private static Potion potion(String path) {
-        return BuiltInRegistries.POTION.get(new ResourceLocation(Antarchy.MODID, path));
+        return BuiltInRegistries.POTION.get(Antarchy.id(path));
     }
 }

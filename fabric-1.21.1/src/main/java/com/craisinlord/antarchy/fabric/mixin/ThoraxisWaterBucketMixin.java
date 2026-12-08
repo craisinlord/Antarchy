@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BucketItem.class)
 public abstract class ThoraxisWaterBucketMixin {
     private static final ResourceLocation THORAXIS_DIMENSION_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "thoraxis");
+            Antarchy.id("thoraxis");
 
     @Shadow
     @Final

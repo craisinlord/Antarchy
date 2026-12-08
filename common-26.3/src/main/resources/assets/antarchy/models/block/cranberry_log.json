@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/jungle_log",
-  "textures": {
-    "end": "antarchy:block/cranberry/cranberry_log_top",
-    "side": "antarchy:block/cranberry/cranberry_log"
-  }
-}
-

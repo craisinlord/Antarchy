@@ -5,11 +5,10 @@ import com.craisinlord.anthology.network.ByteBufCodecs;
 import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record RoyalMountVerticalPayload(boolean ascend, boolean descend) implements CustomPacketPayload {
     public static final Type<RoyalMountVerticalPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "royal_mount_vertical"));
+            new Type<>(Antarchy.id("royal_mount_vertical"));
     public static final StreamCodec<ByteBuf, RoyalMountVerticalPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.BOOL, RoyalMountVerticalPayload::ascend,
             ByteBufCodecs.BOOL, RoyalMountVerticalPayload::descend,

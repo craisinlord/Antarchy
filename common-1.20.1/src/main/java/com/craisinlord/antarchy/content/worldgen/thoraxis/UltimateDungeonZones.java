@@ -7,6 +7,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -24,7 +25,7 @@ import java.util.UUID;
 import java.util.WeakHashMap;
 public final class UltimateDungeonZones {
     public static final TagKey<Structure> DUNGEONS = TagKey.create(Registries.STRUCTURE,
-            new net.minecraft.resources.ResourceLocation(Antarchy.MODID, "ultimate_dungeons"));
+            Antarchy.id("ultimate_dungeons"));
     private static final int SCAN_INTERVAL_TICKS = 20;
 
     private static final Map<ServerLevel, Set<BoundingBox>> SERVER = new WeakHashMap<>();
@@ -108,9 +109,9 @@ public final class UltimateDungeonZones {
             }
             boxes = known;
         }
-        int bx = net.minecraft.util.Mth.floor(x);
-        int by = net.minecraft.util.Mth.floor(y);
-        int bz = net.minecraft.util.Mth.floor(z);
+        int bx = Mth.floor(x);
+        int by = Mth.floor(y);
+        int bz = Mth.floor(z);
         for (BoundingBox box : boxes) {
             if (box.isInside(bx, by, bz)) {
                 return true;

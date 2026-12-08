@@ -8,7 +8,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -26,7 +25,7 @@ public final class SkyIsleGrid {
     private static final int SATELLITE_MIN_TOP = 240;
     private static final int SATELLITE_MAX_TOP = 290;
     public static final int NO_HEIGHT = Integer.MIN_VALUE;
-    public static final ResourceKey<NormalNoise.NoiseParameters> SEED_NOISE = ResourceKey.create(Registries.NOISE, Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia_sky_isle_seed"));
+    public static final ResourceKey<NormalNoise.NoiseParameters> SEED_NOISE = ResourceKey.create(Registries.NOISE, Antarchy.id("elythia_sky_isle_seed"));
     private static final double CLUSTER_CHANCE = 0.75D;
     private static final double CENTER_MIN = 0.2D;
     private static final double CENTER_SPAN = 0.6D;

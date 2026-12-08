@@ -19,15 +19,15 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynRibcageDressingFeature implements Feature {
     public static final ResourceKey<NormalNoise> RIBCAGE_NOISE = ResourceKey.create(
             Registries.NOISE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_ribcage")
+            Antarchy.id("cavaryn_ribcage")
     );
-    private static final Identifier CHITIN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "chitin_block");
+    private static final Identifier CHITIN_ID = Antarchy.id("chitin_block");
     private static final CavarynBlockSet BONEABLE = new CavarynBlockSet(Set.of(
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "loam"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite_turf"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_moss_block")
+            Antarchy.id("myrmite"),
+            Antarchy.id("loam"),
+            Antarchy.id("biomite"),
+            Antarchy.id("biomite_turf"),
+            Antarchy.id("amber_moss_block")
     ));
 
     public static final MapCodec<CavarynRibcageDressingFeature> CODEC = MapCodec.unit(CavarynRibcageDressingFeature::new);

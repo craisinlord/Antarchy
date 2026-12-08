@@ -21,10 +21,10 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class BileLiquidBlock extends LiquidBlock {
-    private static final ResourceLocation BILE_ID = new ResourceLocation(Antarchy.MODID, "bile");
-    private static final ResourceLocation FLOWING_BILE_ID = new ResourceLocation(Antarchy.MODID, "flowing_bile");
-    private static final ResourceLocation BROODSTONE_ID = new ResourceLocation(Antarchy.MODID, "broodstone");
-    private static final ResourceLocation MYRMITE_ID = new ResourceLocation(Antarchy.MODID, "myrmite");
+    private static final ResourceLocation BILE_ID = Antarchy.id("bile");
+    private static final ResourceLocation FLOWING_BILE_ID = Antarchy.id("flowing_bile");
+    private static final ResourceLocation BROODSTONE_ID = Antarchy.id("broodstone");
+    private static final ResourceLocation MYRMITE_ID = Antarchy.id("myrmite");
     private static final int EFFECT_DURATION_TICKS = 100;
 
     public BileLiquidBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {

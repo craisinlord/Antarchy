@@ -51,10 +51,6 @@ public final class UltimateTrialRegistry {
     private UltimateTrialRegistry() {
     }
 
-    public static ResourceLocation id(String path) {
-        return new ResourceLocation(Antarchy.MODID, path);
-    }
-
     private static Supplier<SimpleParticleType> particle(String path) {
         Supplier<ParticleType<?>> type = lookup(BuiltInRegistries.PARTICLE_TYPE, path);
         return () -> (SimpleParticleType) type.get();
@@ -66,7 +62,7 @@ public final class UltimateTrialRegistry {
 
     @SuppressWarnings("unchecked")
     private static <T, R> Supplier<T> lookup(Registry<R> registry, String path) {
-        ResourceLocation id = id(path);
+        ResourceLocation id = Antarchy.id(path);
         return new Supplier<>() {
             private T value;
 

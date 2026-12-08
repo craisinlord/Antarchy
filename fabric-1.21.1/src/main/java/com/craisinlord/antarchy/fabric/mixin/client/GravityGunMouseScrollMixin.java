@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.fabric.mixin.client;
 
-import com.craisinlord.antarchy.fabric.client.GravityGunClientHandler;
+import com.craisinlord.antarchy.content.client.GravityGunClientHandler;
 import net.minecraft.client.MouseHandler;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;

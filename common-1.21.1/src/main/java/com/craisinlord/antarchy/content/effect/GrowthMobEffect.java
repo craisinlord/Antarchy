@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class GrowthMobEffect extends MobEffect {
     public static final ResourceLocation MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "growth_effect_scale");
+            Antarchy.id("growth_effect_scale");
 
     public GrowthMobEffect() {
         super(MobEffectCategory.NEUTRAL, 0xADD8E6);

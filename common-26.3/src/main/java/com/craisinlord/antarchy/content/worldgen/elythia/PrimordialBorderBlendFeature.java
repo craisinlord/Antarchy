@@ -1,10 +1,10 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,9 +22,9 @@ import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 public final class PrimordialBorderBlendFeature implements Feature {
     public static final MapCodec<PrimordialBorderBlendFeature> CODEC = MapCodec.unit(PrimordialBorderBlendFeature::new);
     private static final TagKey<Biome> PRIMORDIAL_SURFACE_BIOMES = TagKey.create(Registries.BIOME,
-            Identifier.fromNamespaceAndPath("antarchy", "primordial_surface_biomes"));
+            Antarchy.id("primordial_surface_biomes"));
     private static final TagKey<Block> PRIMORDIAL_GROUND = TagKey.create(Registries.BLOCK,
-            Identifier.fromNamespaceAndPath("antarchy", "primordial_ground"));
+            Antarchy.id("primordial_ground"));
     private static final SimplexNoise CLUMP_NOISE = new SimplexNoise(new WorldgenRandom(new LegacyRandomSource(7041L)));
     private static final int[] SEARCH_RADII = {2, 4, 6, 8};
     private static final int[][] SEARCH_DIRECTIONS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}, {1, 1}, {1, -1}, {-1, 1}, {-1, -1}};
@@ -45,7 +45,7 @@ public final class PrimordialBorderBlendFeature implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
         BlockState loam = BuiltInRegistries.BLOCK
-                .getValue(Identifier.fromNamespaceAndPath("antarchy", "primordial_loam"))
+                .getValue(Antarchy.id("primordial_loam"))
                 .defaultBlockState();
         int minX = origin.getX() & ~15;
         int minZ = origin.getZ() & ~15;

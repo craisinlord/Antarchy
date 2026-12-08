@@ -18,6 +18,8 @@ import com.craisinlord.antarchy.content.block.entity.RoyalEggBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.SeashellBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.VortexLensBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.WaspNestBlockEntity;
+import com.craisinlord.antarchy.content.client.particle.InvertedGeyserBaseParticleOptions;
+import com.craisinlord.antarchy.content.client.particle.InvertedGeyserParticleOptions;
 import com.craisinlord.antarchy.content.entity.BedBugEntity;
 import com.craisinlord.antarchy.content.entity.BomberEntity;
 import com.craisinlord.antarchy.content.entity.ButterflyEntity;
@@ -82,6 +84,7 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.Registry;
 import com.craisinlord.antarchy.content.fossil.FossilRarity;
 import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -227,6 +230,8 @@ public final class AntarchyObjects {
     public static final Supplier<Item> REVERIE_BOTTLE = lookup(Registries.ITEM, "reverie_bottle");
     public static final Supplier<Item> CRITTER_CAGE = lookup(Registries.ITEM, "critter_cage");
     public static final Supplier<Item> STATUE_ITEM = lookup(Registries.ITEM, "statue");
+    public static final Supplier<Item> FALLEN_KING_CROWN = lookup(Registries.ITEM, "fallen_king_crown");
+    public static final Supplier<Block> FALLEN_KING_CROWN_BLOCK = lookup(Registries.BLOCK, "fallen_king_crown");
     public static final Supplier<Item> STINK_BUG_ITEM = lookup(Registries.ITEM, "stink_bug");
     @SuppressWarnings("unchecked")
     public static Supplier<Holder<MobEffect>> DREAD = (Supplier<Holder<MobEffect>>) UNBOUND;
@@ -304,6 +309,11 @@ public final class AntarchyObjects {
     public static final Supplier<SimpleParticleType> TEMPORAL_GLINT_FAST = lookup(Registries.PARTICLE_TYPE, "temporal_glint_fast");
     public static final Supplier<SimpleParticleType> LUCID_BOLT_IMPACT_SMALL = lookup(Registries.PARTICLE_TYPE, "lucid_bolt_impact_small");
     public static final Supplier<SimpleParticleType> LUCID_BOLT_IMPACT_LARGE = lookup(Registries.PARTICLE_TYPE, "lucid_bolt_impact_large");
+    public static final Supplier<SimpleParticleType> FIREFLY_PARTICLE = lookup(Registries.PARTICLE_TYPE, "firefly");
+    public static final Supplier<SimpleParticleType> GROUND_MIST = lookup(Registries.PARTICLE_TYPE, "ground_mist");
+    public static final Supplier<ParticleType<InvertedGeyserBaseParticleOptions>> INVERTED_GEYSER_BASE = lookup(Registries.PARTICLE_TYPE, "inverted_geyser_base");
+    public static final Supplier<ParticleType<InvertedGeyserParticleOptions>> INVERTED_GEYSER_PLUME = lookup(Registries.PARTICLE_TYPE, "inverted_geyser_plume");
+    public static final Supplier<ParticleType<InvertedGeyserBaseParticleOptions>> INVERTED_GEYSER_POOF = lookup(Registries.PARTICLE_TYPE, "inverted_geyser_poof");
     public static final Supplier<DataComponentType<FossilRarity>> FOSSIL_RARITY_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "fossil_rarity");
     public static final Supplier<DataComponentType<Unit>> AMERICAN_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "american");
     public static final Supplier<EntityType<CritterCageProjectileEntity>> CRITTER_CAGE_PROJECTILE = lookup(Registries.ENTITY_TYPE, "critter_cage_projectile");
@@ -336,7 +346,7 @@ public final class AntarchyObjects {
                     Registry<?> registry = BuiltInRegistries.REGISTRY.get(registryKey.location());
                     Object found = registry == null
                             ? null
-                            : registry.getOptional(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path)).orElse(null);
+                            : registry.getOptional(Antarchy.id(path)).orElse(null);
                     if (found == null) {
                         throw new IllegalStateException("Antarchy object supplier was accessed before registration finished");
                     }

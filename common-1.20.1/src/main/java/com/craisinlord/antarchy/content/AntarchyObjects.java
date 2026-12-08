@@ -316,7 +316,7 @@ public final class AntarchyObjects {
                     Registry<?> registry = BuiltInRegistries.REGISTRY.get(registryKey.location());
                     Object found = registry == null
                             ? null
-                            : registry.getOptional(new ResourceLocation(Antarchy.MODID, path)).orElse(null);
+                            : registry.getOptional(Antarchy.id(path)).orElse(null);
                     if (found == null) {
                         throw new IllegalStateException("Antarchy object supplier was accessed before registration finished");
                     }

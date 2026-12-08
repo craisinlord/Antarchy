@@ -16,7 +16,7 @@ import net.minecraft.world.item.ItemStack;
 
 final class MoleTruffles {
     static final String PACIFIED_KEY = "TrufflePacifiedTicks";
-    private static final ResourceLocation ROASTED_TRUFFLE = new ResourceLocation(Antarchy.MODID, "roasted_truffle");
+    private static final ResourceLocation ROASTED_TRUFFLE = Antarchy.id("roasted_truffle");
     private static final int RAW_PACIFY_TICKS = 1200;
     private static final int ROASTED_PACIFY_TICKS = 3600;
     private static final int CALM_PARTICLE_INTERVAL = 30;

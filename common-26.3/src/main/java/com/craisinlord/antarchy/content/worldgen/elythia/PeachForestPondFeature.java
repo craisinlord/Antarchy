@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.ElythiaPalette;
 import com.craisinlord.antarchy.content.worldgen.WorldgenWriteZone;
 import com.mojang.serialization.MapCodec;
@@ -37,8 +38,8 @@ public class PeachForestPondFeature implements Feature {
         return CODEC;
     }
     private static final int NOISE_SAMPLES = 12;
-    private static final Identifier CAMELLIA_ID = Identifier.fromNamespaceAndPath("antarchy", "camellia");
-    private static final Identifier SPIDER_LILY_ID = Identifier.fromNamespaceAndPath("antarchy", "spider_lily");
+    private static final Identifier CAMELLIA_ID = Antarchy.id("camellia");
+    private static final Identifier SPIDER_LILY_ID = Antarchy.id("spider_lily");
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {

@@ -21,7 +21,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
 import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -50,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class KrakenRitualManager {
     private static final TagKey<Biome> ELYTHIA_OCEANS = TagKey.create(Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "is_elythia_ocean"));
+            Antarchy.id("is_elythia_ocean"));
 
     private static final int ANSWER_START = 60;
     private static final int RECKONING_START = 150;

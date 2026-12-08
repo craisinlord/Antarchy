@@ -21,14 +21,14 @@ import net.minecraft.world.level.block.state.properties.EnumProperty;
 
 public class DirectionalNyxiumBlock extends Block implements BonemealableBlock {
     public static final EnumProperty<Direction> VERTICAL_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
-    private static final Identifier NYXITE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "nyxite");
-    private static final Identifier NADIR_FERN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "nadir_fern");
-    private static final Identifier DUSKBELL_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "duskbell");
-    private static final Identifier NADIR_SAPLING_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "nadir_sapling");
-    private static final Identifier WHIRLFLOWER_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "whirlflower");
-    private static final Identifier SPIRALING_VINES_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "spiraling_vines");
-    private static final Identifier NADIR_ROOTS_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "nadir_roots");
-    private static final Identifier VERDANT_ROOTS_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "verdant_roots");
+    private static final Identifier NYXITE_ID = Antarchy.id("nyxite");
+    private static final Identifier NADIR_FERN_ID = Antarchy.id("nadir_fern");
+    private static final Identifier DUSKBELL_ID = Antarchy.id("duskbell");
+    private static final Identifier NADIR_SAPLING_ID = Antarchy.id("nadir_sapling");
+    private static final Identifier WHIRLFLOWER_ID = Antarchy.id("whirlflower");
+    private static final Identifier SPIRALING_VINES_ID = Antarchy.id("spiraling_vines");
+    private static final Identifier NADIR_ROOTS_ID = Antarchy.id("nadir_roots");
+    private static final Identifier VERDANT_ROOTS_ID = Antarchy.id("verdant_roots");
     private final Type type;
 
     public DirectionalNyxiumBlock(BlockBehaviour.Properties properties, Type type) {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -78,7 +79,7 @@ public class ManticoreEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final int STING_COOLDOWN_TICKS = 60;
     private static final int GLIMMER_MIN_STING_COOLDOWN_TICKS = 10;
     private static final Identifier GLIMMER_DAMAGE_ID =
-            Identifier.fromNamespaceAndPath("antarchy", "manticore_glimmer_damage");
+            Antarchy.id("manticore_glimmer_damage");
     private static final float STING_CHANCE = 0.35F;
     private static final int SWARM_RETARGET_INTERVAL = 40;
     private static final int BASE_XP_REWARD = 12;

@@ -6,15 +6,15 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class WormModel extends GeoModel<WormEntity> {
-    private static final ResourceLocation SMALL_MODEL = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/worm_small.geo.json");
-    private static final ResourceLocation MEDIUM_MODEL = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/worm_medium.geo.json");
-    private static final ResourceLocation LARGE_MODEL = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/worm_large.geo.json");
-    private static final ResourceLocation SMALL_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/worm/worm_small.png");
-    private static final ResourceLocation MEDIUM_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/worm/worm_medium.png");
-    private static final ResourceLocation LARGE_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/worm/worm_large.png");
-    private static final ResourceLocation SMALL_ANIMATION = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/worm_small.animation.json");
-    private static final ResourceLocation MEDIUM_ANIMATION = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/worm_medium.animation.json");
-    private static final ResourceLocation LARGE_ANIMATION = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/worm_large.animation.json");
+    private static final ResourceLocation SMALL_MODEL = Antarchy.id("geo/worm_small.geo.json");
+    private static final ResourceLocation MEDIUM_MODEL = Antarchy.id("geo/worm_medium.geo.json");
+    private static final ResourceLocation LARGE_MODEL = Antarchy.id("geo/worm_large.geo.json");
+    private static final ResourceLocation SMALL_TEXTURE = Antarchy.id("textures/entity/worm/worm_small.png");
+    private static final ResourceLocation MEDIUM_TEXTURE = Antarchy.id("textures/entity/worm/worm_medium.png");
+    private static final ResourceLocation LARGE_TEXTURE = Antarchy.id("textures/entity/worm/worm_large.png");
+    private static final ResourceLocation SMALL_ANIMATION = Antarchy.id("animations/worm_small.animation.json");
+    private static final ResourceLocation MEDIUM_ANIMATION = Antarchy.id("animations/worm_medium.animation.json");
+    private static final ResourceLocation LARGE_ANIMATION = Antarchy.id("animations/worm_large.animation.json");
 
     @Override
     public ResourceLocation getModelResource(WormEntity animatable) {

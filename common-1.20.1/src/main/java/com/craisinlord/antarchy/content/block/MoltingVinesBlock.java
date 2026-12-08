@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -43,7 +44,7 @@ public class MoltingVinesBlock extends BushBlock implements BonemealableBlock {
     private static final int MAX_DISTANCE = 6;
     private static final int NATURAL_FRUIT_CHANCE = 40;
     private static final VoxelShape SHAPE = Block.box(5.0D, 0.0D, 5.0D, 11.0D, 16.0D, 11.0D);
-    private static final ResourceLocation BROODFRUIT_ITEM_ID = new ResourceLocation("antarchy", "broodfruit");
+    private static final ResourceLocation BROODFRUIT_ITEM_ID = Antarchy.id("broodfruit");
 
     public MoltingVinesBlock(BlockBehaviour.Properties properties) {
         super(properties);

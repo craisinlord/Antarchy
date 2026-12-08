@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.trades;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
@@ -66,10 +67,10 @@ public final class DrTrayaurusTradeManager extends SimpleJsonResourceReloadListe
 
     private static List<TradeEntry> defaultTrades() {
         return List.of(
-                new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "uranium_ingot"), 4), Optional.empty(), new StackEntry(ResourceLocation.withDefaultNamespace("spyglass"), 1), 16, 1, 0.05F),
-                new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "titanium_ingot"), 6), Optional.empty(), new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "duct_tape"), 2), 12, 5, 0.05F),
-                new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "uranium_ingot"), 8), Optional.of(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "kraken_tooth"), 1)), new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "duplicator_sapling"), 1), 6, 10, 0.1F),
-                new TradeEntry(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "uranium_ingot"), 16), Optional.of(new StackEntry(ResourceLocation.fromNamespaceAndPath("antarchy", "titanium_ingot"), 8)), new StackEntry(ResourceLocation.withDefaultNamespace("enchanted_golden_apple"), 1), 2, 20, 0.2F)
+                new TradeEntry(new StackEntry(Antarchy.id("uranium_ingot"), 4), Optional.empty(), new StackEntry(ResourceLocation.withDefaultNamespace("spyglass"), 1), 16, 1, 0.05F),
+                new TradeEntry(new StackEntry(Antarchy.id("titanium_ingot"), 6), Optional.empty(), new StackEntry(Antarchy.id("duct_tape"), 2), 12, 5, 0.05F),
+                new TradeEntry(new StackEntry(Antarchy.id("uranium_ingot"), 8), Optional.of(new StackEntry(Antarchy.id("kraken_tooth"), 1)), new StackEntry(Antarchy.id("duplicator_sapling"), 1), 6, 10, 0.1F),
+                new TradeEntry(new StackEntry(Antarchy.id("uranium_ingot"), 16), Optional.of(new StackEntry(Antarchy.id("titanium_ingot"), 8)), new StackEntry(ResourceLocation.withDefaultNamespace("enchanted_golden_apple"), 1), 2, 20, 0.2F)
         );
     }
 

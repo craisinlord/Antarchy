@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.client.BloodCrystalKatanaTrailClientState;
@@ -32,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class BloodCrystalKatanaItem extends SwordItem {
     private static final ResourceLocation ATTACK_RANGE_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath("antarchy", "blood_crystal_katana_attack_range");
+            Antarchy.id("blood_crystal_katana_attack_range");
     private static final float FULL_SWING_THRESHOLD = 0.9F;
     private static final Map<UUID, Long> LAST_DASH_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> DASH_UNTIL_TICK = new ConcurrentHashMap<>();

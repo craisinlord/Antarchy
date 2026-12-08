@@ -23,3 +23,16 @@ dependencies {
     compileOnly(files("$rootDir/integrated_api_jars/integrated_api-fabric-1.20.1-1.9.2.jar"))
     compileOnly("mezz.jei:jei-1.20.1-common-api:${jei_version_1_20_1}")
 }
+
+sourceSets {
+    main {
+        java {
+            srcDir "../common-shared/src/main/java"
+            srcDir "../common-1.x-shared/src/main/java"
+        }
+        resources {
+            srcDir "../common-shared/src/main/resources"
+            srcDir "../common-1.x-shared/src/main/resources"
+        }
+    }
+}

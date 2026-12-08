@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.entity.EntityReach;
 import com.craisinlord.antarchy.compat.item.WeaponAttributes;
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -37,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 
 public class BloodCrystalKatanaItem extends SwordItem {
     private static final ResourceLocation ATTACK_RANGE_MODIFIER_ID =
-            new ResourceLocation("antarchy", "blood_crystal_katana_attack_range");
+            Antarchy.id("blood_crystal_katana_attack_range");
     private static final float FULL_SWING_THRESHOLD = 0.9F;
     private static final Map<UUID, Long> LAST_DASH_TICK = new ConcurrentHashMap<>();
     private static final Map<UUID, Long> DASH_UNTIL_TICK = new ConcurrentHashMap<>();

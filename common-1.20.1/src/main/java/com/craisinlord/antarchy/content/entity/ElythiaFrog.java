@@ -13,14 +13,14 @@ import net.minecraft.world.level.ServerLevelAccessor;
 public final class ElythiaFrog {
     public static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     public static final ResourceKey<FrogVariant> VARIANT = ResourceKey.create(
             Registries.FROG_VARIANT,
-            new ResourceLocation(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     public static final ResourceLocation TEXTURE =
-            new ResourceLocation(Antarchy.MODID, "textures/entity/frog/frog_elythia.png");
+            Antarchy.id("textures/entity/frog/frog_elythia.png");
 
     private ElythiaFrog() {
     }

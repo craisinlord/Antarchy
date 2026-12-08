@@ -28,7 +28,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.fog.FogData;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -46,13 +45,13 @@ public final class ElythiaCloudRenderer {
         RenderPipeline original = RenderPipelines.DEBUG_QUADS;
         BlendFunction blend = new BlendFunction(SourceFactor.SRC_ALPHA, DestFactor.ONE_MINUS_SRC_ALPHA, SourceFactor.ONE, DestFactor.ZERO);
         RenderPipeline.Builder builder = RenderPipeline.builder()
-                .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/elythia_clouds"))
+                .withLocation(Antarchy.id("pipeline/elythia_clouds"))
                 .withCull(false)
                 .withPolygonMode(original.getPolygonMode())
                 .withDepthStencilState(Optional.ofNullable(original.getDepthStencilState()).map(state ->
                         new DepthStencilState(state.depthTest(), false, state.depthBiasScaleFactor(), state.depthBiasConstant())))
-                .withVertexShader(Identifier.fromNamespaceAndPath("antarchy", "core/elythia_cloud"))
-                .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/elythia_cloud"))
+                .withVertexShader(Antarchy.id("core/elythia_cloud"))
+                .withFragmentShader(Antarchy.id("core/elythia_cloud"))
                 .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, VertexFormat.Mode.QUADS)
                 .withUniform("Fog", UniformType.UNIFORM_BUFFER)
                 .withColorTargetState(new ColorTargetState(Optional.of(blend), original.getColorTargetState().writeMask()));

@@ -9,16 +9,16 @@ public class LucidModel extends GeoModel<LucidEntity> {
 
     @Override
     public ResourceLocation getModelResource(LucidEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/lucid.geo.json");
+        return Antarchy.id("geo/lucid.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(LucidEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/lucid.png");
+        return Antarchy.id("textures/entity/lucid.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(LucidEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/lucid.animation.json");
+        return Antarchy.id("animations/lucid.animation.json");
     }
 }

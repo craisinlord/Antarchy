@@ -19,15 +19,15 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class CavarynAntennaeFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation ANTENNAE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "antennae");
-    private static final ResourceLocation TALL_ANTENNAE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "tall_antennae");
+    private static final ResourceLocation ANTENNAE_ID = Antarchy.id("antennae");
+    private static final ResourceLocation TALL_ANTENNAE_ID = Antarchy.id("tall_antennae");
     private static final int ATTEMPTS = 12;
     private static final int BROOD_RADIUS = 4;
     private static final CavarynBlockSet BROOD = new CavarynBlockSet(Set.of(
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "chitin_block"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "chitin_spike"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "brood_womb"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "termite_nest")
+            Antarchy.id("chitin_block"),
+            Antarchy.id("chitin_spike"),
+            Antarchy.id("brood_womb"),
+            Antarchy.id("termite_nest")
     ));
 
     public CavarynAntennaeFeature(Codec<NoneFeatureConfiguration> codec) {

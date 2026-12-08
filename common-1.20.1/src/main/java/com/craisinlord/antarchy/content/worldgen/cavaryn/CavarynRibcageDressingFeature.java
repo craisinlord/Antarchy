@@ -18,15 +18,15 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynRibcageDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> RIBCAGE_NOISE = ResourceKey.create(
             Registries.NOISE,
-            new ResourceLocation(Antarchy.MODID, "cavaryn_ribcage")
+            Antarchy.id("cavaryn_ribcage")
     );
-    private static final ResourceLocation CHITIN_ID = new ResourceLocation(Antarchy.MODID, "chitin_block");
+    private static final ResourceLocation CHITIN_ID = Antarchy.id("chitin_block");
     private static final CavarynBlockSet BONEABLE = new CavarynBlockSet(Set.of(
-            new ResourceLocation(Antarchy.MODID, "myrmite"),
-            new ResourceLocation(Antarchy.MODID, "loam"),
-            new ResourceLocation(Antarchy.MODID, "biomite"),
-            new ResourceLocation(Antarchy.MODID, "biomite_turf"),
-            new ResourceLocation(Antarchy.MODID, "amber_moss_block")
+            Antarchy.id("myrmite"),
+            Antarchy.id("loam"),
+            Antarchy.id("biomite"),
+            Antarchy.id("biomite_turf"),
+            Antarchy.id("amber_moss_block")
     ));
 
     public CavarynRibcageDressingFeature(Codec<NoneFeatureConfiguration> codec) {

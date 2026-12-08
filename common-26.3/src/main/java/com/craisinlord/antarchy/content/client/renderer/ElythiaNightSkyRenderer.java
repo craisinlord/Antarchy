@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
 import com.craisinlord.antarchy.content.weather.ElythiaEvent;
 import com.mojang.blaze3d.vertex.BufferBuilder;
@@ -14,7 +15,6 @@ import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.ShaderType;
 import java.util.Optional;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -305,7 +305,7 @@ public final class ElythiaNightSkyRenderer {
                 : new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE_MINUS_SRC_ALPHA,
                         BlendFactor.ONE, BlendFactor.ZERO);
         var builder = RenderPipeline.builder()
-                .withLocation(Identifier.fromNamespaceAndPath("antarchy", additive ? "pipeline/elythia_night_additive" : "pipeline/elythia_constellations"))
+                .withLocation(Antarchy.id(additive ? "pipeline/elythia_night_additive" : "pipeline/elythia_constellations"))
                 .withCull(false)
                 .withPolygonMode(original.getPolygonMode())
                 .withDepthStencilState(Optional.ofNullable(original.getDepthStencilState()).map(state ->

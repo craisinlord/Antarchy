@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -38,7 +39,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class DuctTapeBlock extends Block {
     public static final MapCodec<DuctTapeBlock> CODEC = Block.simpleCodec(DuctTapeBlock::new);
     public static final int MAX_USES = 4;
-    private static final ResourceLocation DUCT_TAPE_ADVANCEMENT_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "duct_tape");
+    private static final ResourceLocation DUCT_TAPE_ADVANCEMENT_ID = Antarchy.id("duct_tape");
     public static final IntegerProperty USES = IntegerProperty.create("uses", 1, MAX_USES);
     public static final EnumProperty<AttachFace> FACE = BlockStateProperties.ATTACH_FACE;
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;

@@ -34,10 +34,7 @@ final class AntarchyRangedAttackPatcher {
     }
 
     private boolean isPerformRangedAttack(String methodName) {
-        return "performRangedAttack".equals(methodName)
-                || "m_6504_".equals(methodName)
-                || "m_31448_".equals(methodName)
-                || "m_31457_".equals(methodName);
+        return "performRangedAttack".equals(methodName);
     }
 
     private boolean hasRangedAimSqrt(MethodNode method) {
@@ -184,24 +181,24 @@ final class AntarchyRangedAttackPatcher {
     }
 
     private boolean isGetX(MethodInsnNode call) {
-        return "()D".equals(call.desc) && ("getX".equals(call.name) || "m_20185_".equals(call.name));
+        return "()D".equals(call.desc) && "getX".equals(call.name);
     }
 
     private boolean isGetZ(MethodInsnNode call) {
-        return "()D".equals(call.desc) && ("getZ".equals(call.name) || "m_20189_".equals(call.name));
+        return "()D".equals(call.desc) && "getZ".equals(call.name);
     }
 
     private boolean isGetYScaled(MethodInsnNode call) {
-        return "(D)D".equals(call.desc) && ("getY".equals(call.name) || "m_20227_".equals(call.name));
+        return "(D)D".equals(call.desc) && "getY".equals(call.name);
     }
 
     private boolean isGetEyeY(MethodInsnNode call) {
-        return "()D".equals(call.desc) && ("getEyeY".equals(call.name) || "m_20188_".equals(call.name));
+        return "()D".equals(call.desc) && "getEyeY".equals(call.name);
     }
 
     private boolean isGetDeltaMovement(MethodInsnNode call) {
         return "()Lnet/minecraft/world/phys/Vec3;".equals(call.desc)
-                && ("getDeltaMovement".equals(call.name) || "m_20184_".equals(call.name));
+                && "getDeltaMovement".equals(call.name);
     }
 
     private boolean isAload1(AbstractInsnNode insn) {

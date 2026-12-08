@@ -21,17 +21,17 @@ public class RoyalMountModel extends GeoModel<RoyalMountEntity> {
 
     @Override
     public ResourceLocation getModelResource(RoyalMountEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/" + animatable.geoNameForRender() + ".geo.json");
+        return Antarchy.id("geo/" + animatable.geoNameForRender() + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(RoyalMountEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/" + animatable.geoNameForRender() + ".png");
+        return Antarchy.id("textures/entity/" + animatable.geoNameForRender() + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(RoyalMountEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/" + animatable.geoNameForRender() + ".animation.json");
+        return Antarchy.id("animations/" + animatable.geoNameForRender() + ".animation.json");
     }
 
     @Override

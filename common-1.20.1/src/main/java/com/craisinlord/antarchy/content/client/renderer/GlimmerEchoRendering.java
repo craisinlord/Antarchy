@@ -28,11 +28,11 @@ public final class GlimmerEchoRendering {
     }
 
     public static ResourceLocation texture(String name) {
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/glimmer/" + name + "_glimmer.png");
+        return Antarchy.id("textures/entity/glimmer/" + name + "_glimmer.png");
     }
 
     public static ResourceLocation emissiveTexture(String name) {
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/glimmer/" + name + "_glimmer_emissive.png");
+        return Antarchy.id("textures/entity/glimmer/" + name + "_glimmer_emissive.png");
     }
 
     public static ResourceLocation textureLocation(Entity entity, ResourceLocation glimmer, ResourceLocation normal) {

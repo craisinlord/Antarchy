@@ -25,7 +25,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -74,16 +73,16 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
 
     private static final EntityDataAccessor<Integer> ANIMATION_STATE = SynchedEntityData.defineId(ToreterrorEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> PHASE_2 = SynchedEntityData.defineId(ToreterrorEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> JUMP_SHAKING = SynchedEntityData.defineId(ToreterrorEntity.class, EntityDataSerializers.BOOLEAN);
+    static final EntityDataAccessor<Boolean> JUMP_SHAKING = SynchedEntityData.defineId(ToreterrorEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(ToreterrorEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final int ANIM_IDLE = 0;
     private static final int ANIM_WALK = 1;
     private static final int ANIM_SHOOT = 2;
-    private static final int ANIM_JUMP_ATTACK = 3;
-    private static final int ANIM_SPIN_START = 4;
-    private static final int ANIM_SPIN_LOOP = 5;
-    private static final int ANIM_SPIN_END = 6;
+    static final int ANIM_JUMP_ATTACK = 3;
+    static final int ANIM_SPIN_START = 4;
+    static final int ANIM_SPIN_LOOP = 5;
+    static final int ANIM_SPIN_END = 6;
     private static final int ANIM_DEATH = 7;
     private static final int ANIM_RAPID_SHOOT = 8;
     private static final int ANIM_SWIPE_WINDUP = 9;
@@ -91,7 +90,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
     private static final int ATTACK_RAPID_FIRE = 0;
     private static final int ATTACK_BOMBERS = 1;
 
-    private static final int ACTION_NONE = -1;
+    static final int ACTION_NONE = -1;
     private static final int ACTION_SHOOT = 0;
     private static final int ACTION_JUMP = 1;
     private static final int ACTION_SPIN = 2;
@@ -104,23 +103,9 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
     private static final int RAPID_FIRE_FIRST_TICK = 14;
     private static final int SHOOT_BOMBER_TICK = 12;
     private static final int SHOOT_BOMBER_SECOND_TICK = 32;
-    private static final int JUMP_TOTAL_TICKS = 40;
-    private static final int JUMP_LAUNCH_TICK = 10;
-    private static final int JUMP_SHAKE_TICKS = 12;
-    private static final int JUMP_FLIGHT_TICKS = 12;
-    private static final int JUMP_FORCE_DOWN_GRACE_TICKS = 4;
-    private static final int JUMP_MAX_AIR_TICKS = 80;
-    private static final double JUMP_MAX_HORIZONTAL_RANGE = 22.0D;
-    private static final double JUMP_MAX_ASCENT = 8.0D;
+    static final int JUMP_TOTAL_TICKS = 40;
     private static final double JUMP_SELECT_MAX_ASCENT = 10.0D;
-    private static final double GRAVITY_PER_TICK = 0.08D;
-    private static final double VERTICAL_DRAG = 0.98D;
-    private static final int SPIN_START_TOTAL_TICKS = 12;
-    private static final int SPIN_LOOP_MIN_TICKS = 200;
-    private static final int SPIN_LOOP_MAX_TICKS = 300;
-    private static final int SPIN_END_TOTAL_TICKS = 10;
-    private static final int SPIN_HIT_INTERVAL = 5;
-    private static final int SPIN_STUCK_FAIL_LIMIT = 10;
+    static final int SPIN_START_TOTAL_TICKS = 12;
     private static final int SWIPE_WINDUP_TICKS = 20;
     private static final int SWIPE_STRIKE_TICKS = 6;
     private static final int SWIPE_HIT_TICK = 22;
@@ -130,38 +115,30 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
     private static final int PHASE_SPIN_END_TICK = 35;
     private static final int PHASE_CLIP_END_TICK = 45;
     private static final int SHOOT_RECOVERY_TICKS = 16;
-    private static final int JUMP_RECOVERY_TICKS = 24;
-    private static final int SPIN_RECOVERY_TICKS = 28;
     private static final int SWIPE_RECOVERY_TICKS = 28;
     private static final int RANGE_FEEDBACK_INTERVAL_TICKS = 20;
     private static final int RETURN_DELAY_TICKS = 60;
     private static final int RESET_DELAY_TICKS = 400;
     private static final int TARGET_UNSEEN_MEMORY_TICKS = 300;
-    private static final int CHASE_REPATH_TICKS = 8;
-    private static final int CHASE_REPATH_FAIL_TICKS = 16;
-    private static final int RETURN_REPATH_TICKS = 20;
+    static final int CHASE_REPATH_TICKS = 8;
+    static final int CHASE_REPATH_FAIL_TICKS = 16;
+    static final int RETURN_REPATH_TICKS = 20;
 
     private static final double CLOSE_RANGE_SQR = 64.0D;
     private static final double JUMP_RANGE_SQR = 400.0D;
     private static final double RANGED_MAX_RANGE_SQR = 625.0D;
     private static final double SPIN_TRIGGER_RANGE_SQR = 225.0D;
-    private static final double SPIN_LEASH_RANGE_SQR = 400.0D;
-    private static final double SPIN_RADIUS = 2.5D;
-    private static final double SPIN_MOVE_SPEED = 0.65D;
     private static final double SPIN_ANIMATION_SPEED = 0.49D;
     private static final double SPIN_START_ANIMATION_SPEED = 5.0D / SPIN_START_TOTAL_TICKS;
     private static final double SWIPE_WINDUP_ANIMATION_SPEED = 5.0D / SWIPE_WINDUP_TICKS;
-    private static final double JUMP_SHOCKWAVE_RADIUS = 6.0D;
-    private static final double JUMP_SHOCKWAVE_FULL_RADIUS = 3.0D;
-    private static final double JUMP_SHOCKWAVE_HEIGHT = 2.0D;
-    private static final float JUMP_SHOCKWAVE_MIN_DAMAGE_FRACTION = 0.5F;
+    static final double JUMP_SHOCKWAVE_RADIUS = 6.0D;
     private static final double SWIPE_TRIGGER_RANGE_SQR = 36.0D;
     private static final double SWIPE_RADIUS = 5.0D;
     private static final double SWIPE_HEIGHT = 3.5D;
     private static final float SWIPE_DAMAGE_FRACTION = 0.85F;
     private static final double SWIPE_KNOCKBACK_MULTIPLIER = 1.5D;
     private static final double PHASE_BLAST_RADIUS = 7.0D;
-    private static final double CHASE_STOP_RANGE_SQR = 20.25D;
+    static final double CHASE_STOP_RANGE_SQR = 20.25D;
     private static final double RETURN_ARRIVAL_RANGE_SQR = 81.0D;
     private static final double PARTICIPATION_RANGE = 48.0D;
     private static final double SPIN_MAX_VERTICAL_OFFSET = 3.0D;
@@ -175,13 +152,13 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
     private static final int GLIMMER_RAPID_FIRE_INTERVAL = 3;
     private static final int GLIMMER_BOMBER_COUNT = 4;
     private static final int GLIMMER_BOMBER_THIRD_TICK = 52;
-    private static final int GLIMMER_PULSE_DELAY_TICKS = 15;
+    static final int GLIMMER_PULSE_DELAY_TICKS = 15;
     private static final double GLIMMER_PULSE_RADIUS = 9.0D;
     private static final float GLIMMER_PULSE_DAMAGE_FRACTION = 0.6F;
     private static final double GLIMMER_ABANDON_RANGE = 48.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "entities/toreterror_glimmer"));
+            Antarchy.id("entities/toreterror_glimmer"));
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("Idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
@@ -206,39 +183,34 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
     private boolean encounterActive;
     private int disengageTicks;
     @Nullable
-    private BlockPos encounterHome;
+    BlockPos encounterHome;
     @Nullable
-    private Vec3 jumpLandingPoint;
-    private int jumpFlightTicks;
-    private int jumpFlightTotalTicks;
-    private int jumpAirTicks;
+    Vec3 jumpLandingPoint;
+    int jumpFlightTicks;
+    int jumpAirTicks;
     private int shootAnimTicks;
-    private int jumpAnimTicks;
-    private int spinStartTicks;
-    private int spinLoopTicks;
-    private int spinEndTicks;
-    private int spinLoopTotalTicks;
+    int jumpAnimTicks;
+    int spinStartTicks;
+    int spinLoopTicks;
+    int spinEndTicks;
     private int shootCooldown;
-    private int jumpCooldown;
-    private int spinCooldown;
-    private int spinRicochetCooldown;
-    private boolean jumpLaunched;
-    private boolean jumpAirborne;
-    private boolean shockwaveApplied;
-    private int jumpShakeTicks;
+    int jumpCooldown;
+    int spinCooldown;
+    int spinRicochetCooldown;
+    boolean jumpLaunched;
+    boolean jumpAirborne;
+    boolean shockwaveApplied;
+    int jumpShakeTicks;
     private int shootAttackType;
     private boolean shootBomberFired;
     private boolean shootBomberFiredSecond;
     private boolean shootBomberFiredThird;
-    private int glimmerPulseTicks;
+    int glimmerPulseTicks;
     private int glimmerAbandonTicks;
     private int rapidFireNextTick;
-    private Vec3 spinDirection = Vec3.ZERO;
-    private int spinStrafeSign = 1;
-    private int spinStuckTicks;
-    private Vec3 spinProgressAnchor = Vec3.ZERO;
-    private int spinProgressTicks;
-    private final Map<UUID, Integer> spinHitCooldowns = new HashMap<>();
+    final Map<UUID, Integer> spinHitCooldowns = new HashMap<>();
+    private final ToreterrorSpinAttack spinAttack = new ToreterrorSpinAttack(this);
+    private final ToreterrorJumpAttack jumpAttack = new ToreterrorJumpAttack(this);
 
     public ToreterrorEntity(EntityType<? extends ToreterrorEntity> entityType, Level level) {
         super(entityType, level);
@@ -284,9 +256,9 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new ToreterrorFloatGoal());
-        this.goalSelector.addGoal(1, new ToreterrorAttackGoal());
-        this.goalSelector.addGoal(3, new ToreterrorChaseGoal());
-        this.goalSelector.addGoal(4, new ToreterrorReturnGoal());
+        this.goalSelector.addGoal(1, new ToreterrorAttackGoal(this));
+        this.goalSelector.addGoal(3, new ToreterrorChaseGoal(this));
+        this.goalSelector.addGoal(4, new ToreterrorReturnGoal(this));
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 16.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(7, new WaterAvoidingRandomStrollGoal(this, 0.5D));
@@ -386,9 +358,9 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         } else if (this.shootAnimTicks > 0) {
             this.tickShootAnimation();
         } else if (this.jumpAnimTicks > 0) {
-            this.tickJumpAnimation();
+            this.jumpAttack.tickJumpAnimation();
         } else if (this.isSpinSequenceActive()) {
-            this.tickSpinSequence();
+            this.spinAttack.tickSpinSequence();
         } else if (this.swipeTicks > 0) {
             this.tickSwipe();
         } else if (this.recoveryTicks > 0) {
@@ -516,7 +488,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SPLASH), this.getX(), this.getY() + 0.5D, this.getZ(), 40, 2.0D, 0.5D, 2.0D, 0.2D);
     }
 
-    private void sendGroundRing(Vec3 center, double radius) {
+    void sendGroundRing(Vec3 center, double radius) {
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
@@ -535,7 +507,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         this.jumpAnimTicks = 0;
         this.swipeTicks = 0;
         this.jumpLandingPoint = null;
-        this.stopSpinSequence();
+        this.spinAttack.stopSpinSequence();
     }
 
     private void tickRecovery() {
@@ -545,7 +517,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         this.recoveryTicks--;
     }
 
-    private void beginRecovery(int ticks) {
+    void beginRecovery(int ticks) {
         this.recoveryTicks = this.isPhase2() ? Math.max(1, (int) Math.round(ticks * PHASE_TWO_RECOVERY_MULTIPLIER)) : ticks;
     }
 
@@ -586,7 +558,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         return this.isPhase2() || this.getHealth() < this.getMaxHealth();
     }
 
-    private boolean shouldReturnHome() {
+    boolean shouldReturnHome() {
         return this.encounterActive
                 && this.encounterHome != null
                 && this.disengageTicks >= RETURN_DELAY_TICKS
@@ -631,11 +603,11 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         this.playSound(AntarchySoundEvents.TORETERROR_JUMP_LAND.get(), 1.0F, 0.6F);
     }
 
-    private boolean isBusy() {
+    boolean isBusy() {
         return this.isInAttackAnimation() || this.recoveryTicks > 0 || this.phaseTransitionTicks > 0;
     }
 
-    private int selectAction(LivingEntity target) {
+    int selectAction(LivingEntity target) {
         if (this.shootCooldown > 0 && this.jumpCooldown > 0 && this.spinCooldown > 0 && this.swipeCooldown > 0) {
             return ACTION_NONE;
         }
@@ -671,13 +643,13 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         return action == this.previousAction ? Math.max(1, weight / REPEAT_WEIGHT_DIVISOR) : weight;
     }
 
-    private void beginAction(int action, LivingEntity target) {
+    void beginAction(int action, LivingEntity target) {
         this.previousAction = action;
         this.getNavigation().stop();
         switch (action) {
             case ACTION_SHOOT -> this.beginShoot();
             case ACTION_JUMP -> this.beginJump(target);
-            case ACTION_SPIN -> this.startSpinSequence(target);
+            case ACTION_SPIN -> this.spinAttack.startSpinSequence(target);
             case ACTION_SWIPE -> this.beginSwipe();
             default -> {
             }
@@ -700,7 +672,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         this.shockwaveApplied = false;
         this.jumpFlightTicks = 0;
         this.jumpAirTicks = 0;
-        this.jumpLandingPoint = this.computeLandingPoint(target);
+        this.jumpLandingPoint = this.jumpAttack.computeLandingPoint(target);
         this.sendGroundRing(this.jumpLandingPoint, JUMP_SHOCKWAVE_RADIUS);
         this.playSound(AntarchySoundEvents.TORETERROR_JUMP_UP.get(), 1.2F, 0.9F + this.random.nextFloat() * 0.15F);
     }
@@ -754,7 +726,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         }
     }
 
-    private double horizontalDistanceTo(LivingEntity entity) {
+    double horizontalDistanceTo(LivingEntity entity) {
         double dx = entity.getX() - this.getX();
         double dz = entity.getZ() - this.getZ();
         return Math.sqrt(dx * dx + dz * dz);
@@ -796,7 +768,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         return this.isGlimmerEcho() ? GLIMMER_LOOT_TABLE : super.getDefaultLootTable();
     }
 
-    private int scaledCooldown(int ticks) {
+    int scaledCooldown(int ticks) {
         double scaled = ticks;
         if (this.isPhase2()) {
             scaled *= PHASE_TWO_COOLDOWN_MULTIPLIER;
@@ -954,7 +926,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         return this.entityData.get(ANIMATION_STATE);
     }
 
-    private void setAnimationState(int state) {
+    void setAnimationState(int state) {
         if (this.entityData.get(ANIMATION_STATE) != state) {
             this.entityData.set(ANIMATION_STATE, state);
         }
@@ -1017,330 +989,13 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         }
     }
 
-    private void tickJumpAnimation() {
-        this.setAnimationState(ANIM_JUMP_ATTACK);
-        int elapsed = JUMP_TOTAL_TICKS - this.jumpAnimTicks;
-        if (!this.jumpLaunched) {
-            this.getNavigation().stop();
-            Vec3 landing = this.jumpLandingPoint;
-            if (landing == null) {
-                this.finishJump();
-                return;
-            }
-            this.turnToward(this.horizontalDirectionTo(landing), 12.0F);
-            if (elapsed % 5 == 0) {
-                this.sendGroundRing(landing, JUMP_SHOCKWAVE_RADIUS);
-            }
-            if (elapsed >= JUMP_LAUNCH_TICK) {
-                this.launchJump(landing);
-            }
-        } else if (!this.shockwaveApplied) {
-            this.tickJumpFlight();
-        }
-        this.jumpAnimTicks--;
-        if (this.jumpAnimTicks <= 0) {
-            this.finishJump();
-        }
-    }
-
-    private Vec3 computeLandingPoint(LivingEntity target) {
-        Vec3 horizontal = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
-        double distance = horizontal.length();
-        if (distance > JUMP_MAX_HORIZONTAL_RANGE) {
-            horizontal = horizontal.scale(JUMP_MAX_HORIZONTAL_RANGE / distance);
-        }
-        double rise = Math.min(target.getY() - this.getY(), JUMP_MAX_ASCENT);
-        return new Vec3(this.getX() + horizontal.x, this.getY() + rise, this.getZ() + horizontal.z);
-    }
-
-    private void launchJump(Vec3 landing) {
-        this.jumpLaunched = true;
-        this.jumpFlightTotalTicks = JUMP_FLIGHT_TICKS;
-        this.jumpFlightTicks = 0;
-        this.jumpAirTicks = 0;
-        this.setDeltaMovement((landing.x - this.getX()) / JUMP_FLIGHT_TICKS, launchVelocityFor(landing.y - this.getY(), JUMP_FLIGHT_TICKS), (landing.z - this.getZ()) / JUMP_FLIGHT_TICKS);
-        this.hasImpulse = true;
-        this.sendGroundRing(landing, JUMP_SHOCKWAVE_RADIUS);
-    }
-
-    private static double launchVelocityFor(double rise, int ticks) {
-        double fall = 0.0D;
-        double fallVelocity = 0.0D;
-        double reach = 0.0D;
-        double factor = 1.0D;
-        for (int i = 0; i < ticks; i++) {
-            fall += fallVelocity;
-            fallVelocity = (fallVelocity - GRAVITY_PER_TICK) * VERTICAL_DRAG;
-            reach += factor;
-            factor *= VERTICAL_DRAG;
-        }
-        return (rise - fall) / reach;
-    }
-
-    private void tickJumpFlight() {
-        this.jumpFlightTicks++;
-        this.jumpAirTicks++;
-        if (!this.onGround() && !this.isInWater()) {
-            this.jumpAirborne = true;
-        } else if (this.jumpAirborne) {
-            this.landJump();
-            return;
-        }
-        if (this.jumpAirTicks > JUMP_MAX_AIR_TICKS) {
-            this.landJump();
-            return;
-        }
-        Vec3 landing = this.jumpLandingPoint;
-        Vec3 velocity = this.getDeltaMovement();
-        int ticksLeft = this.jumpFlightTotalTicks - this.jumpFlightTicks;
-        if (landing != null && ticksLeft > 0) {
-            this.setDeltaMovement((landing.x - this.getX()) / ticksLeft, velocity.y, (landing.z - this.getZ()) / ticksLeft);
-            this.hasImpulse = true;
-            if (this.jumpFlightTicks % 5 == 0) {
-                this.sendGroundRing(landing, JUMP_SHOCKWAVE_RADIUS);
-            }
-        } else if (this.jumpFlightTicks >= this.jumpFlightTotalTicks + JUMP_FORCE_DOWN_GRACE_TICKS) {
-            this.setDeltaMovement(velocity.x * 0.5D, Math.min(velocity.y, -1.5D), velocity.z * 0.5D);
-            this.hasImpulse = true;
-        } else {
-            this.setDeltaMovement(velocity.x * 0.5D, velocity.y, velocity.z * 0.5D);
-        }
-        if (this.jumpAnimTicks <= 2) {
-            this.jumpAnimTicks = 3;
-        }
-    }
-
-    private void landJump() {
-        this.shockwaveApplied = true;
-        this.jumpLandingPoint = null;
-        this.playSound(AntarchySoundEvents.TORETERROR_JUMP_LAND.get(), 1.2F, 0.9F + this.random.nextFloat() * 0.15F);
-        this.applyJumpShockwave();
-        if (this.isGlimmerEcho()) {
-            this.glimmerPulseTicks = GLIMMER_PULSE_DELAY_TICKS;
-        }
-        this.jumpShakeTicks = JUMP_SHAKE_TICKS;
-        this.entityData.set(JUMP_SHAKING, true);
-    }
-
-    private void finishJump() {
-        this.jumpAnimTicks = 0;
-        this.jumpLandingPoint = null;
-        this.jumpCooldown = this.scaledCooldown(140 + this.random.nextInt(80));
-        this.beginRecovery(JUMP_RECOVERY_TICKS);
-    }
-
-    private void tickSpinSequence() {
-        this.getNavigation().stop();
-        if (this.spinStartTicks > 0) {
-            this.tickSpinStart();
-            return;
-        }
-        if (this.spinLoopTicks > 0) {
-            this.tickSpinLoop();
-            return;
-        }
-        this.tickSpinEnd();
-    }
-
-    private void tickSpinStart() {
-        this.setAnimationState(ANIM_SPIN_START);
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.75D));
-        LivingEntity target = this.getTarget();
-        if (target != null) {
-            Vec3 towardTarget = horizontalDirectionTo(target.position());
-            if (towardTarget.lengthSqr() > 1.0E-4D) {
-                this.spinDirection = towardTarget;
-                this.lookInDirection(towardTarget);
-            }
-        }
-        this.spinStartTicks--;
-    }
-
-    private void tickSpinLoop() {
-        this.setAnimationState(ANIM_SPIN_LOOP);
-        LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) {
-            this.beginSpinEnd();
-            return;
-        }
-
-        this.updateSpinDirection(target);
-        if (!this.moveDuringSpin(target)) {
-            this.spinStuckTicks++;
-            if (this.spinStuckTicks >= SPIN_STUCK_FAIL_LIMIT) {
-                this.beginSpinEnd();
-                return;
-            }
-        } else {
-            this.spinStuckTicks = 0;
-        }
-
-        this.spinProgressTicks++;
-        if (this.spinProgressTicks >= 20) {
-            if (this.position().distanceToSqr(this.spinProgressAnchor) < 4.0D) {
-                this.beginSpinEnd();
-                return;
-            }
-            this.spinProgressAnchor = this.position();
-            this.spinProgressTicks = 0;
-        }
-
-        int elapsed = this.spinLoopTotalTicks - this.spinLoopTicks;
-        if (elapsed % SPIN_HIT_INTERVAL == 0) {
-            this.applySpinDamage();
-        }
-
-        this.lookInDirection(this.spinDirection);
-        this.spinLoopTicks--;
-        if (this.spinLoopTicks <= 0) {
-            this.beginSpinEnd();
-        }
-    }
-
-    private void tickSpinEnd() {
-        this.setAnimationState(ANIM_SPIN_END);
-        this.setDeltaMovement(this.getDeltaMovement().multiply(0.7D, 1.0D, 0.7D));
-        this.spinEndTicks--;
-        if (this.spinEndTicks <= 0) {
-            this.stopSpinSequence();
-            this.spinCooldown = this.scaledCooldown(340 + this.random.nextInt(80));
-            this.spinHitCooldowns.clear();
-            this.beginRecovery(SPIN_RECOVERY_TICKS);
-        }
-    }
-
-    private void updateSpinDirection(LivingEntity target) {
-        Vec3 towardTarget = horizontalDirectionTo(target.position());
-        if (towardTarget.lengthSqr() <= 1.0E-4D) {
-            return;
-        }
-        if (this.distanceToSqr(target) > SPIN_LEASH_RANGE_SQR) {
-            this.spinDirection = towardTarget;
-            return;
-        }
-        Vec3 forward = this.spinDirection.lengthSqr() > 1.0E-4D ? this.spinDirection.normalize() : towardTarget;
-        Vec3 combined = forward.scale(0.99D).add(towardTarget.scale(0.01D));
-        this.spinDirection = combined.lengthSqr() > 1.0E-4D ? combined.normalize() : towardTarget;
-    }
-
-    private boolean moveDuringSpin(LivingEntity target) {
-        Vec3 direction = this.spinDirection.lengthSqr() > 1.0E-4D ? this.spinDirection.normalize() : Vec3.ZERO;
-        if (direction == Vec3.ZERO) {
-            return false;
-        }
-
-        if (this.trySpinMoves(direction, false)) {
-            return true;
-        }
-
-        this.playSpinRicochetSound();
-        return this.trySpinRicochetTowardTarget(target, direction);
-    }
-
-    private void playSpinRicochetSound() {
-        if (this.spinRicochetCooldown > 0) {
-            return;
-        }
-        this.spinRicochetCooldown = 6;
-        this.playSound(AntarchySoundEvents.TORETERROR_RICOCHET.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
-    }
-
-    private boolean trySpinRicochetTowardTarget(LivingEntity target, Vec3 fallbackDirection) {
-        this.spinStrafeSign *= -1;
-        Vec3 towardTarget = horizontalDirectionTo(target.position());
-        if (towardTarget.lengthSqr() <= 1.0E-4D) {
-            towardTarget = fallbackDirection;
-        }
-
-        if (this.trySpinMoves(towardTarget, true)) {
-            this.spinDirection = towardTarget.normalize();
-            return true;
-        }
-
-        Vec3 slightRight = rotateHorizontal(towardTarget, 18.0D);
-        if (this.trySpinMoves(slightRight, true)) {
-            this.spinDirection = towardTarget.normalize();
-            return true;
-        }
-
-        Vec3 slightLeft = rotateHorizontal(towardTarget, -18.0D);
-        if (this.trySpinMoves(slightLeft, true)) {
-            this.spinDirection = towardTarget.normalize();
-            return true;
-        }
-
-        return false;
-    }
-
-    private boolean trySpinMoves(Vec3 baseDirection, boolean bounced) {
-        Vec3[] attempts = new Vec3[]{
-                baseDirection,
-                rotateHorizontal(baseDirection, 28.0D * this.spinStrafeSign),
-                rotateHorizontal(baseDirection, -28.0D * this.spinStrafeSign),
-                rotateHorizontal(baseDirection, 52.0D * this.spinStrafeSign),
-                rotateHorizontal(baseDirection, -52.0D * this.spinStrafeSign)
-        };
-        for (Vec3 attempt : attempts) {
-            if (this.trySpinMove(attempt, 0.0D, 0.0D) || this.trySpinMove(attempt, 1.0D, 0.42D) || this.trySpinMove(attempt, -1.0D, -0.28D)) {
-                this.spinDirection = attempt.normalize();
-                if (bounced) {
-                    this.spinStrafeSign *= -1;
-                }
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean trySpinMove(Vec3 direction, double yOffset, double verticalVelocity) {
-        Vec3 horizontalMove = new Vec3(direction.x * SPIN_MOVE_SPEED, 0.0D, direction.z * SPIN_MOVE_SPEED);
-        AABB movedBox = this.getBoundingBox().move(horizontalMove.x, yOffset, horizontalMove.z);
-        if (!this.level().noCollision(this, movedBox)) {
-            return false;
-        }
-        if (!this.hasSpinSupport(movedBox)) {
-            return false;
-        }
-
-        this.setDeltaMovement(horizontalMove.x, verticalVelocity, horizontalMove.z);
-        this.hasImpulse = true;
-        return true;
-    }
-
-    private boolean hasSpinSupport(AABB box) {
-        double probeY = box.minY - 0.2D;
-        double[][] probes = new double[][]{
-                {box.getCenter().x, box.getCenter().z},
-                {box.minX + 0.25D, box.minZ + 0.25D},
-                {box.minX + 0.25D, box.maxZ - 0.25D},
-                {box.maxX - 0.25D, box.minZ + 0.25D},
-                {box.maxX - 0.25D, box.maxZ - 0.25D}
-        };
-
-        for (double[] probe : probes) {
-            BlockPos supportPos = BlockPos.containing(probe[0], probeY, probe[1]);
-            if (this.level().loadedAndEntityCanStandOnFace(supportPos, this, Direction.UP)) {
-                return true;
-            }
-            BlockPos lowerSupportPos = supportPos.below();
-            if (this.level().loadedAndEntityCanStandOnFace(lowerSupportPos, this, Direction.UP)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private Vec3 horizontalDirectionTo(Vec3 targetPos) {
+    Vec3 horizontalDirectionTo(Vec3 targetPos) {
         Vec3 diff = targetPos.subtract(this.position());
         Vec3 horizontal = new Vec3(diff.x, 0.0D, diff.z);
         return horizontal.lengthSqr() > 1.0E-4D ? horizontal.normalize() : Vec3.ZERO;
     }
 
-    private void lookInDirection(Vec3 direction) {
-        this.turnToward(direction, 30.0F);
-    }
-
-    private void turnToward(Vec3 direction, float maxDegrees) {
+    void turnToward(Vec3 direction, float maxDegrees) {
         if (direction.lengthSqr() <= 1.0E-4D) {
             return;
         }
@@ -1349,52 +1004,6 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         this.setYRot(yaw);
         this.yBodyRot = yaw;
         this.setYHeadRot(yaw);
-    }
-
-    private static Vec3 rotateHorizontal(Vec3 direction, double degrees) {
-        if (direction.lengthSqr() <= 1.0E-4D) {
-            return Vec3.ZERO;
-        }
-        double radians = Math.toRadians(degrees);
-        double cos = Math.cos(radians);
-        double sin = Math.sin(radians);
-        double x = direction.x * cos - direction.z * sin;
-        double z = direction.x * sin + direction.z * cos;
-        return new Vec3(x, 0.0D, z).normalize();
-    }
-
-    private void beginSpinEnd() {
-        this.spinStartTicks = 0;
-        this.spinLoopTicks = 0;
-        if (this.spinEndTicks <= 0) {
-            this.spinEndTicks = SPIN_END_TOTAL_TICKS;
-        }
-    }
-
-    private void stopSpinSequence() {
-        this.spinStartTicks = 0;
-        this.spinLoopTicks = 0;
-        this.spinEndTicks = 0;
-        this.spinLoopTotalTicks = 0;
-        this.spinDirection = Vec3.ZERO;
-        this.spinStrafeSign = 1;
-        this.spinStuckTicks = 0;
-        this.spinProgressAnchor = Vec3.ZERO;
-        this.spinProgressTicks = 0;
-    }
-
-    private void startSpinSequence(LivingEntity target) {
-        this.spinStartTicks = SPIN_START_TOTAL_TICKS;
-        this.spinLoopTotalTicks = SPIN_LOOP_MIN_TICKS + this.random.nextInt(SPIN_LOOP_MAX_TICKS - SPIN_LOOP_MIN_TICKS + 1);
-        this.spinLoopTicks = this.spinLoopTotalTicks;
-        this.spinEndTicks = 0;
-        this.spinStuckTicks = 0;
-        this.spinProgressAnchor = this.position();
-        this.spinProgressTicks = 0;
-        this.spinStrafeSign = this.random.nextBoolean() ? 1 : -1;
-        this.spinHitCooldowns.clear();
-        this.spinDirection = target == null ? Vec3.ZERO : this.horizontalDirectionTo(target.position());
-        this.playSound(AntarchySoundEvents.TORETERROR_SPIN.get(), 0.66F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     private Vec3 calcLaunchVelocity(Vec3 from, Vec3 to, double minSpeed) {
@@ -1463,59 +1072,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
         }
     }
 
-    private void applyJumpShockwave() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        AABB shockArea = this.getBoundingBox().inflate(JUMP_SHOCKWAVE_RADIUS, JUMP_SHOCKWAVE_HEIGHT, JUMP_SHOCKWAVE_RADIUS);
-        List<LivingEntity> victims = this.level().getEntitiesOfClass(LivingEntity.class, shockArea, this::canTargetEntity);
-        float damage = (float) AntarchySettings.toreterrorJumpAttackDamage() * this.glimmerEchoDamageMultiplier();
-        double knockback = AntarchySettings.toreterrorJumpAttackKnockback();
-        for (LivingEntity victim : victims) {
-            double distance = this.horizontalDistanceTo(victim);
-            if (distance > JUMP_SHOCKWAVE_RADIUS || !this.hasLineOfSight(victim)) {
-                continue;
-            }
-            double outer = (distance - JUMP_SHOCKWAVE_FULL_RADIUS) / (JUMP_SHOCKWAVE_RADIUS - JUMP_SHOCKWAVE_FULL_RADIUS);
-            float falloff = 1.0F - (1.0F - JUMP_SHOCKWAVE_MIN_DAMAGE_FRACTION) * (float) Mth.clamp(outer, 0.0D, 1.0D);
-            if (victim.hurt(AntarchyDamageSources.toreterrorJump(serverLevel, this), damage * falloff)) {
-                Vec3 knockDir = victim.position().subtract(this.position()).normalize().add(0, 0.4D, 0);
-                victim.push(knockDir.x * knockback, 0.5D, knockDir.z * knockback);
-                victim.hurtMarked = true;
-            }
-        }
-        this.playSound(SoundEvents.GENERIC_EXPLODE.value(), 1.5F, 0.75F);
-        if (this.isGlimmerEcho()) {
-            GlimmerEchoes.burst(serverLevel, this.position().add(0.0D, 0.5D, 0.0D), 2.0D, 43);
-            return;
-        }
-        serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 0.5D, this.getZ(), 3, 1.0D, 0.3D, 1.0D, 0.0D);
-        serverLevel.sendParticles(ParticleTypes.SPLASH, this.getX(), this.getY() + 0.5D, this.getZ(), 40, 2.0D, 0.5D, 2.0D, 0.2D);
-    }
-
-    private void applySpinDamage() {
-        if (!(this.level() instanceof ServerLevel)) {
-            return;
-        }
-        AABB spinArea = this.getBoundingBox().inflate(SPIN_RADIUS, SPIN_RADIUS, SPIN_RADIUS);
-        List<LivingEntity> victims = this.level().getEntitiesOfClass(LivingEntity.class, spinArea, this::canTargetEntity);
-        float damage = (float) AntarchySettings.toreterrorSpinDamage() * this.glimmerEchoDamageMultiplier();
-        double knockback = AntarchySettings.toreterrorSpinKnockback();
-        for (LivingEntity victim : victims) {
-            UUID id = victim.getUUID();
-            if (this.spinHitCooldowns.getOrDefault(id, 0) > 0 || !this.hasLineOfSight(victim)) {
-                continue;
-            }
-            if (victim.hurt(AntarchyDamageSources.toreterrorSpin((ServerLevel) this.level(), this), damage)) {
-                this.spinHitCooldowns.put(id, 20);
-                Vec3 knockDir = victim.position().subtract(this.position()).normalize();
-                victim.push(knockDir.x * knockback, 0.35D, knockDir.z * knockback);
-                victim.hurtMarked = true;
-            }
-        }
-    }
-
-    private boolean canTargetEntity(@Nullable LivingEntity entity) {
+    boolean canTargetEntity(@Nullable LivingEntity entity) {
         if (entity == null || !entity.isAlive() || entity == this || entity.getType() == this.getType()) {
             return false;
         }
@@ -1523,137 +1080,6 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho 
             return !player.isCreative() && !player.isSpectator() && this.level().getDifficulty() != Difficulty.PEACEFUL;
         }
         return entity instanceof Mob && entity.isAttackable();
-    }
-
-    private final class ToreterrorAttackGoal extends Goal {
-        private int pendingAction = ACTION_NONE;
-
-        ToreterrorAttackGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity target = ToreterrorEntity.this.getTarget();
-            if (ToreterrorEntity.this.isBusy() || target == null || !ToreterrorEntity.this.canTargetEntity(target)) {
-                return false;
-            }
-            this.pendingAction = ToreterrorEntity.this.selectAction(target);
-            return this.pendingAction != ACTION_NONE;
-        }
-
-        @Override
-        public void start() {
-            LivingEntity target = ToreterrorEntity.this.getTarget();
-            if (target != null) {
-                ToreterrorEntity.this.beginAction(this.pendingAction, target);
-            }
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return ToreterrorEntity.this.isBusy();
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity target = ToreterrorEntity.this.getTarget();
-            if (target != null) {
-                ToreterrorEntity.this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-            }
-        }
-    }
-
-    private final class ToreterrorChaseGoal extends Goal {
-        private int repathTicks;
-
-        ToreterrorChaseGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public boolean canUse() {
-            return !ToreterrorEntity.this.isBusy() && ToreterrorEntity.this.canTargetEntity(ToreterrorEntity.this.getTarget());
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return this.canUse();
-        }
-
-        @Override
-        public void start() {
-            this.repathTicks = 0;
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity target = ToreterrorEntity.this.getTarget();
-            if (target == null) {
-                return;
-            }
-            ToreterrorEntity.this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-            if (ToreterrorEntity.this.distanceToSqr(target) <= CHASE_STOP_RANGE_SQR) {
-                ToreterrorEntity.this.getNavigation().stop();
-                return;
-            }
-            if (--this.repathTicks <= 0) {
-                boolean moving = ToreterrorEntity.this.getNavigation().moveTo(target, 1.0D);
-                this.repathTicks = moving ? CHASE_REPATH_TICKS : CHASE_REPATH_FAIL_TICKS;
-            }
-        }
-
-        @Override
-        public void stop() {
-            ToreterrorEntity.this.getNavigation().stop();
-        }
-    }
-
-    private final class ToreterrorReturnGoal extends Goal {
-        private int repathTicks;
-
-        ToreterrorReturnGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            return ToreterrorEntity.this.shouldReturnHome();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return ToreterrorEntity.this.shouldReturnHome();
-        }
-
-        @Override
-        public void start() {
-            this.repathTicks = 0;
-        }
-
-        @Override
-        public void tick() {
-            BlockPos home = ToreterrorEntity.this.encounterHome;
-            if (home != null && --this.repathTicks <= 0) {
-                ToreterrorEntity.this.getNavigation().moveTo(home.getX() + 0.5D, home.getY(), home.getZ() + 0.5D, 0.8D);
-                this.repathTicks = RETURN_REPATH_TICKS;
-            }
-        }
-
-        @Override
-        public void stop() {
-            ToreterrorEntity.this.getNavigation().stop();
-        }
     }
 
     private final class ToreterrorFloatGoal extends Goal {

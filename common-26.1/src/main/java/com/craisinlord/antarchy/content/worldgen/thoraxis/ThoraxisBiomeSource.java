@@ -33,31 +33,31 @@ public final class ThoraxisBiomeSource extends BiomeSource {
     private static final double DREAM_PEAKS_MASK = 0.22D;
     private static final ResourceKey<Biome> NIGHTMARE_WASTES = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "nightmare_wastes")
+            Antarchy.id("nightmare_wastes")
     );
     private static final ResourceKey<Biome> DREAM_DUNES = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "dream_dunes")
+            Antarchy.id("dream_dunes")
     );
     private static final ResourceKey<Biome> DREAM_PEAKS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "dream_peaks")
+            Antarchy.id("dream_peaks")
     );
     private static final ResourceKey<Biome> VORTEX_EXPANSE = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "vortex_expanse")
+            Antarchy.id("vortex_expanse")
     );
     private static final ResourceKey<Biome> UMBRAL_HILLS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "umbral_hills")
+            Antarchy.id("umbral_hills")
     );
     private static final ResourceKey<Biome> LUCID_POOLS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "lucid_pools")
+            Antarchy.id("lucid_pools")
     );
     private static final ResourceKey<Biome> NADIR_FOREST = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "nadir_forest")
+            Antarchy.id("nadir_forest")
     );
 
     public static final MapCodec<ThoraxisBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(

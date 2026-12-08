@@ -1,4 +1,0 @@
-{
-  "parent": "antarchy:block/template_antimetal_rail_raised_sw",
-  "textures": { "rail": "antarchy:block/antimetal/antimetal_detector_rail_on" }
-}

@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -34,7 +34,7 @@ public class FallenOuranwoodFeature implements Feature {
         boolean hollow = outerRadius >= 2;
 
         Block ouranwoodLog = BuiltInRegistries.BLOCK.getOptional(
-                Identifier.fromNamespaceAndPath("antarchy", "ouranwood_log"))
+                Antarchy.id("ouranwood_log"))
                 .orElse(AntarchyObjects.MOSSY_OURANWOOD_LOG.get());
 
         BlockState mossyLogState = AntarchyObjects.MOSSY_OURANWOOD_LOG.get().defaultBlockState()

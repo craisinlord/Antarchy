@@ -5,12 +5,11 @@ import com.craisinlord.anthology.effect.AnthologyEffects;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 
 public final class RoyalEffectHooks {
     private static final ResourceKey<MobEffect> COMMANDED_KEY = ResourceKey.create(Registries.MOB_EFFECT,
-            new ResourceLocation(Antarchy.MODID, "commanded"));
+            Antarchy.id("commanded"));
 
     private RoyalEffectHooks() {
     }

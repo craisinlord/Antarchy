@@ -20,17 +20,17 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynBiowartGutDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> GUT_NOISE = ResourceKey.create(
             Registries.NOISE,
-            new ResourceLocation(Antarchy.MODID, "cavaryn_biowart_gut")
+            Antarchy.id("cavaryn_biowart_gut")
     );
     private static final Set<ResourceLocation> LINEABLE = Set.of(
-            new ResourceLocation(Antarchy.MODID, "myrmite"),
-            new ResourceLocation(Antarchy.MODID, "broodstone"),
-            new ResourceLocation(Antarchy.MODID, "loam")
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone"),
+            Antarchy.id("loam")
     );
     private static final CavarynBlockSet LINEABLE_BLOCKS = new CavarynBlockSet(LINEABLE);
     private static final double LINING_DEPTH = 1.4D;
-    private static final ResourceLocation BIOMITE_ID = new ResourceLocation(Antarchy.MODID, "biomite");
-    private static final ResourceLocation BIOMITE_TURF_ID = new ResourceLocation(Antarchy.MODID, "biomite_turf");
+    private static final ResourceLocation BIOMITE_ID = Antarchy.id("biomite");
+    private static final ResourceLocation BIOMITE_TURF_ID = Antarchy.id("biomite_turf");
 
     public CavarynBiowartGutDressingFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);

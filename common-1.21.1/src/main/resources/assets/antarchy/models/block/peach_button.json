@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/jungle_button",
-  "textures": {
-    "texture": "antarchy:block/peach/peach_planks"
-  }
-}
-

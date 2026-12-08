@@ -6,10 +6,9 @@ import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.BlockPos;
-import net.minecraft.resources.ResourceLocation;
 
 public record AntarchyGameResultPayload(BlockPos pos, boolean success, String data) implements CustomPacketPayload {
-    public static final Type<AntarchyGameResultPayload> TYPE = new Type<>(new ResourceLocation(Antarchy.MODID, "antarchy_game_result"));
+    public static final Type<AntarchyGameResultPayload> TYPE = new Type<>(Antarchy.id("antarchy_game_result"));
     public static final StreamCodec<ByteBuf, AntarchyGameResultPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_LONG, payload -> payload.pos().asLong(),
             ByteBufCodecs.BOOL, AntarchyGameResultPayload::success,

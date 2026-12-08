@@ -7,7 +7,6 @@ import net.caffeinemc.mods.sodium.api.config.ConfigEntryPoint;
 import net.caffeinemc.mods.sodium.api.config.ConfigEntryPointForge;
 import net.caffeinemc.mods.sodium.api.config.structure.ConfigBuilder;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 
 @ConfigEntryPointForge(Antarchy.MODID)
 public final class PrimordialGrassSodiumOptions implements ConfigEntryPoint {
@@ -22,13 +21,13 @@ public final class PrimordialGrassSodiumOptions implements ConfigEntryPoint {
         builder.registerOwnModOptions().addPage(builder.createOptionPage()
                 .setName(Component.translatable("options.antarchy.grass_page"))
                 .addOptionGroup(builder.createOptionGroup()
-                        .addOption(builder.createBooleanOption(id("dynamic_grass"))
+                        .addOption(builder.createBooleanOption(Antarchy.id("dynamic_grass"))
                                 .setName(Component.translatable("options.antarchy.dynamic_grass"))
                                 .setTooltip(Component.translatable("options.antarchy.dynamic_grass.tooltip"))
                                 .setStorageHandler(AntarchySettings::savePrimordialGrass)
                                 .setDefaultValue(true)
                                 .setBinding(AntarchySettings::setPrimordialGrassDynamic, AntarchySettings::primordialGrassDynamic))
-                        .addOption(builder.createEnumOption(id("grass_quality"), Quality.class)
+                        .addOption(builder.createEnumOption(Antarchy.id("grass_quality"), Quality.class)
                                 .setName(Component.translatable("options.antarchy.grass_quality"))
                                 .setTooltip(Component.translatable("options.antarchy.grass_quality.tooltip"))
                                 .setStorageHandler(AntarchySettings::savePrimordialGrass)
@@ -43,7 +42,4 @@ public final class PrimordialGrassSodiumOptions implements ConfigEntryPoint {
         return Component.translatable("options.antarchy.grass_quality." + quality.name().toLowerCase(Locale.ROOT));
     }
 
-    private static ResourceLocation id(String path) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path);
-    }
 }

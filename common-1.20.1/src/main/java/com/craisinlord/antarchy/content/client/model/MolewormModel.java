@@ -6,9 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class MolewormModel extends GeoModel<MolewormEntity> {
-    private static final ResourceLocation MODEL = new ResourceLocation(Antarchy.MODID, "geo/moleworm.geo.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/moleworm.png");
-    private static final ResourceLocation ANIMATION = new ResourceLocation(Antarchy.MODID, "animations/moleworm.animation.json");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/moleworm.geo.json");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/moleworm.png");
+    private static final ResourceLocation ANIMATION = Antarchy.id("animations/moleworm.animation.json");
 
     @Override
     public ResourceLocation getModelResource(MolewormEntity animatable) {

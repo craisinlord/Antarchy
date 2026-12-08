@@ -35,7 +35,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.block.entity.BannerPattern;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -161,7 +160,7 @@ public final class AntarchyForgeItems {
             createDiamondArmorDefense(),
             18,
             SoundEvents.ARMOR_EQUIP_GOLD,
-            () -> Ingredient.of(BuiltInRegistries.ITEM.getOptional(new ResourceLocation(Antarchy.MODID, "tigers_eye")).orElse(Items.AIR)),
+            () -> Ingredient.of(BuiltInRegistries.ITEM.getOptional(Antarchy.id("tigers_eye")).orElse(Items.AIR)),
             2.0F,
             0.0F,
             "tigers_eye"
@@ -473,7 +472,7 @@ public final class AntarchyForgeItems {
     public static final RegistryObject<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final RegistryObject<BannerPatternItem> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
-            () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, new ResourceLocation(Antarchy.MODID, "pattern_item/ant")),
+            () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, Antarchy.id("pattern_item/ant")),
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
     public static final RegistryObject<UltimateMaceItem> ULTIMATE_MACE = ITEMS.register("ultimate_mace",
             () -> new UltimateMaceItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().durability(2500)));
@@ -1152,9 +1151,9 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
                     new Item.Properties().stacksTo(1).durability(512).rarity(Rarity.RARE).fireResistant(),
                     AntarchyForgeEntities.SHRINK_RAY_PROJECTILE,
                     SizeRayProjectileEntity.SizeRayType.SHRINK,
-                    new ResourceLocation(Antarchy.MODID, "geo/shrink_ray.geo.json"),
-                    new ResourceLocation(Antarchy.MODID, "textures/models/item/shrink_ray.png"),
-                    new ResourceLocation(Antarchy.MODID, "animations/shrink_ray.animation.json"),
+                    Antarchy.id("geo/shrink_ray.geo.json"),
+                    Antarchy.id("textures/models/item/shrink_ray.png"),
+                    Antarchy.id("animations/shrink_ray.animation.json"),
                     "shrink_ray_active"
             ) {
                 @Override
@@ -1167,9 +1166,9 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
                     new Item.Properties().stacksTo(1).durability(512).rarity(Rarity.RARE).fireResistant(),
                     AntarchyForgeEntities.GROWTH_RAY_PROJECTILE,
                     SizeRayProjectileEntity.SizeRayType.GROWTH,
-                    new ResourceLocation(Antarchy.MODID, "geo/growth_ray.geo.json"),
-                    new ResourceLocation(Antarchy.MODID, "textures/models/item/growth_ray.png"),
-                    new ResourceLocation(Antarchy.MODID, "animations/growth_ray.animation.json"),
+                    Antarchy.id("geo/growth_ray.geo.json"),
+                    Antarchy.id("textures/models/item/growth_ray.png"),
+                    Antarchy.id("animations/growth_ray.animation.json"),
                     "growth_ray_active"
             ) {
                 @Override
@@ -1310,7 +1309,7 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
     public static final RegistryObject<BigBerthaItem> BIG_BETSY = ITEMS.register("big_betsy",
             () -> new BigBerthaItem(Tiers.NETHERITE,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
-                    new ResourceLocation("antarchy", "textures/item/big_bertha/big_betsy.png")) {
+                    Antarchy.id("textures/item/big_bertha/big_betsy.png")) {
                 @Override
                 public void initializeClient(Consumer<IClientItemExtensions> consumer) {
                     consumer.accept(AntarchyGeoItemExtensions.plain(this));
@@ -1578,7 +1577,7 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
 
             @Override
             public String getName() {
-                return new ResourceLocation(Antarchy.MODID, name).toString();
+                return Antarchy.id(name).toString();
             }
 
             @Override
@@ -1623,7 +1622,7 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
     }
 
     static Ingredient bloodCrystalRepairIngredient() {
-        return Ingredient.of(BuiltInRegistries.ITEM.getOptional(new ResourceLocation(Antarchy.MODID, "blood_crystal_shard"))
+        return Ingredient.of(BuiltInRegistries.ITEM.getOptional(Antarchy.id("blood_crystal_shard"))
                 .orElse(Items.AIR));
     }
 

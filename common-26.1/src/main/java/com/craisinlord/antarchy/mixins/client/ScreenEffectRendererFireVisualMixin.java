@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererFireVisualMixin {
     private static final Identifier SOUL_FIRE_1 = Identifier.withDefaultNamespace("block/soul_fire_1");
-    private static final Identifier DREAM_FIRE_1 = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/dream_fire_1");
+    private static final Identifier DREAM_FIRE_1 = Antarchy.id("block/dream_fire_1");
 
     @ModifyVariable(method = "renderFire", at = @At("HEAD"), argsOnly = true)
     private static TextureAtlasSprite antarchy$swapPlayerFireOverlay(TextureAtlasSprite original) {

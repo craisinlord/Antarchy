@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(WinScreen.class)
 public abstract class WinScreenMixin {
     @Unique
-    private static final ResourceLocation ANTARCHY$END_POEM = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "texts/end.txt");
+    private static final ResourceLocation ANTARCHY$END_POEM = Antarchy.id("texts/end.txt");
 
     @ModifyExpressionValue(method = "init", at = @At(value = "FIELD",
             target = "Lnet/minecraft/client/gui/screens/WinScreen;END_POEM_LOCATION:Lnet/minecraft/resources/ResourceLocation;"))

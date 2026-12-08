@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.util.SplitMix;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.longs.LongArrayList;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -9,7 +11,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
@@ -31,10 +32,10 @@ import org.jetbrains.annotations.Nullable;
 public final class ElythiaGeologyFeature implements Feature {
     public static final MapCodec<ElythiaGeologyFeature> CODEC = MapCodec.unit(ElythiaGeologyFeature::new);
 
-    public static final TagKey<Block> NATURAL_STONE = TagKey.create(Registries.BLOCK, id("elythia_natural_stone"));
-    private static final TagKey<Biome> ARKROSE_BIOMES = TagKey.create(Registries.BIOME, id("arkrose_biomes"));
-    private static final TagKey<Biome> CONGLOMERATE_BIOMES = TagKey.create(Registries.BIOME, id("conglomerate_biomes"));
-    private static final TagKey<Biome> STRATA_BIOMES = TagKey.create(Registries.BIOME, id("elythia_strata_biomes"));
+    public static final TagKey<Block> NATURAL_STONE = TagKey.create(Registries.BLOCK, Antarchy.id("elythia_natural_stone"));
+    private static final TagKey<Biome> ARKROSE_BIOMES = TagKey.create(Registries.BIOME, Antarchy.id("arkrose_biomes"));
+    private static final TagKey<Biome> CONGLOMERATE_BIOMES = TagKey.create(Registries.BIOME, Antarchy.id("conglomerate_biomes"));
+    private static final TagKey<Biome> STRATA_BIOMES = TagKey.create(Registries.BIOME, Antarchy.id("elythia_strata_biomes"));
     private static final int LENS_CELL = 32;
     private static final int LENS_HEIGHT = 24;
     private static final int MAX_RADIUS = 11;
@@ -393,12 +394,12 @@ public final class ElythiaGeologyFeature implements Feature {
                     if (unit(key) >= 0.55D) {
                         continue;
                     }
-                    int centerX = cellX * LENS_CELL + (int) (unit(mix(key + 1)) * LENS_CELL);
-                    int centerY = cellY * LENS_HEIGHT + (int) (unit(mix(key + 2)) * LENS_HEIGHT);
-                    int centerZ = cellZ * LENS_CELL + (int) (unit(mix(key + 3)) * LENS_CELL);
-                    int radiusX = 6 + (int) (unit(mix(key + 4)) * 6);
-                    int radiusY = 2 + (int) (unit(mix(key + 5)) * 3);
-                    int radiusZ = 6 + (int) (unit(mix(key + 6)) * 6);
+                    int centerX = cellX * LENS_CELL + (int) (unit(SplitMix.mix(key + 1)) * LENS_CELL);
+                    int centerY = cellY * LENS_HEIGHT + (int) (unit(SplitMix.mix(key + 2)) * LENS_HEIGHT);
+                    int centerZ = cellZ * LENS_CELL + (int) (unit(SplitMix.mix(key + 3)) * LENS_CELL);
+                    int radiusX = 6 + (int) (unit(SplitMix.mix(key + 4)) * 6);
+                    int radiusY = 2 + (int) (unit(SplitMix.mix(key + 5)) * 3);
+                    int radiusZ = 6 + (int) (unit(SplitMix.mix(key + 6)) * 6);
                     for (int x = Math.max(startX, centerX - radiusX); x <= Math.min(startX + 15, centerX + radiusX); x++) {
                         double dx = (x - centerX) / (double) radiusX;
                         for (int z = Math.max(startZ, centerZ - radiusZ); z <= Math.min(startZ + 15, centerZ + radiusZ); z++) {
@@ -513,9 +514,9 @@ public final class ElythiaGeologyFeature implements Feature {
                 if (unit(key) > 0.7D) {
                     continue;
                 }
-                double centerX = (cellX + dx) * LENS_CELL + unit(mix(key + 1)) * LENS_CELL;
-                double centerZ = (cellZ + dz) * LENS_CELL + unit(mix(key + 2)) * LENS_CELL;
-                double radius = 8 + unit(mix(key + 3)) * 6;
+                double centerX = (cellX + dx) * LENS_CELL + unit(SplitMix.mix(key + 1)) * LENS_CELL;
+                double centerZ = (cellZ + dz) * LENS_CELL + unit(SplitMix.mix(key + 2)) * LENS_CELL;
+                double radius = 8 + unit(SplitMix.mix(key + 3)) * 6;
                 double distanceX = (x - centerX) / radius;
                 double distanceZ = (z - centerZ) / radius;
                 best = Math.min(best, distanceX * distanceX + distanceZ * distanceZ);
@@ -525,25 +526,15 @@ public final class ElythiaGeologyFeature implements Feature {
     }
 
     private static long hash(long seed, int x, int y, int z) {
-        return mix(seed ^ x * 0x632BE59BD9B4E019L ^ y * 0x9E3779B97F4A7C15L ^ z * 0x85157AF5D66D3EABL);
-    }
-
-    private static long mix(long value) {
-        value = (value ^ (value >>> 30)) * 0xBF58476D1CE4E5B9L;
-        value = (value ^ (value >>> 27)) * 0x94D049BB133111EBL;
-        return value ^ (value >>> 31);
+        return SplitMix.mix(seed ^ x * 0x632BE59BD9B4E019L ^ y * 0x9E3779B97F4A7C15L ^ z * 0x85157AF5D66D3EABL);
     }
 
     private static double unit(long value) {
         return (value >>> 11) * 0x1.0p-53;
     }
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath("antarchy", path);
-    }
-
     private static BlockState state(String path) {
-        return BuiltInRegistries.BLOCK.getOptional(id(path))
+        return BuiltInRegistries.BLOCK.getOptional(Antarchy.id(path))
                 .orElseThrow(() -> new IllegalStateException("Missing Elythia geology block: " + path)).defaultBlockState();
     }
 }

@@ -12,8 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class RoyalIndicatorRenderer {
-    private static final ResourceLocation COMMANDED_CROWN_TEXTURE = ResourceLocation.fromNamespaceAndPath(
-            Antarchy.MODID, "textures/vfx/commanded_vfx_side.png");
+    private static final ResourceLocation COMMANDED_CROWN_TEXTURE = Antarchy.id("textures/vfx/commanded_vfx_side.png");
 
     private RoyalIndicatorRenderer() {
     }

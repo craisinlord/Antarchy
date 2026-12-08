@@ -5,14 +5,13 @@ import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public record UltimateDungeonZonesPayload(List<Integer> bounds) implements CustomPacketPayload {
     public static final Type<UltimateDungeonZonesPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "ultimate_dungeon_zones"));
+            new Type<>(Antarchy.id("ultimate_dungeon_zones"));
     public static final StreamCodec<ByteBuf, UltimateDungeonZonesPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {
                 FriendlyByteBuf friendly = new FriendlyByteBuf(buf);

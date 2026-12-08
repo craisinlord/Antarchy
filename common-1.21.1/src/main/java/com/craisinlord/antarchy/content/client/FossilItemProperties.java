@@ -9,7 +9,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
 
 public final class FossilItemProperties {
-    public static final ResourceLocation RARITY = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "fossil_rarity");
+    public static final ResourceLocation RARITY = Antarchy.id("fossil_rarity");
 
     private FossilItemProperties() {
     }

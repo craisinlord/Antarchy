@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.model;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.kraken.TentacleEntity;
 import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
@@ -7,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class TentacleModel extends GeoModel<TentacleEntity> {
     @Override
     public ResourceLocation getModelResource(TentacleEntity animatable) {
-        return new ResourceLocation("antarchy", "geo/tentacle.geo.json");
+        return Antarchy.id("geo/tentacle.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(TentacleEntity animatable) {
-        return new ResourceLocation("antarchy", "textures/entity/tentacle.png");
+        return Antarchy.id("textures/entity/tentacle.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(TentacleEntity animatable) {
-        return new ResourceLocation("antarchy", "animations/tenctacle.animation.json");
+        return Antarchy.id("animations/tenctacle.animation.json");
     }
 }

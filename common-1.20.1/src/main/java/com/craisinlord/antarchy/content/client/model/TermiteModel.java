@@ -6,9 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class TermiteModel extends GeoModel<TermiteEntity> {
-    private static final ResourceLocation MODEL = new ResourceLocation(Antarchy.MODID, "geo/termite.geo.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/termite.png");
-    private static final ResourceLocation ANIMATIONS = new ResourceLocation(Antarchy.MODID, "animations/termite.animation.json");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/termite.geo.json");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/termite.png");
+    private static final ResourceLocation ANIMATIONS = Antarchy.id("animations/termite.animation.json");
 
     @Override
     public ResourceLocation getModelResource(TermiteEntity animatable) {

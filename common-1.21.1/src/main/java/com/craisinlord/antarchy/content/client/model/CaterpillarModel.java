@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class CaterpillarModel extends GeoModel<CaterpillarEntity> {
     @Override
     public ResourceLocation getModelResource(CaterpillarEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/caterpillar.geo.json");
+        return Antarchy.id("geo/caterpillar.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(CaterpillarEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/caterpillar.png");
+        return Antarchy.id("textures/entity/caterpillar.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(CaterpillarEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/caterpillar.animation.json");
+        return Antarchy.id("animations/caterpillar.animation.json");
     }
 }

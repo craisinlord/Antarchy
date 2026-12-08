@@ -37,123 +37,123 @@ import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 public final class AntarchyFabric implements ModInitializer {
     private static final TagKey<Biome> SHELLSTONE_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "has_shellstone")
+            Antarchy.id("has_shellstone")
     );
     private static final ResourceKey<PlacedFeature> SHELLSTONE_UPPER = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "shellstone_upper")
+            Antarchy.id("shellstone_upper")
     );
     private static final ResourceKey<PlacedFeature> SHELLSTONE_LOWER = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "shellstone_lower")
+            Antarchy.id("shellstone_lower")
     );
     private static final TagKey<Biome> MISSILE_SQUID_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "missile_squid_spawn_biomes")
+            Antarchy.id("missile_squid_spawn_biomes")
     );
     private static final TagKey<Biome> OCTOPUS_BOMB_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "octopus_bomb_spawn_biomes")
+            Antarchy.id("octopus_bomb_spawn_biomes")
     );
     private static final TagKey<Biome> MANTIS_OVERWORLD_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "mantis_overworld_spawn_biomes")
+            Antarchy.id("mantis_overworld_spawn_biomes")
     );
     private static final TagKey<Biome> OVERWORLD_ANT_NEST_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "overworld_ant_nest_spawn_biomes")
+            Antarchy.id("overworld_ant_nest_spawn_biomes")
     );
     private static final TagKey<Biome> RED_ANT_NEST_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "red_ant_nest_spawn_biomes")
+            Antarchy.id("red_ant_nest_spawn_biomes")
     );
     private static final TagKey<Biome> IS_ELYTHIA = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "is_elythia")
+            Antarchy.id("is_elythia")
     );
     private static final TagKey<Biome> APPLE_COW_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "apple_cow_spawn_biomes")
+            Antarchy.id("apple_cow_spawn_biomes")
     );
     private static final TagKey<Biome> GOLDEN_APPLE_COW_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "golden_apple_cow_spawn_biomes")
+            Antarchy.id("golden_apple_cow_spawn_biomes")
     );
     private static final TagKey<Biome> FLYING_SQUIRREL_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flying_squirrel_spawn_biomes")
+            Antarchy.id("flying_squirrel_spawn_biomes")
     );
     private static final TagKey<Biome> FLOWER_FOREST_BUTTERFLY_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flower_forest_butterfly_spawn_biomes")
+            Antarchy.id("flower_forest_butterfly_spawn_biomes")
     );
     private static final TagKey<Biome> FLOWER_FOREST_CATERPILLAR_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flower_forest_caterpillar_spawn_biomes")
+            Antarchy.id("flower_forest_caterpillar_spawn_biomes")
     );
     private static final TagKey<Biome> MILKWEED_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "milkweed_spawn_biomes")
+            Antarchy.id("milkweed_spawn_biomes")
     );
     private static final TagKey<Biome> WILD_CORN_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "wild_corn_spawn_biomes")
+            Antarchy.id("wild_corn_spawn_biomes")
     );
     private static final ResourceKey<PlacedFeature> BROWN_ANT_NEST = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "brown_ant_nest")
+            Antarchy.id("brown_ant_nest")
     );
     private static final ResourceKey<PlacedFeature> RAINBOW_ANT_NEST = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "rainbow_ant_nest")
+            Antarchy.id("rainbow_ant_nest")
     );
     private static final ResourceKey<PlacedFeature> TERMITE_NEST = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "termite_nest")
+            Antarchy.id("termite_nest")
     );
     private static final ResourceKey<PlacedFeature> RED_ANT_NEST = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "red_ant_nest")
+            Antarchy.id("red_ant_nest")
     );
     private static final ResourceKey<PlacedFeature> ELYTHIA_URANIUM_ORE = ResourceKey.create(
-            Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "elythia_uranium_ore"));
+            Registries.PLACED_FEATURE, Antarchy.id("elythia_uranium_ore"));
     private static final ResourceKey<PlacedFeature> URANIUM_ORE = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "uranium_ore")
+            Antarchy.id("uranium_ore")
     );
     private static final ResourceKey<PlacedFeature> ELYTHIA_TITANIUM_ORE = ResourceKey.create(
-            Registries.PLACED_FEATURE, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "elythia_titanium_ore"));
+            Registries.PLACED_FEATURE, Antarchy.id("elythia_titanium_ore"));
     private static final ResourceKey<PlacedFeature> TITANIUM_ORE = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "titanium_ore")
+            Antarchy.id("titanium_ore")
     );
     private static final ResourceKey<PlacedFeature> KINGS_TREE_GRID = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "kings_tree_grid")
+            Antarchy.id("kings_tree_grid")
     );
     private static final ResourceKey<PlacedFeature> FLOWER_FOREST_MILKWEED = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flower_forest_milkweed")
+            Antarchy.id("flower_forest_milkweed")
     );
     private static final ResourceKey<PlacedFeature> CORN_PATCH = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "corn_patch")
+            Antarchy.id("corn_patch")
     );
     private static final TagKey<Biome> HAS_SEASHELL = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "has_seashell")
+            Antarchy.id("has_seashell")
     );
     private static final TagKey<Biome> HAS_RARE_SEASHELL = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "has_rare_seashell")
+            Antarchy.id("has_rare_seashell")
     );
     private static final ResourceKey<PlacedFeature> SEASHELL_PATCH = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "seashell_patch")
+            Antarchy.id("seashell_patch")
     );
     private static final ResourceKey<PlacedFeature> SEASHELL_PATCH_RARE = ResourceKey.create(
             Registries.PLACED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "seashell_patch_rare")
+            Antarchy.id("seashell_patch_rare")
     );
     @Override
     public void onInitialize() {
@@ -183,7 +183,7 @@ public final class AntarchyFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "trayaurus_trades");
+                return Antarchy.id("trayaurus_trades");
             }
 
             @Override
@@ -197,7 +197,7 @@ public final class AntarchyFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "computer_scientist_trades");
+                return Antarchy.id("computer_scientist_trades");
             }
 
             @Override
@@ -211,7 +211,7 @@ public final class AntarchyFabric implements ModInitializer {
         ResourceManagerHelper.get(PackType.SERVER_DATA).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "pest_control_trades");
+                return Antarchy.id("pest_control_trades");
             }
 
             @Override
@@ -225,15 +225,15 @@ public final class AntarchyFabric implements ModInitializer {
 
     private static final TagKey<Biome> CAVARYN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "is_cavaryn")
+            Antarchy.id("is_cavaryn")
     );
     private static final TagKey<Biome> DORRIE_OVERWORLD_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "dorrie_overworld_spawn_biomes")
+            Antarchy.id("dorrie_overworld_spawn_biomes")
     );
     private static final TagKey<Biome> DORRIE_ELYTHIA_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "dorrie_elythia_spawn_biomes")
+            Antarchy.id("dorrie_elythia_spawn_biomes")
     );
 
     private static void registerWorldgenFeatures() {

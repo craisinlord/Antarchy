@@ -53,8 +53,8 @@ public class PeachTreeFeature implements Feature {
     private final PeachTreeConfiguration config;
 
     private final boolean large;
-    private static final Identifier PEACH_LOG_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "peach_log");
-    private static final Identifier PEACH_LEAVES_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "peach_leaves");
+    private static final Identifier PEACH_LOG_ID = Antarchy.id("peach_log");
+    private static final Identifier PEACH_LEAVES_ID = Antarchy.id("peach_leaves");
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {

@@ -8,7 +8,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -22,7 +21,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 public final class SeashellFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceKey<LootTable> LOOT_TABLE = ResourceKey.create(
             Registries.LOOT_TABLE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "chests/seashell")
+            Antarchy.id("chests/seashell")
     );
 
     public SeashellFeature(Codec<NoneFeatureConfiguration> codec) {

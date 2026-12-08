@@ -18,7 +18,6 @@ import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -27,7 +26,7 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 public final class QueenLocateCommand {
     private static final ResourceKey<Level> THORAXIS = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "thoraxis")
+            Antarchy.id("thoraxis")
     );
     private static final int SEARCH_RADIUS_CELLS = 8;
     private static final int MAX_SITE_CHECKS = 64;

@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 
 public final class BloodglassWardEffect extends MobEffect {
     public static final ResourceLocation MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bloodglass_ward_hearts");
+            Antarchy.id("bloodglass_ward_hearts");
 
     public BloodglassWardEffect() {
         super(MobEffectCategory.BENEFICIAL, 0xAC3E5C);

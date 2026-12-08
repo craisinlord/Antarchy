@@ -3,11 +3,10 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.MoltingVinesBlock;
 import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -18,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class GroundMoltingVinesFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation MOLTING_VINES_ID = new ResourceLocation(Antarchy.MODID, "molting_vines");
+    private static final ResourceLocation MOLTING_VINES_ID = Antarchy.id("molting_vines");
     private static final int SEARCH_RADIUS = 8;
     private static final int SEARCH_ATTEMPTS = 24;
     private static final int VERTICAL_SCAN = 12;
@@ -32,7 +31,7 @@ public final class GroundMoltingVinesFeature extends Feature<NoneFeatureConfigur
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Block block = getBlock(MOLTING_VINES_ID);
+        Block block = BlockLookup.getBlock(MOLTING_VINES_ID);
         if (!(block instanceof MoltingVinesBlock moltingVinesBlock)) {
             return false;
         }
@@ -119,10 +118,5 @@ public final class GroundMoltingVinesFeature extends Feature<NoneFeatureConfigur
         }
 
         return true;
-    }
-
-    private static Block getBlock(ResourceLocation id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

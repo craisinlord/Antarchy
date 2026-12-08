@@ -5,7 +5,6 @@ import com.craisinlord.antarchy.compat.alexscaves.AlexsCavesIntegration;
 import com.craisinlord.antarchy.compat.alexscaves.AlexsCavesStructures;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.PackType;
 import net.minecraft.server.packs.repository.Pack;
 import net.minecraft.server.packs.repository.PackSource;
@@ -24,7 +23,7 @@ public final class AlexsCavesPack {
         IModFileInfo alexsCaves = ModList.get().getModFileById(AlexsCavesIntegration.MOD_ID);
         for (String pack : AlexsCavesIntegration.setup(alexsCaves != null, AntarchySettings.alexsCavesBiomes(),
                 path -> alexsCaves.getFile().getContents().containsFile(path), AlexsCavesStructures::hooksApplied)) {
-            event.addPackFinders(Identifier.fromNamespaceAndPath(Antarchy.MODID, "resourcepacks/" + pack), PackType.SERVER_DATA,
+            event.addPackFinders(Antarchy.id("resourcepacks/" + pack), PackType.SERVER_DATA,
                     Component.literal("Antarchy: Alex's Caves"), PackSource.BUILT_IN, true, Pack.Position.TOP);
         }
     }

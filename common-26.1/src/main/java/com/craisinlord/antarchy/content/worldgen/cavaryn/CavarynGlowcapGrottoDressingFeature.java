@@ -22,14 +22,14 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynGlowcapGrottoDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> GROTTO_NOISE = ResourceKey.create(
             Registries.NOISE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_glowcap_grotto")
+            Antarchy.id("cavaryn_glowcap_grotto")
     );
-    private static final Identifier AMBER_MOSS_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_moss_block");
+    private static final Identifier AMBER_MOSS_ID = Antarchy.id("amber_moss_block");
     private static final Set<Identifier> LINEABLE = Set.of(
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "broodstone"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "loam"),
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone"),
+            Antarchy.id("biomite"),
+            Antarchy.id("loam"),
             Identifier.withDefaultNamespace("mud"),
             Identifier.withDefaultNamespace("dirt"),
             Identifier.withDefaultNamespace("coarse_dirt"),

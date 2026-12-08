@@ -10,9 +10,9 @@ import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.model.data.EntityModelData;
 
 public class MolevoreModel extends GeoModel<MolevoreEntity> {
-    private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/molevore.geo.json");
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/molevore.png");
-    private static final ResourceLocation ANIMATION = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/molevore.animation.json");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/molevore.geo.json");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/molevore.png");
+    private static final ResourceLocation ANIMATION = Antarchy.id("animations/molevore.animation.json");
     private static final float MAX_HEAD_YAW_DEGREES = 40.0F;
     private static final float MAX_HEAD_PITCH_DEGREES = 25.0F;
 

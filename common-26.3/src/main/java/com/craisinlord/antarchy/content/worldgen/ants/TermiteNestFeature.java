@@ -1,12 +1,11 @@
 package com.craisinlord.antarchy.content.worldgen.ants;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.MapCodec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -17,8 +16,8 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 
 public class TermiteNestFeature extends SurfaceAntNestFeature {
-    private static final Identifier MYRMITE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "myrmite");
-    private static final Identifier BROODSTONE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "broodstone");
+    private static final Identifier MYRMITE_ID = Antarchy.id("myrmite");
+    private static final Identifier BROODSTONE_ID = Antarchy.id("broodstone");
 
     public static final MapCodec<TermiteNestFeature> CODEC = createCodec(TermiteNestFeature::new);
 
@@ -34,8 +33,8 @@ public class TermiteNestFeature extends SurfaceAntNestFeature {
     @Override
     protected boolean isValidNestGround(BlockState nestGroundState) {
         return super.isValidNestGround(nestGroundState)
-                || nestGroundState.is(getBlock(MYRMITE_ID))
-                || nestGroundState.is(getBlock(BROODSTONE_ID));
+                || nestGroundState.is(BlockLookup.getBlock(MYRMITE_ID))
+                || nestGroundState.is(BlockLookup.getBlock(BROODSTONE_ID));
     }
 
     @Override
@@ -89,10 +88,5 @@ public class TermiteNestFeature extends SurfaceAntNestFeature {
                 }
             }
         }
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

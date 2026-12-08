@@ -14,7 +14,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundLevelEventPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
@@ -44,7 +43,7 @@ public final class PermanentPortalTeleporter {
     private static final int ELYTHIA_MIN_ARRIVAL_Y = ElythiaArrival.MIN_ARRIVAL_Y;
     private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
 
     private PermanentPortalTeleporter() {

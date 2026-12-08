@@ -46,7 +46,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class AntTeleportHelper {
-    private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia"));
+    private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(Registries.DIMENSION, Antarchy.id("elythia"));
     private static final double COMPANION_FOLLOW_RADIUS = 16.0D;
     private static final int ARRIVAL_SEARCH_RADIUS = 24;
     private static final int ARRIVAL_VERTICAL_SEARCH = 24;
@@ -147,16 +147,16 @@ public final class AntTeleportHelper {
             return InteractionResult.PASS;
         }
 
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "brown_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("brown_ant"))) {
             return teleportToOrFromConfiguredDimension(player, AntarchySettings.brownAntDestinationDimension(), AntTransit.Kind.ELYTHIA);
         }
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "red_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("red_ant"))) {
             return teleportToOrFromConfiguredDimension(player, AntarchySettings.redAntDestinationDimension(), AntTransit.Kind.THORAXIS);
         }
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "termite"))) {
+        if (entityTypeId.equals(Antarchy.id("termite"))) {
             return teleportToOrFromConfiguredDimension(player, AntarchySettings.termiteDestinationDimension(), AntTransit.Kind.CAVARYN);
         }
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "rainbow_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("rainbow_ant"))) {
             return RainbowAntEntity.teleportPlayerFromStoredData(player, entityData);
         }
 
@@ -231,16 +231,16 @@ public final class AntTeleportHelper {
     }
 
     static boolean isRightClickDimensionEnabled(Identifier entityTypeId) {
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "brown_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("brown_ant"))) {
             return AntarchySettings.brownAntRightClickDimension();
         }
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "red_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("red_ant"))) {
             return AntarchySettings.redAntRightClickDimension();
         }
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "rainbow_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("rainbow_ant"))) {
             return AntarchySettings.rainbowAntRightClickDimension();
         }
-        if (entityTypeId.equals(Identifier.fromNamespaceAndPath("antarchy", "termite"))) {
+        if (entityTypeId.equals(Antarchy.id("termite"))) {
             return AntarchySettings.termiteRightClickDimension();
         }
         return true;

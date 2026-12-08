@@ -7,12 +7,12 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class DimensionalTearModel extends GeoModel<DimensionalTearEntity> {
-    public static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/vfx/dimensional_tear.png");
+    public static final ResourceLocation TEXTURE = Antarchy.id("textures/vfx/dimensional_tear.png");
     public static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("dimensional_tear");
 
     @Override
     public ResourceLocation getModelResource(DimensionalTearEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/dimensional_tear.geo.json");
+        return Antarchy.id("geo/dimensional_tear.geo.json");
     }
 
     @Override
@@ -22,6 +22,6 @@ public class DimensionalTearModel extends GeoModel<DimensionalTearEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(DimensionalTearEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/dimensional_tear.animation.json");
+        return Antarchy.id("animations/dimensional_tear.animation.json");
     }
 }

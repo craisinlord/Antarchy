@@ -7,12 +7,11 @@ import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
 
 public record ThoraxisEventPayload(int event, int phase, long phaseStart, long phaseEnd, long seed,
                                    List<ThoraxisBubble> bubbles) implements CustomPacketPayload {
     public static final Type<ThoraxisEventPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "thoraxis_event"));
+            new Type<>(Antarchy.id("thoraxis_event"));
     public static final StreamCodec<ByteBuf, ThoraxisEventPayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {
                 buf.writeInt(payload.event);

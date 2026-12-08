@@ -33,7 +33,7 @@ record ReefCoral(Block block, Block plant, Block floorFan, Block wallFan, Block 
     }
 
     private static Block lookup(String path, Block fallback) {
-        ResourceLocation id = new ResourceLocation(Antarchy.MODID, path);
+        ResourceLocation id = Antarchy.id(path);
         return BuiltInRegistries.BLOCK.getOptional(id).orElse(fallback);
     }
 }

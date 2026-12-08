@@ -12,7 +12,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class ShrinkMobEffect extends MobEffect {
     public static final ResourceLocation MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "shrinking_effect_scale");
+            Antarchy.id("shrinking_effect_scale");
 
     public ShrinkMobEffect() {
         super(MobEffectCategory.NEUTRAL, 0xFFFF00);

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
@@ -75,9 +76,9 @@ public class GravityGunItem extends Item implements GeoItem, AntarchyGeoItem {
     private static final double DEFAULT_HOLD_DISTANCE = 3.0D;
     private static final double MIN_HOLD_DISTANCE = 1.5D;
     private static final int HOLD_LOOP_INTERVAL_TICKS = 26;
-    private static final ResourceLocation MODEL_LOCATION = new ResourceLocation("antarchy", "geo/gravity_gun.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("antarchy", "textures/models/item/gravity_gun.png");
-    private static final ResourceLocation ANIMATION_LOCATION = new ResourceLocation("antarchy", "animations/gravity_gun.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/gravity_gun.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/models/item/gravity_gun.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/gravity_gun.animation.json");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final Long2BooleanMap animationActiveStates = new Long2BooleanOpenHashMap();
     private final Long2BooleanMap animationTransitionTargets = new Long2BooleanOpenHashMap();

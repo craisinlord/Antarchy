@@ -40,18 +40,25 @@ public final class FossilPools {
     private static final int COMMON_BIOME_COUNT = 8;
     private static final int COMMON_MIN_WEIGHT = 3;
     private static volatile SpawnCache spawnCache;
+    private static volatile PoolCache poolCache;
 
     private FossilPools() {
     }
 
     public static Map<FossilType, List<EntityType<?>>> all(@Nullable Level level) {
         Map<FossilType, List<EntityType<?>>> pools = new EnumMap<>(FossilType.class);
+        if (level != null) {
+            for (Map.Entry<FossilType, List<EntityType<?>>> entry : cachedPools(level).entrySet()) {
+                pools.put(entry.getKey(), new ArrayList<>(entry.getValue()));
+            }
+            return pools;
+        }
         for (FossilType type : FossilType.values()) {
             pools.put(type, new ArrayList<>());
         }
         for (ResourceLocation id : Fossils.entities()) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
-            FossilType pool = classify(type, level);
+            FossilType pool = classify(type, null);
             if (pool != null) {
                 pools.get(pool).add(type);
             }
@@ -60,19 +67,51 @@ public final class FossilPools {
     }
 
     public static List<EntityType<?>> pool(FossilType fossil, @Nullable Level level) {
+        if (level != null) {
+            return new ArrayList<>(cachedPools(level).get(fossil));
+        }
         List<EntityType<?>> members = new ArrayList<>();
         for (ResourceLocation id : Fossils.entities()) {
             EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
-            if (classify(type, level) == fossil) {
+            if (classify(type, null) == fossil) {
                 members.add(type);
             }
         }
         return members;
     }
 
+    public static void clearCache() {
+        poolCache = null;
+    }
+
+    private static Map<FossilType, List<EntityType<?>>> cachedPools(Level level) {
+        List<ResourceLocation> entities = Fossils.entities();
+        PoolCache cache = poolCache;
+        if (cache != null && cache.entities() == entities) {
+            return cache.pools();
+        }
+        Map<FossilType, List<EntityType<?>>> found = new EnumMap<>(FossilType.class);
+        for (FossilType type : FossilType.values()) {
+            found.put(type, new ArrayList<>());
+        }
+        for (ResourceLocation id : entities) {
+            EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(id);
+            FossilType pool = classify(type, level);
+            if (pool != null) {
+                found.get(pool).add(type);
+            }
+        }
+        Map<FossilType, List<EntityType<?>>> pools = new EnumMap<>(FossilType.class);
+        for (Map.Entry<FossilType, List<EntityType<?>>> entry : found.entrySet()) {
+            pools.put(entry.getKey(), List.copyOf(entry.getValue()));
+        }
+        poolCache = new PoolCache(entities, pools);
+        return pools;
+    }
+
     @Nullable
     public static EntityType<?> pick(FossilType fossil, FossilRarity rarity, Level level, RandomSource random) {
-        List<EntityType<?>> members = pool(fossil, level);
+        List<EntityType<?>> members = cachedPools(level).get(fossil);
         if (members.isEmpty()) {
             return null;
         }
@@ -165,6 +204,9 @@ public final class FossilPools {
     }
 
     private record SpawnCache(Registry<Biome> biomes, Map<EntityType<?>, int[]> stats) {
+    }
+
+    private record PoolCache(List<ResourceLocation> entities, Map<FossilType, List<EntityType<?>>> pools) {
     }
 
     @Nullable

@@ -59,7 +59,7 @@ public record AntiwaterSpringsFeature(
             Codec.intRange(1, 32).fieldOf("large_cluster_min_depth").forGetter(AntiwaterSpringsFeature::largeClusterMinDepth),
             Codec.intRange(1, 32).fieldOf("large_cluster_max_depth").forGetter(AntiwaterSpringsFeature::largeClusterMaxDepth)
     ).apply(instance, AntiwaterSpringsFeature::new));
-    private static final Identifier DREAM_DUNES_BIOME_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "dream_dunes");
+    private static final Identifier DREAM_DUNES_BIOME_ID = Antarchy.id("dream_dunes");
 
     @Override
     public MapCodec<AntiwaterSpringsFeature> codec() {

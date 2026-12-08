@@ -14,8 +14,7 @@ public class RoyalElementalProjectileModel extends GeoModel<RoyalElementalProjec
 
     @Override
     public ResourceLocation getModelResource(RoyalElementalProjectileEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID,
-                "geo/" + (animatable.isIceball() ? "ice_ball" : "fire_ball") + ".geo.json");
+        return Antarchy.id("geo/" + (animatable.isIceball() ? "ice_ball" : "fire_ball") + ".geo.json");
     }
 
     @Override
@@ -25,15 +24,13 @@ public class RoyalElementalProjectileModel extends GeoModel<RoyalElementalProjec
                     : animatable.isIceball() ? GLIMMER_ICE_BALL : GLIMMER_FIRE_BALL;
         }
         if (animatable.isDreamFireball()) {
-            return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/queen/dream_fire_ball.png");
+            return Antarchy.id("textures/entity/queen/dream_fire_ball.png");
         }
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID,
-                "textures/entity/king/" + (animatable.isIceball() ? "ice_ball" : "fire_ball") + ".png");
+        return Antarchy.id("textures/entity/king/" + (animatable.isIceball() ? "ice_ball" : "fire_ball") + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(RoyalElementalProjectileEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID,
-                "animations/" + (animatable.isIceball() ? "ice_ball" : "fire_ball") + ".animation.json");
+        return Antarchy.id("animations/" + (animatable.isIceball() ? "ice_ball" : "fire_ball") + ".animation.json");
     }
 }

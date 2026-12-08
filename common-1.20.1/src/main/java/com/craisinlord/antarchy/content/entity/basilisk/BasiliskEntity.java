@@ -54,6 +54,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.phys.AABB;
@@ -77,7 +78,7 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final byte ATTACK_ENTITY_EVENT = 4;
     private static final ResourceKey<Biome> FUNGAL_RESERVE = ResourceKey.create(
             Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "fungal_reserve"));
+            Antarchy.id("fungal_reserve"));
     private static final int DEATH_TICKS = 25;
     private static final String TAG_HISS_COOLDOWN = "BasiliskHissCooldown";
     private static final String TAG_PREY_PETRIFY_COOLDOWN = "BasiliskPreyPetrifyCooldown";
@@ -145,7 +146,7 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Override
     protected ResourceLocation getDefaultLootTable() {
-        return this.isGlimmerEcho() ? net.minecraft.world.level.storage.loot.BuiltInLootTables.EMPTY : super.getDefaultLootTable();
+        return this.isGlimmerEcho() ? BuiltInLootTables.EMPTY : super.getDefaultLootTable();
     }
 
     private float biteDamage() {

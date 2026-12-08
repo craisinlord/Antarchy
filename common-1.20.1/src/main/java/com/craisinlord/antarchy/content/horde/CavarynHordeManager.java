@@ -59,28 +59,28 @@ import org.jetbrains.annotations.Nullable;
 public final class CavarynHordeManager {
     private static final ResourceKey<Level> CAVARYN = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "cavaryn")
+            Antarchy.id("cavaryn")
     );
     private static final ResourceKey<Biome> BIOWART_CAVES = ResourceKey.create(
             Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "biowart_caves")
+            Antarchy.id("biowart_caves")
     );
     private static final ResourceKey<Biome> CAVARYN_MOLEWORM_CAVES = ResourceKey.create(
             Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "cavaryn_moleworm_caves")
+            Antarchy.id("cavaryn_moleworm_caves")
     );
-    private static final ResourceLocation DORMANT_HORDE = hordeId("dormant");
-    private static final ResourceLocation AWAKENING_HORDE = hordeId("awakening");
-    private static final ResourceLocation WAVE_ONE_HORDE = hordeId("wave_1");
-    private static final ResourceLocation WAVE_TWO_HORDE = hordeId("wave_2");
-    private static final ResourceLocation WAVE_THREE_HORDE = hordeId("wave_3");
-    private static final ResourceLocation FINAL_HORDE = hordeId("final");
+    private static final ResourceLocation DORMANT_HORDE = Antarchy.id("dormant");
+    private static final ResourceLocation AWAKENING_HORDE = Antarchy.id("awakening");
+    private static final ResourceLocation WAVE_ONE_HORDE = Antarchy.id("wave_1");
+    private static final ResourceLocation WAVE_TWO_HORDE = Antarchy.id("wave_2");
+    private static final ResourceLocation WAVE_THREE_HORDE = Antarchy.id("wave_3");
+    private static final ResourceLocation FINAL_HORDE = Antarchy.id("final");
     private static final String DATA_ID = "antarchy_cavaryn_hordes";
 
     private static final int GROUP_RADIUS_BLOCKS = 128;
     private static final int ATTENTION_THRESHOLD = 100;
     private static final int TIGERS_EYE_TRIGGER_LEVEL = 125;
-    private static final ResourceLocation TIGERS_EYE_BLOCK = new ResourceLocation(Antarchy.MODID, "tigers_eye_block");
+    private static final ResourceLocation TIGERS_EYE_BLOCK = Antarchy.id("tigers_eye_block");
     private static final int HOSTILE_KILL_ATTENTION = 4;
     private static final int MOB_KILL_ATTENTION = 3;
     private static final int EGG_OR_NEST_BREAK_ATTENTION = 5;
@@ -802,10 +802,6 @@ public final class CavarynHordeManager {
             case 2 -> WAVE_THREE_HORDE;
             default -> FINAL_HORDE;
         };
-    }
-
-    private static ResourceLocation hordeId(String path) {
-        return new ResourceLocation(Antarchy.MODID, path);
     }
 
     private static void warnHercules(ServerLevel level, BlockPos center, List<ServerPlayer> targets) {

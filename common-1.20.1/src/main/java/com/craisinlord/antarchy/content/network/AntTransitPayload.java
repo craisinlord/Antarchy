@@ -4,7 +4,6 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record AntTransitPayload(int entityId, TransitStyle style, byte phase, double x, double y, double z, boolean glide)
         implements CustomPacketPayload {
@@ -13,7 +12,7 @@ public record AntTransitPayload(int entityId, TransitStyle style, byte phase, do
     public static final byte PHASE_CANCEL = 2;
 
     public static final Type<AntTransitPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "ant_transit"));
+            new Type<>(Antarchy.id("ant_transit"));
     public static final StreamCodec<ByteBuf, AntTransitPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
                 buffer.writeInt(payload.entityId);

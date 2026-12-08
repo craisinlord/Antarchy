@@ -4,7 +4,6 @@ import com.craisinlord.antarchy.Antarchy;
 import java.util.Optional;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.grower.TreeGrower;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
@@ -25,7 +24,7 @@ public final class OuranwoodTreeGrowers {
     private static ResourceKey<ConfiguredFeature<?, ?>> featureKey(String path) {
         return ResourceKey.create(
                 Registries.CONFIGURED_FEATURE,
-                ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path)
+                Antarchy.id(path)
         );
     }
 }

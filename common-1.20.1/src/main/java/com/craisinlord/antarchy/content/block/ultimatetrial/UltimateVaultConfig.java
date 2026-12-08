@@ -1,7 +1,10 @@
 package com.craisinlord.antarchy.content.block.ultimatetrial;
 
+import com.craisinlord.antarchy.Antarchy;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
+import com.mojang.serialization.DynamicOps;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
 import net.minecraft.resources.ResourceLocation;
@@ -17,18 +20,18 @@ public record UltimateVaultConfig(
         UltimatePlayerDetector playerDetector
 ) {
     static final String TAG_NAME = "config";
-    public static final ResourceLocation DEFAULT_LOOT_TABLE = UltimateTrialRegistry.id("chests/ultimate_dungeon/vault");
+    public static final ResourceLocation DEFAULT_LOOT_TABLE = Antarchy.id("chests/ultimate_dungeon/vault");
     static final double DEFAULT_ACTIVATION_RANGE = 4.0D;
     static final double DEFAULT_DEACTIVATION_RANGE = 4.5D;
     static final Codec<ItemStack> LENIENT_ITEM_CODEC = new Codec<>() {
         @Override
-        public <T> DataResult<com.mojang.datafixers.util.Pair<ItemStack, T>> decode(com.mojang.serialization.DynamicOps<T> ops, T input) {
-            DataResult<com.mojang.datafixers.util.Pair<ItemStack, T>> result = ItemStack.CODEC.decode(ops, input);
-            return result.result().isPresent() ? result : DataResult.success(com.mojang.datafixers.util.Pair.of(ItemStack.EMPTY, input));
+        public <T> DataResult<Pair<ItemStack, T>> decode(DynamicOps<T> ops, T input) {
+            DataResult<Pair<ItemStack, T>> result = ItemStack.CODEC.decode(ops, input);
+            return result.result().isPresent() ? result : DataResult.success(Pair.of(ItemStack.EMPTY, input));
         }
 
         @Override
-        public <T> DataResult<T> encode(ItemStack input, com.mojang.serialization.DynamicOps<T> ops, T prefix) {
+        public <T> DataResult<T> encode(ItemStack input, DynamicOps<T> ops, T prefix) {
             return ItemStack.CODEC.encode(input, ops, prefix);
         }
     };

@@ -1,9 +1,9 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -14,7 +14,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public class CranberryGroveFeature extends Feature<NoneFeatureConfiguration> {
-    private static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, ResourceLocation.fromNamespaceAndPath("antarchy", "cranberry_grove_biomes"));
+    private static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, Antarchy.id("cranberry_grove_biomes"));
     private static final int[][] TREE_OFFSETS = {{-10, -7}, {10, -7}, {0, 12}};
 
     public CranberryGroveFeature(Codec<NoneFeatureConfiguration> codec) {

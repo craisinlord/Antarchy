@@ -1,9 +1,11 @@
 package com.craisinlord.antarchy.fabric.client;
 
+import com.craisinlord.antarchy.content.client.AntarchyClientKeys;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import org.lwjgl.glfw.GLFW;
 
 public final class AntarchyKeyBindings {
@@ -87,6 +89,62 @@ public final class AntarchyKeyBindings {
         KeyBindingHelper.registerKeyBinding(ROYAL_BOUNDARY);
         KeyBindingHelper.registerKeyBinding(PORTAL_GUN_ZOOM);
         KeyBindingHelper.registerKeyBinding(PORTAL_GUN_RESET);
+        AntarchyClientKeys.bind(new AntarchyClientKeys.Source() {
+            @Override
+            public boolean brutalflyFlapDown() {
+                return isBrutalflyFlapPressed();
+            }
+
+            @Override
+            public Component brutalflyFlapName() {
+                return BRUTALFLY_FLAP.getTranslatedKeyMessage();
+            }
+
+            @Override
+            public boolean mountSpecialDown() {
+                return isMountSpecialPressed();
+            }
+
+            @Override
+            public boolean mountFlightToggleDown() {
+                return isMountFlightTogglePressed();
+            }
+
+            @Override
+            public boolean mountBeamDown() {
+                return isMountBeamPressed();
+            }
+
+            @Override
+            public boolean mountSignatureDown() {
+                return isMountSignaturePressed();
+            }
+
+            @Override
+            public boolean consumeTigerEyeCamouflage() {
+                return consumeTigerEyeCamouflagePressed();
+            }
+
+            @Override
+            public boolean consumeRoyalInversionToggle() {
+                return consumeRoyalInversionTogglePressed();
+            }
+
+            @Override
+            public boolean consumeRoyalBoundary() {
+                return consumeRoyalBoundaryPressed();
+            }
+
+            @Override
+            public boolean consumePortalGunZoom() {
+                return consumePortalGunZoomPressed();
+            }
+
+            @Override
+            public boolean portalGunResetDown() {
+                return isPortalGunResetDown();
+            }
+        });
     }
 
     public static boolean isBrutalflyFlapPressed() {

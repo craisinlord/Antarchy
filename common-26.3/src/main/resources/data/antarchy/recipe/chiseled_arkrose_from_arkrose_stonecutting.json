@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "antarchy:arkrose",
-  "result": {
-    "id": "antarchy:chiseled_arkrose",
-    "count": 1
-  }
-}

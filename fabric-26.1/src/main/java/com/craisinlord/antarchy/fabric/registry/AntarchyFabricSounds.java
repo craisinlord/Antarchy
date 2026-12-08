@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.fabric.registry;
 
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 
 public final class AntarchyFabricSounds {
@@ -445,7 +444,7 @@ public final class AntarchyFabricSounds {
 
     private static DeferredHolder<SoundEvent, SoundEvent> registerSoundEvent(String path) {
         return SOUND_EVENTS.register(path,
-                () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Antarchy.MODID, path)));
+                () -> SoundEvent.createVariableRangeEvent(Antarchy.id(path)));
     }
 
 }

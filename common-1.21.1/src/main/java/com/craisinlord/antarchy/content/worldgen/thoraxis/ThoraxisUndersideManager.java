@@ -37,7 +37,7 @@ import net.minecraft.world.phys.Vec3;
 public final class ThoraxisUndersideManager {
     public static final int GRAVITY_FLIP_Y = 0;
     public static final int MOUNTAIN_SURFACE_Y = -56;
-    private static final ResourceLocation THORAXIS_DIMENSION = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "thoraxis");
+    private static final ResourceLocation THORAXIS_DIMENSION = Antarchy.id("thoraxis");
     private static final GravityTransition TRANSITION = new GravityTransition(12);
     private static final GravityTransition THROAT_TRANSITION = new GravityTransition(12);
     private static final int EFFECT_DURATION_TICKS = 50;

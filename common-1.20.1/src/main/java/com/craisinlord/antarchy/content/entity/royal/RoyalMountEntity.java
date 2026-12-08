@@ -1,12 +1,11 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.entity.EntityReach;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.entity.royal.beam.RoyalBeamElement;
 import com.craisinlord.anthology.beam.BeamController;
 import com.craisinlord.anthology.beam.BeamOwner;
-import com.craisinlord.anthology.beam.BeamSettings;
-import com.craisinlord.anthology.beam.BeamTerrainMode;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleOptions;
@@ -79,10 +78,10 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntity, FlyingAnimal, BeamOwner {
-    private static final ResourceLocation GROWTH_HEALTH_MODIFIER = new ResourceLocation("antarchy", "royal_mount_growth_health");
-    private static final ResourceLocation GROWTH_DAMAGE_MODIFIER = new ResourceLocation("antarchy", "royal_mount_growth_damage");
-    private static final ResourceLocation GROWTH_SPEED_MODIFIER = new ResourceLocation("antarchy", "royal_mount_growth_speed");
-    private static final ResourceLocation GROWTH_FLYING_SPEED_MODIFIER = new ResourceLocation("antarchy", "royal_mount_growth_flying_speed");
+    private static final ResourceLocation GROWTH_HEALTH_MODIFIER = Antarchy.id("royal_mount_growth_health");
+    private static final ResourceLocation GROWTH_DAMAGE_MODIFIER = Antarchy.id("royal_mount_growth_damage");
+    private static final ResourceLocation GROWTH_SPEED_MODIFIER = Antarchy.id("royal_mount_growth_speed");
+    private static final ResourceLocation GROWTH_FLYING_SPEED_MODIFIER = Antarchy.id("royal_mount_growth_flying_speed");
     private static final UUID GROWTH_HEALTH_MODIFIER_UUID = UUID.nameUUIDFromBytes(GROWTH_HEALTH_MODIFIER.toString().getBytes());
     private static final UUID GROWTH_DAMAGE_MODIFIER_UUID = UUID.nameUUIDFromBytes(GROWTH_DAMAGE_MODIFIER.toString().getBytes());
     private static final UUID GROWTH_SPEED_MODIFIER_UUID = UUID.nameUUIDFromBytes(GROWTH_SPEED_MODIFIER.toString().getBytes());
@@ -118,17 +117,17 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> SADDLED =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> BEAM_ACTIVE =
+    static final EntityDataAccessor<Boolean> BEAM_ACTIVE =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> BEAM_HEAD =
+    static final EntityDataAccessor<Integer> BEAM_HEAD =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> HAS_BEAM_END =
+    static final EntityDataAccessor<Boolean> HAS_BEAM_END =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Float> BEAM_END_X =
+    static final EntityDataAccessor<Float> BEAM_END_X =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> BEAM_END_Y =
+    static final EntityDataAccessor<Float> BEAM_END_Y =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Float> BEAM_END_Z =
+    static final EntityDataAccessor<Float> BEAM_END_Z =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> GROWTH_PROGRESS =
             SynchedEntityData.defineId(RoyalMountEntity.class, EntityDataSerializers.FLOAT);
@@ -150,10 +149,8 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     private static final int SPIT_TICKS = 20;
     private static final int SPIT_FIRE_TICK = 8;
     private static final int SPIT_COOLDOWN_TICKS = 50;
-    private static final int BEAM_WINDUP_TICKS = 24;
-    private static final int BEAM_DURATION_TICKS = 14;
-    private static final int BEAM_RECOVERY_TICKS = 10;
-    private static final int BEAM_COOLDOWN_TICKS = 240;
+    static final int BEAM_WINDUP_TICKS = 24;
+    static final int BEAM_COOLDOWN_TICKS = 240;
     private static final int SIGNATURE_WINDUP_TICKS = 20;
     private static final int SIGNATURE_TICKS = 30;
     private static final int ACTION_RECOVERY_TICKS = 8;
@@ -163,16 +160,16 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     private final MoveControl flyingMoveControl;
     private final PathNavigation groundNavigation;
     private final PathNavigation flyingNavigation;
-    private final BeamController beamController = new BeamController(this);
+    final BeamController beamController = new BeamController(this);
 
     private int action = ACTION_NONE;
-    private int actionTicks;
-    private boolean actionFired;
-    private boolean actionRidden;
+    int actionTicks;
+    boolean actionFired;
+    boolean actionRidden;
     @Nullable
     private LivingEntity actionTarget;
     @Nullable
-    private Vec3 actionAimPoint;
+    Vec3 actionAimPoint;
     private int actionRecoveryTicks;
     private int lastAction = ACTION_NONE;
     private int biteCooldownTicks;
@@ -187,6 +184,7 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     private int ownerAwayTicks;
     private boolean riderAscendPressed;
     private boolean riderDescendPressed;
+    private final RoyalMountBeam beam = new RoyalMountBeam(this);
 
     protected RoyalMountEntity(EntityType<? extends RoyalMountEntity> entityType, Level level) {
         super(entityType, level);
@@ -840,7 +838,7 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     private void tickAction() {
         if (this.action == ACTION_NONE) {
             if (this.beamController.isFiring()) {
-                this.stopBeam();
+                this.beam.stopBeam();
             }
             return;
         }
@@ -873,7 +871,7 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
                     this.finishAction();
                 }
             }
-            case ACTION_BEAM -> this.tickBeamAction(level);
+            case ACTION_BEAM -> this.beam.tickBeamAction(level);
             case ACTION_SIGNATURE -> {
                 if (!this.actionFired) {
                     this.signatureTelegraph(level, this.actionTicks, this.actionTarget, this.actionAimPoint);
@@ -895,61 +893,12 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     }
 
     @Nullable
-    private LivingEntity validActionTarget() {
+    LivingEntity validActionTarget() {
         LivingEntity target = this.actionTarget;
         return target != null && target.isAlive() && target.level() == this.level() ? target : null;
     }
 
-    private void tickBeamAction(ServerLevel level) {
-        if (!this.actionFired) {
-            if (this.actionTicks % 2 == 0) {
-                Vec3 origin = this.beamShootFrom();
-                level.sendParticles(this.beamWindupParticle(), origin.x, origin.y, origin.z, 3,
-                        0.15D * this.getGrowthScale(), 0.15D * this.getGrowthScale(), 0.15D * this.getGrowthScale(), 0.02D);
-            }
-            if (this.actionTicks >= BEAM_WINDUP_TICKS) {
-                this.actionFired = true;
-                Vec3 aim = this.currentBeamAim();
-                this.beamController.start(this.beamShootFrom(), aim, BEAM_DURATION_TICKS);
-                this.entityData.set(BEAM_ACTIVE, true);
-                this.playSound(this.shootSound(), 1.4F, 0.6F);
-            }
-            return;
-        }
-        if (this.beamController.isFiring()) {
-            Vec3 from = this.beamShootFrom();
-            LivingEntity target = this.actionRidden ? null : this.validActionTarget();
-            Vec3 direction;
-            if (this.actionRidden && this.getControllingPassenger() instanceof Player rider) {
-                direction = this.riderAimPoint(rider, this.beamRange()).subtract(from);
-            } else {
-                direction = this.getLookAngle();
-            }
-            this.beamController.tick(from, direction, target, this.beamSettings(), BeamTerrainMode.NONE,
-                    this::setBeamEndPosition, !this.actionRidden);
-            if (!this.beamController.isFiring()) {
-                this.entityData.set(BEAM_ACTIVE, false);
-                this.entityData.set(HAS_BEAM_END, false);
-            }
-            return;
-        }
-        if (this.actionTicks >= BEAM_WINDUP_TICKS + BEAM_DURATION_TICKS + BEAM_RECOVERY_TICKS) {
-            this.finishAction();
-        }
-    }
-
-    private Vec3 currentBeamAim() {
-        if (this.actionRidden && this.getControllingPassenger() instanceof Player rider) {
-            return this.riderAimPoint(rider, this.beamRange());
-        }
-        LivingEntity target = this.validActionTarget();
-        if (target != null) {
-            return target.getEyePosition();
-        }
-        return this.actionAimPoint != null ? this.actionAimPoint : this.getEyePosition().add(this.getLookAngle().scale(20.0D));
-    }
-
-    private void finishAction() {
+    void finishAction() {
         this.clearAction();
         this.actionRecoveryTicks = ACTION_RECOVERY_TICKS;
     }
@@ -962,15 +911,8 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
         this.actionTarget = null;
         this.actionAimPoint = null;
         if (this.beamController.isFiring() || this.entityData.get(BEAM_ACTIVE)) {
-            this.stopBeam();
+            this.beam.stopBeam();
         }
-    }
-
-    private void stopBeam() {
-        this.beamController.stop();
-        this.entityData.set(BEAM_ACTIVE, false);
-        this.entityData.set(HAS_BEAM_END, false);
-        this.entityData.set(BEAM_HEAD, -1);
     }
 
     public int chooseCombatAction(LivingEntity target, double gap, boolean canSee) {
@@ -1120,12 +1062,6 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
         return 26.0D + 2.0D * this.getGrowthScale();
     }
 
-    private BeamSettings beamSettings() {
-        return new BeamSettings(this.beamRange(), 0.08D, 4.0D, BEAM_DURATION_TICKS, 6, BEAM_COOLDOWN_TICKS,
-                0.35F + 0.08F * this.getGrowthScale(), 0.45F + 0.15F * this.getGrowthScale(), this.beamBaseDamage(),
-                0.45F, 3, 0.0D, 0.0F, 0.0F, 0, 0.0F, 0.0F, 0.0F, false, true);
-    }
-
     @Override
     public float scaleBeamDamage(float damage) {
         return damage * (1.0F + 0.25F * (this.getGrowthScale() - 1.0F));
@@ -1165,14 +1101,6 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     }
     public BeamController beamController() {
         return this.beamController;
-    }
-    private void setBeamEndPosition(@Nullable Vec3 position) {
-        this.entityData.set(HAS_BEAM_END, position != null);
-        if (position != null) {
-            this.entityData.set(BEAM_END_X, (float) position.x);
-            this.entityData.set(BEAM_END_Y, (float) position.y);
-            this.entityData.set(BEAM_END_Z, (float) position.z);
-        }
     }
 
     public Vec3 riderAimPoint(Player rider, double range) {

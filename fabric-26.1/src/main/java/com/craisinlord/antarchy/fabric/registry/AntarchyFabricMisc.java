@@ -136,6 +136,7 @@ import com.craisinlord.antarchy.content.worldgen.overworld.CornPatchFeature;
 import com.craisinlord.antarchy.content.worldgen.royal.RoyalTreeConfiguration;
 import com.craisinlord.antarchy.content.worldgen.royal.RoyalTreeFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.AntiwaterSpringsConfiguration;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.AntiwaterSpringsFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.BedBugNestFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.BedBugSurfaceClusterFeature;
@@ -223,6 +224,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
+import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.material.Fluid;
 
 public final class AntarchyFabricMisc {
@@ -277,9 +279,9 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredRegister<MapCodec<? extends DensityFunction>> DENSITY_FUNCTION_TYPES = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Antarchy.MODID);
     public static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Antarchy.MODID);
-    public static final DeferredRegister<net.minecraft.world.level.levelgen.structure.StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
-    public static final DeferredHolder<net.minecraft.world.level.levelgen.structure.StructureType<?>, net.minecraft.world.level.levelgen.structure.StructureType<com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
-            () -> () -> com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure.CODEC);
+    public static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
+    public static final DeferredHolder<StructureType<?>, StructureType<GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
+            () -> () -> GrandCavernStructure.CODEC);
     public static final DeferredRegister<MapCodec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
 
     public static final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATES = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, Antarchy.MODID);
@@ -287,7 +289,7 @@ public final class AntarchyFabricMisc {
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Antarchy.MODID);
 
     private static final TagKey<DamageType> BYPASSES_BLOODGLASS =
-            TagKey.create(Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("antarchy", "bypasses_bloodglass"));
+            TagKey.create(Registries.DAMAGE_TYPE, Antarchy.id("bypasses_bloodglass"));
 
     public static final DeferredHolder<Attribute, Attribute> DOUBLE_DAMAGE_CHANCE = ATTRIBUTES.register(
             "double_damage_chance",
@@ -394,7 +396,7 @@ public final class AntarchyFabricMisc {
             0,
             createBloodCrystalArmorDefense(),
             30,
-            Holder.direct(SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(Antarchy.MODID, "blood_crystal_armor_equip"))),
+            Holder.direct(SoundEvent.createVariableRangeEvent(Antarchy.id("blood_crystal_armor_equip"))),
             0.0F,
             0.0F,
             AntarchyRepairTags.BLOOD_CRYSTAL,
@@ -961,7 +963,7 @@ public final class AntarchyFabricMisc {
     }
 
     private static ResourceKey<EquipmentAsset> equipmentAsset(String path) {
-        return ResourceKey.create(EquipmentAssets.ROOT_ID, Identifier.fromNamespaceAndPath(Antarchy.MODID, path));
+        return ResourceKey.create(EquipmentAssets.ROOT_ID, Antarchy.id(path));
     }
 
     private static EnumMap<ArmorType, Integer> createUltimateArmorDefense() {

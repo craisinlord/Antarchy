@@ -21,7 +21,7 @@ public enum GlimmerVariant {
 
     GlimmerVariant(GlimmerVariantBehavior behavior, String tameAdvancementPath) {
         this.behavior = behavior;
-        this.tameAdvancementId = new ResourceLocation(Antarchy.MODID, tameAdvancementPath);
+        this.tameAdvancementId = Antarchy.id(tameAdvancementPath);
     }
 
     public GlimmerVariantBehavior getBehavior() {

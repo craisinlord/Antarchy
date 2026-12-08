@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:block/cube_all",
-  "textures": {
-    "all": "antarchy:block/zebra_stone_bricks"
-  }
-}

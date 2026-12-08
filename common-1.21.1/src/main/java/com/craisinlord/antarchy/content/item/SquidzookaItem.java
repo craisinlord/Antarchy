@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -45,9 +46,9 @@ public class SquidzookaItem extends ProjectileWeaponItem implements GeoItem {
     private static final String FIRE_CONTROLLER = "fire_controller";
     private static final String FIRE_ANIMATION = "squidzooka_recoil";
     private static final Predicate<ItemStack> NO_PROJECTILES = stack -> false;
-    private static final ResourceLocation MODEL_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "geo/squidzooka.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/models/item/squidzooka.png");
-    private static final ResourceLocation ANIMATION_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "animations/squidzooka.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/squidzooka.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/models/item/squidzooka.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/squidzooka.animation.json");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public SquidzookaItem(Properties properties) {

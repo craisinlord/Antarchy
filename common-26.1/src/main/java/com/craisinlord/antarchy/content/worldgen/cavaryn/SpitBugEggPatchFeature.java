@@ -2,11 +2,10 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.SpitBugEggBlock;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -17,7 +16,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class SpitBugEggPatchFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Identifier SPIT_BUG_EGG_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "spit_bug_egg");
+    private static final Identifier SPIT_BUG_EGG_ID = Antarchy.id("spit_bug_egg");
     private static final int SEARCH_RADIUS = 7;
     private static final int VERTICAL_SCAN = 18;
     private static final int SEARCH_ATTEMPTS = 32;
@@ -30,7 +29,7 @@ public final class SpitBugEggPatchFeature extends Feature<NoneFeatureConfigurati
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Block eggBlock = getBlock(SPIT_BUG_EGG_ID);
+        Block eggBlock = BlockLookup.getBlock(SPIT_BUG_EGG_ID);
         if (eggBlock == null) {
             return false;
         }
@@ -81,10 +80,5 @@ public final class SpitBugEggPatchFeature extends Feature<NoneFeatureConfigurati
         BlockPos belowPos = pos.below();
         BlockState belowState = level.getBlockState(belowPos);
         return belowState.isFaceSturdy(level, belowPos, Direction.UP);
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

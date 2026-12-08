@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.trades;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antos.content.AntOSObjects;
 import com.google.gson.Gson;
 import com.google.gson.JsonElement;
@@ -22,9 +23,9 @@ public final class ComputerScientistTradeManager extends SimpleJsonResourceReloa
     private static final Gson GSON = new Gson();
     private static final String DIRECTORY = "computer_scientist_trades";
     private static final List<ResourceLocation> GENERAL_DISKS = List.of(
-            id("high_fructose_corn_syrup"),
-            id("elythia"), id("flying_squirrel"), id("rainbow_ant"), id("kraken"), id("cavaryn"), id("thoraxis"),
-            id("temporal_fields"), id("bloodglass"), id("vortex"));
+            Antarchy.id("high_fructose_corn_syrup"),
+            Antarchy.id("elythia"), Antarchy.id("flying_squirrel"), Antarchy.id("rainbow_ant"), Antarchy.id("kraken"), Antarchy.id("cavaryn"), Antarchy.id("thoraxis"),
+            Antarchy.id("temporal_fields"), Antarchy.id("bloodglass"), Antarchy.id("vortex"));
     private static volatile List<TradeEntry> loadedTrades = List.of();
 
     public ComputerScientistTradeManager() {
@@ -123,7 +124,4 @@ public final class ComputerScientistTradeManager extends SimpleJsonResourceReloa
         return json.has(key) ? json.get(key).getAsInt() : fallback;
     }
 
-    private static ResourceLocation id(String path) {
-        return new ResourceLocation("antarchy", path);
-    }
 }

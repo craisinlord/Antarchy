@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.model.RoyalMountModel;
 import com.craisinlord.antarchy.content.entity.royal.PrinceEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalMountEntity;
@@ -20,22 +21,22 @@ import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity> {
-    private static final ResourceLocation QUEEN_OUTER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_outer.png");
-    private static final ResourceLocation QUEEN_INNER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_inner.png");
-    private static final ResourceLocation QUEEN_END_1 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_end_1.png");
-    private static final ResourceLocation QUEEN_END_2 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_end_2.png");
-    private static final ResourceLocation KING_FIRE_OUTER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_outer.png");
-    private static final ResourceLocation KING_FIRE_INNER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_inner.png");
-    private static final ResourceLocation KING_FIRE_END_1 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_end_1.png");
-    private static final ResourceLocation KING_FIRE_END_2 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_end_2.png");
-    private static final ResourceLocation KING_LIGHTNING_OUTER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_outer.png");
-    private static final ResourceLocation KING_LIGHTNING_INNER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_inner.png");
-    private static final ResourceLocation KING_LIGHTNING_END_1 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_end_1.png");
-    private static final ResourceLocation KING_LIGHTNING_END_2 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_end_2.png");
-    private static final ResourceLocation KING_ICE_OUTER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_outer.png");
-    private static final ResourceLocation KING_ICE_INNER = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_inner.png");
-    private static final ResourceLocation KING_ICE_END_1 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_end_1.png");
-    private static final ResourceLocation KING_ICE_END_2 = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_end_2.png");
+    private static final ResourceLocation QUEEN_OUTER = Antarchy.id("textures/entity/queen/queen_purple_beam_outer.png");
+    private static final ResourceLocation QUEEN_INNER = Antarchy.id("textures/entity/queen/queen_purple_beam_inner.png");
+    private static final ResourceLocation QUEEN_END_1 = Antarchy.id("textures/entity/queen/queen_purple_beam_end_1.png");
+    private static final ResourceLocation QUEEN_END_2 = Antarchy.id("textures/entity/queen/queen_purple_beam_end_2.png");
+    private static final ResourceLocation KING_FIRE_OUTER = Antarchy.id("textures/entity/king/fire_beam_outer.png");
+    private static final ResourceLocation KING_FIRE_INNER = Antarchy.id("textures/entity/king/fire_beam_inner.png");
+    private static final ResourceLocation KING_FIRE_END_1 = Antarchy.id("textures/entity/king/fire_beam_end_1.png");
+    private static final ResourceLocation KING_FIRE_END_2 = Antarchy.id("textures/entity/king/fire_beam_end_2.png");
+    private static final ResourceLocation KING_LIGHTNING_OUTER = Antarchy.id("textures/entity/king/lightning_beam_outer.png");
+    private static final ResourceLocation KING_LIGHTNING_INNER = Antarchy.id("textures/entity/king/lightning_beam_inner.png");
+    private static final ResourceLocation KING_LIGHTNING_END_1 = Antarchy.id("textures/entity/king/lightning_beam_end_1.png");
+    private static final ResourceLocation KING_LIGHTNING_END_2 = Antarchy.id("textures/entity/king/lightning_beam_end_2.png");
+    private static final ResourceLocation KING_ICE_OUTER = Antarchy.id("textures/entity/king/ice_beam_outer.png");
+    private static final ResourceLocation KING_ICE_INNER = Antarchy.id("textures/entity/king/ice_beam_inner.png");
+    private static final ResourceLocation KING_ICE_END_1 = Antarchy.id("textures/entity/king/ice_beam_end_1.png");
+    private static final ResourceLocation KING_ICE_END_2 = Antarchy.id("textures/entity/king/ice_beam_end_2.png");
     public RoyalMountRenderer(EntityRendererProvider.Context context) {
         super(context, new RoyalMountModel());
         this.shadowRadius = 1.1F;

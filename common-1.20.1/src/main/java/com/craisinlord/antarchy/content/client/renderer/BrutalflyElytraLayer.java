@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.BrutalflyElytraClientState;
 import com.craisinlord.antarchy.content.item.BrutalflyElytraItem;
 import com.craisinlord.antarchy.mixins.client.ElytraModelAccessor;
@@ -23,7 +24,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 
 public final class BrutalflyElytraLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("antarchy", "textures/models/armor/brutalfly_wings.png");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/models/armor/brutalfly_wings.png");
     private final ElytraModel<AbstractClientPlayer> model;
 
     public BrutalflyElytraLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {

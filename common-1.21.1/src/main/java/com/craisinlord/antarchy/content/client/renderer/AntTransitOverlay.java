@@ -8,7 +8,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 
 public final class AntTransitOverlay {
-    private static final ResourceLocation VIGNETTE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/misc/descent_vignette.png");
+    private static final ResourceLocation VIGNETTE = Antarchy.id("textures/misc/descent_vignette.png");
     private static final float RAINBOW_ALPHA = 0.28F;
 
     private AntTransitOverlay() {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.fabric;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -12,7 +13,6 @@ import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.protocol.game.ClientboundSoundPacket;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -26,7 +26,7 @@ import net.minecraft.world.item.ItemStack;
 public final class BloodglassManager {
     private static final TagKey<DamageType> BYPASSES_BLOODGLASS = TagKey.create(
             Registries.DAMAGE_TYPE,
-            Identifier.fromNamespaceAndPath("antarchy", "bypasses_bloodglass")
+            Antarchy.id("bypasses_bloodglass")
     );
 
     private BloodglassManager() {}

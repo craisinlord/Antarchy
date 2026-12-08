@@ -24,19 +24,19 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynBroodNestDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> NEST_NOISE = ResourceKey.create(
             Registries.NOISE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_brood_nest")
+            Antarchy.id("cavaryn_brood_nest")
     );
     public static final ResourceKey<NormalNoise.NoiseParameters> GALLERY_NOISE = ResourceKey.create(
             Registries.NOISE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_brood_gallery")
+            Antarchy.id("cavaryn_brood_gallery")
     );
-    private static final ResourceLocation BROODSTONE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "broodstone");
-    private static final ResourceLocation SPIT_BUG_EGG_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "spit_bug_egg");
+    private static final ResourceLocation BROODSTONE_ID = Antarchy.id("broodstone");
+    private static final ResourceLocation SPIT_BUG_EGG_ID = Antarchy.id("spit_bug_egg");
     private static final Set<ResourceLocation> LINEABLE = Set.of(
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "biomite"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "biomite_turf"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "loam"),
+            Antarchy.id("myrmite"),
+            Antarchy.id("biomite"),
+            Antarchy.id("biomite_turf"),
+            Antarchy.id("loam"),
             ResourceLocation.withDefaultNamespace("mud"),
             ResourceLocation.withDefaultNamespace("dirt"),
             ResourceLocation.withDefaultNamespace("coarse_dirt"),

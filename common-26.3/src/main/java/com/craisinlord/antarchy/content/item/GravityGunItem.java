@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
@@ -79,9 +80,9 @@ public class GravityGunItem extends Item implements GeoItem {
     private static final double DEFAULT_HOLD_DISTANCE = 3.0D;
     private static final double MIN_HOLD_DISTANCE = 1.5D;
     private static final int HOLD_LOOP_INTERVAL_TICKS = 26;
-    private static final Identifier MODEL_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "gravity_gun");
-    private static final Identifier TEXTURE_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "textures/models/item/gravity_gun.png");
-    private static final Identifier ANIMATION_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "gravity_gun");
+    private static final Identifier MODEL_LOCATION = Antarchy.id("gravity_gun");
+    private static final Identifier TEXTURE_LOCATION = Antarchy.id("textures/models/item/gravity_gun.png");
+    private static final Identifier ANIMATION_LOCATION = Antarchy.id("gravity_gun");
     private static final DataTicket<Boolean> ANIMATION_ACTIVE = DataTicket.create("antarchy_gravity_gun_animation_active", Boolean.class);
     private static final DataTicket<Boolean> ANIMATION_TRANSITIONING = DataTicket.create("antarchy_gravity_gun_animation_transitioning", Boolean.class);
     private static final int MAX_CLIENT_CATCH_UP_TICKS = 20;

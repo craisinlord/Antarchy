@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.entity.royal.beam.RoyalBeamElement;
@@ -14,7 +15,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -254,8 +254,7 @@ public class RoyalElementalProjectileEntity extends ThrowableProjectile implemen
         int maxY = (int) Math.floor(center.y + radius);
         int maxZ = (int) Math.floor(center.z + radius);
         var fire = dream
-                ? BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath(
-                        "antarchy", "dream_fire")).orElse(Blocks.FIRE)
+                ? BuiltInRegistries.BLOCK.getOptional(Antarchy.id("dream_fire")).orElse(Blocks.FIRE)
                 : Blocks.FIRE;
         for (BlockPos pos : BlockPos.betweenClosed(minX, minY, minZ, maxX, maxY, maxZ)) {
             if (pos.distToCenterSqr(center.x, center.y, center.z) > radius * radius || !level.isEmptyBlock(pos)) {
@@ -319,8 +318,7 @@ public class RoyalElementalProjectileEntity extends ThrowableProjectile implemen
             return ParticleTypes.SNOWFLAKE;
         }
         if (this.isDreamFireball()
-                && BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.fromNamespaceAndPath(
-                        "antarchy", "dream_fire_flame")) instanceof ParticleOptions dreamFlame) {
+                && BuiltInRegistries.PARTICLE_TYPE.get(Antarchy.id("dream_fire_flame")) instanceof ParticleOptions dreamFlame) {
             return dreamFlame;
         }
         return ParticleTypes.FLAME;

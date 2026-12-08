@@ -22,7 +22,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
@@ -80,7 +79,7 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final byte ATTACK_ENTITY_EVENT = 4;
     private static final ResourceKey<Biome> FUNGAL_RESERVE = ResourceKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "fungal_reserve"));
+            Antarchy.id("fungal_reserve"));
     private static final int DEATH_TICKS = 25;
     private static final String TAG_HISS_COOLDOWN = "BasiliskHissCooldown";
     private static final String TAG_PREY_PETRIFY_COOLDOWN = "BasiliskPreyPetrifyCooldown";

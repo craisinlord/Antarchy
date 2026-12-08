@@ -1,6 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "antarchy:item/flying_squirrel_spawn_egg"
-  }
-}

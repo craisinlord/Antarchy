@@ -5,11 +5,10 @@ import com.craisinlord.anthology.network.ByteBufCodecs;
 import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record ElythiaEventPayload(int event, long seed) implements CustomPacketPayload {
     public static final Type<ElythiaEventPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "elythia_event"));
+            new Type<>(Antarchy.id("elythia_event"));
     public static final StreamCodec<ByteBuf, ElythiaEventPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, ElythiaEventPayload::event,
             ByteBufCodecs.VAR_LONG, ElythiaEventPayload::seed,

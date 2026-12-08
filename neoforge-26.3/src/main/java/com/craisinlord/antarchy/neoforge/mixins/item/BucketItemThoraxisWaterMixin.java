@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(BucketItem.class)
 public abstract class BucketItemThoraxisWaterMixin {
     private static final Identifier THORAXIS_DIMENSION_ID =
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "thoraxis");
+            Antarchy.id("thoraxis");
 
     @Shadow
     @Final

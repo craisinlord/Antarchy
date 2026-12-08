@@ -41,9 +41,9 @@ public record TyphoniteSpikeFeature(
             Codec.intRange(1, 64).fieldOf("max_distance_from_center_affecting_height_bias").forGetter(TyphoniteSpikeFeature::maxDistanceFromCenterAffectingHeightBias),
             Codec.intRange(0, 32).fieldOf("max_height_difference").forGetter(TyphoniteSpikeFeature::maxHeightDifference)
     ).apply(instance, TyphoniteSpikeFeature::new));
-    private static final Identifier TYPHONITE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "typhonite");
-    private static final Identifier TYPHONITE_SPIKE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "typhonite_spike");
-    private static final Identifier VERDANT_NYXIUM_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "verdant_nyxium");
+    private static final Identifier TYPHONITE_ID = Antarchy.id("typhonite");
+    private static final Identifier TYPHONITE_SPIKE_ID = Antarchy.id("typhonite_spike");
+    private static final Identifier VERDANT_NYXIUM_ID = Antarchy.id("verdant_nyxium");
     private static volatile Block[] blocks;
 
     @Override

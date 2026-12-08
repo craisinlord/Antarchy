@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.placement.RandomSpreadType;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
 
 public final class SkyIslePlacement extends RandomSpreadStructurePlacement {
-    public static final Identifier TYPE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "sky_isle_crown");
+    public static final Identifier TYPE_ID = Antarchy.id("sky_isle_crown");
     private static final int SPACING = SkyIsleGrid.CELL_SIZE >> 4;
     private static final Codec<SkyIsleGrid.Theme> THEME_CODEC = Codec.STRING.comapFlatMap(
             name -> {

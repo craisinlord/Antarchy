@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
@@ -22,7 +21,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -63,19 +61,9 @@ public class AlphaMantisEntity extends MantisEntity {
     private static final double ALPHA_ATTACK_HALF_WIDTH = 2.5D;
     private static final double ALPHA_ATTACK_VERTICAL_TOLERANCE = 4.25D;
     private static final int PHASE_TRANSITION_TICKS = 35;
-    private static final double ENCOUNTER_HOME_RADIUS = 40.0D;
-    private static final double ENCOUNTER_LEASH_RADIUS = 96.0D;
-    private static final double FORCED_RETURN_RADIUS = 144.0D;
-    private static final int RESET_DELAY_TICKS = 300;
-    private static final int RETURN_TIMEOUT_TICKS = 300;
     private static final int UNSEEN_MEMORY_TICKS = 300;
-    private static final double PARTICIPANT_RANGE = 48.0D;
-    private static final double HOME_RETURN_SPEED = 1.05D;
-    private static final int HOME_REPATH_INTERVAL_TICKS = 20;
     private static final int BASE_XP_REWARD = 60;
     private static final int GLIMMER_XP_REWARD = 300;
-    private static final int GLIMMER_EXTRA_MINIONS_PER_WAVE = 1;
-    private static final int GLIMMER_EXTRA_MAX_MINIONS = 2;
     private static final double GLIMMER_PULSE_RADIUS = 8.0D;
     private static final float GLIMMER_PULSE_DAMAGE_FRACTION = 0.5F;
     private static final double GLIMMER_ABANDON_RANGE = 48.0D;
@@ -93,17 +81,17 @@ public class AlphaMantisEntity extends MantisEntity {
     private static final int STALK_RANDOM_TICKS = 21;
     private static final int STALK_REPATH_TICKS = 10;
     private static final double STALK_ANGLE_STEP = 0.45D;
-    private static final double PHASE_TWO_TEMPO = 0.75D;
+    static final double PHASE_TWO_TEMPO = 0.75D;
 
     private static final int STRIKE_COOLDOWN_TICKS = 40;
     private static final int STRIKE_RECOVERY_TICKS = 16;
     private static final int STRIKE_COMMIT_REMAINING_TICKS = 16;
-    private static final float STRIKE_TURN_RATE = 18.0F;
+    static final float STRIKE_TURN_RATE = 18.0F;
 
     private static final int FEINT_COOLDOWN_TICKS = 120;
     private static final int FEINT_RAISE_TICKS = 5;
     private static final int FEINT_HOP_TICKS = 5;
-    private static final int FEINT_RECOVERY_TICKS = 10;
+    static final int FEINT_RECOVERY_TICKS = 10;
     private static final float FEINT_DAMAGE_MULTIPLIER = 1.1F;
     private static final int FEINT_SHIELD_DISABLE_TICKS = 40;
     private static final double FEINT_HOP_SPEED = 0.8D;
@@ -111,25 +99,12 @@ public class AlphaMantisEntity extends MantisEntity {
 
     private static final int POUNCE_COOLDOWN_TICKS = 120;
     private static final int POUNCE_BLOCKED_RETRY_TICKS = 20;
-    private static final int POUNCE_LOCK_TICK = 10;
-    private static final int POUNCE_WINDUP_TICKS = 16;
     private static final double POUNCE_MIN_RANGE = 8.0D;
     private static final double POUNCE_MAX_RANGE = 20.0D;
     private static final double POUNCE_MAX_RISE = 12.0D;
     private static final double POUNCE_MAX_DROP = 8.0D;
-    private static final double POUNCE_LEAP_SPEED = 1.1D;
-    private static final int POUNCE_MIN_LEAP_TICKS = 6;
-    private static final int POUNCE_MAX_LEAP_TICKS = 24;
-    private static final int POUNCE_OVERSHOOT_TICKS = 10;
-    private static final double POUNCE_MAX_STEP = 2.5D;
-    private static final double POUNCE_CONTACT_INFLATE = 0.5D;
-    private static final double POUNCE_WALL_CONTACT_INFLATE = 1.5D;
-    private static final float POUNCE_DAMAGE_MULTIPLIER = 1.4F;
-    private static final int POUNCE_RECOVERY_TICKS = 30;
-    private static final int POUNCE_WALL_RECOVERY_TICKS = 50;
     private static final double PILLAR_HEIGHT = 6.0D;
     private static final int PILLAR_RESPONSE_TICKS = 60;
-    private static final double MINION_PINCER_RANGE = 4.0D;
 
     private static final int CATCH_COOLDOWN_TICKS = 200;
     private static final int CATCH_HOLD_TICKS = 30;
@@ -150,20 +125,14 @@ public class AlphaMantisEntity extends MantisEntity {
 
     private static final int CALL_TELEGRAPH_TICKS = 25;
     private static final int CALL_RECOVERY_TICKS = 35;
-    private static final int CALL_MAX_ALIVE_MINIONS = 1;
-    private static final int CALL_PHASE_ONE_CAP = 3;
-    private static final int MINION_SPAWN_ATTEMPTS = 8;
-    private static final double MINION_SPAWN_MIN_DISTANCE = 4.0D;
-    private static final double MINION_SPAWN_RANDOM_DISTANCE = 3.0D;
-    private static final double OWNED_MINION_SCAN_RANGE = 64.0D;
     private static final int MINION_TOKEN_TICKS = 60;
 
-    private static final float KNOCKBACK_STRENGTH = 0.5F;
+    static final float KNOCKBACK_STRENGTH = 0.5F;
 
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "entities/alpha_mantis_glimmer"));
+            Antarchy.id("entities/alpha_mantis_glimmer"));
 
-    private enum AlphaAction {
+    enum AlphaAction {
         NONE,
         STRIKE,
         FEINT_RAISE,
@@ -180,52 +149,48 @@ public class AlphaMantisEntity extends MantisEntity {
     private final ServerBossEvent bossEvent =
             new EntityLinkedServerBossEvent(this, Component.translatable("entity.antarchy.alpha_mantis"), BossEvent.BossBarColor.GREEN, BossEvent.BossBarOverlay.PROGRESS);
 
-    private int summonCooldownTicks;
-    private int phaseTransitionTicks;
-    private int disengageTicks;
-    private int homeRepathCooldown;
-    private boolean halfHealthTransitionComplete;
+    int summonCooldownTicks;
+    int phaseTransitionTicks;
+    int disengageTicks;
+    boolean halfHealthTransitionComplete;
     private int glimmerAbandonTicks;
     @Nullable
-    private BlockPos encounterHome;
-    private boolean encounterActive;
-    private boolean returningHome;
-    private int returnTicks;
+    BlockPos encounterHome;
+    boolean encounterActive;
+    boolean returningHome;
     private boolean gateHitActive;
     private boolean gateCrossed;
     private int lastRangeFeedbackTick;
 
-    private AlphaAction action = AlphaAction.NONE;
-    private AlphaAction previousAttack = AlphaAction.NONE;
-    private int actionTicks;
+    AlphaAction action = AlphaAction.NONE;
+    AlphaAction previousAttack = AlphaAction.NONE;
+    int actionTicks;
     private int recoveryTicks;
-    private int strikeCooldownTicks;
-    private int feintCooldownTicks;
-    private int pounceCooldownTicks;
-    private int catchCooldownTicks;
-    private int stalkTicks;
+    int strikeCooldownTicks;
+    int feintCooldownTicks;
+    int pounceCooldownTicks;
+    int catchCooldownTicks;
+    int stalkTicks;
     private int stalkRepathTicks;
     private int chaseRepathTicks;
     private double stalkAngle;
     private int stalkSide = 1;
-    private int pillarTicks;
-    private int shieldTicks;
+    int pillarTicks;
+    int shieldTicks;
     private int previousMeleeHitTick = Integer.MIN_VALUE / 2;
     private int olderMeleeHitTick = Integer.MIN_VALUE / 2;
-    private boolean catchReady;
+    boolean catchReady;
     private boolean catchFlanked;
     @Nullable
     private LivingEntity pendingSnapTarget;
     @Nullable
-    private UUID minionTokenHolder;
+    UUID minionTokenHolder;
     private int minionTokenExpireTick;
 
-    private Vec3 pounceStart = Vec3.ZERO;
-    private Vec3 pounceEnd = Vec3.ZERO;
-    private Vec3 pounceDirection = Vec3.ZERO;
-    private int pounceDuration;
-    private double pounceArc;
-    private final Set<UUID> pounceHits = new HashSet<>();
+    final Set<UUID> pounceHits = new HashSet<>();
+    private final AlphaMantisPounce pounce = new AlphaMantisPounce(this);
+    private final AlphaMantisEncounter encounter = new AlphaMantisEncounter(this);
+    final AlphaMantisColonyCall colonyCall = new AlphaMantisColonyCall(this);
 
     public AlphaMantisEntity(EntityType<? extends AlphaMantisEntity> entityType, Level level) {
         super(entityType, level);
@@ -567,7 +532,7 @@ public class AlphaMantisEntity extends MantisEntity {
         super.dropFromLootTable(level, damageSource, causedByPlayer);
     }
 
-    private int summonIntervalTicks() {
+    int summonIntervalTicks() {
         int interval = AntarchySettings.alphaMantisSummonIntervalTicks();
         if (!this.isGlimmerEcho()) {
             return interval;
@@ -683,7 +648,7 @@ public class AlphaMantisEntity extends MantisEntity {
             return;
         }
 
-        this.tickEncounterState();
+        this.encounter.tickEncounterState();
         this.tickPhaseTransition();
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
         this.bossEvent.setVisible(this.shouldShowBossBar());
@@ -718,8 +683,8 @@ public class AlphaMantisEntity extends MantisEntity {
             case CATCH_SNAP -> this.tickBaseStrike(CATCH_SNAP_RECOVERY_TICKS);
             case FEINT_RAISE -> this.tickFeintRaise();
             case FEINT_HOP -> this.tickFeintHop();
-            case POUNCE_WINDUP -> this.tickPounceWindup();
-            case POUNCE_LEAP -> this.tickPounceLeap();
+            case POUNCE_WINDUP -> this.pounce.tickPounceWindup();
+            case POUNCE_LEAP -> this.pounce.tickPounceLeap();
             case CATCH -> this.tickCatch();
             case CALL -> this.tickCall();
             case RECOVERY -> this.tickRecovery();
@@ -734,7 +699,7 @@ public class AlphaMantisEntity extends MantisEntity {
         }
     }
 
-    private void enterRecovery(int ticks) {
+    void enterRecovery(int ticks) {
         this.action = AlphaAction.RECOVERY;
         this.actionTicks = 0;
         this.recoveryTicks = ticks;
@@ -761,7 +726,7 @@ public class AlphaMantisEntity extends MantisEntity {
         }
     }
 
-    private void clearAction() {
+    void clearAction() {
         if (this.action == AlphaAction.POUNCE_LEAP) {
             this.setDeltaMovement(this.getDeltaMovement().multiply(0.2D, 0.0D, 0.2D));
         }
@@ -850,7 +815,7 @@ public class AlphaMantisEntity extends MantisEntity {
                 && Math.abs(dy) <= ALPHA_ATTACK_VERTICAL_TOLERANCE;
         boolean forcedPounce = this.pillarTicks >= PILLAR_RESPONSE_TICKS && dy <= POUNCE_MAX_RISE;
         boolean pounceInRange = (horizontal >= POUNCE_MIN_RANGE && horizontal <= POUNCE_MAX_RANGE && dy <= POUNCE_MAX_RISE && dy >= -POUNCE_MAX_DROP) || forcedPounce;
-        boolean callReady = this.summonCooldownTicks <= 0 && this.tickCount % 20 == 0 && this.canCallColony();
+        boolean callReady = this.summonCooldownTicks <= 0 && this.tickCount % 20 == 0 && this.colonyCall.canCallColony();
         boolean catchPossible = this.catchReady && this.catchCooldownTicks <= 0 && this.distanceToSqr(target) <= CATCH_TRIGGER_RANGE * CATCH_TRIGGER_RANGE;
         boolean anyInReach = inStrikeRange || (pounceInRange && this.pounceCooldownTicks <= 0) || catchPossible;
         if (!anyInReach && !callReady) {
@@ -862,7 +827,7 @@ public class AlphaMantisEntity extends MantisEntity {
         int feintWeight = inStrikeRange && visible && this.feintCooldownTicks <= 0 && this.halfHealthTransitionComplete ? 3 : 0;
         int pounceWeight = 0;
         if (pounceInRange && visible && this.pounceCooldownTicks <= 0) {
-            pounceWeight = forcedPounce ? 100 : (this.hasMinionNear(target) ? 10 : 5);
+            pounceWeight = forcedPounce ? 100 : (this.colonyCall.hasMinionNear(target) ? 10 : 5);
         }
         int catchWeight = catchPossible && visible ? 8 : 0;
         int callWeight = callReady ? 4 : 0;
@@ -913,7 +878,7 @@ public class AlphaMantisEntity extends MantisEntity {
                 this.playSound(AntarchySoundEvents.MANTIS_ATTACK.get(), 1.0F, 0.8F);
             }
             case POUNCE_WINDUP -> {
-                if (this.pillarTicks < PILLAR_RESPONSE_TICKS && !this.hasClearPounceLane(target)) {
+                if (this.pillarTicks < PILLAR_RESPONSE_TICKS && !this.pounce.hasClearPounceLane(target)) {
                     this.pounceCooldownTicks = POUNCE_BLOCKED_RETRY_TICKS;
                     return false;
                 }
@@ -948,33 +913,6 @@ public class AlphaMantisEntity extends MantisEntity {
         }
         this.previousAttack = chosen;
         return true;
-    }
-
-    private boolean hasClearPounceLane(LivingEntity target) {
-        Vec3 start = this.position();
-        Vec3 end = target.position();
-        double arc = this.pounceArcFor(start, end);
-        AABB box = this.getBoundingBox().deflate(0.1D);
-        for (int i = 1; i <= 3; i++) {
-            double s = i * 0.25D;
-            Vec3 point = this.pounceArcPoint(start, end, arc, s);
-            if (!this.level().noCollision(this, box.move(point.subtract(start)))) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private double pounceArcFor(Vec3 start, Vec3 end) {
-        double horizontal = Math.sqrt((end.x - start.x) * (end.x - start.x) + (end.z - start.z) * (end.z - start.z));
-        return 2.0D + horizontal * 0.15D + Math.max(0.0D, end.y - start.y) * 0.25D;
-    }
-
-    private Vec3 pounceArcPoint(Vec3 start, Vec3 end, double arc, double s) {
-        return new Vec3(
-                Mth.lerp(s, start.x, end.x),
-                Mth.lerp(s, start.y, end.y) + arc * 4.0D * s * (1.0D - s),
-                Mth.lerp(s, start.z, end.z));
     }
 
     private void tickFeintRaise() {
@@ -1031,128 +969,6 @@ public class AlphaMantisEntity extends MantisEntity {
         this.beginCommittedAttack(target);
     }
 
-    private void tickPounceWindup() {
-        this.getNavigation().stop();
-        LivingEntity target = this.getTarget();
-        if (this.actionTicks < POUNCE_LOCK_TICK) {
-            if (target == null || !target.isAlive()) {
-                this.enterRecovery(FEINT_RECOVERY_TICKS);
-                return;
-            }
-            this.faceTargetForAttack(target, STRIKE_TURN_RATE);
-            this.pounceEnd = target.position();
-            this.committedAttackYaw = this.yBodyRot;
-        } else {
-            this.lockAttackYaw();
-            if (this.actionTicks == POUNCE_LOCK_TICK) {
-                this.playSound(AntarchySoundEvents.MANTIS_AMBIENT.get(), 1.5F, 1.5F);
-            }
-        }
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + 0.2D, this.getZ(),
-                    2, this.getBbWidth() * 0.4D, 0.05D, this.getBbWidth() * 0.4D, 0.01D);
-            if (this.actionTicks >= POUNCE_LOCK_TICK && this.actionTicks % 2 == 0) {
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.CRIT), this.pounceEnd.x, this.pounceEnd.y + 0.1D, this.pounceEnd.z,
-                        6, 1.2D, 0.05D, 1.2D, 0.0D);
-            }
-        }
-        if (++this.actionTicks >= POUNCE_WINDUP_TICKS) {
-            this.launchPounce();
-        }
-    }
-
-    private void launchPounce() {
-        this.pounceStart = this.position();
-        Vec3 delta = this.pounceEnd.subtract(this.pounceStart);
-        double horizontal = Math.sqrt(delta.x * delta.x + delta.z * delta.z);
-        this.pounceDirection = horizontal > 1.0E-3D ? new Vec3(delta.x / horizontal, 0.0D, delta.z / horizontal) : Vec3.directionFromRotation(0.0F, this.committedAttackYaw);
-        this.pounceDuration = Mth.clamp((int) Math.round(horizontal / POUNCE_LEAP_SPEED), POUNCE_MIN_LEAP_TICKS, POUNCE_MAX_LEAP_TICKS);
-        this.pounceArc = this.pounceArcFor(this.pounceStart, this.pounceEnd);
-        this.pounceHits.clear();
-        this.action = AlphaAction.POUNCE_LEAP;
-        this.actionTicks = 0;
-        this.setPounceVelocity();
-        this.setNoGravity(true);
-        this.playSound(AntarchySoundEvents.MANTIS_ATTACK.get(), 1.5F, 0.7F);
-    }
-
-    private void setPounceVelocity() {
-        Vec3 velocity;
-        if (this.actionTicks < this.pounceDuration) {
-            double s = (this.actionTicks + 1) / (double) this.pounceDuration;
-            velocity = this.pounceArcPoint(this.pounceStart, this.pounceEnd, this.pounceArc, s).subtract(this.position());
-            if (velocity.length() > POUNCE_MAX_STEP) {
-                velocity = velocity.normalize().scale(POUNCE_MAX_STEP);
-            }
-        } else {
-            double horizontalSpeed = Math.max(0.2D, POUNCE_LEAP_SPEED - (this.actionTicks - this.pounceDuration) * 0.1D);
-            velocity = new Vec3(this.pounceDirection.x * horizontalSpeed, Math.max(-1.2D, this.getDeltaMovement().y - 0.2D), this.pounceDirection.z * horizontalSpeed);
-        }
-        this.setDeltaMovement(velocity);
-        this.needsSync = true;
-    }
-
-    private void tickPounceLeap() {
-        this.actionTicks++;
-        this.lockAttackYaw();
-        this.getNavigation().stop();
-        this.sweepPounceContact(POUNCE_CONTACT_INFLATE);
-        if (this.actionTicks > 1 && this.horizontalCollision) {
-            this.finishPounce(true);
-            return;
-        }
-        if (this.actionTicks > this.pounceDuration / 2 && this.onGround()) {
-            this.finishPounce(false);
-            return;
-        }
-        if (this.actionTicks >= this.pounceDuration + POUNCE_OVERSHOOT_TICKS) {
-            this.finishPounce(false);
-            return;
-        }
-        this.setPounceVelocity();
-    }
-
-    private void sweepPounceContact(double inflate) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        AABB sweep = this.getBoundingBox().expandTowards(this.getDeltaMovement()).inflate(inflate);
-        LivingEntity target = this.getTarget();
-        List<LivingEntity> victims = this.level().getEntitiesOfClass(LivingEntity.class, sweep, entity -> entity != this
-                && entity.isAlive()
-                && !(entity instanceof MantisEntity)
-                && !this.pounceHits.contains(entity.getUUID())
-                && (entity == target || (entity instanceof Player player && !player.isCreative() && !player.isSpectator())));
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * POUNCE_DAMAGE_MULTIPLIER;
-        for (LivingEntity victim : victims) {
-            this.pounceHits.add(victim.getUUID());
-            if (victim.hurtServer(serverLevel, this.damageSources().mobAttack(this), damage)) {
-                this.setLastHurtMob(victim);
-                victim.knockback(KNOCKBACK_STRENGTH * 1.5F, -this.pounceDirection.x, -this.pounceDirection.z, this.damageSources().mobAttack(this), damage);
-            }
-        }
-    }
-
-    private void finishPounce(boolean hitWall) {
-        if (hitWall) {
-            this.sweepPounceContact(POUNCE_WALL_CONTACT_INFLATE);
-        }
-        Vec3 motion = this.getDeltaMovement();
-        this.setDeltaMovement(motion.x * 0.2D, Math.min(motion.y, 0.0D), motion.z * 0.2D);
-        this.setNoGravity(false);
-        this.pounceHits.clear();
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + 0.2D, this.getZ(),
-                    hitWall ? 24 : 12, this.getBbWidth() * 0.4D, 0.1D, this.getBbWidth() * 0.4D, 0.04D);
-        }
-        if (hitWall) {
-            this.playSound(SoundEvents.ANVIL_LAND, 1.0F, 0.6F);
-        } else {
-            this.playSound(SoundEvents.GENERIC_SMALL_FALL, 2.0F, 0.6F);
-        }
-        this.enterRecovery(hitWall ? POUNCE_WALL_RECOVERY_TICKS : POUNCE_RECOVERY_TICKS);
-    }
-
     private void tickCatch() {
         this.getNavigation().stop();
         LivingEntity target = this.getTarget();
@@ -1185,76 +1001,8 @@ public class AlphaMantisEntity extends MantisEntity {
         if (++this.actionTicks < CALL_TELEGRAPH_TICKS) {
             return;
         }
-        this.summonWave(this.getTarget());
+        this.colonyCall.summonWave(this.getTarget());
         this.enterRecovery(CALL_RECOVERY_TICKS);
-    }
-
-    private int minionCap() {
-        int configured = AntarchySettings.alphaMantisMaxMinions();
-        int cap = this.halfHealthTransitionComplete ? configured : Math.min(CALL_PHASE_ONE_CAP, configured);
-        return cap + (this.isGlimmerEcho() ? GLIMMER_EXTRA_MAX_MINIONS : 0);
-    }
-
-    private List<MantisEntity> ownedMinions() {
-        UUID ownerId = this.getUUID();
-        return this.level().getEntitiesOfClass(MantisEntity.class, this.getBoundingBox().inflate(OWNED_MINION_SCAN_RANGE),
-                mantis -> mantis.isAlive() && mantis.isOwnedBy(ownerId));
-    }
-
-    private boolean canCallColony() {
-        return this.minionCap() > 0 && this.ownedMinions().size() <= CALL_MAX_ALIVE_MINIONS;
-    }
-
-    private boolean hasMinionNear(LivingEntity target) {
-        UUID ownerId = this.getUUID();
-        return !this.level().getEntitiesOfClass(MantisEntity.class, target.getBoundingBox().inflate(MINION_PINCER_RANGE),
-                mantis -> mantis.isAlive() && mantis.isOwnedBy(ownerId)).isEmpty();
-    }
-
-    private void summonWave(@Nullable LivingEntity target) {
-        this.summonCooldownTicks = this.halfHealthTransitionComplete
-                ? (int) Math.round(this.summonIntervalTicks() * PHASE_TWO_TEMPO)
-                : this.summonIntervalTicks();
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        int waveSize = 2 + this.random.nextInt(2) + (this.isGlimmerEcho() ? GLIMMER_EXTRA_MINIONS_PER_WAVE : 0);
-        int toSummon = Math.min(waveSize, this.minionCap() - this.ownedMinions().size());
-        int summoned = 0;
-        for (int i = 0; i < toSummon; i++) {
-            if (this.spawnMinion(serverLevel, target)) {
-                summoned++;
-            }
-        }
-        if (summoned > 0) {
-            this.playSound(AntarchySoundEvents.MANTIS_AMBIENT.get(), 2.0F, 0.6F);
-        }
-    }
-
-    private boolean spawnMinion(ServerLevel serverLevel, @Nullable LivingEntity target) {
-        MantisEntity minion = AntarchyObjects.MANTIS.get().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
-        if (minion == null) {
-            return false;
-        }
-        for (int attempt = 0; attempt < MINION_SPAWN_ATTEMPTS; attempt++) {
-            double angle = this.random.nextDouble() * Math.PI * 2.0D;
-            double distance = MINION_SPAWN_MIN_DISTANCE + this.random.nextDouble() * MINION_SPAWN_RANDOM_DISTANCE;
-            double x = this.getX() + Math.cos(angle) * distance;
-            double z = this.getZ() + Math.sin(angle) * distance;
-            minion.snapTo(x, this.getY() + 0.5D, z, this.random.nextFloat() * 360.0F, 0.0F);
-            if (!serverLevel.noCollision(minion) || serverLevel.containsAnyLiquid(minion.getBoundingBox())) {
-                continue;
-            }
-            minion.setAlphaOwner(this);
-            GlimmerEchoes.markSummon(this, minion);
-            minion.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(minion.blockPosition()), EntitySpawnReason.MOB_SUMMONED, null);
-            minion.setTarget(target);
-            serverLevel.addFreshEntity(minion);
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), minion.getX(), minion.getY() + 0.5D, minion.getZ(), 8, 0.5D, 0.3D, 0.5D, 0.02D);
-            return true;
-        }
-        minion.discard();
-        return false;
     }
 
     public boolean allowsMinionAttack(MantisEntity minion) {
@@ -1385,7 +1133,7 @@ public class AlphaMantisEntity extends MantisEntity {
         }
         if (this.isGlimmerEcho()) {
             this.applyGlimmerPulse();
-            this.summonWave(this.getTarget());
+            this.colonyCall.summonWave(this.getTarget());
         } else {
             this.applyGateShove();
         }
@@ -1394,189 +1142,12 @@ public class AlphaMantisEntity extends MantisEntity {
         }
     }
 
-    private void tickEncounterState() {
-        if (this.encounterHome == null) {
-            this.encounterHome = this.blockPosition();
-        }
-
-        LivingEntity target = this.getTarget();
-        if (!this.isValidEncounterTarget(target)) {
-            if (target != null) {
-                this.setTarget(null);
-            }
-            target = null;
-        }
-
-        if (this.returningHome && this.isAtEncounterHome()) {
-            this.returningHome = false;
-        }
-
-        if (target != null) {
-            this.encounterActive = true;
-            this.disengageTicks = 0;
-            this.homeRepathCooldown = 0;
-            if (!this.isOutsideLeashRadius() || this.action != AlphaAction.NONE || this.isAttackLocked()) {
-                return;
-            }
-            this.setTarget(null);
-            this.returningHome = true;
-            this.returnTicks = 0;
-            this.announceReturn();
-        }
-
-        if (this.isAttackLocked() || this.phaseTransitionTicks > 0 || this.action != AlphaAction.NONE) {
-            return;
-        }
-
-        boolean participantNearby = this.hasParticipantNearby();
-
-        if (this.returningHome) {
-            this.navigateHome();
-            if (++this.returnTicks < RETURN_TIMEOUT_TICKS) {
-                return;
-            }
-            this.returnTicks = 0;
-            this.returningHome = false;
-            if (participantNearby || this.isGlimmerEcho()) {
-                this.disengageTicks = 0;
-                return;
-            }
-            this.resetEncounter();
-            return;
-        }
-
-        if (this.encounterActive && participantNearby) {
-            this.disengageTicks = 0;
-            return;
-        }
-
-        if (!this.isAtEncounterHome()) {
-            this.navigateHome();
-        }
-
-        if (!this.encounterActive) {
-            this.disengageTicks = 0;
-            return;
-        }
-
-        if (++this.disengageTicks < RESET_DELAY_TICKS) {
-            return;
-        }
-
-        this.disengageTicks = 0;
-        if (!this.isGlimmerEcho()) {
-            this.resetEncounter();
-        }
-    }
-
-    private boolean hasParticipantNearby() {
-        double rangeSqr = PARTICIPANT_RANGE * PARTICIPANT_RANGE;
-        for (Player player : this.level().players()) {
-            if (player.isAlive() && !player.isCreative() && !player.isSpectator() && player.distanceToSqr(this) <= rangeSqr) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void announceReturn() {
-        this.playSound(AntarchySoundEvents.MANTIS_AMBIENT.get(), 2.0F, 0.8F);
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),
-                    24, this.getBbWidth() * 0.4D, this.getBbHeight() * 0.3D, this.getBbWidth() * 0.4D, 0.03D);
-        }
-    }
-
-    private boolean isValidEncounterTarget(@Nullable LivingEntity target) {
-        if (target == null || !target.isAlive() || !target.level().equals(this.level())) {
-            return false;
-        }
-        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
-            return false;
-        }
-        if (this.encounterHome == null) {
-            return true;
-        }
-        return target.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) <= ENCOUNTER_LEASH_RADIUS * ENCOUNTER_LEASH_RADIUS;
-    }
-
     private boolean shouldShowBossBar() {
         return this.getTarget() != null
                 || this.isAttackLocked()
                 || this.phaseTransitionTicks > 0
                 || this.action != AlphaAction.NONE
                 || this.returningHome;
-    }
-
-    private boolean isAtEncounterHome() {
-        if (this.encounterHome == null) {
-            return true;
-        }
-        return this.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) <= ENCOUNTER_HOME_RADIUS * ENCOUNTER_HOME_RADIUS;
-    }
-
-    private boolean isOutsideLeashRadius() {
-        if (this.encounterHome == null) {
-            return false;
-        }
-        return this.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) > ENCOUNTER_LEASH_RADIUS * ENCOUNTER_LEASH_RADIUS;
-    }
-
-    private void navigateHome() {
-        if (this.encounterHome == null) {
-            return;
-        }
-        Vec3 homeCenter = Vec3.atCenterOf(this.encounterHome);
-        if (this.homeRepathCooldown > 0) {
-            this.homeRepathCooldown--;
-            return;
-        }
-        this.homeRepathCooldown = HOME_REPATH_INTERVAL_TICKS;
-        if (this.distanceToSqr(homeCenter) > FORCED_RETURN_RADIUS * FORCED_RETURN_RADIUS) {
-            this.announceReturn();
-            this.snapTo(homeCenter.x, this.encounterHome.getY(), homeCenter.z, this.getYRot(), this.getXRot());
-            this.setDeltaMovement(Vec3.ZERO);
-            this.needsSync = true;
-            this.announceReturn();
-            return;
-        }
-        this.getNavigation().moveTo(homeCenter.x, this.encounterHome.getY(), homeCenter.z, HOME_RETURN_SPEED);
-    }
-
-    private void resetEncounter() {
-        this.announceReturn();
-        this.clearAction();
-        this.finishCommittedAttack();
-        this.stopFlightBurst();
-        this.getNavigation().stop();
-        this.returningHome = false;
-        this.encounterActive = false;
-        this.setTarget(null);
-        this.setAggressive(false);
-        this.phaseTransitionTicks = 0;
-        this.disengageTicks = 0;
-        this.summonCooldownTicks = Math.max(1, this.summonIntervalTicks() / 2);
-        this.halfHealthTransitionComplete = false;
-        this.strikeCooldownTicks = 0;
-        this.feintCooldownTicks = 0;
-        this.pounceCooldownTicks = 0;
-        this.catchCooldownTicks = 0;
-        this.stalkTicks = 0;
-        this.pillarTicks = 0;
-        this.shieldTicks = 0;
-        this.catchReady = false;
-        this.previousAttack = AlphaAction.NONE;
-        this.minionTokenHolder = null;
-        for (MantisEntity minion : this.ownedMinions()) {
-            minion.dismissFromAlpha();
-        }
-        this.setHealth(this.getMaxHealth());
-        if (this.encounterHome != null) {
-            Vec3 homeCenter = Vec3.atCenterOf(this.encounterHome);
-            this.snapTo(homeCenter.x, this.encounterHome.getY(), homeCenter.z, this.getYRot(), this.getXRot());
-            this.setDeltaMovement(Vec3.ZERO);
-        }
-        this.announceReturn();
     }
 
     private GravityDirection gravityDirection() {

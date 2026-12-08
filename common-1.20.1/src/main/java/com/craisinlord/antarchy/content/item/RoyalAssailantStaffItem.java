@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.model.ResourceBackedGeoItemModel;
 import com.craisinlord.antarchy.content.client.renderer.AnimatedHeldItemRenderer;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
@@ -33,9 +34,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public final class RoyalAssailantStaffItem extends Item implements GeoItem {
     private static final int COOLDOWN_TICKS = 20 * 30;
     private static final int TEAR_LIFETIME_TICKS = 20 * 6;
-    private static final ResourceLocation MODEL_LOCATION = new ResourceLocation("antarchy", "geo/royal_assailant_staff.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("antarchy", "textures/models/item/royal_assailant_staff.png");
-    private static final ResourceLocation ANIMATION_LOCATION = new ResourceLocation("antarchy", "animations/royal_assailant_staff.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/royal_assailant_staff.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/models/item/royal_assailant_staff.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/royal_assailant_staff.animation.json");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public RoyalAssailantStaffItem(Properties properties) {

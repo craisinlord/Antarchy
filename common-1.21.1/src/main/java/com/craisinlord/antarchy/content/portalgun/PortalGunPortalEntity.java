@@ -66,8 +66,8 @@ public class PortalGunPortalEntity extends PortalEntity {
     private static final EntityDataAccessor<Optional<UUID>> GUN_ID = SynchedEntityData.defineId(PortalGunPortalEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(PortalGunPortalEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> MOON = SynchedEntityData.defineId(PortalGunPortalEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final ResourceLocation BLUE_RIM_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/vfx/portal_gun_portal_blue.png");
-    private static final ResourceLocation ORANGE_RIM_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/vfx/portal_gun_portal_orange.png");
+    private static final ResourceLocation BLUE_RIM_TEXTURE = Antarchy.id("textures/vfx/portal_gun_portal_blue.png");
+    private static final ResourceLocation ORANGE_RIM_TEXTURE = Antarchy.id("textures/vfx/portal_gun_portal_orange.png");
     private static final PortalSounds SOUNDS = new PortalSounds(
             () -> sound("portal_enter"),
             () -> sound("portal_exit"),
@@ -609,7 +609,7 @@ public class PortalGunPortalEntity extends PortalEntity {
     }
 
     public static SoundEvent sound(String path) {
-        ResourceLocation soundId = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path);
+        ResourceLocation soundId = Antarchy.id(path);
         return BuiltInRegistries.SOUND_EVENT.getOptional(soundId)
                 .orElseThrow(() -> new IllegalStateException("Missing portal gun sound event: " + soundId));
     }

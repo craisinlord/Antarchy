@@ -6,7 +6,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -155,6 +154,6 @@ public final class SkyIsleFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static ResourceKey<ConfiguredFeature<?, ?>> key(String path) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation(Antarchy.MODID, path));
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Antarchy.id(path));
     }
 }

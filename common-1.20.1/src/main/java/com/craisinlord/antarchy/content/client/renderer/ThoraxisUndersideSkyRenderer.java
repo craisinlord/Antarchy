@@ -33,15 +33,15 @@ import org.joml.Vector3f;
 public final class ThoraxisUndersideSkyRenderer {
     public static final ResourceKey<Level> THORAXIS = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "thoraxis")
+            Antarchy.id("thoraxis")
     );
-    private static final ResourceLocation SUN_TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/environment/eye_moon.png");
+    private static final ResourceLocation SUN_TEXTURE = Antarchy.id("textures/environment/eye_moon.png");
     private static final ResourceLocation[] EYE_STAR_TEXTURES = {
-            new ResourceLocation(Antarchy.MODID, "textures/environment/eye_star1.png"),
-            new ResourceLocation(Antarchy.MODID, "textures/environment/eye_star2.png"),
-            new ResourceLocation(Antarchy.MODID, "textures/environment/eye_star3.png"),
-            new ResourceLocation(Antarchy.MODID, "textures/environment/eye_star4.png"),
-            new ResourceLocation(Antarchy.MODID, "textures/environment/eye_star5.png")
+            Antarchy.id("textures/environment/eye_star1.png"),
+            Antarchy.id("textures/environment/eye_star2.png"),
+            Antarchy.id("textures/environment/eye_star3.png"),
+            Antarchy.id("textures/environment/eye_star4.png"),
+            Antarchy.id("textures/environment/eye_star5.png")
     };
     private static final float[] EYE_STAR_SCALES = {1.0F, 0.86F, 0.72F, 0.58F, 0.46F};
     private static final double STAR_FOOTPRINT = Math.sqrt(2.0D);

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
@@ -52,9 +53,9 @@ public class AnvilCannonItem extends ProjectileWeaponItem implements GeoItem {
     private static final String FIRE_CONTROLLER = "fire_controller";
     private static final String FIRE_ANIMATION = "shoot";
     private static final Predicate<ItemStack> AMMO = stack -> stack.is(AntarchyTags.Items.ANVIL_CANNON_AMMO);
-    private static final ResourceLocation MODEL_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "geo/anvil_cannon.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/models/item/anvil_cannon.png");
-    private static final ResourceLocation ANIMATION_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "animations/anvil_cannon.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/anvil_cannon.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/models/item/anvil_cannon.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/anvil_cannon.animation.json");
     private static final float[] MULTISHOT_YAW_OFFSETS = {0.0F, -10.0F, 10.0F};
     private static final int SHAKE_TICKS = 12;
 

@@ -28,7 +28,7 @@ public class WhirlflowerBlock extends VegetationBlock {
     public static final EnumProperty<Direction> VERTICAL_DIRECTION = BlockStateProperties.VERTICAL_DIRECTION;
     private static final VoxelShape UP_SHAPE = Block.box(3.0D, 0.0D, 3.0D, 13.0D, 13.0D, 13.0D);
     private static final VoxelShape DOWN_SHAPE = Block.box(3.0D, 3.0D, 3.0D, 13.0D, 16.0D, 13.0D);
-    private static final Identifier VEINED_TYPHONITE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "veined_typhonite");
+    private static final Identifier VEINED_TYPHONITE_ID = Antarchy.id("veined_typhonite");
 
     public WhirlflowerBlock(BlockBehaviour.Properties properties) {
         super(properties);

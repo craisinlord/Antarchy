@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.block.entity.PotentNyxiteBlockEntity;
 import com.craisinlord.antarchy.content.block.state.PotentNyxiteState;
@@ -31,9 +32,9 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class PotentNyxiteBlock extends BaseEntityBlock {
-    private static final Identifier HYPNOTIC_GAS_SOUND_ID = Identifier.fromNamespaceAndPath("antarchy", "potent_nyxite_hypnotic_gas");
-    private static final Identifier HYPNOTIC_GAS_CLOUD_ID = Identifier.fromNamespaceAndPath("antarchy", "hypnotic_gas_cloud");
-    private static final Identifier HYPNOTIC_GAS_CLOUD_DOWN_ID = Identifier.fromNamespaceAndPath("antarchy", "hypnotic_gas_cloud_down");
+    private static final Identifier HYPNOTIC_GAS_SOUND_ID = Antarchy.id("potent_nyxite_hypnotic_gas");
+    private static final Identifier HYPNOTIC_GAS_CLOUD_ID = Antarchy.id("hypnotic_gas_cloud");
+    private static final Identifier HYPNOTIC_GAS_CLOUD_DOWN_ID = Antarchy.id("hypnotic_gas_cloud_down");
 
     public static final EnumProperty<PotentNyxiteState> STATE = EnumProperty.create("state", PotentNyxiteState.class);
 

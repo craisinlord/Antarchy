@@ -9,11 +9,11 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class AntModel extends GeoModel<BaseAntEntity> {
-    private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/ant.geo.json");
-    private static final ResourceLocation ANIMATIONS = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/ant.animation.json");
-    private static final ResourceLocation BROWN_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/brown_ant.png");
-    private static final ResourceLocation RED_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/red_ant.png");
-    private static final ResourceLocation RAINBOW_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/rainbow_ant.png");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/ant.geo.json");
+    private static final ResourceLocation ANIMATIONS = Antarchy.id("animations/ant.animation.json");
+    private static final ResourceLocation BROWN_TEXTURE = Antarchy.id("textures/entity/brown_ant.png");
+    private static final ResourceLocation RED_TEXTURE = Antarchy.id("textures/entity/red_ant.png");
+    private static final ResourceLocation RAINBOW_TEXTURE = Antarchy.id("textures/entity/rainbow_ant.png");
 
     @Override
     public ResourceLocation getModelResource(BaseAntEntity animatable) {

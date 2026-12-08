@@ -23,9 +23,9 @@ import org.joml.Quaternionf;
 import org.joml.Vector3f;
 
 public class AntennaeRenderer implements BlockEntityRenderer<AntennaeBlockEntity> {
-    private static final ResourceLocation SINGLE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/block/antennae_single.png");
-    private static final ResourceLocation BOTTOM = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/block/antennae_bottom.png");
-    private static final ResourceLocation TOP = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/block/antennae_top.png");
+    private static final ResourceLocation SINGLE = Antarchy.id("textures/block/antennae_single.png");
+    private static final ResourceLocation BOTTOM = Antarchy.id("textures/block/antennae_bottom.png");
+    private static final ResourceLocation TOP = Antarchy.id("textures/block/antennae_top.png");
     private static final float HALF_WIDTH = 0.45F;
     private static final float MAX_LEAN = 26.0F;
     private static final int STALK_ROWS = 2;

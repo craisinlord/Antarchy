@@ -33,7 +33,7 @@ import net.minecraft.world.phys.Vec3;
 public class GlimmerFrogBehavior implements GlimmerVariantBehavior {
     private static final int SMALL_SLIME_SIZE = 1;
     private static final TagKey<EntityType<?>> NO_EAT_TAG =
-            TagKey.create(Registries.ENTITY_TYPE, new ResourceLocation(Antarchy.MODID, "frog_glimmer_no_eat"));
+            TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("frog_glimmer_no_eat"));
     private static final int PASSIVE_REFRESH_DURATION = 20 * 4;
     private static final int ABILITY_COOLDOWN_TICKS = 20 * 60;
     private static final int ABILITY_SCAN_INTERVAL_TICKS = 5;
@@ -51,10 +51,6 @@ public class GlimmerFrogBehavior implements GlimmerVariantBehavior {
     private static final double PULL_STRENGTH = 0.45D;
     private static final int TONGUE_ANIM_TICKS = 10;
     private static final int TONGUE_GRAB_TICK = 6;
-
-    private static ResourceLocation rl(String path) {
-        return new ResourceLocation(Antarchy.MODID, path);
-    }
 
     @Override
     public void registerGoals(GlimmerEntity entity) {
@@ -78,22 +74,22 @@ public class GlimmerFrogBehavior implements GlimmerVariantBehavior {
 
     @Override
     public ResourceLocation modelGeo() {
-        return rl("geo/apple_cow.geo.json");
+        return Antarchy.id("geo/apple_cow.geo.json");
     }
 
     @Override
     public ResourceLocation animationFile() {
-        return rl("animations/apple_cow.animation.json");
+        return Antarchy.id("animations/apple_cow.animation.json");
     }
 
     @Override
     public ResourceLocation texture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/frog_glimmer.png");
+        return Antarchy.id("textures/entity/glimmer/frog_glimmer.png");
     }
 
     @Override
     public ResourceLocation emissiveTexture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/frog_glimmer_emissive.png");
+        return Antarchy.id("textures/entity/glimmer/frog_glimmer_emissive.png");
     }
 
     @Override

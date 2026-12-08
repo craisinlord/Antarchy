@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.fabric;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.infinity.InfinityCompatBridge;
+import com.craisinlord.antarchy.compat.infinity.InfinityGenerationFailure;
 import com.craisinlord.antarchy.compat.infinity.InfinityWarpResult;
 import net.codexarchonic.infinity.util.InfinityMethods;
 import net.codexarchonic.infinity.util.teleport.PortalCreator;

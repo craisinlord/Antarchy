@@ -18,18 +18,18 @@ public class RoyalBossModel extends GeoModel<RoyalBossEntity> {
 
     @Override
     public ResourceLocation getModelResource(RoyalBossEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/" + animatable.geoNameForRender() + ".geo.json");
+        return Antarchy.id("geo/" + animatable.geoNameForRender() + ".geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(RoyalBossEntity animatable) {
         String name = animatable.geoNameForRender();
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/" + name + "/" + name + ".png");
+        return Antarchy.id("textures/entity/" + name + "/" + name + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(RoyalBossEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/" + animatable.geoNameForRender() + ".animation.json");
+        return Antarchy.id("animations/" + animatable.geoNameForRender() + ".animation.json");
     }
 
     @Override

@@ -20,13 +20,13 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynCarapaceRiftDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> RIFT_NOISE = ResourceKey.create(
             Registries.NOISE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_carapace_rift")
+            Antarchy.id("cavaryn_carapace_rift")
     );
-    private static final Identifier CHITIN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "chitin_block");
+    private static final Identifier CHITIN_ID = Antarchy.id("chitin_block");
     private static final Set<Identifier> LINEABLE = Set.of(
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "broodstone"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite")
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone"),
+            Antarchy.id("biomite")
     );
     private static final CavarynBlockSet LINEABLE_BLOCKS = new CavarynBlockSet(LINEABLE);
     private static final double LINING_DEPTH = 1.5D;

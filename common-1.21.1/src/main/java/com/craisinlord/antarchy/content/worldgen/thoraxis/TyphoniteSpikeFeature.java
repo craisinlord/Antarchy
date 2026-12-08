@@ -20,9 +20,9 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 public class TyphoniteSpikeFeature extends Feature<TyphoniteSpikeConfiguration> {
-    private static final ResourceLocation TYPHONITE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "typhonite");
-    private static final ResourceLocation TYPHONITE_SPIKE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "typhonite_spike");
-    private static final ResourceLocation VERDANT_NYXIUM_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "verdant_nyxium");
+    private static final ResourceLocation TYPHONITE_ID = Antarchy.id("typhonite");
+    private static final ResourceLocation TYPHONITE_SPIKE_ID = Antarchy.id("typhonite_spike");
+    private static final ResourceLocation VERDANT_NYXIUM_ID = Antarchy.id("verdant_nyxium");
     private static volatile Block[] blocks;
 
     public TyphoniteSpikeFeature(Codec<TyphoniteSpikeConfiguration> codec) {

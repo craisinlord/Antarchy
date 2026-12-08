@@ -1,11 +1,10 @@
 package com.craisinlord.antarchy.content.worldgen.mushroom;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class GlowcapHugeMushroomWorldgenFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Identifier GLOWCAP_MUSHROOM_BLOCK_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "glowcap_mushroom_block");
+    private static final Identifier GLOWCAP_MUSHROOM_BLOCK_ID = Antarchy.id("glowcap_mushroom_block");
     private static final int MIN_STEM_HEIGHT = 5;
     private static final int MAX_STEM_HEIGHT = 8;
     private static final int CAP_RADIUS = 2;
@@ -34,7 +33,7 @@ public final class GlowcapHugeMushroomWorldgenFeature extends Feature<NoneFeatur
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Block glowcapBlock = getBlock(GLOWCAP_MUSHROOM_BLOCK_ID);
+        Block glowcapBlock = BlockLookup.getBlock(GLOWCAP_MUSHROOM_BLOCK_ID);
         if (glowcapBlock == null || !(glowcapBlock.defaultBlockState().getBlock() instanceof HugeMushroomBlock)) {
             return false;
         }
@@ -171,10 +170,5 @@ public final class GlowcapHugeMushroomWorldgenFeature extends Feature<NoneFeatur
     private static boolean canReplace(WorldGenLevel level, BlockPos pos) {
         BlockState existing = level.getBlockState(pos);
         return existing.isAir() || existing.canBeReplaced();
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

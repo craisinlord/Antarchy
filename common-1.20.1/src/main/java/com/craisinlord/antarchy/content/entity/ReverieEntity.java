@@ -85,7 +85,7 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
             SynchedEntityData.defineId(ReverieEntity.class, EntityDataSerializers.INT);
     private static final ResourceKey<Level> THORAXIS_DIMENSION = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "thoraxis")
+            Antarchy.id("thoraxis")
     );
 
     private static final String FOCUS_PLAYER_KEY = "FocusPlayer";
@@ -97,7 +97,7 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
     private static final String DUPLICATION_COOLDOWN_KEY = "DuplicationCooldownTicks";
     private static final String REBIND_COOLDOWN_TICKS_KEY = "RebindCooldownTicks";
     private static final ResourceLocation HEY_LISTEN_ADVANCEMENT =
-            new ResourceLocation(Antarchy.MODID, "hey_listen");
+            Antarchy.id("hey_listen");
     private static final ResourceKey<DamageType> POISON_DAMAGE_TYPE = ResourceKey.create(
             Registries.DAMAGE_TYPE,
             new ResourceLocation("minecraft", "poison")

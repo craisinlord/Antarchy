@@ -2,7 +2,9 @@ package com.craisinlord.antarchy.fabric;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchyConfigCatalog;
+import com.craisinlord.antarchy.config.AntarchyOptions;
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.config.ConfigOption;
 import com.craisinlord.antarchy.config.ConfigResetGuard;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -13,14 +15,12 @@ import com.google.gson.JsonParser;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.resources.ResourceKey;
 
 public final class AntarchyConfigModuleFabric {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().setPrettyPrinting().create();
@@ -127,14 +127,12 @@ public final class AntarchyConfigModuleFabric {
     }
 
     private static Map<String, SettingBinding> buildBindings() {
-        return AntarchyConfigCatalog.definitions().stream()
-                .collect(LinkedHashMap::new, (bindings, definition) -> bindings.put(
-                        definition.name(),
-                        new SettingBinding(
-                                definition.name(),
-                                definition.getter(),
-                                definition.setter(),
-                                toConfigSection(definition.section()))), Map::putAll);
+        return AntarchyOptions.options().stream()
+                .filter(ConfigOption::onFabric)
+                .sorted(Comparator.comparing(ConfigOption::name))
+                .collect(LinkedHashMap::new, (bindings, option) -> bindings.put(
+                        option.name(),
+                        new SettingBinding(option, toConfigSection(option.fabricSection()))), Map::putAll);
     }
 
     private static ConfigSection toConfigSection(AntarchyConfigCatalog.Section section) {
@@ -159,22 +157,16 @@ public final class AntarchyConfigModuleFabric {
     }
 
     public static final class SettingBinding {
-        private final String name;
-        private final Method getter;
-        private final Method setter;
-        private final Class<?> setterType;
+        private final ConfigOption<?> option;
         private final ConfigSection section;
 
-        private SettingBinding(String name, Method getter, Method setter, ConfigSection section) {
-            this.name = name;
-            this.getter = getter;
-            this.setter = setter;
-            this.setterType = setter.getParameterTypes()[0];
+        private SettingBinding(ConfigOption<?> option, ConfigSection section) {
+            this.option = option;
             this.section = section;
         }
 
         public String getName() {
-            return name;
+            return option.name();
         }
 
         public ConfigSection getSection() {
@@ -182,7 +174,13 @@ public final class AntarchyConfigModuleFabric {
         }
 
         public Class<?> getType() {
-            return setterType;
+            return switch (option.type()) {
+                case BOOLEAN -> boolean.class;
+                case INTEGER -> int.class;
+                case DOUBLE -> double.class;
+                case FLOAT -> float.class;
+                case STRING -> String.class;
+            };
         }
 
         public Object getValue() {
@@ -200,34 +198,22 @@ public final class AntarchyConfigModuleFabric {
             }
 
             try {
-                if (setterType == boolean.class) {
-                    return element.getAsBoolean();
-                }
-                if (setterType == int.class) {
-                    return element.getAsInt();
-                }
-                if (setterType == double.class) {
-                    return element.getAsDouble();
-                }
-                if (setterType == float.class) {
-                    return element.getAsFloat();
-                }
-                if (setterType == String.class) {
-                    return element.getAsString();
-                }
+                return switch (option.type()) {
+                    case BOOLEAN -> element.getAsBoolean();
+                    case INTEGER -> element.getAsInt();
+                    case DOUBLE -> element.getAsDouble();
+                    case FLOAT -> element.getAsFloat();
+                    case STRING -> element.getAsString();
+                };
             } catch (RuntimeException e) {
-                Antarchy.LOGGER.warn("Invalid Fabric config value for {}, using default", name, e);
+                Antarchy.LOGGER.warn("Invalid Fabric config value for {}, using default", option.name(), e);
             }
 
             return defaultValue;
         }
 
         private void apply(Object value) {
-            try {
-                setter.invoke(null, value);
-            } catch (IllegalAccessException | InvocationTargetException e) {
-                throw new IllegalStateException("Failed to apply config value for " + name, e);
-            }
+            option.accept(value);
         }
 
         private JsonElement toJson(Object value) {
@@ -235,15 +221,7 @@ public final class AntarchyConfigModuleFabric {
         }
 
         private Object getCurrentValue() {
-            try {
-                Object value = getter.invoke(null);
-                if (setterType == String.class && value instanceof ResourceKey<?> resourceKey) {
-                    return resourceKey.location().toString();
-                }
-                return value;
-            } catch (IllegalAccessException | InvocationTargetException e) {
-                throw new IllegalStateException("Failed to read config default for " + name, e);
-            }
+            return option.value();
         }
     }
 }

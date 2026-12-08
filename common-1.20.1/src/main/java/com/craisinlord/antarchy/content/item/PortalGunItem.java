@@ -88,8 +88,8 @@ public class PortalGunItem extends Item implements GeoItem, AntarchyGeoItem {
     public static final String PORTAL_HEIGHT_TAG = "height";
     private static final int MAX_PORTAL_WIDTH = 16;
     private static final int MAX_PORTAL_HEIGHT = 16;
-    private static final ResourceLocation MODEL_LOCATION = new ResourceLocation(Antarchy.MODID, "geo/portal_gun.geo.json");
-    private static final ResourceLocation ANIMATION_LOCATION = new ResourceLocation(Antarchy.MODID, "animations/portal_gun.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/portal_gun.geo.json");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/portal_gun.animation.json");
     private final Supplier<? extends EntityType<? extends PortalGunPortalEntity>> portalType;
     private final Supplier<? extends EntityType<? extends PortalGunProjectileEntity>> projectileType;
     private final Supplier<? extends Block> portalMasterBlock;

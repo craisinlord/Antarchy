@@ -54,12 +54,9 @@ import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
-import net.minecraft.world.level.block.entity.JukeboxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.Path;
@@ -79,7 +76,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private static final double ATTRIBUTE_EPSILON = 1.0E-4D;
     private static final double MAX_NEST_WANDER_DISTANCE_SQR = 576.0D;
     private static final EntityDataAccessor<ItemStack> CARRIED_FOOD = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.ITEM_STACK);
-    private static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.BOOLEAN);
+    static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> BITE_ANIM_TICKS = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.INT);
     private static final String HAS_FOOD = "HasFood";
     private static final String CARRIED_FOOD_TAG = "CarriedFood";
@@ -93,14 +90,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private static final String MARCH_ORDER_KEY = "MarchOrder";
     private static final int MIN_OUTSIDE_NEST_TICKS = 20 * 30;
     private static final int EXTRA_OUTSIDE_NEST_TICKS = 20 * 30;
-    private static final double MARCH_SEARCH_RADIUS = 12.0D;
-    private static final double MARCH_LEADER_LOST_DISTANCE_SQR = 400.0D;
-    private static final int MARCH_FOLLOW_REPATH_TICKS = 6;
     private static final int ATTRIBUTE_SYNC_INTERVAL_TICKS = 200;
-    private static final int NEST_SEARCH_RADIUS_HORIZONTAL = 16;
-    private static final int NEST_SEARCH_RADIUS_VERTICAL = 4;
-    private static final int NEST_SEARCH_INTERVAL_TICKS = 80;
-    private static final int FOOD_NEST_SEARCH_INTERVAL_TICKS = 20;
     private static final int CHEST_SEARCH_INTERVAL_TICKS = 20;
     private static final int CHEST_VALIDATION_INTERVAL_TICKS = 10;
     private static final int SHARED_CHEST_MEMORY_TICKS = 120;
@@ -109,20 +99,15 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private static final int NEST_CACHE_INTERVAL_TICKS = 20;
     private static final int RETURN_NAV_FAILURE_STREAK = 20;
     private static final int RETURN_NAV_FAILURE_COOLDOWN = 200;
-    private static final int JUKEBOX_SCAN_INTERVAL_TICKS = 40;
     private static final int CHEST_REPATH_TICKS = 12;
     private static final int FORAGE_REPATH_TICKS = 6;
     private static final int FORAGE_REPATH_FAILURE_TICKS = 20;
-    private static final int MARCH_URGENT_REPATH_TICKS = 2;
-    private static final int MARCH_REPATH_FAILURE_TICKS = 10;
     private static final int NEST_RETURN_RETRY_TICKS = 5;
     private static final int FORCED_STROLL_RETRY_TICKS = 10;
     private static final double GROUND_FOOD_MOVE_SPEED = 1.12D;
     private static final double CHEST_MOVE_SPEED = 1.02D;
     private static final double SHARED_CHEST_MOVE_SPEED = 1.04D;
     private static final double SHARED_GROUND_FOOD_MOVE_SPEED = 1.08D;
-    private static final double MARCH_FOLLOW_SPEED = 0.98D;
-    private static final double MARCH_FOLLOW_CATCHUP_SPEED = 1.14D;
     private static final double STROLL_SPEED = 1.0D;
     private static final double ESCAPE_MOVE_SPEED = 1.18D;
     private static final double NEST_RETURN_MOVE_SPEED = 1.02D;
@@ -133,17 +118,17 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private static final RawAnimation DANCE_ANIM = RawAnimation.begin().thenLoop("dance");
 
     @Nullable
-    private BlockPos nestPos;
+    BlockPos nestPos;
     @Nullable
-    private BlockPos jukeboxPos;
+    BlockPos jukeboxPos;
     private int outsideNestTicks;
     private boolean teleportActivated;
     private boolean playerTended;
     @Nullable
-    private UUID marchLeaderUuid;
-    private int marchOrder = -1;
-    private int nextMarchFollowRepathTick;
-    private int nextNestSearchTick;
+    UUID marchLeaderUuid;
+    int marchOrder = -1;
+    int nextMarchFollowRepathTick;
+    int nextNestSearchTick;
     @Nullable
     private BlockPos targetFoodChestPos;
     private int nextFoodChestSearchTick;
@@ -164,11 +149,9 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private boolean cachedHasUsableNest;
     private boolean nestCacheDirty = true;
     private int nextNestCacheTick;
-    private int nextJukeboxScanTick;
-    private double cachedDanceRadius = 1.0D;
+    int nextJukeboxScanTick;
     private int nextIdleSoundTick;
     private int nextForageRepathTick;
-    private int nextMarchUrgentRepathTick;
     private int nextNestReturnRetryTick;
     @Nullable
     private AntMarchManager marchManager;
@@ -178,6 +161,9 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Nullable
     private ItemEntity sharedFoodCacheResult;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final AntJukeboxDance jukeboxDance = new AntJukeboxDance(this);
+    private final AntNestFinder nestFinder = new AntNestFinder(this);
+    private final AntMarching marching = new AntMarching(this);
 
     protected BaseAntEntity(EntityType<? extends Animal> entityType, Level level) {
         super(entityType, level);
@@ -235,7 +221,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
             return;
         }
 
-        this.tickJukeboxDanceState();
+        this.jukeboxDance.tickJukeboxDanceState();
 
         if (!this.level().isClientSide && (this.tickCount <= 1 || this.tickCount % ATTRIBUTE_SYNC_INTERVAL_TICKS == 0)) {
             this.syncConfiguredAttributes();
@@ -254,13 +240,13 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
         if (this.isDancing()) {
             this.setTarget(null);
-            this.leaveMarch();
+            this.marching.leaveMarch();
             this.getNavigation().stop();
             return;
         }
 
         if (this.shouldSearchForNest()) {
-            this.findNearestNestIfNeeded();
+            this.nestFinder.findNearestNestIfNeeded();
         }
 
         if (this.outsideNestTicks > 0) {
@@ -268,14 +254,14 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         }
 
         if (this.getTarget() != null) {
-            this.leaveMarch();
+            this.marching.leaveMarch();
             return;
         }
 
         if (!this.canMarch()) {
-            this.leaveMarch();
+            this.marching.leaveMarch();
         } else if (this.tickCount % 20 == 0) {
-            this.refreshMarch();
+            this.marching.refreshMarch();
         }
 
         if (this.tryEnterNest()) {
@@ -289,7 +275,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         this.tickIdleSound();
     }
 
-    private AntMarchManager marchManager(ServerLevel serverLevel) {
+    AntMarchManager marchManager(ServerLevel serverLevel) {
         if (this.marchManager == null) {
             this.marchManager = AntMarchManager.get(serverLevel);
         }
@@ -299,7 +285,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public void setRecordPlayingNearby(BlockPos songPosition, boolean isPlaying) {
         this.jukeboxPos = songPosition == null ? null : songPosition.immutable();
-        this.setDancing(isPlaying && this.jukeboxPos != null);
+        this.jukeboxDance.setDancing(isPlaying && this.jukeboxPos != null);
         this.nextJukeboxScanTick = 0;
     }
 
@@ -421,7 +407,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         return this.playerTended || super.requiresCustomPersistence();
     }
 
-    private boolean canAdoptNest(AntNestBlockEntity nestBlockEntity) {
+    boolean canAdoptNest(AntNestBlockEntity nestBlockEntity) {
         return nestBlockEntity.canAccept(this.getType()) && (!this.playerTended || nestBlockEntity.isPlayerPlaced());
     }
 
@@ -431,7 +417,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         this.clearFoodChestTarget();
         this.clearRecentFoodChest();
         this.clearRecentGroundFood();
-        this.leaveMarch();
+        this.marching.leaveMarch();
         this.markNestCacheDirty();
         this.playSound(AntarchySoundEvents.ANT_NEST.get(), 0.3F, 1.0F + this.getRandom().nextFloat() * 0.1F);
     }
@@ -441,7 +427,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         this.clearFoodChestTarget();
         this.clearRecentFoodChest();
         this.clearRecentGroundFood();
-        this.leaveMarch();
+        this.marching.leaveMarch();
         this.markNestCacheDirty();
         this.playSound(AntarchySoundEvents.ANT_NEST.get(), 0.3F, 1.0F + this.getRandom().nextFloat() * 0.1F);
     }
@@ -558,7 +544,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     }
 
     private void tickMarchFollowGoal() {
-        this.handleMarchFollowing();
+        this.marching.handleMarchFollowing();
     }
 
     private boolean shouldUseReturnToNestGoal() {
@@ -582,84 +568,6 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
     private void tickForageGoal() {
         this.handleGroundFoodForaging();
-    }
-
-    private void findNearestNestIfNeeded() {
-        this.nextNestSearchTick = this.tickCount + (this.isCarryingFood() ? FOOD_NEST_SEARCH_INTERVAL_TICKS : NEST_SEARCH_INTERVAL_TICKS);
-        if (this.hasUsableNest()) {
-            return;
-        }
-        this.nestPos = this.findNearestNestInLoadedChunks();
-        this.markNestCacheDirty();
-    }
-
-    @Nullable
-    private BlockPos findNearestNestInLoadedChunks() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return this.findNearestNestInArea();
-        }
-
-        BlockPos origin = this.blockPosition();
-        BlockPos bestPos = null;
-        int bestDistance = Integer.MAX_VALUE;
-        int minChunkX = (origin.getX() - NEST_SEARCH_RADIUS_HORIZONTAL) >> 4;
-        int maxChunkX = (origin.getX() + NEST_SEARCH_RADIUS_HORIZONTAL) >> 4;
-        int minChunkZ = (origin.getZ() - NEST_SEARCH_RADIUS_HORIZONTAL) >> 4;
-        int maxChunkZ = (origin.getZ() + NEST_SEARCH_RADIUS_HORIZONTAL) >> 4;
-
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                if (!serverLevel.hasChunk(chunkX, chunkZ)) {
-                    continue;
-                }
-
-                LevelChunk chunk = serverLevel.getChunk(chunkX, chunkZ);
-                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-                    if (!(blockEntity instanceof AntNestBlockEntity nestBlockEntity) || !this.canAdoptNest(nestBlockEntity)) {
-                        continue;
-                    }
-
-                    BlockPos pos = blockEntity.getBlockPos();
-                    if (Math.abs(pos.getX() - origin.getX()) > NEST_SEARCH_RADIUS_HORIZONTAL
-                            || Math.abs(pos.getY() - origin.getY()) > NEST_SEARCH_RADIUS_VERTICAL
-                            || Math.abs(pos.getZ() - origin.getZ()) > NEST_SEARCH_RADIUS_HORIZONTAL) {
-                        continue;
-                    }
-
-                    int distance = pos.distManhattan(origin);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        bestPos = pos.immutable();
-                    }
-                }
-            }
-        }
-
-        return bestPos;
-    }
-
-    @Nullable
-    private BlockPos findNearestNestInArea() {
-        BlockPos origin = this.blockPosition();
-        BlockPos bestPos = null;
-        int bestDistance = Integer.MAX_VALUE;
-
-        for (BlockPos pos : BlockPos.betweenClosed(
-                origin.offset(-NEST_SEARCH_RADIUS_HORIZONTAL, -NEST_SEARCH_RADIUS_VERTICAL, -NEST_SEARCH_RADIUS_HORIZONTAL),
-                origin.offset(NEST_SEARCH_RADIUS_HORIZONTAL, NEST_SEARCH_RADIUS_VERTICAL, NEST_SEARCH_RADIUS_HORIZONTAL))) {
-            BlockEntity blockEntity = this.level().getBlockEntity(pos);
-            if (!(blockEntity instanceof AntNestBlockEntity nestBlockEntity) || !this.canAdoptNest(nestBlockEntity)) {
-                continue;
-            }
-
-            int distance = pos.distManhattan(origin);
-            if (distance < bestDistance) {
-                bestDistance = distance;
-                bestPos = pos.immutable();
-            }
-        }
-
-        return bestPos;
     }
 
     private boolean handleGroundFoodForaging() {
@@ -908,162 +816,6 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         return -1;
     }
 
-    private void refreshMarch() {
-        this.validateMarchState();
-        if (this.isInMarch()) {
-            return;
-        }
-
-        if (this.tryJoinNearbyMarch()) {
-            return;
-        }
-
-        this.startOwnMarch();
-    }
-
-    private void validateMarchState() {
-        if (!this.isInMarch()) {
-            return;
-        }
-
-        if (this.isMarchLeader()) {
-            return;
-        }
-
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            this.leaveMarch();
-            return;
-        }
-
-        BaseAntEntity leader = this.marchManager(serverLevel).getLeader(this.marchLeaderUuid);
-        if (leader == null || !leader.isAlive() || !this.canShareMarchWith(leader)) {
-            this.leaveMarch();
-            return;
-        }
-
-        if (this.distanceToSqr(leader) > MARCH_LEADER_LOST_DISTANCE_SQR) {
-            this.leaveMarch();
-        }
-    }
-
-    private boolean tryJoinNearbyMarch() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-
-        AntMarchManager manager = this.marchManager(serverLevel);
-        List<BaseAntEntity> candidates = manager.getParticipantsNear(this, MARCH_SEARCH_RADIUS, 3.0D);
-
-        BaseAntEntity targetMarchAnt = candidates.stream()
-                .filter(ant -> ant.isInMarch() && ant.canAcceptMarchFollower(this) && this.canShareMarchWith(ant))
-                .min(Comparator.comparingDouble(this::distanceToSqr))
-                .orElse(null);
-
-        if (targetMarchAnt == null) {
-            return false;
-        }
-
-        BaseAntEntity leader = targetMarchAnt.isMarchLeader()
-                ? targetMarchAnt
-                : manager.getLeader(targetMarchAnt.marchLeaderUuid);
-
-        if (leader == null || leader == this) {
-            return false;
-        }
-
-        this.joinMarch(leader, manager.getNextOrder(leader.getUUID()));
-        return true;
-    }
-
-    private void startOwnMarch() {
-        if (this.isInMarch()) {
-            return;
-        }
-
-        this.marchLeaderUuid = this.getUUID();
-        this.marchOrder = 0;
-        if (this.level() instanceof ServerLevel serverLevel) {
-            this.marchManager(serverLevel).register(this.marchLeaderUuid, this.marchOrder, this);
-        }
-    }
-
-    private void joinMarch(BaseAntEntity leader, int order) {
-        if (this.isInMarch()) {
-            this.leaveMarch();
-        }
-        this.marchLeaderUuid = leader.getUUID();
-        this.marchOrder = order;
-        this.nextMarchFollowRepathTick = 0;
-        if (this.level() instanceof ServerLevel serverLevel) {
-            this.marchManager(serverLevel).register(this.marchLeaderUuid, this.marchOrder, this);
-        }
-    }
-
-    private void leaveMarch() {
-        if (!this.isInMarch()) {
-            return;
-        }
-
-        if (this.level() instanceof ServerLevel serverLevel) {
-            this.marchManager(serverLevel).unregister(this.marchLeaderUuid, this.marchOrder);
-        }
-        this.marchLeaderUuid = null;
-        this.marchOrder = -1;
-        this.nextMarchFollowRepathTick = 0;
-    }
-
-    private boolean handleMarchFollowing() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-
-        AntMarchManager manager = this.marchManager(serverLevel);
-        BaseAntEntity leader = manager.getLeader(this.marchLeaderUuid);
-        if (leader == null) {
-            this.leaveMarch();
-            return false;
-        }
-
-        BaseAntEntity predecessor = manager.getPredecessor(this.marchLeaderUuid, this.marchOrder);
-        if (predecessor == null) {
-            predecessor = leader;
-        }
-
-        Vec3 followTarget = this.getMarchFollowTarget(predecessor);
-        double distanceToTarget = this.distanceToSqr(followTarget.x, followTarget.y, followTarget.z);
-        boolean navDone = this.getNavigation().isDone();
-        boolean urgent = navDone || distanceToTarget > 4.0D;
-        if (distanceToTarget > 0.04D
-                && this.tickCount >= (urgent ? this.nextMarchUrgentRepathTick : this.nextMarchFollowRepathTick)
-                && !(navDone && this.blockPosition().equals(BlockPos.containing(followTarget.x, followTarget.y, followTarget.z)))) {
-            double followSpeed = distanceToTarget > 4.0D ? MARCH_FOLLOW_CATCHUP_SPEED : MARCH_FOLLOW_SPEED;
-            boolean moved = this.getNavigation().moveTo(followTarget.x, followTarget.y, followTarget.z, followSpeed);
-            Path path = this.getNavigation().getPath();
-            if (!moved || (navDone && (path == null || !path.canReach()))) {
-                this.nextMarchFollowRepathTick = this.tickCount + MARCH_REPATH_FAILURE_TICKS;
-                this.nextMarchUrgentRepathTick = this.nextMarchFollowRepathTick;
-            } else {
-                this.nextMarchFollowRepathTick = this.tickCount + MARCH_FOLLOW_REPATH_TICKS;
-                this.nextMarchUrgentRepathTick = this.tickCount + MARCH_URGENT_REPATH_TICKS;
-            }
-        }
-        return true;
-    }
-
-    private Vec3 getMarchFollowTarget(BaseAntEntity predecessor) {
-        Vec3 direction = predecessor.getDeltaMovement();
-        Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
-        if (horizontal.lengthSqr() < 1.0E-4D) {
-            float yawRadians = predecessor.getYRot() * ((float) Math.PI / 180.0F);
-            horizontal = new Vec3(-Mth.sin(yawRadians), 0.0D, Mth.cos(yawRadians));
-        }
-        if (horizontal.lengthSqr() < 1.0E-4D) {
-            horizontal = new Vec3(0.0D, 0.0D, 1.0D);
-        }
-
-        return predecessor.position().subtract(horizontal.normalize().scale(0.85D)).add(0.0D, 0.05D, 0.0D);
-    }
-
     boolean isInMarch() {
         return this.marchLeaderUuid != null && this.marchOrder >= 0;
     }
@@ -1080,7 +832,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         return this.isInMarch() && this.canShareMarchWith(otherAnt);
     }
 
-    private boolean canShareMarchWith(BaseAntEntity otherAnt) {
+    boolean canShareMarchWith(BaseAntEntity otherAnt) {
         if (otherAnt.getType() == this.getType()) {
             return true;
         }
@@ -1151,12 +903,12 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         return !this.hasUsableNest() && this.tickCount >= this.nextNestSearchTick;
     }
 
-    private void markNestCacheDirty() {
+    void markNestCacheDirty() {
         this.nestCacheDirty = true;
         this.nextNestCacheTick = 0;
     }
 
-    private boolean hasUsableNest() {
+    boolean hasUsableNest() {
         if (this.nestCacheDirty || this.tickCount >= this.nextNestCacheTick) {
             if (this.nestPos == null) {
                 this.cachedHasUsableNest = false;
@@ -1276,102 +1028,6 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         return this.entityData.get(DANCING);
     }
 
-    private void setDancing(boolean dancing) {
-        if (this.isDancing() != dancing) {
-            this.entityData.set(DANCING, dancing);
-            if (dancing) {
-                this.triggerAnim("main_controller", "dance");
-            } else {
-                this.stopTriggeredAnim("main_controller", "dance");
-            }
-        }
-    }
-
-    private void tickJukeboxDanceState() {
-        if (this.jukeboxPos != null) {
-            if (this.tickCount % 20 == 0 && !this.isJukeboxActivelyPlayingAt(this.jukeboxPos, this.cachedDanceRadius)) {
-                this.jukeboxPos = null;
-                if (this.isDancing()) {
-                    this.setDancing(false);
-                }
-            }
-            if (this.jukeboxPos != null) {
-                return;
-            }
-        }
-
-        if (this.tickCount < this.nextJukeboxScanTick) {
-            if (this.isDancing()) {
-                this.setDancing(false);
-            }
-            return;
-        }
-
-        this.cachedDanceRadius = Math.max(1.0D, AntarchySettings.antDanceRadius());
-        this.nextJukeboxScanTick = this.tickCount + JUKEBOX_SCAN_INTERVAL_TICKS;
-        BlockPos nearbyJukebox = this.findNearestPlayingJukebox(this.cachedDanceRadius);
-        this.jukeboxPos = nearbyJukebox;
-        this.setDancing(nearbyJukebox != null);
-    }
-
-    private boolean isJukeboxActivelyPlayingAt(BlockPos jukeboxPos, double danceRadius) {
-        if (!jukeboxPos.closerToCenterThan(this.position(), danceRadius)) {
-            return false;
-        }
-
-        return this.isJukeboxPlayingFromState(jukeboxPos);
-    }
-
-    @Nullable
-    private BlockPos findNearestPlayingJukebox(double danceRadius) {
-        int radius = Mth.ceil(danceRadius);
-        BlockPos center = this.blockPosition();
-        BlockPos closest = null;
-        double closestDistanceSqr = Double.MAX_VALUE;
-        int minChunkX = (center.getX() - radius) >> 4;
-        int maxChunkX = (center.getX() + radius) >> 4;
-        int minChunkZ = (center.getZ() - radius) >> 4;
-        int maxChunkZ = (center.getZ() + radius) >> 4;
-
-        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
-            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
-                if (!this.level().hasChunk(chunkX, chunkZ)) {
-                    continue;
-                }
-
-                LevelChunk chunk = this.level().getChunk(chunkX, chunkZ);
-                for (BlockEntity blockEntity : chunk.getBlockEntities().values()) {
-                    if (!(blockEntity instanceof JukeboxBlockEntity)) {
-                        continue;
-                    }
-
-                    BlockPos pos = blockEntity.getBlockPos();
-                    if (!pos.closerToCenterThan(this.position(), danceRadius)
-                            || !this.isJukeboxPlayingFromState(pos)) {
-                        continue;
-                    }
-
-                    double distanceSqr = this.distanceToSqr(Vec3.atCenterOf(pos));
-                    if (distanceSqr < closestDistanceSqr) {
-                        closestDistanceSqr = distanceSqr;
-                        closest = pos.immutable();
-                    }
-                }
-            }
-        }
-
-        return closest;
-    }
-
-    private boolean isJukeboxPlayingFromState(BlockPos pos) {
-        BlockState state = this.level().getBlockState(pos);
-        if (!state.is(Blocks.JUKEBOX)) {
-            return false;
-        }
-
-        return state.hasProperty(BlockStateProperties.HAS_RECORD) && state.getValue(BlockStateProperties.HAS_RECORD);
-    }
-
     private PlayState mainAnimController(AnimationState<BaseAntEntity> state) {
         if (this.isDancing()) {
             state.getController().setAnimationSpeed(1.0D);
@@ -1476,7 +1132,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         }
         this.clearFoodChestTarget();
         if (!this.hasUsableNest()) {
-            this.findNearestNestIfNeeded();
+            this.nestFinder.findNearestNestIfNeeded();
         }
         if (this.nestPos != null) {
             Vec3 entrance = Vec3.atBottomCenterOf(this.nestPos.above());
@@ -1615,7 +1271,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         @Override
         public void start() {
             setTarget(null);
-            leaveMarch();
+            BaseAntEntity.this.marching.leaveMarch();
             getNavigation().stop();
         }
 

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.mixins.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
@@ -22,9 +23,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(Minecraft.class)
 public abstract class DimensionMusicMixin {
     private static final ResourceLocation CAVARYN_DIMENSION =
-            new ResourceLocation("antarchy", "cavaryn");
+            Antarchy.id("cavaryn");
     private static final ResourceLocation THORAXIS_DIMENSION =
-            new ResourceLocation("antarchy", "thoraxis");
+            Antarchy.id("thoraxis");
     private static final float THROWBACK_MUSIC_THRESHOLD = 0.25F;
     private static Music antarchy$throwbackMusic;
     private static Music antarchy$continuingMusic;

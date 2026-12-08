@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.blaze3d.buffers.GpuBuffer;
 import com.mojang.blaze3d.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.BlendFunction;
@@ -36,7 +37,7 @@ import org.joml.Vector4fc;
 public final class AntarchySkyDraw {
     static final Vector4fc WHITE = new Vector4f(1.0F, 1.0F, 1.0F, 1.0F);
     private static final RenderPipeline ADDITIVE_TEXTURE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/additive_texture"))
+            .withLocation(Antarchy.id("pipeline/additive_texture"))
             .withVertexShader("core/position_tex_color")
             .withFragmentShader("core/position_tex_color")
             .withSampler("Sampler0")

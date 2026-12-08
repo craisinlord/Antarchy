@@ -11,7 +11,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.Util;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -26,9 +25,9 @@ final class ReefPlanner {
     static final int CELL = 224;
     static final int MARGIN = 12;
     static final ResourceKey<Biome> ELYTHIA_OCEAN = ResourceKey.create(Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "elythia_ocean"));
+            Antarchy.id("elythia_ocean"));
     private static final ResourceKey<Biome> ELYTHIA_CORAL_SPIKES = ResourceKey.create(Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "elythia_coral_spikes"));
+            Antarchy.id("elythia_coral_spikes"));
 
     private static final int MAX_RADIUS = CELL / 2 - MARGIN;
     private static final double[] SCALES = {1.0D, 0.8D, 0.62D, 0.48D, 0.36D};

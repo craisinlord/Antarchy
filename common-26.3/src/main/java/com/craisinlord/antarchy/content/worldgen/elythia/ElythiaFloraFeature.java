@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.ElythiaPalette;
 import com.craisinlord.antarchy.content.worldgen.WorldgenWriteZone;
@@ -59,9 +60,9 @@ public class ElythiaFloraFeature implements Feature {
     private static volatile Block veryTallGrass;
     private static final float PRIMORDIAL_CLUMP_CHANCE = 0.01F;
     private static volatile Block torchflowerBush;
-    private static final Identifier CAMELLIA_ID = Identifier.fromNamespaceAndPath("antarchy", "camellia");
-    private static final Identifier SPIDER_LILY_ID = Identifier.fromNamespaceAndPath("antarchy", "spider_lily");
-    private static final TagKey<Block> PRIMORDIAL_GROUND = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("antarchy", "primordial_ground"));
+    private static final Identifier CAMELLIA_ID = Antarchy.id("camellia");
+    private static final Identifier SPIDER_LILY_ID = Antarchy.id("spider_lily");
+    private static final TagKey<Block> PRIMORDIAL_GROUND = TagKey.create(Registries.BLOCK, Antarchy.id("primordial_ground"));
 
     private final Variant variant;
 

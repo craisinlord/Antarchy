@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
@@ -15,7 +14,7 @@ import net.minecraft.world.phys.Vec3;
 public final class HordeClientState {
     private static final ResourceKey<Level> CAVARYN = ResourceKey.create(
             Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn")
+            Antarchy.id("cavaryn")
     );
     private static final int STALE_SYNC_TICKS = 20 * 15;
     private static float targetIntensity;

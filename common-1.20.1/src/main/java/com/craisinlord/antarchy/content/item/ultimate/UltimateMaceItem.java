@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -17,8 +18,11 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBundlePacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
@@ -301,14 +305,25 @@ public class UltimateMaceItem extends Item {
     }
 
     private static void spawnRing(ServerLevel level, double x, double y, double z, double radius, int points, ParticleOptions particle) {
-        for (int i = 0; i < points; i++) {
-            double angle = (Math.PI * 2.0D) * i / points;
-            level.sendParticles(particle, x + Math.cos(angle) * radius, y, z + Math.sin(angle) * radius, 1, 0.0D, 0.05D, 0.0D, 0.0D);
+        for (ServerPlayer player : level.players()) {
+            BlockPos playerPos = player.blockPosition();
+            List<Packet<ClientGamePacketListener>> packets = new ArrayList<>(points);
+            for (int i = 0; i < points; i++) {
+                double angle = (Math.PI * 2.0D) * i / points;
+                double px = x + Math.cos(angle) * radius;
+                double pz = z + Math.sin(angle) * radius;
+                if (playerPos.closerToCenterThan(new Vec3(px, y, pz), 32.0D)) {
+                    packets.add(new ClientboundLevelParticlesPacket(particle, false, px, y, pz, 0.0F, 0.05F, 0.0F, 0.0F, 1));
+                }
+            }
+            if (!packets.isEmpty()) {
+                player.connection.send(new ClientboundBundlePacket(packets));
+            }
         }
     }
 
     private static SoundEvent sound(String path) {
-        return BuiltInRegistries.SOUND_EVENT.get(new ResourceLocation(Antarchy.MODID, path));
+        return BuiltInRegistries.SOUND_EVENT.get(Antarchy.id(path));
     }
 
     @Override

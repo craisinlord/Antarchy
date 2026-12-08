@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -23,18 +24,13 @@ import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.craisinlord.anthology.gravity.GravityTransition;
 import com.craisinlord.anthology.time.TimeDilationApi;
 import com.craisinlord.anthology.time.TimeDilationFieldEntity;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -54,18 +50,13 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.animal.WaterAnimal;
-import net.minecraft.world.entity.item.FallingBlockEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -76,27 +67,22 @@ public class QueenEntity extends RoyalBossEntity {
             SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
     static final double TIME_FIELD_RADIUS_SCALE = 3.0D;
     private static final String SUMMON_COOLDOWN_KEY = "ManticoreSummonCooldownTicks";
-    private static final int FAILED_SUMMON_RETRY_TICKS = 20;
-    private static final int POSITION_ATTEMPTS_PER_MANTICORE = 8;
 
-    private static final ResourceLocation ACCEL_SPEED_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "queen_royal_acceleration_speed");
-    private static final ResourceLocation ACCEL_FLY_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "queen_royal_acceleration_fly");
-    private static final DustParticleOptions ACCEL_DUST = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.15F), 2.0F);
+    static final ResourceLocation ACCEL_SPEED_ID = Antarchy.id("queen_royal_acceleration_speed");
+    static final ResourceLocation ACCEL_FLY_ID = Antarchy.id("queen_royal_acceleration_fly");
+    static final DustParticleOptions ACCEL_DUST = new DustParticleOptions(new Vector3f(1.0F, 0.15F, 0.15F), 2.0F);
 
     private static final int GRAVITY_STOMP_COOLDOWN = 180;
-    private static final int MOMENTUM_LOCK_COOLDOWN = 420;
-    private static final int MOMENTUM_LOCK_DURATION = 90;
-    private static final double MOMENTUM_LOCK_RADIUS = 40.0D;
+    static final int MOMENTUM_LOCK_COOLDOWN = 420;
+    static final double MOMENTUM_LOCK_RADIUS = 40.0D;
     private static final int CRUSHING_GRAVITY_COOLDOWN = 360;
     private static final int CRUSHING_GRAVITY_DURATION = 120;
-    private static final double CRUSHING_GRAVITY_RADIUS = 36.0D;
-    private static final double CRUSHING_GRAVITY_STRENGTH = 0.12D;
-    private static final int ACCELERATION_COOLDOWN = 500;
+    static final double CRUSHING_GRAVITY_RADIUS = 36.0D;
+    static final int ACCELERATION_COOLDOWN = 500;
     private static final int QUEEN_CHRONOSPHERE_COOLDOWN = 500;
     private static final int QUEEN_CHRONOSPHERE_DURATION = 200;
     private static final double QUEEN_CHRONOSPHERE_RADIUS = 40.0D;
     private static final double QUEEN_CHRONOSPHERE_RATE = 0.14D;
-    private static final int ACCELERATION_DURATION = 360;
     private static final int BLACK_HOLE_COOLDOWN = 340;
     private static final double QUEEN_BITE_COOLDOWN_MULTIPLIER = 1.5D;
     private static final int GRAVITY_STOMP_TELEGRAPH_TICKS = 22;
@@ -105,75 +91,28 @@ public class QueenEntity extends RoyalBossEntity {
     private static final int CRUSHING_GRAVITY_TELEGRAPH_TICKS = 28;
     private static final int ACCELERATION_TELEGRAPH_TICKS = 32;
     private static final int DEBRIS_CYCLONE_COOLDOWN = 260;
-    private static final int DEBRIS_CYCLONE_TELEGRAPH_TICKS = 45;
-    private static final double DEBRIS_CYCLONE_GATHER_RADIUS = 13.0D;
-    private static final double DEBRIS_CYCLONE_ORBIT_RADIUS = 6.0D;
-    private static final int DEBRIS_CYCLONE_BLOCK_COUNT = 12;
-    private static final int GLIMMER_DEBRIS_CYCLONE_BLOCK_COUNT = 8;
-    private static final double DEBRIS_CYCLONE_LAUNCH_SPEED = 1.35D;
+    static final int DEBRIS_CYCLONE_TELEGRAPH_TICKS = 45;
     private static final int GRAVITIC_UPHEAVAL_COOLDOWN = 420;
-    private static final int GRAVITIC_UPHEAVAL_TELEGRAPH_TICKS = 50;
-    private static final double GRAVITIC_UPHEAVAL_RADIUS = 26.0D;
-    private static final int GRAVITIC_UPHEAVAL_BLOCK_COUNT = 80;
-    private static final int GLIMMER_GRAVITIC_UPHEAVAL_BLOCK_COUNT = 40;
-    private static final int GRAVITIC_UPHEAVAL_RISE_TICKS = 35;
-    private static final int GRAVITIC_UPHEAVAL_HANG_TICKS = 15;
-    private static final int GRAVITIC_UPHEAVAL_DURATION = GRAVITIC_UPHEAVAL_RISE_TICKS + GRAVITIC_UPHEAVAL_HANG_TICKS;
-    private static final double GRAVITIC_UPHEAVAL_RISE_SPEED = 0.55D;
-    private static final int LANDING_TELEGRAPH_TICKS = 30;
-    private static final int LANDING_DESCENT_TIMEOUT_TICKS = 120;
-    private static final int LANDING_IMPACT_TICKS = 18;
-    private static final int GROUND_COMBAT_TICKS = 240;
-    private static final int GROUND_CHARGE_WINDUP_TICKS = 28;
-    private static final int GROUND_CHARGE_AIM_LOCK_TICKS = 18;
-    private static final double GROUND_CHARGE_LANE_HALF_WIDTH = 5.5D;
-    private static final double GROUND_CHARGE_LANE_LENGTH = 24.0D;
-    private static final int GROUND_CHARGE_DURATION_TICKS = 14;
-    private static final int GROUND_CHARGE_COOLDOWN_MIN = 80;
-    private static final int GROUND_CHARGE_COOLDOWN_VARIANCE = 40;
-    private static final double GROUND_CHARGE_SPEED = 1.45D;
-    private static final int TAKEOFF_TICKS = 30;
-    private static final int LANDING_COOLDOWN_MIN = 220;
-    private static final int LANDING_COOLDOWN_VARIANCE = 80;
+    static final int GRAVITIC_UPHEAVAL_TELEGRAPH_TICKS = 50;
     private static final int BLACK_HOLE_FOLLOW_UP_DELAY = 22;
     private static final int CRUSHING_LANDING_DELAY = 40;
     private static final int ACCELERATION_VOLLEY_DELAY = 18;
     private static final int ACCELERATION_LANDING_DELAY = 55;
     private static final int DIRECTED_LANDING_RETRY_TICKS = 60;
-    private static final int LANDING_TIMEOUT_COOLDOWN_TICKS = 160;
-    private static final double GROUND_CHARGE_MIN_DISTANCE = 22.0D;
-    private static final double GROUND_CHARGE_HIT_INFLATE = 1.5D;
-    private static final double GROUND_CHARGE_DAMAGE_SCALE = 1.1D;
-    private static final double GROUND_CHARGE_KNOCKBACK = 2.2D;
-    private static final int ELEVATED_TARGET_TAKEOFF_TICKS = 40;
-    private static final int GLIMMER_MANTICORE_SUMMON_BONUS = 1;
+    static final int LANDING_TIMEOUT_COOLDOWN_TICKS = 160;
     private static final int GLIMMER_MANTICORE_CAP_BONUS = 2;
     private static final double QUEEN_BITE_SCALE = 1.33D;
     private static final double GRAVITY_STOMP_DAMAGE = 19.0D;
-    private static final double GRAVITY_STOMP_RADIUS = 24.0D;
+    static final double GRAVITY_STOMP_RADIUS = 24.0D;
     private static final int STOMP_CLIP_LEAD_TICKS = 6;
     private static final int SHOOT_CLIP_LEAD_TICKS = 10;
-    private static final int LANDING_STOMP_IMPACT_DELAY_TICKS = 6;
-    private static final int ACCELERATION_MAJOR_BLOCK_TICKS = 100;
-    private static final double CRUSHING_PLAYER_MAX_SPEED = 2.0D;
-    private static final int[] FROZEN_VOLLEY_FIRE_TICKS = {15, 35, 55};
-    private static final int FROZEN_VOLLEY_RELEASE_DELAY_TICKS = 10;
-    private static final float DEBRIS_CYCLONE_HIT_DAMAGE = 16.0F;
-    private static final float GRAVITIC_UPHEAVAL_HIT_DAMAGE = 18.0F;
-    private static final float GRAVITY_SLAM_HIT_DAMAGE = 19.0F;
-    private static final String DEBRIS_HIT_WINDOW = "debris";
-    private static final int DEBRIS_HIT_WINDOW_TICKS = 60;
-    private static final double DEBRIS_HIT_INFLATE = 0.6D;
-    private static final double DEBRIS_HIT_SCAN_RANGE = 96.0D;
-    private static final double INVERTED_DEBRIS_ACCELERATION = 0.04D;
-    private static final double GRAVITY_SLAM_SPEED = 1.3D;
-    private static final double GRAVITY_SLAM_SHOCK_DAMAGE = 19.0D;
+    static final double CRUSHING_PLAYER_MAX_SPEED = 2.0D;
 
-    private int manticoreSummonCooldownTicks;
+    int manticoreSummonCooldownTicks;
     private int gravityStompCooldownTicks;
-    private int momentumLockCooldownTicks;
+    int momentumLockCooldownTicks;
     private int crushingGravityCooldownTicks;
-    private int accelerationCooldownTicks;
+    int accelerationCooldownTicks;
     private int queenChronosphereCooldownTicks;
     private int blackHoleCooldownTicks;
     private int gravityStompTelegraphTicks;
@@ -183,35 +122,20 @@ public class QueenEntity extends RoyalBossEntity {
     private int accelerationTelegraphTicks;
     private int queenChronosphereTelegraphTicks;
     private int debrisCycloneCooldownTicks;
-    private int debrisCycloneTelegraphTicks;
+    int debrisCycloneTelegraphTicks;
     private int graviticUpheavalCooldownTicks;
-    private int graviticUpheavalTelegraphTicks;
-    private int graviticUpheavalAgeTicks;
-    private final List<FallingBlockEntity> debrisCycloneBlocks = new ArrayList<>();
-    private final List<FallingBlockEntity> graviticUpheavalBlocks = new ArrayList<>();
-    private final Map<FallingBlockEntity, Float> trackedDebris = new HashMap<>();
-    private final List<FrozenBolt> frozenVolleyBolts = new ArrayList<>();
-    private int momentumLockAgeTicks;
-    private int frozenVolleyReleaseTicks;
-    private int accelerationMajorBlockTicks;
-    private boolean graviticUpheavalFallStarted;
-    private boolean landingStompPending;
+    int graviticUpheavalTelegraphTicks;
+    int frozenVolleyReleaseTicks;
+    int accelerationMajorBlockTicks;
     private boolean strandedDebrisSweepPending;
     @Nullable
-    private Vec3 graviticUpheavalCenter;
+    Vec3 graviticUpheavalCenter;
     @Nullable
     private Vec3 pendingBlackHoleAnchor;
-    private int queenLandingCooldownTicks = 200;
-    private int queenLandingStageTicks;
-    private int queenGroundChargeCooldownTicks;
-    private int queenGroundChargeWindupTicks;
-    private int queenGroundChargeTicks;
-    private QueenLandingStage queenLandingStage = QueenLandingStage.AERIAL;
-    @Nullable
-    private Vec3 queenLandingWaypoint;
-    @Nullable
-    private Vec3 queenGroundChargeDirection;
-    private final Set<UUID> queenGroundChargeHits = new HashSet<>();
+    int queenLandingCooldownTicks = 200;
+    int queenGroundChargeWindupTicks;
+    int queenGroundChargeTicks;
+    QueenLandingStage queenLandingStage = QueenLandingStage.AERIAL;
     @Nullable
     private Phase pendingPhaseSignature;
     private boolean pendingPhaseTwoCrushingGravity;
@@ -224,18 +148,23 @@ public class QueenEntity extends RoyalBossEntity {
     private String lastQueenMajorAttack;
     private final int[] dreamFireballCooldownTicks = new int[3];
     private int idleWanderCooldownTicks;
-    private boolean manticoreAnimationPending;
-    private final RoyalEffectController royalEffects = new RoyalEffectController();
-    private final Map<UUID, Vec3> frozenVelocities = new HashMap<>();
-    private final Map<UUID, Vec3> frozenPositions = new HashMap<>();
+    final RoyalEffectController royalEffects = new RoyalEffectController();
+    final Map<UUID, Vec3> frozenVelocities = new HashMap<>();
+    final Map<UUID, Vec3> frozenPositions = new HashMap<>();
     private long naturalTrailSiteId = Long.MIN_VALUE;
     @Nullable
     private BlockPos naturalTrailHome;
+    final QueenTelegraphEffects telegraphEffects = new QueenTelegraphEffects(this);
+    private final QueenGroundAssault groundAssault = new QueenGroundAssault(this);
+    private final QueenDebrisAttacks debrisAttacks = new QueenDebrisAttacks(this);
+    private final QueenManticoreSummons manticoreSummons = new QueenManticoreSummons(this);
+    final QueenFrozenVolley frozenVolley = new QueenFrozenVolley(this);
+    private final QueenGravityEffects gravityEffects = new QueenGravityEffects(this);
 
     public record FrozenBolt(RoyalElementalProjectileEntity projectile, Vec3 velocity) {
     }
 
-    private enum QueenLandingStage {
+    enum QueenLandingStage {
         AERIAL,
         TELEGRAPH,
         DESCENT,
@@ -303,14 +232,14 @@ public class QueenEntity extends RoyalBossEntity {
         this.royalEffects.clear();
         this.frozenVelocities.clear();
         this.frozenPositions.clear();
-        this.releaseQueenDebris();
-        this.discardFrozenVolley();
+        this.debrisAttacks.releaseQueenDebris();
+        this.frozenVolley.discardFrozenVolley();
         if (this.level() instanceof ServerLevel level) {
             RoyalBlackHoleEntity.discardOwnedBy(level, this.getUUID(), this.getBoundingBox().inflate(128.0D));
         }
         this.setRoyalAccelerated(false);
-        removeAccelModifier(this.getAttribute(Attributes.MOVEMENT_SPEED), ACCEL_SPEED_ID);
-        removeAccelModifier(this.getAttribute(Attributes.FLYING_SPEED), ACCEL_FLY_ID);
+        QueenGravityEffects.removeAccelModifier(this.getAttribute(Attributes.MOVEMENT_SPEED), ACCEL_SPEED_ID);
+        QueenGravityEffects.removeAccelModifier(this.getAttribute(Attributes.FLYING_SPEED), ACCEL_FLY_ID);
     }
 
     public int manticoreCap() {
@@ -367,7 +296,7 @@ public class QueenEntity extends RoyalBossEntity {
 
     @Override
     protected void onRoyalPhaseTransitionStarted(Phase previousPhase, Phase nextPhase) {
-        this.resetQueenLandingSequence();
+        this.groundAssault.resetQueenLandingSequence();
         this.clearQueenAbilityTelegraphs();
         this.clearQueenAttackDirector();
         this.pendingPhaseSignature = null;
@@ -431,9 +360,9 @@ public class QueenEntity extends RoyalBossEntity {
     @Override
     protected void onRoyalStuck(LivingEntity target) {
         switch (this.queenLandingStage) {
-            case GROUND_COMBAT -> this.beginQueenTakeoff();
+            case GROUND_COMBAT -> this.groundAssault.beginQueenTakeoff();
             case TELEGRAPH, DESCENT -> {
-                this.resetQueenLandingSequence();
+                this.groundAssault.resetQueenLandingSequence();
                 this.queenLandingCooldownTicks = this.scaledRoyalCooldown(LANDING_TIMEOUT_COOLDOWN_TICKS);
             }
             default -> {
@@ -593,13 +522,13 @@ public class QueenEntity extends RoyalBossEntity {
         return entity.getType().is(AntarchyTags.Entities.QUEEN_DOES_NOT_ATTACK);
     }
 
-    private AABB queenEffectBounds(double radius) {
+    AABB queenEffectBounds(double radius) {
         double centerY = this.getY() + this.getBbHeight() * 0.5D;
         return new AABB(this.getX() - radius, centerY - radius, this.getZ() - radius,
                 this.getX() + radius, centerY + radius, this.getZ() + radius);
     }
 
-    private boolean withinQueenEffectRange(Entity entity, double radius) {
+    boolean withinQueenEffectRange(Entity entity, double radius) {
         double dx = entity.getX() - this.getX();
         double dz = entity.getZ() - this.getZ();
         double centerY = this.getY() + this.getBbHeight() * 0.5D;
@@ -618,10 +547,10 @@ public class QueenEntity extends RoyalBossEntity {
         }
         if (this.strandedDebrisSweepPending && this.level() instanceof ServerLevel sweepLevel) {
             this.strandedDebrisSweepPending = false;
-            this.sweepStrandedDebris(sweepLevel);
+            this.debrisAttacks.sweepStrandedDebris(sweepLevel);
         }
-        this.tickFrozenVolley();
-        this.tickTrackedDebris();
+        this.frozenVolley.tickFrozenVolley();
+        this.debrisAttacks.tickTrackedDebris();
         if (this.isRoyalPhaseTransitionActive()) {
             this.royalEffects.tick();
             return;
@@ -629,19 +558,19 @@ public class QueenEntity extends RoyalBossEntity {
         LivingEntity target = this.getTarget();
         if (target == null || !target.isAlive() || !this.canAttack(target)) {
             this.clearQueenAttackDirector();
-            this.resetQueenLandingSequence();
+            this.groundAssault.resetQueenLandingSequence();
             this.tickIdleWander();
         } else {
             this.tickQueenAttackDirector(target);
-            this.tickQueenLandingSequence(target);
+            this.groundAssault.tickQueenLandingSequence(target);
         }
         this.tickQueenAbilityTelegraphs();
         if (this.blocksRoyalAttacksForMovement()) {
             this.royalEffects.tick();
             return;
         }
-        this.tickManticoreSummon();
-        this.tickPendingManticoreAnimation();
+        this.manticoreSummons.tickManticoreSummon();
+        this.manticoreSummons.tickPendingManticoreAnimation();
         this.tickQueenAbilities();
         if (this.isQueenAbilityTelegraphActive()) {
             this.royalEffects.tick();
@@ -650,304 +579,6 @@ public class QueenEntity extends RoyalBossEntity {
         this.tickDreamFireballs();
         this.tickDirectedFireballVolley();
         this.royalEffects.tick();
-    }
-
-    private void tickQueenLandingSequence(LivingEntity target) {
-        if (this.queenLandingStage == QueenLandingStage.AERIAL && !this.isRoyalFlying()) {
-            this.setRoyalFlying(true);
-        }
-        if (this.queenLandingStage == QueenLandingStage.AERIAL && this.isRoyalFlying()
-                && !this.isQueenAbilityTelegraphActive()
-                && !this.royalEffects.active("momentum_lock")
-                && this.queenLandingCooldownTicks-- <= 0) {
-            this.beginQueenLanding(target);
-        }
-
-        switch (this.queenLandingStage) {
-            case TELEGRAPH -> {
-                this.getNavigation().stop();
-                this.setDeltaMovement(this.getDeltaMovement().scale(0.72D));
-                this.tickQueenLandingIndicator();
-                if (--this.queenLandingStageTicks <= 0) {
-                    this.queenLandingStage = QueenLandingStage.DESCENT;
-                    this.queenLandingStageTicks = LANDING_DESCENT_TIMEOUT_TICKS;
-                    this.playRoyalSound(AntarchySoundEvents.QUEEN_FLY_LOOP.get(), 0.72F);
-                }
-            }
-            case DESCENT -> {
-                Vec3 landing = this.queenLandingWaypoint;
-                if (landing == null) {
-                    this.resetQueenLandingSequence();
-                    return;
-                }
-                this.setRoyalFlying(true);
-                this.getMoveControl().setWantedPosition(landing.x, landing.y, landing.z, 1.15D);
-                this.tickQueenLandingIndicator();
-                boolean reachedLanding = this.position().distanceToSqr(landing) <= 2.25D
-                        || this.onGround() && this.position().distanceToSqr(landing) <= 36.0D;
-                if (reachedLanding) {
-                    this.setRoyalFlying(false);
-                    this.queenLandingStage = QueenLandingStage.IMPACT;
-                    this.queenLandingStageTicks = LANDING_IMPACT_TICKS;
-                    this.triggerAnim("body_action", "stomp");
-                    this.landingStompPending = true;
-                } else if (--this.queenLandingStageTicks <= 0) {
-                    this.resetQueenLandingSequence();
-                    this.queenLandingCooldownTicks = this.scaledRoyalCooldown(LANDING_TIMEOUT_COOLDOWN_TICKS);
-                }
-            }
-            case IMPACT -> {
-                this.getNavigation().stop();
-                this.setDeltaMovement(Vec3.ZERO);
-                if (this.landingStompPending
-                        && this.queenLandingStageTicks <= LANDING_IMPACT_TICKS - LANDING_STOMP_IMPACT_DELAY_TICKS) {
-                    this.landingStompPending = false;
-                    this.performGravityStomp((ServerLevel) this.level(), target, false);
-                }
-                if (--this.queenLandingStageTicks <= 0) {
-                    this.queenLandingStage = QueenLandingStage.GROUND_COMBAT;
-                    this.queenLandingStageTicks = GROUND_COMBAT_TICKS;
-                    this.queenGroundChargeCooldownTicks = 20;
-                    this.queenLandingWaypoint = null;
-                }
-            }
-            case GROUND_COMBAT -> {
-                if (!this.royalEffects.active("momentum_lock")) {
-                    this.tickQueenGroundCharge(target);
-                }
-                if (--this.queenLandingStageTicks <= 0
-                        || this.royalElevatedTargetTicks() >= ELEVATED_TARGET_TAKEOFF_TICKS) {
-                    this.beginQueenTakeoff();
-                }
-            }
-            case TAKEOFF -> {
-                if (--this.queenLandingStageTicks <= 0) {
-                    this.queenLandingStage = QueenLandingStage.AERIAL;
-                    this.queenLandingCooldownTicks = this.scaledRoyalCooldown(LANDING_COOLDOWN_MIN
-                            + this.random.nextInt(LANDING_COOLDOWN_VARIANCE + 1));
-                }
-            }
-            case AERIAL -> {
-            }
-        }
-    }
-
-    private void beginQueenLanding(LivingEntity target) {
-        this.queenLandingWaypoint = this.findQueenLandingPoint(target);
-        if (this.queenLandingWaypoint == null) {
-            this.queenLandingCooldownTicks = 100;
-            return;
-        }
-        this.queenLandingStage = QueenLandingStage.TELEGRAPH;
-        this.queenLandingStageTicks = LANDING_TELEGRAPH_TICKS;
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 1.08F);
-    }
-
-    @Nullable
-    private Vec3 findQueenLandingPoint(LivingEntity target) {
-        Vec3 away = this.position().subtract(target.position()).multiply(1.0D, 0.0D, 1.0D);
-        double baseAngle = away.lengthSqr() > 1.0E-4D
-                ? Math.atan2(away.z, away.x) : this.random.nextDouble() * Mth.TWO_PI;
-        boolean inverted = GravityApi.isGravityInverted(this);
-        double[] radii = {20.0D, 23.0D, 17.0D, 14.0D, 10.0D};
-        for (int angleIndex = 0; angleIndex < 12; angleIndex++) {
-            double angle = baseAngle + angleIndex * Mth.TWO_PI / 12.0D;
-            for (double radius : radii) {
-                double x = target.getX() + Math.cos(angle) * radius;
-                double z = target.getZ() + Math.sin(angle) * radius;
-                double y = inverted
-                        ? this.ceilingYAbove(x, z, target.getY() - 1.0D) - 0.1D
-                        : this.groundYBelow(x, z, target.getY() + 1.0D) + 0.1D;
-                Vec3 candidate = new Vec3(x, y, z);
-                AABB box = this.getBoundingBox().move(
-                        candidate.x - this.getX(), candidate.y - this.getY(), candidate.z - this.getZ());
-                if (this.royalBoxClear(box)) {
-                    return candidate;
-                }
-            }
-        }
-        double fallbackY = inverted
-                ? this.ceilingYAbove(target.getX(), target.getZ(), target.getY() - 1.0D) - 0.1D
-                : this.groundYBelow(target.getX(), target.getZ(), target.getY() + 1.0D) + 0.1D;
-        Vec3 fallback = new Vec3(target.getX(), fallbackY, target.getZ());
-        AABB fallbackBox = this.getBoundingBox().move(
-                fallback.x - this.getX(), fallback.y - this.getY(), fallback.z - this.getZ());
-        if (this.royalBoxClear(fallbackBox)) {
-            return fallback;
-        }
-        return null;
-    }
-
-    private void tickQueenLandingIndicator() {
-        if (!(this.level() instanceof ServerLevel level) || this.queenLandingWaypoint == null
-                || this.tickCount % 2 != 0) {
-            return;
-        }
-        double progress = this.queenLandingStage == QueenLandingStage.TELEGRAPH
-                ? 1.0D - this.queenLandingStageTicks / (double) LANDING_TELEGRAPH_TICKS : 1.0D;
-        double radius = Mth.lerp(progress, 4.0D, GRAVITY_STOMP_RADIUS);
-        Vec3 indicator = this.queenLandingWaypoint.add(GravityRotationUtil.vecPlayerToWorld(
-                0.0D, 0.2D, 0.0D, GravityApi.getGravityDirection(this)));
-        for (int index = 0; index < 40; index++) {
-            double angle = Mth.TWO_PI * index / 40.0D;
-            level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL),
-                    this.queenLandingWaypoint.x + Math.cos(angle) * radius,
-                    indicator.y,
-                    this.queenLandingWaypoint.z + Math.sin(angle) * radius,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    private void beginQueenTakeoff() {
-        this.clearQueenGroundCharge();
-        this.queenLandingStage = QueenLandingStage.TAKEOFF;
-        this.queenLandingStageTicks = TAKEOFF_TICKS;
-        this.triggerAnim("wing_action", "wing_gust");
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_FLY_LOOP.get(), 0.9F);
-        if (this.level() instanceof ServerLevel level) {
-            this.spawnQueenWingPressure(level);
-            level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL),
-                    this.getX(), this.getY() + this.getBbHeight() * 0.4D, this.getZ(),
-                    60, 7.0D, 1.0D, 7.0D, 0.12D);
-        }
-        this.setRoyalFlying(true);
-        this.addGravityAwareImpulse(this, GravityRotationUtil.vecPlayerToWorld(
-                0.0D, 0.42D, 0.0D, GravityApi.getGravityDirection(this)));
-        this.hasImpulse = true;
-    }
-
-    private void resetQueenLandingSequence() {
-        this.clearQueenGroundCharge();
-        this.landingStompPending = false;
-        if (this.queenLandingStage != QueenLandingStage.AERIAL) {
-            this.setRoyalFlying(true);
-        }
-        this.queenLandingStage = QueenLandingStage.AERIAL;
-        this.queenLandingStageTicks = 0;
-        this.queenLandingWaypoint = null;
-        if (this.queenLandingCooldownTicks <= 0) {
-            this.queenLandingCooldownTicks = 100;
-        }
-    }
-
-    private void tickQueenGroundCharge(LivingEntity target) {
-        if (this.queenGroundChargeWindupTicks > 0) {
-            this.getNavigation().stop();
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.45D));
-            if (this.queenGroundChargeWindupTicks > GROUND_CHARGE_AIM_LOCK_TICKS) {
-                this.getLookControl().setLookAt(target, 90.0F, 90.0F);
-                Vec3 aim = target.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D);
-                if (aim.lengthSqr() > 1.0E-4D) {
-                    this.queenGroundChargeDirection = aim.normalize();
-                    float yaw = (float) (Mth.atan2(-aim.x, aim.z) * Mth.RAD_TO_DEG);
-                    this.setYRot(Mth.rotLerp(0.35F, this.getYRot(), yaw));
-                    this.yBodyRot = this.getYRot();
-                }
-            } else if (this.queenGroundChargeDirection != null && this.tickCount % 2 == 0
-                    && this.level() instanceof ServerLevel level) {
-                this.spawnQueenChargeLane(level, this.queenGroundChargeDirection);
-            }
-            if (--this.queenGroundChargeWindupTicks <= 0) {
-                if (this.queenGroundChargeDirection != null) {
-                    this.queenGroundChargeTicks = GROUND_CHARGE_DURATION_TICKS;
-                    this.queenGroundChargeHits.clear();
-                } else {
-                    this.finishQueenGroundCharge();
-                }
-            }
-            return;
-        }
-        if (this.queenGroundChargeTicks > 0 && this.queenGroundChargeDirection != null) {
-            Vec3 direction = this.queenGroundChargeDirection;
-            Vec3 movement = this.getDeltaMovement();
-            this.setDeltaMovement(direction.x * GROUND_CHARGE_SPEED, movement.y,
-                    direction.z * GROUND_CHARGE_SPEED);
-            this.setYRot((float) (Mth.atan2(-direction.x, direction.z) * Mth.RAD_TO_DEG));
-            this.yBodyRot = this.getYRot();
-            this.hasImpulse = true;
-            if (this.level() instanceof ServerLevel level) {
-                this.applyQueenGroundChargeHits(level, direction);
-            }
-            if (--this.queenGroundChargeTicks <= 0) {
-                this.finishQueenGroundCharge();
-            }
-            return;
-        }
-        if (this.queenGroundChargeCooldownTicks-- > 0
-                || target.position().multiply(1.0D, 0.0D, 1.0D)
-                .distanceToSqr(this.position().multiply(1.0D, 0.0D, 1.0D))
-                < GROUND_CHARGE_MIN_DISTANCE * GROUND_CHARGE_MIN_DISTANCE) {
-            return;
-        }
-        this.queenGroundChargeDirection = target.position().subtract(this.position())
-                .multiply(1.0D, 0.0D, 1.0D).normalize();
-        this.queenGroundChargeWindupTicks = GROUND_CHARGE_WINDUP_TICKS;
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 1.12F);
-        if (this.level() instanceof ServerLevel level) {
-            level.sendParticles(this.royalParticle(ACCEL_DUST), this.getX(), this.getY() + this.getBbHeight() * 0.35D, this.getZ(),
-                    32, this.getBbWidth() * 0.2D, 0.6D, this.getBbWidth() * 0.2D, 0.04D);
-        }
-    }
-
-    private void applyQueenGroundChargeHits(ServerLevel level, Vec3 direction) {
-        float damage = (float) (this.royalAttackDamage() * GROUND_CHARGE_DAMAGE_SCALE);
-        DamageSource source = this.damageSources().mobAttack(this);
-        AABB hitBox = this.getBoundingBox().inflate(GROUND_CHARGE_HIT_INFLATE);
-        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, hitBox,
-                entity -> entity.isAlive() && entity != this && this.canDamageWithRoyalAttack(entity))) {
-            Vec3 offset = living.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D);
-            double lateral = Math.abs(offset.x * direction.z - offset.z * direction.x);
-            if (offset.dot(direction) < -this.getBbWidth() * 0.15D
-                    || lateral > GROUND_CHARGE_LANE_HALF_WIDTH + living.getBbWidth() * 0.5D
-                    || !this.queenGroundChargeHits.add(living.getUUID())) {
-                continue;
-            }
-            living.hurt(source, damage);
-            if (!(living instanceof RoyalBossEntity)) {
-                Vec3 lift = GravityRotationUtil.vecPlayerToWorld(
-                        0.0D, 0.55D, 0.0D, GravityApi.getGravityDirection(living));
-                this.addGravityAwareImpulse(living, direction.scale(GROUND_CHARGE_KNOCKBACK).add(lift));
-                living.hasImpulse = true;
-                living.hurtMarked = true;
-            }
-            level.sendParticles(this.royalParticle(ParticleTypes.CRIT), living.getX(), living.getY() + living.getBbHeight() * 0.5D,
-                    living.getZ(), 16, 0.5D, 0.6D, 0.5D, 0.1D);
-        }
-        if (!this.isGlimmerEcho() && this.queenGroundChargeTicks % 4 == 0) {
-            Vec3 front = this.position().add(direction.scale(this.getBbWidth() * 0.5D + 1.0D));
-            RoyalBlockDestruction.destroySphere(level, this, front.add(0.0D, 2.0D, 0.0D), 3.5D, 24, 60.0D, 0.1F);
-        }
-    }
-
-    private void spawnQueenChargeLane(ServerLevel level, Vec3 direction) {
-        Vec3 side = new Vec3(-direction.z, 0.0D, direction.x);
-        Vec3 start = this.position().add(GravityRotationUtil.vecPlayerToWorld(
-                0.0D, 0.2D, 0.0D, GravityApi.getGravityDirection(this)));
-        double length = this.getBbWidth() * 0.5D + GROUND_CHARGE_LANE_LENGTH;
-        for (int segment = 0; segment <= 14; segment++) {
-            Vec3 along = start.add(direction.scale(length * segment / 14.0D));
-            for (int edge = -1; edge <= 1; edge += 2) {
-                Vec3 point = along.add(side.scale(edge * GROUND_CHARGE_LANE_HALF_WIDTH));
-                level.sendParticles(this.royalParticle(ACCEL_DUST), point.x, point.y, point.z,
-                        1, 0.0D, 0.0D, 0.0D, 0.0D);
-            }
-        }
-    }
-
-    private void finishQueenGroundCharge() {
-        this.queenGroundChargeTicks = 0;
-        this.queenGroundChargeWindupTicks = 0;
-        this.queenGroundChargeDirection = null;
-        this.queenGroundChargeCooldownTicks = this.scaledRoyalCooldown(GROUND_CHARGE_COOLDOWN_MIN
-                + this.random.nextInt(GROUND_CHARGE_COOLDOWN_VARIANCE + 1));
-    }
-
-    private void clearQueenGroundCharge() {
-        this.queenGroundChargeHits.clear();
-        this.queenGroundChargeCooldownTicks = 0;
-        this.queenGroundChargeWindupTicks = 0;
-        this.queenGroundChargeTicks = 0;
-        this.queenGroundChargeDirection = null;
     }
 
     private void tickDreamFireballs() {
@@ -1165,110 +796,8 @@ public class QueenEntity extends RoyalBossEntity {
         return level.addFreshEntity(queen) ? queen : null;
     }
 
-    private int cooldown(int base) {
+    int cooldown(int base) {
         return this.royalEffects.active("acceleration") ? Math.max(20, base / 2) : base;
-    }
-
-    private void tickManticoreSummon() {
-        if (this.isRoyalRecoveryActive()) {
-            return;
-        }
-        if (this.manticoreSummonCooldownTicks > 0) {
-            this.manticoreSummonCooldownTicks--;
-            return;
-        }
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive() || !this.canAttack(target)) {
-            return;
-        }
-
-        int currentCount = ManticoreEntity.countSummonedBy(serverLevel, this.getUUID());
-        int cap = this.manticoreCap();
-        if (currentCount >= cap) {
-            this.manticoreSummonCooldownTicks = FAILED_SUMMON_RETRY_TICKS;
-            return;
-        }
-
-        int requested = AntarchySettings.queenManticoreSummonCount()
-                + (this.isGlimmerEcho() ? GLIMMER_MANTICORE_SUMMON_BONUS : 0);
-        int summonCount = Math.min(requested, cap - currentCount);
-        int spawned = this.spawnManticoreTears(serverLevel, target, summonCount);
-
-        this.manticoreSummonCooldownTicks = spawned > 0
-                ? this.scaledRoyalCooldown(this.cooldown(Math.max(20, AntarchySettings.queenManticoreSummonCooldownTicks())))
-                : FAILED_SUMMON_RETRY_TICKS;
-        if (spawned > 0) {
-            this.startRoyalRecovery(45);
-            this.manticoreAnimationPending = true;
-            this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 0.8F + this.random.nextFloat() * 0.12F);
-            serverLevel.sendParticles(this.royalParticle(ParticleTypes.PORTAL), this.getX(), this.getY() + 2.0D, this.getZ(),
-                    36, 3.0D, 2.0D, 3.0D, 0.15D);
-        }
-    }
-
-    private void tickPendingManticoreAnimation() {
-        if (!this.manticoreAnimationPending
-                || !this.attackScheduler.ready("manticore_summon_animation", RoyalAttackLane.BODY)) {
-            return;
-        }
-        if (this.beginRoyalAttack("manticore_summon_animation", RoyalAttackLane.BODY, 1, 0, 1,
-                this.animationRecovery(59, 0, 1, 0),
-                new RoyalAttackScheduler.Action() {
-                    @Override public void onStart() {
-                        QueenEntity.this.manticoreAnimationPending = false;
-                        QueenEntity.this.triggerAnim("body_action", "minion_spawn");
-                    }
-                })) {
-            this.manticoreAnimationPending = false;
-        }
-    }
-
-    private int spawnManticoreTears(ServerLevel level, LivingEntity target, int count) {
-        int pairs = Math.max(1, Math.min(3, (count + 1) / 2));
-        int created = 0;
-        int remaining = count;
-        Vec3 towardTarget = target.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D);
-        if (towardTarget.lengthSqr() < 1.0E-4D) {
-            towardTarget = this.getViewVector(1.0F).multiply(1.0D, 0.0D, 1.0D);
-        }
-        towardTarget = towardTarget.normalize();
-        Vec3 behindTarget = target.position().add(towardTarget.scale(8.0D));
-        Vec3 lateral = new Vec3(-towardTarget.z, 0.0D, towardTarget.x);
-        float tearYaw = (float) Math.toDegrees(Math.atan2(-towardTarget.x, towardTarget.z));
-        double vertical = GravityApi.isGravityInverted(this) ? -2.0D : 2.0D;
-        for (int i = 0; i < pairs; i++) {
-            double forwardScatter = 3.0D + this.random.nextDouble() * 9.0D;
-            double lateralScatter = (this.random.nextDouble() * 2.0D - 1.0D) * 11.0D;
-            double heightScatter = (this.random.nextDouble() * 2.0D - 1.0D) * 3.0D;
-            Vec3 pairCenter = behindTarget
-                    .add(towardTarget.scale(forwardScatter))
-                    .add(lateral.scale(lateralScatter))
-                    .add(0.0D, vertical + heightScatter, 0.0D);
-            double pairAngle = this.random.nextDouble() * Mth.TWO_PI;
-            Vec3 pairDirection = towardTarget.scale(Math.cos(pairAngle))
-                    .add(lateral.scale(Math.sin(pairAngle)));
-            double pairSeparation = 3.5D + this.random.nextDouble() * 3.0D;
-            Vec3 firstPos = pairCenter.add(pairDirection.scale(pairSeparation));
-            Vec3 secondPos = pairCenter.add(pairDirection.scale(-pairSeparation));
-            int firstCount = Math.min(3, (remaining + 1) / 2);
-            int secondCount = Math.min(3, remaining / 2);
-            DimensionalTearEntity first = DimensionalTearEntity.createQueenManticoreTear(level, firstPos,
-                    tearYaw, 240, this.getUUID(), firstCount);
-            DimensionalTearEntity second = DimensionalTearEntity.createQueenManticoreTear(level, secondPos,
-                    tearYaw, 240, this.getUUID(), secondCount);
-            first.linkTo(second);
-            second.linkTo(first);
-            GlimmerEchoes.markSummon(this, first);
-            GlimmerEchoes.markSummon(this, second);
-            level.addFreshEntity(first);
-            level.addFreshEntity(second);
-            created++;
-            remaining -= firstCount + secondCount;
-        }
-        return created;
     }
 
     private void tickQueenAbilities() {
@@ -1411,12 +940,12 @@ public class QueenEntity extends RoyalBossEntity {
             }
             case "momentum_lock" -> {
                 this.momentumLockCooldownTicks = this.scaledRoyalCooldown(cooldown);
-                this.startMomentumLock(level);
+                this.gravityEffects.startMomentumLock(level);
             }
             case "crushing_gravity" -> {
                 this.crushingGravityCooldownTicks = this.scaledRoyalCooldown(cooldown);
                 this.royalEffects.start("crushing_gravity", CRUSHING_GRAVITY_DURATION,
-                        () -> {}, this::tickCrushingGravity, () -> this.startRoyalRecovery(35));
+                        () -> {}, this.gravityEffects::tickCrushingGravity, () -> this.startRoyalRecovery(35));
                 this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 0.6F);
                 if (this.phase() == Phase.TWO) {
                     this.queueQueenFollowUp(QueenFollowUp.LANDING, CRUSHING_LANDING_DELAY);
@@ -1424,7 +953,7 @@ public class QueenEntity extends RoyalBossEntity {
             }
             case "acceleration" -> {
                 this.accelerationCooldownTicks = this.scaledRoyalCooldown(cooldown);
-                this.startRoyalAcceleration();
+                this.gravityEffects.startRoyalAcceleration();
                 this.queueQueenFollowUp(QueenFollowUp.ACCELERATION_VOLLEY, ACCELERATION_VOLLEY_DELAY);
             }
             case "queen_chronosphere" -> {
@@ -1437,17 +966,17 @@ public class QueenEntity extends RoyalBossEntity {
             }
             case "debris_cyclone" -> {
                 this.debrisCycloneCooldownTicks = this.scaledRoyalCooldown(cooldown);
-                this.performDebrisCycloneLaunch(level, target);
+                this.debrisAttacks.performDebrisCycloneLaunch(level, target);
                 this.startRoyalRecovery(20);
             }
             case "gravitic_upheaval" -> {
                 this.graviticUpheavalCooldownTicks = this.scaledRoyalCooldown(cooldown);
-                this.startGraviticUpheaval(level);
+                this.debrisAttacks.startGraviticUpheaval(level);
             }
         }
     }
 
-    private void spawnQueenWingPressure(ServerLevel level) {
+    void spawnQueenWingPressure(ServerLevel level) {
         GravityDirection gravity = GravityApi.getGravityDirection(this);
         for (int ring = 1; ring <= 3; ring++) {
             double radius = ring * 3.2D;
@@ -1511,7 +1040,7 @@ public class QueenEntity extends RoyalBossEntity {
         };
     }
 
-    private void performGravityStomp(ServerLevel level, LivingEntity target, boolean triggerAnimation) {
+    void performGravityStomp(ServerLevel level, LivingEntity target, boolean triggerAnimation) {
         if (triggerAnimation) {
             this.triggerAnim("body_action", "stomp");
         }
@@ -1605,7 +1134,7 @@ public class QueenEntity extends RoyalBossEntity {
             case "debris_cyclone" -> {
                 this.debrisCycloneTelegraphTicks = DEBRIS_CYCLONE_TELEGRAPH_TICKS;
                 if (this.level() instanceof ServerLevel level) {
-                    this.gatherDebrisCycloneBlocks(level);
+                    this.debrisAttacks.gatherDebrisCycloneBlocks(level);
                 }
                 this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 0.9F);
             }
@@ -1630,7 +1159,7 @@ public class QueenEntity extends RoyalBossEntity {
         }
     }
 
-    private boolean isQueenAbilityTelegraphActive() {
+    boolean isQueenAbilityTelegraphActive() {
         return this.gravityStompTelegraphTicks > 0 || this.blackHoleTelegraphTicks > 0
                 || this.momentumLockTelegraphTicks > 0 || this.crushingGravityTelegraphTicks > 0
                 || this.accelerationTelegraphTicks > 0 || this.queenChronosphereTelegraphTicks > 0
@@ -1647,7 +1176,7 @@ public class QueenEntity extends RoyalBossEntity {
         this.debrisCycloneTelegraphTicks = 0;
         this.graviticUpheavalTelegraphTicks = 0;
         this.pendingBlackHoleAnchor = null;
-        this.discardDebrisCycloneBlocks();
+        this.debrisAttacks.discardDebrisCycloneBlocks();
     }
 
     private void tickQueenAbilityTelegraphs() {
@@ -1662,8 +1191,8 @@ public class QueenEntity extends RoyalBossEntity {
         this.tickCrushingGravityTelegraph(level);
         this.tickAccelerationTelegraph(level);
         this.tickQueenChronosphereTelegraph(level);
-        this.tickDebrisCycloneTelegraph(level);
-        this.tickGraviticUpheavalTelegraph(level);
+        this.debrisAttacks.tickDebrisCycloneTelegraph(level);
+        this.debrisAttacks.tickGraviticUpheavalTelegraph(level);
     }
 
     private void tickGravityStompTelegraph(ServerLevel level) {
@@ -1675,9 +1204,9 @@ public class QueenEntity extends RoyalBossEntity {
             double radius = Mth.lerp(elapsed / (double) GRAVITY_STOMP_TELEGRAPH_TICKS, 3.0D, GRAVITY_STOMP_RADIUS);
             Vec3 surfaceCenter = this.position().add(GravityRotationUtil.vecPlayerToWorld(
                     0.0D, 0.2D, 0.0D, GravityApi.getGravityDirection(this)));
-            this.spawnQueenTelegraphSpokes(level, surfaceCenter, radius);
+            this.telegraphEffects.spawnQueenTelegraphSpokes(level, surfaceCenter, radius);
         }
-        this.playQueenTelegraphBeat(level, this.gravityStompTelegraphTicks,
+        this.telegraphEffects.playQueenTelegraphBeat(level, this.gravityStompTelegraphTicks,
                 GRAVITY_STOMP_TELEGRAPH_TICKS, 0.72F);
         this.gravityStompTelegraphTicks--;
     }
@@ -1690,13 +1219,13 @@ public class QueenEntity extends RoyalBossEntity {
         double progress = elapsed / (double) BLACK_HOLE_TELEGRAPH_TICKS;
         double fieldRadius = Math.max(4.0D, AntarchySettings.queenBlackHoleRadius());
         if (this.tickCount % 2 == 0) {
-            this.spawnQueenTelegraphRing(level, this.pendingBlackHoleAnchor, fieldRadius, 40, ParticleTypes.WITCH);
-            this.spawnBlackHoleFunnel(level, this.pendingBlackHoleAnchor, fieldRadius, progress);
+            this.telegraphEffects.spawnQueenTelegraphRing(level, this.pendingBlackHoleAnchor, fieldRadius, 40, ParticleTypes.WITCH);
+            this.telegraphEffects.spawnBlackHoleFunnel(level, this.pendingBlackHoleAnchor, fieldRadius, progress);
             level.sendParticles(this.royalParticle(AntarchyObjects.LUCID_BOLT_IMPACT_LARGE.get()),
                     this.pendingBlackHoleAnchor.x, this.pendingBlackHoleAnchor.y, this.pendingBlackHoleAnchor.z,
                     2, 0.12D, 0.12D, 0.12D, 0.01D);
         }
-        this.playQueenTelegraphBeat(level, this.blackHoleTelegraphTicks,
+        this.telegraphEffects.playQueenTelegraphBeat(level, this.blackHoleTelegraphTicks,
                 BLACK_HOLE_TELEGRAPH_TICKS, 0.48F);
         this.blackHoleTelegraphTicks--;
     }
@@ -1707,14 +1236,14 @@ public class QueenEntity extends RoyalBossEntity {
         }
         int elapsed = MOMENTUM_LOCK_TELEGRAPH_TICKS - this.momentumLockTelegraphTicks;
         if (this.tickCount % 2 == 0) {
-            this.spawnMomentumLockCage(level, elapsed / (double) MOMENTUM_LOCK_TELEGRAPH_TICKS);
+            this.telegraphEffects.spawnMomentumLockCage(level, elapsed / (double) MOMENTUM_LOCK_TELEGRAPH_TICKS);
         }
         if (this.momentumLockTelegraphTicks <= 14) {
             for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class,
                     this.queenEffectBounds(MOMENTUM_LOCK_RADIUS),
                     living -> this.canDamageWithRoyalAttack(living)
                             && this.withinQueenEffectRange(living, MOMENTUM_LOCK_RADIUS))) {
-                this.spawnMomentumTargetCage(level, living);
+                this.telegraphEffects.spawnMomentumTargetCage(level, living);
                 if (this.momentumLockTelegraphTicks == 12) {
                     NightmareBiteEntity.spawnTelegraphAt(level, living, true);
                 }
@@ -1757,8 +1286,8 @@ public class QueenEntity extends RoyalBossEntity {
         }
         int elapsed = ACCELERATION_TELEGRAPH_TICKS - this.accelerationTelegraphTicks;
         double progress = elapsed / (double) ACCELERATION_TELEGRAPH_TICKS;
-        this.spawnAccelerationHelix(level, progress);
-        this.playQueenTelegraphBeat(level, this.accelerationTelegraphTicks,
+        this.telegraphEffects.spawnAccelerationHelix(level, progress);
+        this.telegraphEffects.playQueenTelegraphBeat(level, this.accelerationTelegraphTicks,
                 ACCELERATION_TELEGRAPH_TICKS, 1.0F);
         this.accelerationTelegraphTicks--;
     }
@@ -1771,476 +1300,13 @@ public class QueenEntity extends RoyalBossEntity {
         Vec3 center = this.position().add(0.0D, this.getBbHeight() * 0.5D, 0.0D);
         if (this.tickCount % 2 == 0) {
             double radius = Mth.lerp(elapsed / 40.0D, 3.0D, QUEEN_CHRONOSPHERE_RADIUS);
-            this.spawnQueenTelegraphRing(level, center, radius, 96, ParticleTypes.REVERSE_PORTAL);
+            this.telegraphEffects.spawnQueenTelegraphRing(level, center, radius, 96, ParticleTypes.REVERSE_PORTAL);
         }
-        this.playQueenTelegraphBeat(level, this.queenChronosphereTelegraphTicks, 40, 0.5F);
+        this.telegraphEffects.playQueenTelegraphBeat(level, this.queenChronosphereTelegraphTicks, 40, 0.5F);
         this.queenChronosphereTelegraphTicks--;
     }
 
-    private void gatherDebrisCycloneBlocks(ServerLevel level) {
-        this.discardDebrisCycloneBlocks();
-        boolean glimmer = this.isGlimmerEcho();
-        if (!glimmer && !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            return;
-        }
-        Vec3 center = this.position();
-        double radius = DEBRIS_CYCLONE_GATHER_RADIUS;
-        int gathered = 0;
-        int blockCount = glimmer ? GLIMMER_DEBRIS_CYCLONE_BLOCK_COUNT : DEBRIS_CYCLONE_BLOCK_COUNT;
-        for (int attempt = 0; attempt < 140 && gathered < blockCount; attempt++) {
-            BlockPos pos = BlockPos.containing(
-                    center.x + (this.random.nextDouble() * 2.0D - 1.0D) * radius,
-                    center.y + (this.random.nextDouble() * 2.0D - 1.0D) * radius * 0.6D,
-                    center.z + (this.random.nextDouble() * 2.0D - 1.0D) * radius);
-            if (pos.distToCenterSqr(center.x, center.y, center.z) > radius * radius
-                    || pos.getY() < level.getMinBuildHeight() || pos.getY() >= level.getMaxBuildHeight()) {
-                continue;
-            }
-            BlockState state = level.getBlockState(pos);
-            if (!state.is(AntarchyTags.Blocks.QUEEN_GRABBABLE_BLOCKS) || level.getBlockEntity(pos) != null
-                    || state.getDestroySpeed(level, pos) < 0.0F || state.getCollisionShape(level, pos).isEmpty()) {
-                continue;
-            }
-            FallingBlockEntity block = this.liftQueenDebris(level, pos, pos.above(), state);
-            if (block == null) {
-                continue;
-            }
-            block.setNoGravity(true);
-            block.setDeltaMovement(Vec3.ZERO);
-            block.hurtMarked = true;
-            this.debrisCycloneBlocks.add(block);
-            gathered++;
-        }
-    }
-
-    @Nullable
-    private FallingBlockEntity liftQueenDebris(ServerLevel level, BlockPos pos, BlockPos glimmerPos, BlockState state) {
-        if (!this.isGlimmerEcho()) {
-            return FallingBlockEntity.fall(level, pos, state);
-        }
-        if (!level.getBlockState(glimmerPos).isAir()) {
-            return null;
-        }
-        FallingBlockEntity block = FallingBlockEntity.fall(level, glimmerPos, state);
-        block.disableDrop();
-        block.dropItem = false;
-        return block;
-    }
-
-    private void discardDebrisCycloneBlocks() {
-        for (FallingBlockEntity block : this.debrisCycloneBlocks) {
-            if (block.isAlive()) {
-                block.discard();
-            }
-        }
-        this.debrisCycloneBlocks.clear();
-    }
-
-    private void tickDebrisCycloneTelegraph(ServerLevel level) {
-        if (this.debrisCycloneTelegraphTicks <= 0) {
-            return;
-        }
-        int elapsed = DEBRIS_CYCLONE_TELEGRAPH_TICKS - this.debrisCycloneTelegraphTicks;
-        double progress = elapsed / (double) DEBRIS_CYCLONE_TELEGRAPH_TICKS;
-        double orbitRadius = Mth.lerp(Math.min(1.0D, progress * 1.6D), 1.0D, DEBRIS_CYCLONE_ORBIT_RADIUS);
-        double spinSpeed = Mth.lerp(progress, 0.12D, 0.55D);
-        int count = this.debrisCycloneBlocks.size();
-        GravityDirection gravity = GravityApi.getGravityDirection(this);
-        for (int index = 0; index < count; index++) {
-            FallingBlockEntity block = this.debrisCycloneBlocks.get(index);
-            if (!block.isAlive()) {
-                continue;
-            }
-            double angle = spinSpeed * this.tickCount + Mth.TWO_PI * index / Math.max(1, count);
-            double localX = Math.cos(angle) * orbitRadius;
-            double localZ = Math.sin(angle) * orbitRadius;
-            double localY = this.getBbHeight() * 0.5D + Math.sin(this.tickCount * 0.1D + index) * 0.4D;
-            Vec3 point = this.position().add(GravityRotationUtil.vecPlayerToWorld(localX, localY, localZ, gravity));
-            block.setPos(point.x - 0.5D, point.y - 0.5D, point.z - 0.5D);
-            block.setDeltaMovement(Vec3.ZERO);
-            if (this.tickCount % 2 == 0) {
-                level.sendParticles(this.royalParticle(ParticleTypes.CRIT), point.x, point.y, point.z, 2, 0.15D, 0.15D, 0.15D, 0.01D);
-            }
-        }
-        this.playQueenTelegraphBeat(level, this.debrisCycloneTelegraphTicks, DEBRIS_CYCLONE_TELEGRAPH_TICKS, 0.9F);
-        this.debrisCycloneTelegraphTicks--;
-    }
-
-    private void performDebrisCycloneLaunch(ServerLevel level, LivingEntity target) {
-        Vec3 aimPoint = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-        for (FallingBlockEntity block : this.debrisCycloneBlocks) {
-            if (!block.isAlive()) {
-                continue;
-            }
-            Vec3 toTarget = aimPoint.subtract(block.position());
-            double distance = Math.max(1.0D, toTarget.length());
-            boolean inverted = GravityApi.isGravityInverted(this);
-            Vec3 launch = toTarget.normalize().scale(DEBRIS_CYCLONE_LAUNCH_SPEED)
-                    .add(0.0D, (inverted ? -1.0D : 1.0D) * Math.min(0.35D, distance * 0.03D), 0.0D);
-            block.setNoGravity(inverted);
-            block.setDeltaMovement(launch);
-            block.hurtMarked = true;
-            this.trackedDebris.put(block, DEBRIS_CYCLONE_HIT_DAMAGE);
-        }
-        this.debrisCycloneBlocks.clear();
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 1.05F);
-        level.sendParticles(this.royalParticle(ParticleTypes.EXPLOSION), this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),
-                4, 0.6D, 0.6D, 0.6D, 0.02D);
-    }
-
-    private void tickGraviticUpheavalTelegraph(ServerLevel level) {
-        if (this.graviticUpheavalTelegraphTicks <= 0) {
-            return;
-        }
-        int elapsed = GRAVITIC_UPHEAVAL_TELEGRAPH_TICKS - this.graviticUpheavalTelegraphTicks;
-        if (this.tickCount % 3 == 0) {
-            double progress = elapsed / (double) GRAVITIC_UPHEAVAL_TELEGRAPH_TICKS;
-            double radius = Mth.lerp(progress, 4.0D, GRAVITIC_UPHEAVAL_RADIUS);
-            Vec3 center = this.graviticUpheavalCenter != null ? this.graviticUpheavalCenter : this.position();
-            this.spawnQueenTelegraphRing(level, center, radius, 48, ParticleTypes.REVERSE_PORTAL);
-        }
-        this.playQueenTelegraphBeat(level, this.graviticUpheavalTelegraphTicks, GRAVITIC_UPHEAVAL_TELEGRAPH_TICKS, 0.5F);
-        this.graviticUpheavalTelegraphTicks--;
-    }
-
-    private void startGraviticUpheaval(ServerLevel level) {
-        this.graviticUpheavalBlocks.clear();
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 0.75F);
-        if (this.isGlimmerEcho() || level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            Vec3 center = this.graviticUpheavalCenter != null ? this.graviticUpheavalCenter : this.position();
-            boolean inverted = GravityApi.isGravityInverted(this);
-            int gathered = 0;
-            int blockCount = this.isGlimmerEcho() ? GLIMMER_GRAVITIC_UPHEAVAL_BLOCK_COUNT : GRAVITIC_UPHEAVAL_BLOCK_COUNT;
-            for (int attempt = 0; attempt < GRAVITIC_UPHEAVAL_BLOCK_COUNT * 3
-                    && gathered < blockCount; attempt++) {
-                double angle = this.random.nextDouble() * Mth.TWO_PI;
-                double radius = this.random.nextDouble() * GRAVITIC_UPHEAVAL_RADIUS;
-                double x = center.x + Math.cos(angle) * radius;
-                double z = center.z + Math.sin(angle) * radius;
-                BlockPos pos = inverted
-                        ? BlockPos.containing(x, this.ceilingYAbove(x, z, center.y - 1.0D) + 0.5D, z)
-                        : BlockPos.containing(x, this.groundYBelow(x, z, center.y + 1.0D) - 0.5D, z);
-                BlockState state = level.getBlockState(pos);
-                if (!state.is(AntarchyTags.Blocks.QUEEN_GRABBABLE_BLOCKS) || level.getBlockEntity(pos) != null
-                        || state.getDestroySpeed(level, pos) < 0.0F || state.getCollisionShape(level, pos).isEmpty()) {
-                    continue;
-                }
-                FallingBlockEntity block = this.liftQueenDebris(level, pos, inverted ? pos.below() : pos.above(), state);
-                if (block == null) {
-                    continue;
-                }
-                block.setNoGravity(true);
-                double upward = 0.35D + this.random.nextDouble() * GRAVITIC_UPHEAVAL_RISE_SPEED;
-                block.setDeltaMovement(
-                        (this.random.nextDouble() - 0.5D) * 0.06D,
-                        inverted ? -upward : upward,
-                        (this.random.nextDouble() - 0.5D) * 0.06D);
-                block.hurtMarked = true;
-                this.graviticUpheavalBlocks.add(block);
-                gathered++;
-            }
-        }
-        this.graviticUpheavalAgeTicks = 0;
-        this.graviticUpheavalFallStarted = false;
-        this.royalEffects.start("gravitic_upheaval", GRAVITIC_UPHEAVAL_DURATION,
-                () -> {}, this::tickGraviticUpheaval, this::endGraviticUpheaval);
-    }
-
-    private void tickGraviticUpheaval() {
-        this.graviticUpheavalAgeTicks++;
-        if (!this.graviticUpheavalFallStarted && this.graviticUpheavalAgeTicks >= GRAVITIC_UPHEAVAL_RISE_TICKS) {
-            this.graviticUpheavalFallStarted = true;
-            this.releaseGraviticUpheaval();
-        }
-        Vec3 center = this.graviticUpheavalCenter != null ? this.graviticUpheavalCenter : this.position();
-        if (!this.graviticUpheavalFallStarted && this.graviticUpheavalBlocks.isEmpty() && this.tickCount % 3 == 0
-                && this.level() instanceof ServerLevel ringLevel) {
-            this.spawnQueenTelegraphRing(ringLevel, center, GRAVITIC_UPHEAVAL_RADIUS, 48, ParticleTypes.REVERSE_PORTAL);
-        }
-        if (this.level() instanceof ServerLevel level && this.tickCount % 5 == 0) {
-            level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL), center.x, center.y, center.z,
-                    6, GRAVITIC_UPHEAVAL_RADIUS * 0.5D, 1.0D, GRAVITIC_UPHEAVAL_RADIUS * 0.5D, 0.01D);
-        }
-    }
-
-    private void releaseGraviticUpheaval() {
-        boolean slam = this.phase() == Phase.THREE;
-        boolean inverted = GravityApi.isGravityInverted(this);
-        double fallSign = inverted ? 1.0D : -1.0D;
-        boolean anyBlocks = false;
-        for (FallingBlockEntity block : this.graviticUpheavalBlocks) {
-            if (!block.isAlive()) {
-                continue;
-            }
-            anyBlocks = true;
-            block.setNoGravity(inverted);
-            if (slam) {
-                block.setDeltaMovement(block.getDeltaMovement().multiply(0.2D, 0.0D, 0.2D)
-                        .add(0.0D, fallSign * GRAVITY_SLAM_SPEED, 0.0D));
-                block.hurtMarked = true;
-            }
-            this.trackedDebris.put(block, slam ? GRAVITY_SLAM_HIT_DAMAGE : GRAVITIC_UPHEAVAL_HIT_DAMAGE);
-        }
-        this.graviticUpheavalBlocks.clear();
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        if (slam) {
-            this.triggerAnim("wing_action", "wing_gust");
-            this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 0.42F);
-            this.spawnQueenWingPressure(level);
-        }
-        Vec3 center = this.graviticUpheavalCenter != null ? this.graviticUpheavalCenter : this.position();
-        if (slam) {
-            AABB bounds = new AABB(center, center).inflate(GRAVITIC_UPHEAVAL_RADIUS, 24.0D, GRAVITIC_UPHEAVAL_RADIUS);
-            for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, bounds, this::canDamageWithRoyalAttack)) {
-                double dx = living.getX() - center.x;
-                double dz = living.getZ() - center.z;
-                if (dx * dx + dz * dz > GRAVITIC_UPHEAVAL_RADIUS * GRAVITIC_UPHEAVAL_RADIUS) {
-                    continue;
-                }
-                double downSign = GravityApi.isGravityInverted(living) ? 1.0D : -1.0D;
-                this.spawnCrushingGravityArrow(level, living, downSign, 1.0D);
-                if (living instanceof ServerPlayer player) {
-                    RoyalBlackHoleEntity.pushPlayer(player, new Vec3(0.0D, downSign * 0.9D, 0.0D), CRUSHING_PLAYER_MAX_SPEED);
-                } else {
-                    living.setDeltaMovement(living.getDeltaMovement().add(0.0D, downSign * 0.9D, 0.0D));
-                    living.hasImpulse = true;
-                }
-            }
-        }
-        if (!anyBlocks) {
-            this.spawnQueenTelegraphRing(level, center, GRAVITIC_UPHEAVAL_RADIUS, 48, ParticleTypes.EXPLOSION);
-            DamageSource source = this.damageSources().mobAttack(this);
-            AABB shock = new AABB(center, center).inflate(GRAVITIC_UPHEAVAL_RADIUS, 8.0D, GRAVITIC_UPHEAVAL_RADIUS);
-            for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, shock, this::canDamageWithRoyalAttack)) {
-                double dx = living.getX() - center.x;
-                double dz = living.getZ() - center.z;
-                if (dx * dx + dz * dz <= GRAVITIC_UPHEAVAL_RADIUS * GRAVITIC_UPHEAVAL_RADIUS) {
-                    living.hurt(source, this.scaleRoyalDamage(GRAVITY_SLAM_SHOCK_DAMAGE));
-                }
-            }
-        }
-    }
-
-    private void endGraviticUpheaval() {
-        this.graviticUpheavalBlocks.clear();
-        this.graviticUpheavalCenter = null;
-        this.startRoyalRecovery(30);
-    }
-
-    private void tickTrackedDebris() {
-        if (this.trackedDebris.isEmpty() || !(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        List<LivingEntity> candidates = level.getEntitiesOfClass(LivingEntity.class,
-                this.getBoundingBox().inflate(DEBRIS_HIT_SCAN_RANGE), this::canDamageWithRoyalAttack);
-        DamageSource source = this.damageSources().mobAttack(this);
-        boolean griefing = level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING);
-        for (Iterator<Map.Entry<FallingBlockEntity, Float>> iterator = this.trackedDebris.entrySet().iterator(); iterator.hasNext();) {
-            Map.Entry<FallingBlockEntity, Float> entry = iterator.next();
-            FallingBlockEntity block = entry.getKey();
-            if (!block.isAlive()) {
-                iterator.remove();
-                continue;
-            }
-            AABB box = block.getBoundingBox().expandTowards(block.getDeltaMovement()).inflate(DEBRIS_HIT_INFLATE);
-            for (LivingEntity living : candidates) {
-                if (living.isAlive() && box.intersects(living.getBoundingBox())
-                        && this.royalHitWindowOpen(DEBRIS_HIT_WINDOW, living)
-                        && living.hurt(source, this.scaleRoyalDamage(entry.getValue()))) {
-                    this.claimRoyalHitWindow(DEBRIS_HIT_WINDOW, living, DEBRIS_HIT_WINDOW_TICKS);
-                }
-            }
-            if (block.isNoGravity()) {
-                block.setDeltaMovement(block.getDeltaMovement().add(0.0D, INVERTED_DEBRIS_ACCELERATION, 0.0D));
-                if (this.tickCount % 5 == 0) {
-                    block.hurtMarked = true;
-                }
-                if (block.verticalCollision && block.getDeltaMovement().y > 0.0D) {
-                    this.settleInvertedDebris(level, block, griefing);
-                    iterator.remove();
-                }
-            }
-        }
-    }
-
-    private void releaseQueenDebris() {
-        boolean inverted = GravityApi.isGravityInverted(this);
-        List<FallingBlockEntity> blocks = new ArrayList<>(this.debrisCycloneBlocks);
-        blocks.addAll(this.graviticUpheavalBlocks);
-        blocks.addAll(this.trackedDebris.keySet());
-        for (FallingBlockEntity block : blocks) {
-            this.releaseStrandedDebris(block, inverted);
-        }
-        this.debrisCycloneBlocks.clear();
-        this.graviticUpheavalBlocks.clear();
-        this.trackedDebris.clear();
-    }
-
-    private void releaseStrandedDebris(FallingBlockEntity block, boolean inverted) {
-        if (!block.isAlive()) {
-            return;
-        }
-        if (inverted) {
-            block.discard();
-        } else {
-            block.setNoGravity(false);
-            block.hurtMarked = true;
-        }
-    }
-
-    private void sweepStrandedDebris(ServerLevel level) {
-        boolean inverted = GravityApi.isGravityInverted(this);
-        for (FallingBlockEntity block : level.getEntitiesOfClass(FallingBlockEntity.class,
-                this.getBoundingBox().inflate(DEBRIS_HIT_SCAN_RANGE), FallingBlockEntity::isNoGravity)) {
-            this.releaseStrandedDebris(block, inverted);
-        }
-    }
-
-    private void settleInvertedDebris(ServerLevel level, FallingBlockEntity block, boolean griefing) {
-        BlockPos pos = block.blockPosition();
-        if (griefing && !this.isGlimmerEcho() && level.getBlockState(pos).isAir()) {
-            level.setBlock(pos, block.getBlockState(), 3);
-        }
-        block.discard();
-    }
-
-    private void tickFrozenVolley() {
-        if (this.frozenVolleyBolts.isEmpty()) {
-            return;
-        }
-        this.frozenVolleyBolts.removeIf(bolt -> !bolt.projectile().isAlive());
-        boolean release = false;
-        if (this.frozenVolleyReleaseTicks > 0) {
-            release = --this.frozenVolleyReleaseTicks <= 0;
-        } else if (!this.royalEffects.active("momentum_lock")) {
-            release = true;
-        }
-        if (!release) {
-            for (FrozenBolt bolt : this.frozenVolleyBolts) {
-                bolt.projectile().setDeltaMovement(Vec3.ZERO);
-            }
-            return;
-        }
-        for (FrozenBolt bolt : this.frozenVolleyBolts) {
-            RoyalElementalProjectileEntity projectile = bolt.projectile();
-            projectile.setNoGravity(false);
-            projectile.setDeltaMovement(bolt.velocity());
-            projectile.tickCount = 0;
-            projectile.hasImpulse = true;
-            projectile.hurtMarked = true;
-        }
-        this.frozenVolleyBolts.clear();
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_BEAM_SHOOT.get(), 0.7F);
-    }
-
-    private void discardFrozenVolley() {
-        for (FrozenBolt bolt : this.frozenVolleyBolts) {
-            bolt.projectile().discard();
-        }
-        this.frozenVolleyBolts.clear();
-        this.frozenVolleyReleaseTicks = 0;
-    }
-
-    private void fireFrozenVolleyBolt(ServerLevel level, RoyalHead head) {
-        LivingEntity target = null;
-        LivingEntity assigned = head.target(level);
-        if (assigned != null && assigned.isAlive() && this.frozenPositions.containsKey(assigned.getUUID())) {
-            target = assigned;
-        } else {
-            LivingEntity primary = this.getTarget();
-            if (primary != null && primary.isAlive() && this.frozenPositions.containsKey(primary.getUUID())) {
-                target = primary;
-            }
-        }
-        if (target == null) {
-            return;
-        }
-        Vec3 origin = this.headAnchor(head);
-        Vec3 direction = target.getEyePosition().subtract(origin).normalize();
-        RoyalElementalProjectileEntity projectile = RoyalElementalProjectileEntity.create(
-                level, this, RoyalBeamElement.DREAM_FIRE, origin, direction);
-        Vec3 velocity = projectile.getDeltaMovement();
-        projectile.setNoGravity(true);
-        projectile.setDeltaMovement(Vec3.ZERO);
-        level.addFreshEntity(projectile);
-        this.frozenVolleyBolts.add(new FrozenBolt(projectile, velocity));
-        this.triggerAnim(head.slot().controllerName(), "shoot");
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_BEAM_SHOOT.get(), 1.2F);
-    }
-
-    private boolean queenCanForceMove(Entity entity) {
-        return entity != this && !isFieldImmune(entity)
-                && !(entity instanceof Player player && (player.isCreative() || player.isSpectator()));
-    }
-
-    private void spawnQueenTelegraphSpokes(ServerLevel level, Vec3 center, double radius) {
-        int spokes = 10;
-        int segments = 6;
-        for (int spoke = 0; spoke < spokes; spoke++) {
-            double angle = Mth.TWO_PI * spoke / spokes;
-            for (int segment = 1; segment <= segments; segment++) {
-                double distance = radius * segment / segments;
-                level.sendParticles(this.royalParticle(ParticleTypes.CRIT),
-                        center.x + Math.cos(angle) * distance, center.y,
-                        center.z + Math.sin(angle) * distance,
-                        1, 0.08D, 0.02D, 0.08D, 0.0D);
-            }
-        }
-        level.sendParticles(this.royalParticle(ParticleTypes.LARGE_SMOKE), center.x, center.y, center.z,
-                3, 0.7D, 0.05D, 0.7D, 0.015D);
-    }
-
-    private void spawnBlackHoleFunnel(ServerLevel level, Vec3 center, double fieldRadius, double progress) {
-        double rotation = this.tickCount * 0.35D;
-        GravityDirection gravity = GravityApi.getGravityDirection(this);
-        for (int tier = 0; tier < 4; tier++) {
-            double tierProgress = tier / 3.0D;
-            double radius = Mth.lerp(progress, fieldRadius * (0.25D + tierProgress * 0.5D), 0.7D);
-            double localY = -1.5D + tierProgress * 4.5D;
-            for (int point = 0; point < 10; point++) {
-                double angle = rotation + tier * 0.65D + Mth.TWO_PI * point / 10.0D;
-                Vec3 particlePos = center.add(GravityRotationUtil.vecPlayerToWorld(
-                        Math.cos(angle) * radius, localY, Math.sin(angle) * radius, gravity));
-                level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL),
-                        particlePos.x, particlePos.y, particlePos.z,
-                        1, 0.0D, 0.0D, 0.0D, 0.0D);
-            }
-        }
-    }
-
-    private void spawnMomentumLockCage(ServerLevel level, double progress) {
-        double halfHeight = Mth.lerp(progress, 1.5D, 6.0D);
-        double centerY = this.getY(0.45D);
-        for (int pillar = 0; pillar < 8; pillar++) {
-            double angle = Mth.TWO_PI * pillar / 8.0D;
-            double x = this.getX() + Math.cos(angle) * MOMENTUM_LOCK_RADIUS;
-            double z = this.getZ() + Math.sin(angle) * MOMENTUM_LOCK_RADIUS;
-            for (int segment = 0; segment < 7; segment++) {
-                double y = centerY - halfHeight + segment * halfHeight / 3.0D;
-                level.sendParticles(this.royalParticle(ParticleTypes.END_ROD), x, y, z,
-                        1, 0.0D, 0.0D, 0.0D, 0.0D);
-            }
-        }
-    }
-
-    private void spawnMomentumTargetCage(ServerLevel level, LivingEntity living) {
-        double centerY = living.getY(0.5D);
-        double halfHeight = living.getBbHeight() * 0.7D + 0.6D;
-        for (int corner = 0; corner < 4; corner++) {
-            double angle = Math.PI / 4.0D + Math.PI / 2.0D * corner;
-            double x = living.getX() + Math.cos(angle) * 0.9D;
-            double z = living.getZ() + Math.sin(angle) * 0.9D;
-            for (int segment = -1; segment <= 1; segment++) {
-                level.sendParticles(this.royalParticle(ParticleTypes.END_ROD), x,
-                        centerY + segment * halfHeight, z,
-                        1, 0.0D, 0.0D, 0.0D, 0.0D);
-            }
-        }
-    }
-
-    private void spawnCrushingGravityArrow(ServerLevel level, LivingEntity living,
+    void spawnCrushingGravityArrow(ServerLevel level, LivingEntity living,
                                             double downSign, double progress) {
         double centerY = living.getY(0.5D);
         double shaftStartY = centerY - downSign * Mth.lerp(progress, 7.0D, 4.5D);
@@ -2263,202 +1329,6 @@ public class QueenEntity extends RoyalBossEntity {
                 living.getX(), tipY, living.getZ(), 1, 0.05D, 0.05D, 0.05D, 0.0D);
     }
 
-    private void spawnAccelerationHelix(ServerLevel level, double progress) {
-        double rotation = this.tickCount * Mth.lerp(progress, 0.24D, 0.62D);
-        double radius = Mth.lerp(progress, 2.8D, 0.75D);
-        GravityDirection gravity = GravityApi.getGravityDirection(this);
-        for (int strand = 0; strand < 2; strand++) {
-            for (int segment = 0; segment < 9; segment++) {
-                double heightProgress = segment / 8.0D;
-                double angle = rotation + strand * Math.PI + heightProgress * Mth.TWO_PI * 1.5D;
-                double localY = 0.4D + heightProgress * (this.getBbHeight() + 2.0D);
-                Vec3 particlePos = this.position().add(GravityRotationUtil.vecPlayerToWorld(
-                        Math.cos(angle) * radius, localY, Math.sin(angle) * radius, gravity));
-                level.sendParticles(this.royalParticle(AntarchyObjects.LUCID_BOLT_IMPACT_SMALL.get()),
-                        particlePos.x, particlePos.y, particlePos.z,
-                        1, 0.02D, 0.02D, 0.02D, 0.0D);
-                if (segment % 2 == 0) {
-                    level.sendParticles(this.royalParticle(ACCEL_DUST), particlePos.x, particlePos.y, particlePos.z,
-                            1, 0.0D, 0.0D, 0.0D, 0.0D);
-                }
-            }
-        }
-    }
-
-    private <T extends ParticleOptions> void spawnQueenTelegraphRing(
-            ServerLevel level, Vec3 center, double radius, int count, T particle) {
-        for (int index = 0; index < count; index++) {
-            double angle = Mth.TWO_PI * index / count;
-            level.sendParticles(this.royalParticle(particle),
-                    center.x + Math.cos(angle) * radius, center.y,
-                    center.z + Math.sin(angle) * radius,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    private void playQueenTelegraphBeat(ServerLevel level, int remainingTicks, int duration, float basePitch) {
-        if (remainingTicks == duration || remainingTicks == duration / 2
-                || remainingTicks == 8 || remainingTicks == 3) {
-            float progress = 1.0F - remainingTicks / (float) duration;
-            level.playSound(null, this.blockPosition(), SoundEvents.BEACON_POWER_SELECT,
-                    SoundSource.HOSTILE, 2.0F, basePitch + progress * 0.7F);
-        }
-    }
-
-    private void startMomentumLock(ServerLevel level) {
-        this.momentumLockCooldownTicks = this.scaledRoyalCooldown(MOMENTUM_LOCK_COOLDOWN);
-        this.royalEffects.start("momentum_lock", MOMENTUM_LOCK_DURATION, () -> {
-            this.frozenVelocities.clear();
-            this.frozenPositions.clear();
-            this.momentumLockAgeTicks = 0;
-            this.frozenVolleyReleaseTicks = 0;
-            this.stopRoyalBeamsForDirectedAttack();
-            this.getNavigation().stop();
-            for (Entity entity : level.getEntitiesOfClass(Entity.class,
-                    this.queenEffectBounds(MOMENTUM_LOCK_RADIUS),
-                    entity -> this.withinQueenEffectRange(entity, MOMENTUM_LOCK_RADIUS))) {
-                if (!this.queenCanForceMove(entity)) {
-                    continue;
-                }
-                Vec3 velocity = entity instanceof ServerPlayer
-                        ? new Vec3(entity.getX() - entity.xo, entity.getY() - entity.yo, entity.getZ() - entity.zo)
-                        : entity.getDeltaMovement();
-                this.frozenVelocities.put(entity.getUUID(), velocity);
-                this.frozenPositions.put(entity.getUUID(), entity.position());
-            }
-        }, this::tickMomentumLockEffect, () -> {
-            for (Map.Entry<UUID, Vec3> entry : this.frozenVelocities.entrySet()) {
-                Entity entity = level.getEntity(entry.getKey());
-                if (entity != null && entity.isAlive()) {
-                    if (entity instanceof ServerPlayer player) {
-                        GravityApi.setWorldVelocity(player, entry.getValue());
-                        player.hurtMarked = true;
-                    } else {
-                        entity.setDeltaMovement(entry.getValue());
-                    }
-                    entity.hasImpulse = true;
-                }
-            }
-            this.frozenVelocities.clear();
-            this.frozenPositions.clear();
-            this.frozenVolleyReleaseTicks = FROZEN_VOLLEY_RELEASE_DELAY_TICKS;
-            this.startRoyalRecovery(35);
-        });
-        this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 0.5F);
-    }
-
-    private void tickMomentumLockEffect() {
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        this.momentumLockAgeTicks++;
-        RoyalHead.Slot[] slots = RoyalHead.Slot.values();
-        for (int index = 0; index < FROZEN_VOLLEY_FIRE_TICKS.length && index < slots.length; index++) {
-            if (this.momentumLockAgeTicks == FROZEN_VOLLEY_FIRE_TICKS[index]) {
-                this.fireFrozenVolleyBolt(level, this.royalHead(slots[index]));
-            }
-        }
-        for (Iterator<Map.Entry<UUID, Vec3>> iterator = this.frozenVelocities.entrySet().iterator(); iterator.hasNext();) {
-            Map.Entry<UUID, Vec3> entry = iterator.next();
-            Entity entity = level.getEntity(entry.getKey());
-            if (entity == null || !entity.isAlive()) {
-                iterator.remove();
-                this.frozenPositions.remove(entry.getKey());
-                continue;
-            }
-            Vec3 lockedPosition = this.frozenPositions.get(entry.getKey());
-            if (lockedPosition != null && entity.position().distanceToSqr(lockedPosition) > 1.0E-6D) {
-                entity.teleportTo(lockedPosition.x, lockedPosition.y, lockedPosition.z);
-            }
-            entity.setDeltaMovement(Vec3.ZERO);
-            entity.fallDistance = 0.0F;
-            entity.hasImpulse = true;
-            if (this.tickCount % 6 == 0) {
-                level.sendParticles(this.royalParticle(ParticleTypes.END_ROD), entity.getX(), entity.getY() + entity.getBbHeight() * 0.5D, entity.getZ(),
-                        2, 0.2D, 0.2D, 0.2D, 0.0D);
-            }
-        }
-    }
-
-    private void tickCrushingGravity() {
-        if (!this.royalEffects.active("crushing_gravity")) {
-            return;
-        }
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        for (Entity entity : level.getEntitiesOfClass(Entity.class,
-                this.queenEffectBounds(CRUSHING_GRAVITY_RADIUS),
-                entity -> this.withinQueenEffectRange(entity, CRUSHING_GRAVITY_RADIUS))) {
-            if (!this.queenCanForceMove(entity)) {
-                continue;
-            }
-            double downSign = GravityApi.isGravityInverted(entity) ? 1.0D : -1.0D;
-            if (entity instanceof ServerPlayer player) {
-                if (level.getGameTime() % RoyalBlackHoleEntity.PLAYER_PUSH_INTERVAL_TICKS == 0L && !player.isPassenger()) {
-                    RoyalBlackHoleEntity.pushPlayer(player,
-                            new Vec3(0.0D, downSign * CRUSHING_GRAVITY_STRENGTH * RoyalBlackHoleEntity.PLAYER_PUSH_INTERVAL_TICKS, 0.0D),
-                            CRUSHING_PLAYER_MAX_SPEED);
-                }
-            } else {
-                entity.setDeltaMovement(entity.getDeltaMovement().add(0.0D, downSign * CRUSHING_GRAVITY_STRENGTH, 0.0D));
-                entity.hasImpulse = true;
-            }
-            if (entity instanceof LivingEntity living && this.tickCount % 8 == 0) {
-                this.spawnCrushingGravityArrow(level, living, downSign, 1.0D);
-            }
-        }
-        if (this.tickCount % 8 == 0) {
-            level.sendParticles(this.royalParticle(ACCEL_DUST), this.getX(), this.getY() + 1.0D, this.getZ(), 20,
-                    CRUSHING_GRAVITY_RADIUS * 0.5D, 1.0D, CRUSHING_GRAVITY_RADIUS * 0.5D, 0.0D);
-        }
-    }
-
-    private void startRoyalAcceleration() {
-        this.accelerationCooldownTicks = this.scaledRoyalCooldown(ACCELERATION_COOLDOWN);
-        this.royalEffects.start("acceleration", ACCELERATION_DURATION, () -> {
-            this.setRoyalAccelerated(true);
-            this.accelerationMajorBlockTicks = ACCELERATION_MAJOR_BLOCK_TICKS;
-            this.playRoyalSound(AntarchySoundEvents.QUEEN_ROAR.get(), 1.4F);
-            applyAccelModifier(this.getAttribute(Attributes.MOVEMENT_SPEED), ACCEL_SPEED_ID);
-            applyAccelModifier(this.getAttribute(Attributes.FLYING_SPEED), ACCEL_FLY_ID);
-        }, this::tickRoyalAccelerationEffect, () -> {
-            this.setRoyalAccelerated(false);
-            removeAccelModifier(this.getAttribute(Attributes.MOVEMENT_SPEED), ACCEL_SPEED_ID);
-            removeAccelModifier(this.getAttribute(Attributes.FLYING_SPEED), ACCEL_FLY_ID);
-            this.startRoyalRecovery(30);
-        });
-    }
-
-    private static void applyAccelModifier(AttributeInstance attribute, ResourceLocation id) {
-        if (attribute == null || attribute.getModifier(id) != null) {
-            return;
-        }
-        attribute.addTransientModifier(new AttributeModifier(id, 0.9D, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
-    }
-
-    private static void removeAccelModifier(AttributeInstance attribute, ResourceLocation id) {
-        if (attribute != null) {
-            attribute.removeModifier(id);
-        }
-    }
-
-    private void tickRoyalAccelerationEffect() {
-        if (this.accelerationMajorBlockTicks > 0) {
-            this.accelerationMajorBlockTicks--;
-        }
-        if (!this.isRoyalAccelerated()) {
-            return;
-        }
-        if (this.level() instanceof ServerLevel level && this.tickCount % 2 == 0) {
-            level.sendParticles(this.royalParticle(ACCEL_DUST),
-                    this.getX() + (this.random.nextDouble() - 0.5D) * this.getBbWidth(),
-                    this.getY() + this.random.nextDouble() * this.getBbHeight(),
-                    this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth(),
-                    6, 0.4D, 0.6D, 0.4D, 0.02D);
-        }
-    }
-
     @Override
     public void die(DamageSource damageSource) {
         if (!this.level().isClientSide && this.level() instanceof ServerLevel level) {
@@ -2466,45 +1336,14 @@ public class QueenEntity extends RoyalBossEntity {
             RoyalBlackHoleEntity.discardOwnedBy(level, this.getUUID(), this.getBoundingBox().inflate(128.0D));
             ManticoreEntity.discardSummonedBy(level, this.getUUID());
         }
-        this.discardFrozenVolley();
-        this.releaseQueenDebris();
+        this.frozenVolley.discardFrozenVolley();
+        this.debrisAttacks.releaseQueenDebris();
         this.royalEffects.clear();
         this.frozenVelocities.clear();
         this.frozenPositions.clear();
-        removeAccelModifier(this.getAttribute(Attributes.MOVEMENT_SPEED), ACCEL_SPEED_ID);
-        removeAccelModifier(this.getAttribute(Attributes.FLYING_SPEED), ACCEL_FLY_ID);
+        QueenGravityEffects.removeAccelModifier(this.getAttribute(Attributes.MOVEMENT_SPEED), ACCEL_SPEED_ID);
+        QueenGravityEffects.removeAccelModifier(this.getAttribute(Attributes.FLYING_SPEED), ACCEL_FLY_ID);
         super.die(damageSource);
-    }
-
-    private boolean spawnManticore(ServerLevel serverLevel, LivingEntity target) {
-        double minimumDistance = Math.max(4.0D, this.getBbWidth() * 0.55D);
-        double maximumDistance = Math.max(minimumDistance + 1.0D, AntarchySettings.queenManticoreSummonRange());
-        for (int attempt = 0; attempt < POSITION_ATTEMPTS_PER_MANTICORE; attempt++) {
-            double angle = this.random.nextDouble() * Mth.TWO_PI;
-            double distance = Mth.lerp(this.random.nextDouble(), minimumDistance, maximumDistance);
-            double x = this.getX() + Math.cos(angle) * distance;
-            double y = this.getY() + (this.random.nextDouble() - 0.5D) * 2.0D;
-            double z = this.getZ() + Math.sin(angle) * distance;
-            ManticoreEntity manticore = AntarchyObjects.MANTICORE.get().create(serverLevel);
-            if (manticore == null) {
-                return false;
-            }
-            manticore.moveTo(x, y, z, this.random.nextFloat() * 360.0F, 0.0F);
-            BlockPos spawnPos = manticore.blockPosition();
-            if (!serverLevel.noCollision(manticore)
-                    || !serverLevel.isEmptyBlock(spawnPos)
-                    || !ManticoreEntity.canSpawn(AntarchyObjects.MANTICORE.get(), serverLevel, MobSpawnType.MOB_SUMMONED, spawnPos, this.random)) {
-                manticore.discard();
-                continue;
-            }
-            manticore.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos), MobSpawnType.MOB_SUMMONED, null);
-            manticore.markQueenSummoned(this.getUUID());
-            GlimmerEchoes.markSummon(this, manticore);
-            manticore.setTarget(target);
-            serverLevel.addFreshEntity(manticore);
-            return true;
-        }
-        return false;
     }
 
     @Override

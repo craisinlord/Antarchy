@@ -1,9 +1,9 @@
 package com.craisinlord.antarchy.content.effect;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import java.util.function.DoubleSupplier;
 import java.util.function.Supplier;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -18,8 +18,8 @@ public final class AntarchySizeScaling {
     }
 
     public static void register(Supplier<? extends MobEffect> shrinkingEffect, Supplier<? extends MobEffect> growthEffect) {
-        ScaleModifier shrinking = ScaleRegistries.register(ScaleRegistries.SCALE_MODIFIERS, new ResourceLocation("antarchy", "shrinking"), potionModifier(shrinkingEffect, -1, AntarchySettings::shrinkingPotionDelta));
-        ScaleModifier growth = ScaleRegistries.register(ScaleRegistries.SCALE_MODIFIERS, new ResourceLocation("antarchy", "growth"), potionModifier(growthEffect, 1, AntarchySettings::growthPotionDelta));
+        ScaleModifier shrinking = ScaleRegistries.register(ScaleRegistries.SCALE_MODIFIERS, Antarchy.id("shrinking"), potionModifier(shrinkingEffect, -1, AntarchySettings::shrinkingPotionDelta));
+        ScaleModifier growth = ScaleRegistries.register(ScaleRegistries.SCALE_MODIFIERS, Antarchy.id("growth"), potionModifier(growthEffect, 1, AntarchySettings::growthPotionDelta));
         ScaleTypes.BASE.getDefaultBaseValueModifiers().add(shrinking);
         ScaleTypes.BASE.getDefaultBaseValueModifiers().add(growth);
     }

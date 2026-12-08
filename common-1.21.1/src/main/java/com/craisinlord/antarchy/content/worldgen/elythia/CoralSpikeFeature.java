@@ -249,7 +249,7 @@ public class CoralSpikeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static Block lookupBlock(String path, Block fallback) {
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path);
+        ResourceLocation id = Antarchy.id(path);
         return BuiltInRegistries.BLOCK.getOptional(id).orElse(fallback);
     }
 }

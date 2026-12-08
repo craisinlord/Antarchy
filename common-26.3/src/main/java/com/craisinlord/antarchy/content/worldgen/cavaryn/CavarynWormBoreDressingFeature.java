@@ -24,16 +24,16 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynWormBoreDressingFeature implements Feature {
     public static final ResourceKey<NormalNoise> BORE_NOISE = ResourceKey.create(
             Registries.NOISE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_worm_bore")
+            Antarchy.id("cavaryn_worm_bore")
     );
-    private static final Identifier LOAM_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "loam");
-    private static final Identifier MUCUS_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "mucus");
+    private static final Identifier LOAM_ID = Antarchy.id("loam");
+    private static final Identifier MUCUS_ID = Antarchy.id("mucus");
     private static final Set<Identifier> LINEABLE = Set.of(
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "broodstone"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite_turf"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "loam"),
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone"),
+            Antarchy.id("biomite"),
+            Antarchy.id("biomite_turf"),
+            Antarchy.id("loam"),
             Identifier.withDefaultNamespace("mud"),
             Identifier.withDefaultNamespace("dirt"),
             Identifier.withDefaultNamespace("coarse_dirt"),

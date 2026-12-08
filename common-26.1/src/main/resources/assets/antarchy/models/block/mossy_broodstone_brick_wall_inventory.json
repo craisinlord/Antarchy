@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/wall_inventory",
-  "textures": {
-    "wall": "antarchy:block/broodstone/mossy_broodstone_bricks"
-  }
-}
-

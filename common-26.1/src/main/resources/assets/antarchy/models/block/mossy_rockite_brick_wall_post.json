@@ -1,7 +1,0 @@
-{
-  "parent": "antarchy:block/tinted/wall_post_overlay",
-  "textures": {
-    "wall": "antarchy:block/mossy_rockite_bricks",
-    "overlay": "antarchy:block/mossy_rockite_bricks_overlay"
-  }
-}

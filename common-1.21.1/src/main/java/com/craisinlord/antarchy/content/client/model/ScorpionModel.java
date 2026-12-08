@@ -7,17 +7,17 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class ScorpionModel extends GeoModel<ScorpionEntity> {
     private static final ResourceLocation MODEL =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/scorpion.geo.json");
+            Antarchy.id("geo/scorpion.geo.json");
     private static final ResourceLocation BLUE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/scorpion/scorpion_blue.png");
+            Antarchy.id("textures/entity/scorpion/scorpion_blue.png");
     private static final ResourceLocation GREEN_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/scorpion/scorpion_green.png");
+            Antarchy.id("textures/entity/scorpion/scorpion_green.png");
     private static final ResourceLocation BLUE_EMISSIVE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/scorpion/scorpion_blue_emissive.png");
+            Antarchy.id("textures/entity/scorpion/scorpion_blue_emissive.png");
     private static final ResourceLocation GREEN_EMISSIVE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/scorpion/scorpion_green_emissive.png");
+            Antarchy.id("textures/entity/scorpion/scorpion_green_emissive.png");
     private static final ResourceLocation ANIMATION =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/scorpion.animation.json");
+            Antarchy.id("animations/scorpion.animation.json");
 
     @Override
     public ResourceLocation getModelResource(ScorpionEntity animatable) {

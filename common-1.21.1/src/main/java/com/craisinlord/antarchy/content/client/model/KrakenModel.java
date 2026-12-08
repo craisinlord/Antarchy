@@ -7,20 +7,20 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class KrakenModel extends GeoModel<KrakenEntity> {
     public static final ResourceLocation EMISSIVE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/kraken_emissive.png");
+            Antarchy.id("textures/entity/kraken_emissive.png");
 
     @Override
     public ResourceLocation getModelResource(KrakenEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath("antarchy", "geo/kraken.geo.json");
+        return Antarchy.id("geo/kraken.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(KrakenEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/kraken.png");
+        return Antarchy.id("textures/entity/kraken.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(KrakenEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath("antarchy", "animations/kraken.animation.json");
+        return Antarchy.id("animations/kraken.animation.json");
     }
 }

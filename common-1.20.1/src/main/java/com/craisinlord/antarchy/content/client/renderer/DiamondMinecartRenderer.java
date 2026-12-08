@@ -8,7 +8,7 @@ import net.minecraft.client.renderer.entity.MinecartRenderer;
 import net.minecraft.resources.ResourceLocation;
 
 public class DiamondMinecartRenderer extends MinecartRenderer<DiamondMinecartEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/diamond_minecart.png");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/diamond_minecart.png");
 
     public DiamondMinecartRenderer(EntityRendererProvider.Context context) {
         super(context, ModelLayers.MINECART);

@@ -25,7 +25,6 @@ import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.texture.AbstractTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
-import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
@@ -51,9 +50,9 @@ final class PrimordialGrassGpuPass {
             .add("Flags", VertexFormatElement.COLOR)
             .build();
     private static final RenderPipeline PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/primordial_grass"))
-            .withVertexShader(Identifier.fromNamespaceAndPath("antarchy", "core/primordial_grass"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/primordial_grass"))
+            .withLocation(Antarchy.id("pipeline/primordial_grass"))
+            .withVertexShader(Antarchy.id("core/primordial_grass"))
+            .withFragmentShader(Antarchy.id("core/primordial_grass"))
             .withVertexFormat(MESH_FORMAT, VertexFormat.Mode.TRIANGLE_STRIP)
             .withSampler("Sampler0")
             .withSampler("Sampler2")

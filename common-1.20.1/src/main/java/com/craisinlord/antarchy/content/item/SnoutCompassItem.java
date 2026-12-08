@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -9,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
@@ -43,7 +43,7 @@ public final class SnoutCompassItem extends Item {
             return;
         }
         ServerLevel serverLevel = player.serverLevel();
-        if (!serverLevel.dimension().location().equals(new ResourceLocation("antarchy", "elythia"))) {
+        if (!serverLevel.dimension().location().equals(Antarchy.id("elythia"))) {
             SEARCHES.remove(player);
             sync(stack, null, serverLevel);
             return;
@@ -129,7 +129,7 @@ public final class SnoutCompassItem extends Item {
         private void advance(ServerPlayer player) {
             ServerLevel currentLevel = player.serverLevel();
             BlockPos current = player.blockPosition();
-            Block truffled = BuiltInRegistries.BLOCK.get(new ResourceLocation("antarchy", "truffled_loam"));
+            Block truffled = BuiltInRegistries.BLOCK.get(Antarchy.id("truffled_loam"));
             if (level != currentLevel) {
                 target = null;
                 running = false;

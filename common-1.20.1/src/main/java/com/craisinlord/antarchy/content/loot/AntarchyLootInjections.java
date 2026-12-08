@@ -8,7 +8,7 @@ import net.minecraft.world.level.storage.loot.entries.LootTableReference;
 import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 public final class AntarchyLootInjections {
-    private static final ResourceLocation ANTROID_PHONE = new ResourceLocation(Antarchy.MODID, "inject/antroid_phone");
+    private static final ResourceLocation ANTROID_PHONE = Antarchy.id("inject/antroid_phone");
     private static final Set<ResourceLocation> PHONE_TARGETS = Set.of(
             vanilla("village/village_armorer"),
             vanilla("village/village_butcher"),

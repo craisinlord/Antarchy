@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -31,7 +32,7 @@ import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class CheepEntity extends AbstractFish implements GeoEntity {
-    private static final ResourceLocation CHEEP_BUCKET_ID = new ResourceLocation("antarchy", "cheep_bucket");
+    private static final ResourceLocation CHEEP_BUCKET_ID = Antarchy.id("cheep_bucket");
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation SWIM_ANIM = RawAnimation.begin().thenLoop("swim");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenLoop("attack");

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.mojang.serialization.MapCodec;
@@ -60,7 +61,7 @@ public class CorneaStalkBlock extends VegetationBlock implements BonemealableBlo
             Block.box(3.0D, 3.0D, 3.0D, 13.0D, 16.0D, 13.0D),
             Block.box(2.5D, 1.5D, 2.5D, 13.5D, 16.0D, 13.5D)
     };
-    private static final Identifier CORNEA_EAR_ID = Identifier.fromNamespaceAndPath("antarchy", "cornea_ear");
+    private static final Identifier CORNEA_EAR_ID = Antarchy.id("cornea_ear");
 
     public CorneaStalkBlock(BlockBehaviour.Properties properties) {
         super(properties);

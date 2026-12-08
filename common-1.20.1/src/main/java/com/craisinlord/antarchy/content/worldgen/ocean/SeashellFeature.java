@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class SeashellFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation LOOT_TABLE = new ResourceLocation(Antarchy.MODID, "chests/seashell");
+    private static final ResourceLocation LOOT_TABLE = Antarchy.id("chests/seashell");
 
     public SeashellFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);

@@ -18,7 +18,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class BomberRenderer extends GeoEntityRenderer<BomberEntity> {
     private static final ResourceLocation TEXTURE =
-            new ResourceLocation(Antarchy.MODID, "textures/entity/bomber.png");
+            Antarchy.id("textures/entity/bomber.png");
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("bomber");
 
     public BomberRenderer(EntityRendererProvider.Context context) {

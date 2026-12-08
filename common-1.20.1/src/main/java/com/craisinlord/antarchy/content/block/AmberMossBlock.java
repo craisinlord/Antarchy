@@ -5,7 +5,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 public class AmberMossBlock extends Block implements BonemealableBlock {
     private static final ResourceKey<ConfiguredFeature<?, ?>> AMBER_MOSS_PATCH_BONEMEAL = ResourceKey.create(
             Registries.CONFIGURED_FEATURE,
-            new ResourceLocation(Antarchy.MODID, "amber_moss_patch_bonemeal")
+            Antarchy.id("amber_moss_patch_bonemeal")
     );
 
     public AmberMossBlock(BlockBehaviour.Properties properties) {

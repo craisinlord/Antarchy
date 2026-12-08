@@ -45,7 +45,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 @JeiPlugin
 public class AntarchyJeiPlugin implements IModPlugin {
-    private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "jei_plugin");
+    private static final ResourceLocation UID = Antarchy.id("jei_plugin");
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -78,7 +78,7 @@ public class AntarchyJeiPlugin implements IModPlugin {
     }
 
     private static ItemStack bileIcon() {
-        return new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile_bucket")));
+        return new ItemStack(BuiltInRegistries.ITEM.get(Antarchy.id("bile_bucket")));
     }
 
     private static List<BroodWombJeiRecipeCategory.Recipe> broodWombRecipes() {

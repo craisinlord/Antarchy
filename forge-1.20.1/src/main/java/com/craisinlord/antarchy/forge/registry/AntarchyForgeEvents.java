@@ -20,11 +20,12 @@ import com.craisinlord.antarchy.content.dispenser.VortexChargeDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.enchantment.AntarchyEnchantments;
 import com.craisinlord.antarchy.content.entity.*;
+import com.craisinlord.antarchy.content.entity.ReverieInversionSync;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenSquidSummons;
 import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
-import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenRitualManager;
 import com.craisinlord.antarchy.content.entity.lucid.LucidBoltEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidEntity;
@@ -40,6 +41,7 @@ import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.craisinlord.antarchy.content.item.*;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateGearHelper;
+import com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem;
 import com.craisinlord.antarchy.content.loot.AntarchyLootInjections;
 import com.craisinlord.antarchy.content.network.BloodglassStatePayload;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
@@ -64,11 +66,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
@@ -120,9 +120,6 @@ import net.minecraftforge.fml.loading.FMLPaths;
 import org.joml.Vector3f;
 
 public final class AntarchyForgeEvents {
-    private static final double OVERHEAD_INVERSION_WARN_MS = 10.0D;
-    private static final long OVERHEAD_INVERSION_WARN_INTERVAL_TICKS = 100L;
-    private static long lastOverheadInversionWarnTick = Long.MIN_VALUE / 2L;
 
     private AntarchyForgeEvents() {}
 
@@ -234,38 +231,7 @@ public final class AntarchyForgeEvents {
     }
 
     public static void onMissileSquidDeath(LivingDeathEvent event) {
-        if (event.getEntity() instanceof MissileSquidEntity missileSquid) {
-            if (missileSquid.isSpawnedByKraken()) {
-                return;
-            }
-        } else if (event.getEntity().getType() != EntityType.SQUID) {
-            return;
-        }
-        if (!(event.getEntity().level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (!(event.getEntity().getKillCredit() instanceof Player killer)) {
-            return;
-        }
-
-        boolean requireBadOmen = AntarchySettings.krakenRequireBadOmenToSummon();
-        int badOmenLevel = badOmenLevel(killer);
-        if (requireBadOmen && badOmenLevel <= 0) {
-            return;
-        }
-
-        BlockPos deathPos = event.getEntity().blockPosition();
-
-        if (AntarchySettings.krakenSquidSpawnEnabled()) {
-            int chanceDenominator = requireBadOmen ? Math.max(1, 100 / badOmenLevel) : 100;
-            if (serverLevel.random.nextInt(chanceDenominator) == 0) {
-                spawnKrakens(serverLevel, deathPos, 1);
-            }
-        }
-
-        if (AntarchySettings.krakenMassSpawnEnabled() && serverLevel.random.nextInt(500) == 0) {
-            spawnKrakens(serverLevel, deathPos, 10);
-        }
+        KrakenSquidSummons.onSquidDeath(event.getEntity());
     }
 
     static void handleCavarynHordeKill(LivingDeathEvent event) {
@@ -316,11 +282,6 @@ public final class AntarchyForgeEvents {
         AntTransit.tick(event.getServer());
     }
 
-    private static int badOmenLevel(Player player) {
-        MobEffectInstance effect = player.getEffect(MobEffects.BAD_OMEN);
-        return effect != null ? effect.getAmplifier() + 1 : 0;
-    }
-
     public static void onPermanentPortalSacrifice(LivingDeathEvent event) {
         PermanentPortalManager.handleSacrifice(event.getEntity());
         if (event.getEntity() instanceof RainbowAntEntity rainbowAnt) {
@@ -344,34 +305,6 @@ public final class AntarchyForgeEvents {
         }
 
         event.setConsumeAirAmount(event.getConsumeAirAmount() * 2);
-    }
-
-    private static void spawnKrakens(ServerLevel level, BlockPos origin, int count) {
-        for (int i = 0; i < count; i++) {
-            BlockPos spawnPos = findKrakenSpawnPos(level, origin);
-            KrakenEntity kraken = AntarchyObjects.KRAKEN.get().create(level);
-            if (kraken == null) {
-                continue;
-            }
-            kraken.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY() + 1.0D, spawnPos.getZ() + 0.5D,
-                    level.random.nextFloat() * 360.0F, 0.0F);
-            kraken.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null, null);
-            level.addFreshEntity(kraken);
-        }
-    }
-
-    private static BlockPos findKrakenSpawnPos(ServerLevel level, BlockPos origin) {
-        for (int attempt = 0; attempt < 20; attempt++) {
-            BlockPos candidate = origin.offset(
-                    level.random.nextInt(33) - 16,
-                    level.random.nextInt(9) - 4,
-                    level.random.nextInt(33) - 16
-            );
-            if (level.getFluidState(candidate).is(FluidTags.WATER)) {
-                return candidate;
-            }
-        }
-        return origin.above(3);
     }
 
     static void registerReloadListeners(AddReloadListenerEvent event) {
@@ -538,22 +471,7 @@ public final class AntarchyForgeEvents {
             return;
         }
 
-        long startNanos = System.nanoTime();
-        boolean directlyBelowAntimetal = isDirectlyBelowAntimetal(livingEntity);
-        double elapsedMs = (System.nanoTime() - startNanos) / 1_000_000.0D;
-        if (elapsedMs >= OVERHEAD_INVERSION_WARN_MS
-                && gameTime - lastOverheadInversionWarnTick >= OVERHEAD_INVERSION_WARN_INTERVAL_TICKS) {
-            lastOverheadInversionWarnTick = gameTime;
-            Antarchy.LOGGER.warn(
-                    "[antarchy-gravity] slow overhead antimetal scan targetType={} uuid={} pos=({}, {}, {}) dim={} elapsedMs={} inverted={} forced={} gameTime={}",
-                    livingEntity.getType(), livingEntity.getUUID(), livingEntity.getX(), livingEntity.getY(), livingEntity.getZ(),
-                    livingEntity.level().dimension().location(), elapsedMs,
-                    GravityApi.isGravityInverted(livingEntity),
-                    GravityApi.isGravityForced(livingEntity),
-                    gameTime
-            );
-        }
-        if (!directlyBelowAntimetal) {
+        if (!isDirectlyBelowAntimetal(livingEntity)) {
             return;
         }
 
@@ -564,8 +482,8 @@ public final class AntarchyForgeEvents {
     }
 
     private static boolean shouldScanOverheadAntimetal(LivingEntity entity, MobEffectInstance existingInverted, long gameTime) {
-        if (existingInverted != null && existingInverted.getDuration() <= ANTIMETAL_INVERTED_REFRESH_THRESHOLD_TICKS) {
-            return true;
+        if (existingInverted != null) {
+            return existingInverted.getDuration() <= ANTIMETAL_INVERTED_REFRESH_THRESHOLD_TICKS;
         }
         int interval = entity instanceof Player ? ANTIMETAL_PLAYER_SCAN_INTERVAL_TICKS : ANTIMETAL_MOB_SCAN_INTERVAL_TICKS;
         long phase = (long) entity.getUUID().hashCode() + gameTime;
@@ -932,14 +850,14 @@ public final class AntarchyForgeEvents {
         syncBloodglass((ServerPlayer) player);
     }
     static void handleUltimateMaceDamage(LivingHurtEvent event) {
-        float amount = com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem.modifyIncomingDamage(event.getSource(), event.getAmount());
+        float amount = UltimateMaceItem.modifyIncomingDamage(event.getSource(), event.getAmount());
         if (amount != event.getAmount()) {
             event.setAmount(amount);
         }
     }
 
     static void handleUltimateMaceFall(LivingFallEvent event) {
-        float distance = com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem.modifyFallDistance(event.getEntity(), event.getDistance());
+        float distance = UltimateMaceItem.modifyFallDistance(event.getEntity(), event.getDistance());
         if (distance != event.getDistance()) {
             event.setDistance(distance);
         }
@@ -1273,17 +1191,8 @@ public final class AntarchyForgeEvents {
         if (!entity.level().isClientSide()) {
             MountedGravityHelper.syncConnectedStackIgnoring(entity, entity);
             if (entity instanceof Player player) {
-                notifyNearbyReveriesOfInversionChange(player);
+                ReverieInversionSync.notifyNearby(player);
             }
-        }
-    }
-
-    private static void notifyNearbyReveriesOfInversionChange(Player player) {
-        for (ReverieEntity reverie : player.level().getEntitiesOfClass(
-                ReverieEntity.class,
-                player.getBoundingBox().inflate(48.0D)
-        )) {
-            reverie.syncFocusInversionState();
         }
     }
 
@@ -1294,7 +1203,7 @@ public final class AntarchyForgeEvents {
     static void registerBrewingRecipes() {
         TagKey<Item> rootsTag = TagKey.create(
                 Registries.ITEM,
-                new ResourceLocation(Antarchy.MODID, "roots")
+                Antarchy.id("roots")
         );
         BrewingRecipeRegistry.addRecipe(new BrewingRecipe(
                 Ingredient.of(Items.POTION),
@@ -1395,7 +1304,7 @@ public final class AntarchyForgeEvents {
         if (event.getEntity() instanceof Player player
                 && event.getEffectInstance().getEffect() == AnthologyEffects.inverted()
                 && !player.hasEffect(AnthologyEffects.inverted())) {
-            notifyNearbyReveriesOfInversionChange(player);
+            ReverieInversionSync.notifyNearby(player);
         }
     }
 
@@ -1407,7 +1316,7 @@ public final class AntarchyForgeEvents {
         if (!entity.level().isClientSide()) {
             MountedGravityHelper.syncConnectedStackIgnoring(entity, entity);
             if (entity instanceof Player player) {
-                notifyNearbyReveriesOfInversionChange(player);
+                ReverieInversionSync.notifyNearby(player);
             }
         }
     }

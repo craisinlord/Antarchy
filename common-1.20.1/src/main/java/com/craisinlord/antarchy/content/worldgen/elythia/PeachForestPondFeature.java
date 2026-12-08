@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.ElythiaPalette;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
@@ -20,8 +21,8 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 public class PeachForestPondFeature extends Feature<PeachForestPondConfiguration> {
     private static final int NOISE_SAMPLES = 12;
-    private static final ResourceLocation CAMELLIA_ID = new ResourceLocation("antarchy", "camellia");
-    private static final ResourceLocation SPIDER_LILY_ID = new ResourceLocation("antarchy", "spider_lily");
+    private static final ResourceLocation CAMELLIA_ID = Antarchy.id("camellia");
+    private static final ResourceLocation SPIDER_LILY_ID = Antarchy.id("spider_lily");
 
     public PeachForestPondFeature(Codec<PeachForestPondConfiguration> codec) {
         super(codec);

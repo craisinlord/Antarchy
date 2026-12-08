@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
@@ -21,7 +20,6 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
-import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
@@ -36,7 +34,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
@@ -61,7 +58,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
@@ -72,7 +68,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.pathfinder.Path;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
@@ -106,15 +101,15 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     private static final double CLAW_LUNGE_LIFT = 0.02D;
     private static final double STING_LUNGE_SPEED = 0.08D;
     private static final double STING_LUNGE_LIFT = 0.01D;
-    private static final double CLAW_REACH = 5.0D;
+    static final double CLAW_REACH = 5.0D;
     private static final double STING_REACH = 6.0D;
     private static final double CLAW_HIT_REACH = 6.25D;
     private static final double STING_HIT_REACH = 7.5D;
-    private static final double DIRECT_APPROACH_RANGE = 12.0D;
-    private static final float DIRECT_APPROACH_TURN_RATE = 7.0F;
-    private static final double DIRECT_APPROACH_SPEED_SCALE = 0.77D;
-    private static final int DIRECT_APPROACH_BLOCKED_TICKS = 20;
-    private static final float MELEE_TURN_RATE = 8.0F;
+    static final double DIRECT_APPROACH_RANGE = 12.0D;
+    static final float DIRECT_APPROACH_TURN_RATE = 7.0F;
+    static final double DIRECT_APPROACH_SPEED_SCALE = 0.77D;
+    static final int DIRECT_APPROACH_BLOCKED_TICKS = 20;
+    static final float MELEE_TURN_RATE = 8.0F;
     private static final float MELEE_FACING_DEADBAND = 5.0F;
     private static final int ATTACK_COMMIT_LEAD_TICKS = 6;
     private static final double ATTACK_ARC_COS = -0.34D;
@@ -128,56 +123,34 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     private static final double PHASE_TRANSITION_SHOVE_RADIUS = 8.0D;
     private static final int PHASE_TRANSITION_SUMMONS = 2;
     private static final int PHASE_TRANSITION_HARDEN_COOLDOWN_TICKS = 600;
-    private static final int HARDEN_CAST_WINDUP_TICKS = 20;
-    private static final int HARDEN_CAST_CAPPED_TICKS = 30;
-    private static final double HARDEN_CAST_MAX_RANGE = 32.0D;
-    private static final double HARDEN_END_BURST_RADIUS = 7.0D;
-    private static final float HARDEN_END_BURST_DAMAGE_FRACTION = 0.5F;
     private static final int VENOM_AIM_TICKS = 15;
     private static final int VENOM_LOCK_LEAD_TICKS = 8;
     private static final int VENOM_COOLDOWN_TICKS = 140;
     private static final int VENOM_PRESSURE_THRESHOLD_TICKS = 60;
-    private static final int VENOM_PRESSURE_MAX_TICKS = 200;
-    private static final double VENOM_ELEVATION_THRESHOLD = 3.0D;
+    static final int VENOM_PRESSURE_MAX_TICKS = 200;
+    static final double VENOM_ELEVATION_THRESHOLD = 3.0D;
     private static final double VENOM_MAX_RANGE = 32.0D;
     private static final float VENOM_SPEED = 1.4F;
     private static final double VENOM_GRAVITY = 0.03D;
     private static final double RANGE_FALLOFF_MAX_RATIO = 80.0D / 48.0D;
     private static final int RANGE_FEEDBACK_INTERVAL_TICKS = 20;
-    private static final float DIRECT_APPROACH_ALIGN_THRESHOLD = 45.0F;
-    private static final int HARDEN_START_TICKS = 11;
-    private static final int HARDEN_END_TICKS = 20;
-    private static final int HARDEN_HEAL_INTERVAL_TICKS = 20;
-    private static final float HARDEN_HEAL_AMOUNT = 2.0F;
-    private static final int HARDEN_MIN_DURATION_TICKS = 100;
-    private static final int HARDEN_MAX_DURATION_TICKS = 200;
+    static final float DIRECT_APPROACH_ALIGN_THRESHOLD = 45.0F;
     private static final double ENCOUNTER_HOME_RADIUS = 72.0D;
-    private static final double ENCOUNTER_LEASH_RADIUS = 96.0D;
-    private static final double HOME_REACHED_RADIUS = 9.0D;
-    private static final double IDLE_HOME_DRIFT_RADIUS = 16.0D;
-    private static final double RESET_PARTICIPANT_RADIUS = 32.0D;
-    private static final int RESET_DELAY_TICKS = 240;
-    private static final double HOME_RETURN_SPEED = 1.0D;
-    private static final int HOME_REPATH_INTERVAL_TICKS = 20;
-    private static final double NEARBY_SCORPION_CHECK_RADIUS = 32.0D;
+    static final double NEARBY_SCORPION_CHECK_RADIUS = 32.0D;
     private static final int GLIMMER_XP_MULTIPLIER = 5;
     private static final int GLIMMER_EXTRA_SCORPIONS = 2;
-    private static final int GLIMMER_PULSE_INTERVAL_TICKS = 40;
-    private static final int GLIMMER_PULSE_TELEGRAPH_TICKS = 15;
-    private static final double GLIMMER_PULSE_RADIUS = 6.0D;
-    private static final float GLIMMER_PULSE_DAMAGE_FRACTION = 0.4F;
     private static final double GLIMMER_EFFECT_DURATION_MULTIPLIER = 1.5D;
     private static final double GLIMMER_ABANDON_RANGE = 48.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "entities/emperor_scorpion_glimmer"));
+            Antarchy.id("entities/emperor_scorpion_glimmer"));
 
     private static final double NATURAL_SPAWN_SEPARATION = 128.0D;
     private static final ResourceKey<Level> THORAXIS_KEY =
             ResourceKey.create(Registries.DIMENSION,
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "thoraxis"));
+                    Antarchy.id("thoraxis"));
     private static final ResourceKey<Biome> DREAM_DUNES = ResourceKey.create(
-            Registries.BIOME, Identifier.fromNamespaceAndPath(Antarchy.MODID, "dream_dunes"));
+            Registries.BIOME, Antarchy.id("dream_dunes"));
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
@@ -198,36 +171,37 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     private int attackAnimTicks;
     private int clawCooldownTicks;
     private int stingCooldownTicks;
-    private int hardenCooldownTicks = AntarchySettings.emperorScorpionHardenCooldownTicks();
-    private int hardenCastTicks;
-    private int hardenCastTotalTicks;
-    private int hardenCastSpawnTicks;
-    private int hardenStateTicks;
-    private int hardenDurationTicks;
-    private int hardenHealTicks;
-    private int hardenSummonedScorpions;
-    private int disengageTicks;
-    private int homeRepathCooldown;
+    int hardenCooldownTicks = AntarchySettings.emperorScorpionHardenCooldownTicks();
+    int hardenCastTicks;
+    int hardenCastTotalTicks;
+    int hardenCastSpawnTicks;
+    int hardenStateTicks;
+    int hardenDurationTicks;
+    int hardenHealTicks;
+    int hardenSummonedScorpions;
+    int disengageTicks;
     private boolean attackDamageApplied;
     private AttackType currentAttack = AttackType.NONE;
     private HardenPhase hardenPhase = HardenPhase.NONE;
-    private AttackType previousAttack = AttackType.NONE;
-    @Nullable private BlockPos encounterHome;
+    AttackType previousAttack = AttackType.NONE;
+    @Nullable BlockPos encounterHome;
     @Nullable private LivingEntity attackTarget;
-    private final Set<UUID> summonedScorpionIds = new HashSet<>();
-    private boolean hasTakenDamage;
-    private int glimmerPulseTicks;
+    final Set<UUID> summonedScorpionIds = new HashSet<>();
+    boolean hasTakenDamage;
     private int glimmerAbandonTicks;
-    private boolean phaseTwo;
-    private int phaseTransitionTicks;
-    private int attackRecoveryTicks;
-    private int venomCooldownTicks;
-    private int venomPressureTicks;
+    boolean phaseTwo;
+    int phaseTransitionTicks;
+    int attackRecoveryTicks;
+    int venomCooldownTicks;
+    int venomPressureTicks;
     private boolean venomAimLocked;
     @Nullable private Vec3 venomAimPoint;
     private int lastRangeFeedbackTick = -RANGE_FEEDBACK_INTERVAL_TICKS;
-    private boolean encounterActive;
-    private boolean leashReturning;
+    boolean encounterActive;
+    boolean leashReturning;
+    private final EmperorScorpionHarden harden = new EmperorScorpionHarden(this);
+    private final EmperorScorpionEncounter encounter = new EmperorScorpionEncounter(this);
+    final EmperorScorpionSummons summons = new EmperorScorpionSummons(this);
 
     public EmperorScorpionEntity(EntityType<? extends EmperorScorpionEntity> entityType, Level level) {
         super(entityType, level);
@@ -316,15 +290,11 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return Math.max(10, (int) Math.round(ticks * AntarchySettings.glimmerEmperorScorpionCooldownMultiplier()));
     }
 
-    private int maxSummonedScorpions() {
-        return AntarchySettings.emperorScorpionMaxSummonedScorpions() + this.extraScorpions();
-    }
-
-    private int maxNearbyScorpions() {
+    int maxNearbyScorpions() {
         return AntarchySettings.emperorScorpionMaxNearbyScorpions() + this.extraScorpions();
     }
 
-    private int extraScorpions() {
+    int extraScorpions() {
         return (this.isGlimmerEcho() ? GLIMMER_EXTRA_SCORPIONS : 0) + (this.phaseTwo ? PHASE_TWO_EXTRA_SCORPIONS : 0);
     }
 
@@ -332,7 +302,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return this.scaledCooldown(this.phaseTwo ? (int) Math.round(ticks * PHASE_TWO_ATTACK_COOLDOWN_MULTIPLIER) : ticks);
     }
 
-    private int hardenCooldown() {
+    int hardenCooldown() {
         int ticks = Math.max(1, AntarchySettings.emperorScorpionHardenCooldownTicks());
         return this.phaseTwo ? Math.max(1, (int) Math.round(ticks * PHASE_TWO_HARDEN_COOLDOWN_MULTIPLIER)) : ticks;
     }
@@ -353,51 +323,10 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return true;
     }
 
-    private void tickGlimmerPulse() {
-        if (this.glimmerPulseTicks <= 0) {
-            this.glimmerPulseTicks = GLIMMER_PULSE_INTERVAL_TICKS;
-        }
-        this.glimmerPulseTicks--;
-        if (this.level() instanceof ServerLevel serverLevel
-                && this.glimmerPulseTicks > 0
-                && this.glimmerPulseTicks <= GLIMMER_PULSE_TELEGRAPH_TICKS
-                && this.glimmerPulseTicks % 5 == 0) {
-            double progress = 1.0D - this.glimmerPulseTicks / (double) GLIMMER_PULSE_TELEGRAPH_TICKS;
-            GlimmerEchoes.ring(serverLevel, this.position(), 1.5D + GLIMMER_PULSE_RADIUS * progress, 32);
-        }
-        if (this.glimmerPulseTicks == 0) {
-            this.applyGlimmerPulse();
-        }
-    }
-
-    private void applyGlimmerPulse() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * GLIMMER_PULSE_DAMAGE_FRACTION;
-        double rangeSqr = GLIMMER_PULSE_RADIUS * GLIMMER_PULSE_RADIUS;
-        for (ServerPlayer player : serverLevel.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative() || player.distanceToSqr(this) > rangeSqr) {
-                continue;
-            }
-            if (player.hurtServer(serverLevel, AntarchyDamageSources.emperorScorpionSting(serverLevel, this), damage)) {
-                Vec3 offset = player.position().subtract(this.position());
-                Vec3 horizontal = new Vec3(offset.x, 0.0D, offset.z);
-                if (horizontal.lengthSqr() > 1.0E-4D) {
-                    horizontal = horizontal.normalize();
-                    player.push(horizontal.x * 1.1D, 0.4D, horizontal.z * 1.1D);
-                    player.hurtMarked = true;
-                }
-            }
-        }
-        GlimmerEchoes.ring(serverLevel, this.position(), GLIMMER_PULSE_RADIUS, 48);
-        this.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 2.0F, 0.6F);
-    }
-
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new EmperorScorpionCombatGoal());
+        this.goalSelector.addGoal(1, new EmperorScorpionCombatGoal(this));
         this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.8D) {
             @Override
             public boolean canUse() {
@@ -561,7 +490,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
                 return;
             }
         }
-        this.tickEncounterState();
+        this.encounter.tickEncounterState();
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
         this.bossEvent.setVisible(this.shouldShowBossBar());
 
@@ -586,7 +515,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         }
         this.tryBeginPhaseTransition();
         this.tickPhaseTransition();
-        this.tickHardenState();
+        this.harden.tickHardenState();
 
         this.updateAnimationState();
     }
@@ -620,8 +549,8 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         }
         if (this.phaseTransitionTicks == 0) {
             this.hardenCooldownTicks = Math.min(this.hardenCooldown(), PHASE_TRANSITION_HARDEN_COOLDOWN_TICKS);
-            for (int i = 0; i < PHASE_TRANSITION_SUMMONS && this.countOwnedNearbyScorpionMinions() < this.maxNearbyScorpions(); i++) {
-                this.summonScorpionMinion();
+            for (int i = 0; i < PHASE_TRANSITION_SUMMONS && this.summons.countOwnedNearbyScorpionMinions() < this.maxNearbyScorpions(); i++) {
+                this.summons.summonScorpionMinion();
             }
         }
     }
@@ -641,7 +570,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         this.sendRing(serverLevel, ParticleTypes.CRIT, PHASE_TRANSITION_SHOVE_RADIUS);
     }
 
-    private void pushAway(ServerPlayer player, double horizontalStrength, double lift) {
+    void pushAway(ServerPlayer player, double horizontalStrength, double lift) {
         Vec3 offset = player.position().subtract(this.position());
         Vec3 horizontal = new Vec3(offset.x, 0.0D, offset.z);
         if (horizontal.lengthSqr() > 1.0E-4D) {
@@ -651,7 +580,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         }
     }
 
-    private void sendRing(ServerLevel serverLevel, ParticleOptions particle, double radius) {
+    void sendRing(ServerLevel serverLevel, ParticleOptions particle, double radius) {
         ParticleOptions resolved = GlimmerEchoes.particle(this, particle);
         for (int i = 0; i < 8; i++) {
             double angle = Math.PI * 2.0D * i / 8.0D;
@@ -660,14 +589,14 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         }
     }
 
-    private void haltHorizontalMovement() {
+    void haltHorizontalMovement() {
         this.getNavigation().stop();
         GravityDirection direction = GravityApi.getGravityDirection(this);
         Vec3 motion = GravityRotationUtil.vecWorldToPlayer(this.getDeltaMovement(), direction);
         this.setDeltaMovement(GravityRotationUtil.vecPlayerToWorld(0.0D, motion.y, 0.0D, direction));
     }
 
-    private void faceTarget(LivingEntity target, float maxTurn) {
+    void faceTarget(LivingEntity target, float maxTurn) {
         GravityDirection direction = GravityApi.getGravityDirection(this);
         Vec3 localDelta = GravityRotationUtil.vecWorldToPlayer(target.position().subtract(this.position()), direction);
         if (localDelta.x * localDelta.x + localDelta.z * localDelta.z < 1.0D) {
@@ -735,7 +664,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return true;
     }
 
-    private void beginAttack(LivingEntity target, AttackType attackType) {
+    void beginAttack(LivingEntity target, AttackType attackType) {
         if (this.isHardenSequenceActive() || this.phaseTransitionTicks > 0) {
             return;
         }
@@ -833,7 +762,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     @SuppressWarnings("unchecked")
     private void fireVenom(ServerLevel serverLevel, Vec3 origin, Vec3 aimPoint) {
         EntityType<SpitBugProjectileEntity> projectileType = (EntityType<SpitBugProjectileEntity>) BuiltInRegistries.ENTITY_TYPE.getOptional(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "spit_bug_projectile")
+                Antarchy.id("spit_bug_projectile")
         ).orElse(null);
         if (projectileType == null) {
             return;
@@ -856,7 +785,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return this.distanceToSqr(target) <= reach * reach;
     }
 
-    private void resetAttackState() {
+    void resetAttackState() {
         this.attackAnimTicks = 0;
         this.attackDamageApplied = false;
         this.currentAttack = AttackType.NONE;
@@ -865,192 +794,10 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         this.venomAimPoint = null;
     }
 
-    private float approachYaw(float current, float target, float maxDeltaPerTick) {
+    float approachYaw(float current, float target, float maxDeltaPerTick) {
         float delta = Mth.wrapDegrees(target - current);
         delta = Math.max(-maxDeltaPerTick, Math.min(maxDeltaPerTick, delta));
         return current + delta;
-    }
-
-    private void tickHardenState() {
-        if (this.phaseTransitionTicks > 0) {
-            return;
-        }
-        if (this.getHardenPhase() == HardenPhase.NONE) {
-            LivingEntity target = this.getTarget();
-            if (target == null || !target.isAlive()) {
-                return;
-            }
-            if (this.hardenCooldownTicks > 0) {
-                this.hardenCooldownTicks--;
-                return;
-            }
-            if (!this.isAttackLocked() && this.distanceToSqr(target) <= HARDEN_CAST_MAX_RANGE * HARDEN_CAST_MAX_RANGE) {
-                this.beginHardenCast();
-            }
-            return;
-        }
-
-        this.getNavigation().stop();
-        this.setSpeed(0.0F);
-        this.setZza(0.0F);
-
-        switch (this.getHardenPhase()) {
-            case CASTING -> {
-                int elapsed = this.hardenCastTotalTicks - this.hardenCastTicks;
-                boolean atCap = this.countOwnedNearbyScorpionMinions() >= this.maxNearbyScorpions();
-                if (atCap && elapsed >= HARDEN_CAST_CAPPED_TICKS) {
-                    this.beginHardening();
-                    return;
-                }
-                if (elapsed >= HARDEN_CAST_WINDUP_TICKS
-                        && (elapsed - HARDEN_CAST_WINDUP_TICKS) % this.hardenCastSpawnTicks == 0
-                        && this.hardenSummonedScorpions < this.maxSummonedScorpions()
-                        && !atCap) {
-                    if (this.summonScorpionMinion()) {
-                        this.hardenSummonedScorpions++;
-                    }
-                    if (this.hardenSummonedScorpions >= this.maxSummonedScorpions()) {
-                        this.beginHardening();
-                        return;
-                    }
-                }
-                if (--this.hardenCastTicks <= 0) {
-                    this.beginHardening();
-                }
-            }
-            case START -> {
-                if (--this.hardenStateTicks <= 0) {
-                    this.beginHardened();
-                }
-            }
-            case ACTIVE -> {
-                GravityDirection direction = GravityApi.getGravityDirection(this);
-                Vec3 motion = GravityRotationUtil.vecWorldToPlayer(this.getDeltaMovement(), direction);
-                this.setDeltaMovement(GravityRotationUtil.vecPlayerToWorld(0.0D, motion.y, 0.0D, direction));
-                if (--this.hardenDurationTicks <= 0) {
-                    this.beginHardeningEnd();
-                    return;
-                }
-                if (--this.hardenHealTicks <= 0) {
-                    this.hardenHealTicks = HARDEN_HEAL_INTERVAL_TICKS;
-                    this.heal(HARDEN_HEAL_AMOUNT);
-                }
-                if (this.isGlimmerEcho()) {
-                    this.tickGlimmerPulse();
-                }
-            }
-            case END -> {
-                GravityDirection direction = GravityApi.getGravityDirection(this);
-                Vec3 motion = GravityRotationUtil.vecWorldToPlayer(this.getDeltaMovement(), direction);
-                this.setDeltaMovement(GravityRotationUtil.vecPlayerToWorld(0.0D, motion.y, 0.0D, direction));
-                this.tickHardenEndBurst();
-                if (--this.hardenStateTicks <= 0) {
-                    this.setHardenPhase(HardenPhase.NONE);
-                    this.hardenCooldownTicks = this.hardenCooldown();
-                }
-            }
-        }
-    }
-
-    private void tickHardenEndBurst() {
-        if (!this.phaseTwo || !(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        if (this.hardenStateTicks > 1 && this.hardenStateTicks % 5 == 0) {
-            double progress = 1.0D - this.hardenStateTicks / (double) HARDEN_END_TICKS;
-            this.sendRing(serverLevel, ParticleTypes.CRIT, 1.5D + (HARDEN_END_BURST_RADIUS - 1.5D) * progress);
-        }
-        if (this.hardenStateTicks != 1) {
-            return;
-        }
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * HARDEN_END_BURST_DAMAGE_FRACTION;
-        double rangeSqr = HARDEN_END_BURST_RADIUS * HARDEN_END_BURST_RADIUS;
-        for (ServerPlayer player : serverLevel.players()) {
-            if (!player.isAlive() || player.isSpectator() || player.isCreative()
-                    || player.distanceToSqr(this) > rangeSqr || !this.hasLineOfSight(player)) {
-                continue;
-            }
-            if (player.hurtServer(serverLevel, AntarchyDamageSources.emperorScorpionSting(serverLevel, this), damage)) {
-                this.pushAway(player, 1.1D, 0.4D);
-            }
-        }
-        this.sendRing(serverLevel, ParticleTypes.CRIT, HARDEN_END_BURST_RADIUS);
-        this.playSound(AntarchySoundEvents.EMPEROR_SCORPION_ATTACK.get(), 1.6F, 0.6F);
-    }
-
-    private void beginHardenCast() {
-        this.setHardenPhase(HardenPhase.CASTING);
-        this.hardenCastTotalTicks = Math.max(HARDEN_CAST_WINDUP_TICKS + 1, AntarchySettings.emperorScorpionSummonIntervalTicks());
-        this.hardenCastTicks = this.hardenCastTotalTicks;
-        this.hardenCastSpawnTicks = Math.max(1, (this.hardenCastTotalTicks - HARDEN_CAST_WINDUP_TICKS) / Math.max(1, this.maxSummonedScorpions()));
-        this.hardenStateTicks = 0;
-        this.hardenDurationTicks = 0;
-        this.hardenHealTicks = 0;
-        this.hardenSummonedScorpions = 0;
-        this.resetAttackState();
-        this.previousAttack = AttackType.NONE;
-        this.getNavigation().stop();
-        this.playSound(AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), 1.5F, 0.75F);
-    }
-
-    private void beginHardening() {
-        this.setHardenPhase(HardenPhase.START);
-        this.hardenStateTicks = HARDEN_START_TICKS;
-        this.playSound(AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.05F);
-        this.setAggressive(false);
-    }
-
-    private void beginHardened() {
-        this.setHardenPhase(HardenPhase.ACTIVE);
-        this.hardenDurationTicks = HARDEN_MIN_DURATION_TICKS + this.random.nextInt(HARDEN_MAX_DURATION_TICKS - HARDEN_MIN_DURATION_TICKS + 1);
-        this.hardenHealTicks = HARDEN_HEAL_INTERVAL_TICKS;
-        this.glimmerPulseTicks = GLIMMER_PULSE_INTERVAL_TICKS;
-    }
-
-    private void beginHardeningEnd() {
-        this.setHardenPhase(HardenPhase.END);
-        this.hardenStateTicks = HARDEN_END_TICKS;
-        this.setAggressive(false);
-    }
-
-    private int countOwnedNearbyScorpionMinions() {
-        UUID ownerId = this.getUUID();
-        return this.level().getEntitiesOfClass(
-                ScorpionEntity.class,
-                this.getBoundingBox().inflate(NEARBY_SCORPION_CHECK_RADIUS),
-                scorpion -> scorpion.isAlive() && scorpion.isSummonedFor(ownerId)
-        ).size();
-    }
-
-    private boolean summonScorpionMinion() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-
-        ScorpionEntity scorpion = AntarchyObjects.SCORPION.get().create(serverLevel, EntitySpawnReason.MOB_SUMMONED);
-        if (scorpion == null) {
-            return false;
-        }
-
-        BlockPos spawnPos = this.findSummonSpawnPos(scorpion);
-        if (spawnPos == null) {
-            scorpion.discard();
-            return false;
-        }
-        Vec3 spawnCenter = Vec3.atCenterOf(spawnPos);
-        scorpion.snapTo(spawnCenter.x, spawnCenter.y, spawnCenter.z, this.random.nextFloat() * 360.0F, 0.0F);
-        GlimmerEchoes.markSummon(this, scorpion);
-        scorpion.finalizeSpawn(serverLevel, serverLevel.getCurrentDifficultyAt(spawnPos), EntitySpawnReason.MOB_SUMMONED, null);
-        scorpion.setPersistenceRequired();
-        scorpion.setSummonOwner(this.getUUID());
-        if (this.getTarget() instanceof LivingEntity target) {
-            scorpion.setTarget(target);
-        }
-        serverLevel.addFreshEntity(scorpion);
-        this.summonedScorpionIds.add(scorpion.getUUID());
-        serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), spawnCenter.x, spawnCenter.y, spawnCenter.z, 12, 0.5D, 0.3D, 0.5D, 0.02D);
-        this.playSound(AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), 0.8F, 1.3F);
-        return true;
     }
 
     private void commitLunge(LivingEntity target, double horizontalSpeed, double verticalSpeed) {
@@ -1065,47 +812,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         Vec3 worldImpulse = GravityRotationUtil.vecPlayerToWorld(localImpulse, direction);
         this.setDeltaMovement(this.getDeltaMovement().add(worldImpulse.x, worldImpulse.y, worldImpulse.z));
         this.needsSync = true;
-    }
-
-    @Nullable
-    private BlockPos findSummonSpawnPos(ScorpionEntity scorpion) {
-        GravityDirection direction = GravityApi.getGravityDirection(this);
-        LivingEntity target = this.getTarget();
-        Vec3[] anchors = target != null ? new Vec3[]{target.position(), this.position()} : new Vec3[]{this.position()};
-        for (Vec3 anchor : anchors) {
-            for (int attempt = 0; attempt < 4; attempt++) {
-                Vec3 localRing = Vec3.directionFromRotation(0.0F, this.random.nextFloat() * 360.0F)
-                        .scale(2.75D + this.random.nextDouble() * 1.75D);
-                BlockPos found = this.findSummonFloor(scorpion, anchor.add(GravityRotationUtil.vecPlayerToWorld(localRing, direction)));
-                if (found != null) {
-                    return found;
-                }
-            }
-        }
-        return null;
-    }
-
-    @Nullable
-    private BlockPos findSummonFloor(ScorpionEntity scorpion, Vec3 center) {
-        BlockPos base = BlockPos.containing(center);
-        if (!this.level().hasChunkAt(base)) {
-            return null;
-        }
-        Direction gravityDown = GravityRotationUtil.getGravityDownDirection(this);
-        Direction gravityUp = gravityDown.getOpposite();
-        for (int step = -2; step <= 2; step++) {
-            BlockPos candidate = base.relative(gravityUp, step);
-            BlockPos support = candidate.relative(gravityDown);
-            if (this.level().isEmptyBlock(candidate)
-                    && this.level().isEmptyBlock(candidate.relative(gravityUp))
-                    && this.level().getBlockState(support).isFaceSturdy(this.level(), support, gravityUp)) {
-                Vec3 candidateCenter = Vec3.atCenterOf(candidate);
-                if (this.level().noCollision(scorpion, scorpion.getType().getSpawnAABB(candidateCenter.x, candidateCenter.y, candidateCenter.z))) {
-                    return candidate;
-                }
-            }
-        }
-        return null;
     }
 
     @Override
@@ -1137,7 +843,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return this.entityData.get(ANIMATION_STATE);
     }
 
-    private HardenPhase getHardenPhase() {
+    HardenPhase getHardenPhase() {
         HardenPhase[] phases = HardenPhase.values();
         int phaseOrdinal = this.entityData.get(HARDEN_PHASE);
         return phaseOrdinal >= 0 && phaseOrdinal < phases.length ? phases[phaseOrdinal] : HardenPhase.NONE;
@@ -1156,7 +862,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         }
     }
 
-    private void setHardenPhase(HardenPhase phase) {
+    void setHardenPhase(HardenPhase phase) {
         this.hardenPhase = phase;
         this.entityData.set(HARDEN_PHASE, phase.ordinal());
     }
@@ -1317,94 +1023,19 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     @Override
     public void remove(RemovalReason reason) {
         if (!this.level().isClientSide()) {
-            this.discardOwnedScorpions();
+            this.encounter.discardOwnedScorpions();
         }
         super.remove(reason);
         this.bossEvent.removeAllPlayers();
     }
 
-    private boolean isAttackLocked() {
+    boolean isAttackLocked() {
         return this.attackAnimTicks > 0;
-    }
-
-    private void tickEncounterState() {
-        if (this.encounterHome == null) {
-            this.encounterHome = this.blockPosition();
-        }
-
-        LivingEntity target = this.getTarget();
-        if (this.leashReturning || !this.isValidEncounterTarget(target)) {
-            if (target != null) {
-                this.setTarget(null);
-            }
-            target = null;
-        }
-
-        if (target != null) {
-            this.encounterActive = true;
-            this.disengageTicks = 0;
-            this.homeRepathCooldown = 0;
-            if (this.isOutsideLeashRadius() && !this.isAttackLocked() && !this.isActionBlocked()) {
-                this.leashReturning = true;
-                this.setTarget(null);
-                this.getNavigation().stop();
-                this.playSound(AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), 1.5F, 0.8F);
-            }
-            return;
-        }
-
-        if (this.isAttackLocked() || this.isActionBlocked()) {
-            return;
-        }
-
-        if (!this.encounterActive) {
-            this.disengageTicks = 0;
-            if (this.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) > IDLE_HOME_DRIFT_RADIUS * IDLE_HOME_DRIFT_RADIUS) {
-                this.navigateHome();
-            }
-            return;
-        }
-
-        boolean atHome = this.isAtEncounterHome();
-        if (!atHome) {
-            this.navigateHome();
-        }
-        if (!this.leashReturning && this.hasResetBlockingPlayerNearby()) {
-            this.disengageTicks = 0;
-            return;
-        }
-        this.disengageTicks++;
-        if (this.disengageTicks >= RESET_DELAY_TICKS || (this.leashReturning && atHome)) {
-            this.resetEncounter(true);
-        }
     }
 
     @Override
     public boolean canAttack(LivingEntity target) {
-        return !this.leashReturning && this.isValidEncounterTarget(target) && super.canAttack(target);
-    }
-
-    private boolean hasResetBlockingPlayerNearby() {
-        double rangeSqr = RESET_PARTICIPANT_RADIUS * RESET_PARTICIPANT_RADIUS;
-        for (Player player : this.level().players()) {
-            if (player.isAlive() && !player.isSpectator() && !player.isCreative() && player.distanceToSqr(this) <= rangeSqr) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean isValidEncounterTarget(@Nullable LivingEntity target) {
-        if (target == null || !target.isAlive() || !target.level().equals(this.level())) {
-            return false;
-        }
-        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
-            return false;
-        }
-        if (this.encounterHome == null) {
-            return true;
-        }
-        return target.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) <= ENCOUNTER_LEASH_RADIUS * ENCOUNTER_LEASH_RADIUS;
+        return !this.leashReturning && this.encounter.isValidEncounterTarget(target) && super.canAttack(target);
     }
 
     private boolean shouldShowBossBar() {
@@ -1413,100 +1044,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
                 || this.isHardenSequenceActive()
                 || this.phaseTransitionTicks > 0
                 || this.encounterActive;
-    }
-
-    private boolean isAtEncounterHome() {
-        if (this.encounterHome == null) {
-            return true;
-        }
-        return this.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) <= HOME_REACHED_RADIUS;
-    }
-
-    private boolean isOutsideLeashRadius() {
-        if (this.encounterHome == null) {
-            return false;
-        }
-        return this.distanceToSqr(Vec3.atCenterOf(this.encounterHome)) > ENCOUNTER_LEASH_RADIUS * ENCOUNTER_LEASH_RADIUS;
-    }
-
-    private void navigateHome() {
-        if (this.encounterHome == null) {
-            return;
-        }
-        Vec3 homeCenter = Vec3.atCenterOf(this.encounterHome);
-        if (this.homeRepathCooldown > 0) {
-            this.homeRepathCooldown--;
-            return;
-        }
-        this.homeRepathCooldown = HOME_REPATH_INTERVAL_TICKS;
-        this.getNavigation().moveTo(homeCenter.x, homeCenter.y, homeCenter.z, HOME_RETURN_SPEED);
-    }
-
-    private void resetEncounter(boolean restoreHealth) {
-        this.resetAttackState();
-        this.getNavigation().stop();
-        this.setTarget(null);
-        this.setAggressive(false);
-        this.setHardenPhase(HardenPhase.NONE);
-        this.hardenCastTicks = 0;
-        this.hardenCastTotalTicks = 0;
-        this.hardenCastSpawnTicks = 0;
-        this.hardenStateTicks = 0;
-        this.hardenDurationTicks = 0;
-        this.hardenHealTicks = 0;
-        this.hardenSummonedScorpions = 0;
-        this.disengageTicks = 0;
-        this.previousAttack = AttackType.NONE;
-        this.phaseTwo = false;
-        this.phaseTransitionTicks = 0;
-        this.attackRecoveryTicks = 0;
-        this.venomCooldownTicks = 0;
-        this.venomPressureTicks = 0;
-        this.encounterActive = false;
-        this.leashReturning = false;
-        this.hasTakenDamage = false;
-        this.hardenCooldownTicks = this.hardenCooldown();
-        this.playReturnEffects();
-        if (restoreHealth) {
-            this.setHealth(this.getMaxHealth());
-        }
-        this.discardOwnedScorpions();
-        if (this.encounterHome != null && !this.isAtEncounterHome()) {
-            Vec3 homeCenter = Vec3.atCenterOf(this.encounterHome);
-            this.snapTo(homeCenter.x, homeCenter.y, homeCenter.z, this.getYRot(), this.getXRot());
-            this.setDeltaMovement(Vec3.ZERO);
-            this.playReturnEffects();
-        }
-    }
-
-    private void playReturnEffects() {
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.HAPPY_VILLAGER), this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),
-                    30, this.getBbWidth() * 0.4D, this.getBbHeight() * 0.4D, this.getBbWidth() * 0.4D, 0.02D);
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + 0.5D, this.getZ(),
-                    30, this.getBbWidth() * 0.4D, 0.3D, this.getBbWidth() * 0.4D, 0.03D);
-        }
-        this.playSound(AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), 1.5F, 0.6F);
-    }
-
-    private void discardOwnedScorpions() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            this.summonedScorpionIds.clear();
-            return;
-        }
-        UUID ownerId = this.getUUID();
-        for (UUID scorpionId : Set.copyOf(this.summonedScorpionIds)) {
-            Entity entity = serverLevel.getEntity(scorpionId);
-            if (entity instanceof ScorpionEntity scorpion && scorpion.isAlive() && scorpion.isSummonedFor(ownerId)) {
-                scorpion.remove(RemovalReason.DISCARDED);
-            }
-        }
-        this.level().getEntitiesOfClass(
-                ScorpionEntity.class,
-                this.getBoundingBox().inflate(NEARBY_SCORPION_CHECK_RADIUS * 2.0D),
-                scorpion -> scorpion.isAlive() && scorpion.isSummonedFor(ownerId)
-        ).forEach(scorpion -> scorpion.remove(RemovalReason.DISCARDED));
-        this.summonedScorpionIds.clear();
     }
 
     public boolean isHardenSequenceActive() {
@@ -1530,185 +1067,16 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
                 || this.getHardenPhase() == HardenPhase.END;
     }
 
-    private final class EmperorScorpionCombatGoal extends Goal {
-        private static final double CHASE_SPEED = 1.15D;
-
-        private int repathCooldownTicks;
-        private double repathTargetX;
-        private double repathTargetY;
-        private double repathTargetZ;
-        private int directApproachBlockedTicks;
-        private boolean pathFallback;
-        private boolean pathFailed;
-
-        private EmperorScorpionCombatGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean requiresUpdateEveryTick() {
-            return true;
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity target = EmperorScorpionEntity.this.getTarget();
-            return target != null && target.isAlive() && !EmperorScorpionEntity.this.isActionBlocked();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            LivingEntity target = EmperorScorpionEntity.this.getTarget();
-            return EmperorScorpionEntity.this.isAttackLocked()
-                    || (target != null && target.isAlive() && !EmperorScorpionEntity.this.isActionBlocked());
-        }
-
-        @Override
-        public void start() {
-            EmperorScorpionEntity.this.setAggressive(true);
-            this.repathCooldownTicks = 0;
-            this.directApproachBlockedTicks = 0;
-            this.pathFallback = false;
-            this.pathFailed = false;
-        }
-
-        @Override
-        public void stop() {
-            EmperorScorpionEntity.this.setAggressive(false);
-            EmperorScorpionEntity.this.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            if (EmperorScorpionEntity.this.isAttackLocked() || EmperorScorpionEntity.this.isActionBlocked()) {
-                return;
-            }
-
-            LivingEntity target = EmperorScorpionEntity.this.getTarget();
-            if (target == null) {
-                return;
-            }
-
-            double distSqr = EmperorScorpionEntity.this.distanceToSqr(target);
-            boolean lineOfSight = EmperorScorpionEntity.this.hasLineOfSight(target);
-            boolean strikeRange = EmperorScorpionEntity.this.isWithinStrikeRange(distSqr);
-            this.updateVenomPressure(target, distSqr, strikeRange);
-
-            if (lineOfSight && EmperorScorpionEntity.this.canFireVenom(distSqr)) {
-                EmperorScorpionEntity.this.haltHorizontalMovement();
-                EmperorScorpionEntity.this.beginAttack(target, AttackType.VENOM);
-                return;
-            }
-
-            if (strikeRange && lineOfSight) {
-                this.pathFailed = false;
-                this.pathFallback = false;
-                this.directApproachBlockedTicks = 0;
-                EmperorScorpionEntity.this.haltHorizontalMovement();
-                EmperorScorpionEntity.this.faceTarget(target, MELEE_TURN_RATE);
-                if (EmperorScorpionEntity.this.attackRecoveryTicks <= 0) {
-                    AttackType attackType = EmperorScorpionEntity.this.selectAttack(distSqr);
-                    if (attackType != AttackType.NONE) {
-                        EmperorScorpionEntity.this.beginAttack(target, attackType);
-                    }
-                }
-                return;
-            }
-
-            if (this.pathFallback) {
-                if (this.directApproachBlockedTicks > 0) {
-                    this.directApproachBlockedTicks--;
-                }
-                if (this.directApproachBlockedTicks > 0 || (lineOfSight && !EmperorScorpionEntity.this.getNavigation().isDone())) {
-                    this.tryRepath(target);
-                    return;
-                }
-                this.pathFallback = false;
-            }
-
-            if (distSqr <= DIRECT_APPROACH_RANGE * DIRECT_APPROACH_RANGE && lineOfSight) {
-                if (EmperorScorpionEntity.this.horizontalCollision) {
-                    this.pathFallback = true;
-                    this.directApproachBlockedTicks = DIRECT_APPROACH_BLOCKED_TICKS;
-                    this.repathCooldownTicks = 0;
-                    this.tryRepath(target);
-                    return;
-                }
-                this.pathFailed = false;
-                EmperorScorpionEntity.this.getNavigation().stop();
-                this.approachDirectly(target);
-                return;
-            }
-
-            this.tryRepath(target);
-        }
-
-        private void updateVenomPressure(LivingEntity target, double distSqr, boolean strikeRange) {
-            GravityDirection direction = GravityApi.getGravityDirection(EmperorScorpionEntity.this);
-            double localDeltaY = GravityRotationUtil.vecWorldToPlayer(target.position().subtract(EmperorScorpionEntity.this.position()), direction).y;
-            boolean elevated = Math.abs(localDeltaY) > VENOM_ELEVATION_THRESHOLD && distSqr > CLAW_REACH * CLAW_REACH;
-            boolean unreachable = !strikeRange && (elevated || this.pathFailed || this.pathFallback);
-            EmperorScorpionEntity.this.venomPressureTicks = unreachable
-                    ? Math.min(VENOM_PRESSURE_MAX_TICKS, EmperorScorpionEntity.this.venomPressureTicks + 1)
-                    : Math.max(0, EmperorScorpionEntity.this.venomPressureTicks - 2);
-        }
-
-        private void approachDirectly(LivingEntity target) {
-            GravityDirection direction = GravityApi.getGravityDirection(EmperorScorpionEntity.this);
-            Vec3 localDelta = GravityRotationUtil.vecWorldToPlayer(target.position().subtract(EmperorScorpionEntity.this.position()), direction);
-            double dx = localDelta.x;
-            double dz = localDelta.z;
-            if (dx * dx + dz * dz < 1.0E-4D) {
-                return;
-            }
-            float targetYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
-            float currentYaw = EmperorScorpionEntity.this.getYRot();
-            float newYaw = EmperorScorpionEntity.this.approachYaw(currentYaw, targetYaw, DIRECT_APPROACH_TURN_RATE);
-            EmperorScorpionEntity.this.setYRot(newYaw);
-            EmperorScorpionEntity.this.setYHeadRot(newYaw);
-            EmperorScorpionEntity.this.yBodyRot = newYaw;
-            EmperorScorpionEntity.this.yBodyRotO = newYaw;
-
-            Vec3 currentMotion = GravityRotationUtil.vecWorldToPlayer(EmperorScorpionEntity.this.getDeltaMovement(), direction);
-            float headingError = Math.abs(Mth.wrapDegrees(targetYaw - currentYaw));
-            if (headingError <= DIRECT_APPROACH_ALIGN_THRESHOLD) {
-                double speed = EmperorScorpionEntity.this.getAttributeValue(Attributes.MOVEMENT_SPEED) * CHASE_SPEED * DIRECT_APPROACH_SPEED_SCALE;
-                Vec3 forward = Vec3.directionFromRotation(0.0F, newYaw).scale(speed);
-                Vec3 worldForward = GravityRotationUtil.vecPlayerToWorld(forward.x, currentMotion.y, forward.z, direction);
-                EmperorScorpionEntity.this.setDeltaMovement(worldForward);
-            } else {
-                EmperorScorpionEntity.this.setDeltaMovement(GravityRotationUtil.vecPlayerToWorld(0.0D, currentMotion.y, 0.0D, direction));
-            }
-        }
-
-        private void tryRepath(LivingEntity target) {
-            if (--this.repathCooldownTicks > 0
-                    && target.distanceToSqr(this.repathTargetX, this.repathTargetY, this.repathTargetZ) < 1.0D) {
-                return;
-            }
-            this.repathTargetX = target.getX();
-            this.repathTargetY = target.getY();
-            this.repathTargetZ = target.getZ();
-            this.repathCooldownTicks = 4 + EmperorScorpionEntity.this.random.nextInt(7);
-            boolean started = EmperorScorpionEntity.this.getNavigation().moveTo(target, CHASE_SPEED);
-            if (!started) {
-                this.repathCooldownTicks += 15;
-            }
-            Path path = EmperorScorpionEntity.this.getNavigation().getPath();
-            this.pathFailed = !started || path == null || !path.canReach();
-        }
-    }
-
-    private boolean isActionBlocked() {
+    boolean isActionBlocked() {
         return this.isHardenSequenceActive() || this.phaseTransitionTicks > 0;
     }
 
-    private boolean isWithinStrikeRange(double distSqr) {
+    boolean isWithinStrikeRange(double distSqr) {
         return distSqr <= CLAW_REACH * CLAW_REACH
                 || (this.stingCooldownTicks <= 0 && distSqr <= STING_REACH * STING_REACH);
     }
 
-    private boolean canFireVenom(double distSqr) {
+    boolean canFireVenom(double distSqr) {
         return this.venomPressureTicks >= VENOM_PRESSURE_THRESHOLD_TICKS
                 && this.venomCooldownTicks <= 0
                 && this.attackRecoveryTicks <= 0
@@ -1720,7 +1088,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return this.distanceToSqr(target) <= STING_REACH * STING_REACH;
     }
 
-    private AttackType selectAttack(double distSqr) {
+    AttackType selectAttack(double distSqr) {
         boolean canClaw = this.clawCooldownTicks <= 0 && distSqr <= CLAW_REACH * CLAW_REACH;
         boolean canSting = this.stingCooldownTicks <= 0 && distSqr <= STING_REACH * STING_REACH;
         if (canClaw && canSting) {
@@ -1736,7 +1104,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return AttackType.NONE;
     }
 
-    private enum AttackType {
+    enum AttackType {
         NONE,
         CLAW,
         STING,
@@ -1760,7 +1128,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         }
     }
 
-    private enum HardenPhase {
+    enum HardenPhase {
         NONE,
         CASTING,
         START,

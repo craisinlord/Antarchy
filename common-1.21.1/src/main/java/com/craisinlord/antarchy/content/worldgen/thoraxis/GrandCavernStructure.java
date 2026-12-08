@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.worldgen.thoraxis;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.BlockPos;
@@ -26,15 +27,15 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 public class GrandCavernStructure extends Structure {
-    public static final ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "grand_cavern");
+    public static final ResourceLocation TYPE_ID = Antarchy.id("grand_cavern");
     public static final MapCodec<GrandCavernStructure> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
             settingsCodec(instance),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),
-            com.mojang.serialization.Codec.INT.fieldOf("ground_offset").forGetter(s -> s.groundOffset),
-            com.mojang.serialization.Codec.INT.optionalFieldOf("clearance", 90).forGetter(s -> s.clearance),
-            com.mojang.serialization.Codec.INT.optionalFieldOf("probe_radius", 16).forGetter(s -> s.probeRadius),
-            com.mojang.serialization.Codec.INT.optionalFieldOf("min_floor_y", 0).forGetter(s -> s.minFloorY),
-            com.mojang.serialization.Codec.INT.optionalFieldOf("max_floor_y", 48).forGetter(s -> s.maxFloorY)
+            Codec.INT.fieldOf("ground_offset").forGetter(s -> s.groundOffset),
+            Codec.INT.optionalFieldOf("clearance", 90).forGetter(s -> s.clearance),
+            Codec.INT.optionalFieldOf("probe_radius", 16).forGetter(s -> s.probeRadius),
+            Codec.INT.optionalFieldOf("min_floor_y", 0).forGetter(s -> s.minFloorY),
+            Codec.INT.optionalFieldOf("max_floor_y", 48).forGetter(s -> s.maxFloorY)
     ).apply(instance, GrandCavernStructure::new));
 
     private static final int PROBE_START = 6;

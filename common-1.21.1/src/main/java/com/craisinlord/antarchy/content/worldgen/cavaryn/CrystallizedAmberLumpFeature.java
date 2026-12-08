@@ -17,10 +17,10 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class CrystallizedAmberLumpFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation AMBER_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "crystallized_amber");
+    private static final ResourceLocation AMBER_ID = Antarchy.id("crystallized_amber");
     private static final CavarynBlockSet HOST = new CavarynBlockSet(Set.of(
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "broodstone")
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone")
     ));
     private static final int SEARCH_ATTEMPTS = 24;
     private static final int MIN_SIZE = 5;

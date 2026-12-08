@@ -15,3 +15,16 @@ tasks.named('jar').configure {
     from sourceSets.main.allJava
     from sourceSets.main.resources
 }
+
+sourceSets {
+    main {
+        java {
+            srcDir "../common-shared/src/main/java"
+            srcDir "../common-26-shared/src/main/java"
+        }
+        resources {
+            srcDir "../common-shared/src/main/resources"
+            srcDir "../common-26-shared/src/main/resources"
+        }
+    }
+}

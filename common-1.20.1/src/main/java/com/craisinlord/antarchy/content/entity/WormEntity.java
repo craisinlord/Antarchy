@@ -96,10 +96,10 @@ public class WormEntity extends Monster implements GeoEntity {
     private static final int MEDIUM_GROWTH_TICKS = 20 * 60 * 3;
     private static final ResourceKey<Biome> WORMY_CAVES = ResourceKey.create(
             Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "wormy_caves")
+            Antarchy.id("wormy_caves")
     );
-    private static final ResourceLocation LOAM_ID = new ResourceLocation(Antarchy.MODID, "loam");
-    private static final ResourceLocation MUCUS_ID = new ResourceLocation(Antarchy.MODID, "mucus");
+    private static final ResourceLocation LOAM_ID = Antarchy.id("loam");
+    private static final ResourceLocation MUCUS_ID = Antarchy.id("mucus");
     private static Block cachedMucusBlock;
     private static final int MUCUS_TRAIL_INTERVAL = 6;
     private static final double MUCUS_TRAIL_MIN_DISTANCE_SQR = 0.36D;

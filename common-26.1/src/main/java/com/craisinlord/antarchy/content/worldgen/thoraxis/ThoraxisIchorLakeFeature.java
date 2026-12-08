@@ -15,7 +15,7 @@ public final class ThoraxisIchorLakeFeature extends Feature<NoneFeatureConfigura
     private static final int LAKE_FLOOR_Y = 1;
     private static final int LAKE_SURFACE_Y = 8;
     private static final Identifier ICHOR_BLOCK_ID =
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "ichor");
+            Antarchy.id("ichor");
 
     public ThoraxisIchorLakeFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);

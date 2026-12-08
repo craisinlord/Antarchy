@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.recipe;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
@@ -18,7 +19,7 @@ import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
 import net.minecraft.world.level.Level;
 
 public class AmericanizeRecipe extends CustomRecipe {
-    private static final ResourceLocation HIGH_FRUCTOSE_CORN_SYRUP_ID = new ResourceLocation("antarchy", "high_fructose_corn_syrup");
+    private static final ResourceLocation HIGH_FRUCTOSE_CORN_SYRUP_ID = Antarchy.id("high_fructose_corn_syrup");
 
     public static final RecipeSerializer<AmericanizeRecipe> SERIALIZER = new SimpleCraftingRecipeSerializer<>(AmericanizeRecipe::new);
 

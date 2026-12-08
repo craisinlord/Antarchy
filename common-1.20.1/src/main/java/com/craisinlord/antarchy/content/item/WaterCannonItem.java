@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.client.AntarchyGeoItem;
 import com.craisinlord.antarchy.content.client.AntarchyGeoItemRenderer;
@@ -38,9 +39,9 @@ public class WaterCannonItem extends ProjectileWeaponItem implements GeoItem, An
     private static final String FIRE_ANIMATION = "water_cannon_fire";
     private static final Predicate<ItemStack> NO_PROJECTILES = stack -> false;
     private static final int FIRE_INTERVAL_TICKS = 8;
-    private static final ResourceLocation MODEL_LOCATION = new ResourceLocation("antarchy", "geo/water_cannon.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("antarchy", "textures/models/item/water_cannon.png");
-    private static final ResourceLocation ANIMATION_LOCATION = new ResourceLocation("antarchy", "animations/water_cannon.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/water_cannon.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/models/item/water_cannon.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/water_cannon.animation.json");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

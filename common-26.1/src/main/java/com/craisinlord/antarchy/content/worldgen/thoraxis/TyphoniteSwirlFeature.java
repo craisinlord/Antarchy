@@ -18,9 +18,9 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class TyphoniteSwirlFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Identifier TYPHONITE_SPIKE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "typhonite_spike");
-    private static final Identifier TYPHONITE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "typhonite");
-    private static final Identifier VEINED_TYPHONITE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "veined_typhonite");
+    private static final Identifier TYPHONITE_SPIKE = Antarchy.id("typhonite_spike");
+    private static final Identifier TYPHONITE = Antarchy.id("typhonite");
+    private static final Identifier VEINED_TYPHONITE = Antarchy.id("veined_typhonite");
     private static volatile Block[] blocks;
 
     public TyphoniteSwirlFeature(Codec<NoneFeatureConfiguration> codec) {

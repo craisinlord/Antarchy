@@ -19,9 +19,10 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
+import java.util.Random;
 
 public class TiledTemplateStructure extends Structure {
-    public static final ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "tiled_template");
+    public static final ResourceLocation TYPE_ID = Antarchy.id("tiled_template");
 
     public record Tile(ResourceLocation template, BlockPos offset) {
         public static final Codec<Tile> CODEC = RecordCodecBuilder.create(instance -> instance.group(
@@ -74,7 +75,7 @@ public class TiledTemplateStructure extends Structure {
         for (int y = this.minFloorY; y <= this.maxFloorY; y += FLOOR_STEP) {
             floors.add(y);
         }
-        Collections.shuffle(floors, new java.util.Random(random.nextLong()));
+        Collections.shuffle(floors, new Random(random.nextLong()));
         for (int floor : floors) {
             if (this.biomesHold(context, x, floor + this.biomeProbeHeight, z)) {
                 return Optional.of(new GenerationStub(new BlockPos(x, floor + this.biomeProbeHeight, z),

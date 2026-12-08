@@ -26,8 +26,8 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 
 public class PeachTreeFeature extends Feature<PeachTreeConfiguration> {
-    private static final Identifier PEACH_LOG_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "peach_log");
-    private static final Identifier PEACH_LEAVES_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "peach_leaves");
+    private static final Identifier PEACH_LOG_ID = Antarchy.id("peach_log");
+    private static final Identifier PEACH_LEAVES_ID = Antarchy.id("peach_leaves");
 
     public PeachTreeFeature(Codec<PeachTreeConfiguration> codec) {
         super(codec);

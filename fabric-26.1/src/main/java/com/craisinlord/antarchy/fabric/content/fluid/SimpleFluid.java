@@ -6,7 +6,6 @@ import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -103,7 +102,7 @@ public abstract class SimpleFluid extends FlowingFluid {
 
     @Override
     protected BlockState createLegacyBlock(FluidState state) {
-        LiquidBlock block = (LiquidBlock) BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(Antarchy.MODID, this.blockId));
+        LiquidBlock block = (LiquidBlock) BuiltInRegistries.BLOCK.getValue(Antarchy.id(this.blockId));
         return block.defaultBlockState().setValue(LiquidBlock.LEVEL, getLegacyLevel(state));
     }
 

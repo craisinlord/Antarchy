@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/jungle_wood",
-  "textures": {
-    "end": "antarchy:block/cranberry/cranberry_log",
-    "side": "antarchy:block/cranberry/cranberry_log"
-  }
-}
-

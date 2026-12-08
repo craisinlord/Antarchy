@@ -18,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 public class NadirFernBlock extends DirectionalThoraxisFlowerBlock implements BonemealableBlock {
     public static final MapCodec<NadirFernBlock> CODEC = simpleCodec(NadirFernBlock::new);
-    private static final Identifier LARGE_NADIR_FERN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "large_nadir_fern");
+    private static final Identifier LARGE_NADIR_FERN_ID = Antarchy.id("large_nadir_fern");
 
     public NadirFernBlock(BlockBehaviour.Properties properties) {
         super(properties);

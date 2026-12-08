@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.model.ResourceBackedGeoItemModel;
 import com.craisinlord.antarchy.content.client.renderer.AnimatedHeldItemRenderer;
@@ -29,9 +30,9 @@ import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BattleAxeItem extends AxeItem implements GeoItem {
-    private static final ResourceLocation MODEL_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "geo/battle_axe.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/item/battle_axe/battle_axe.png");
-    private static final ResourceLocation ANIMATION_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "animations/static_item.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/battle_axe.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/item/battle_axe/battle_axe.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/static_item.animation.json");
     private final Tier tier;
     private final DoubleSupplier attackDamage;
     private final float attackSpeed;

@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -27,7 +26,7 @@ import net.minecraft.world.phys.AABB;
 public final class GlimmerNightSpawner {
     private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
 
     private static final int CHECK_INTERVAL_TICKS = 20 * 10;

@@ -22,7 +22,7 @@ import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 public class PortalGunProjectileRenderer extends EntityRenderer<PortalGunProjectileEntity> {
-    private static final ResourceLocation SHOT_TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/vfx/portal_gun_shot.png");
+    private static final ResourceLocation SHOT_TEXTURE = Antarchy.id("textures/vfx/portal_gun_shot.png");
     private static final float CORE_SIZE = 0.16F;
     private static final float GLOW_SIZE = 0.34F;
     private static final float STREAK_WIDTH = 0.045F;

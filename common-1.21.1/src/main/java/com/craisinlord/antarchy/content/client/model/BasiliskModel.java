@@ -7,20 +7,20 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class BasiliskModel extends GeoModel<BasiliskEntity> {
     public static final ResourceLocation EMISSIVE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/basilisk_emissive.png");
+            Antarchy.id("textures/entity/basilisk_emissive.png");
 
     @Override
     public ResourceLocation getModelResource(BasiliskEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/basilisk.geo.json");
+        return Antarchy.id("geo/basilisk.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(BasiliskEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/basilisk.png");
+        return Antarchy.id("textures/entity/basilisk.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(BasiliskEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/basilisk.animation.json");
+        return Antarchy.id("animations/basilisk.animation.json");
     }
 }

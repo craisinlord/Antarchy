@@ -5,7 +5,6 @@ import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload;
 import net.minecraft.core.Registry;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.TagKey;
@@ -28,7 +27,7 @@ import java.util.WeakHashMap;
 
 public final class UltimateDungeonZones {
     public static final TagKey<Structure> DUNGEONS = TagKey.create(Registries.STRUCTURE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "ultimate_dungeons"));
+            Antarchy.id("ultimate_dungeons"));
     private static final int SCAN_INTERVAL_TICKS = 20;
 
     private static final Map<ServerLevel, Set<BoundingBox>> SERVER = new WeakHashMap<>();

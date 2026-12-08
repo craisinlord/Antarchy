@@ -7,12 +7,12 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class WaterBombModel extends GeoModel<WaterBombEntity> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/vfx/water_bomb.png");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/vfx/water_bomb.png");
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("water_bomb");
 
     @Override
     public ResourceLocation getModelResource(WaterBombEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/water_bomb.geo.json");
+        return Antarchy.id("geo/water_bomb.geo.json");
     }
 
     @Override
@@ -22,6 +22,6 @@ public class WaterBombModel extends GeoModel<WaterBombEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(WaterBombEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/water_bomb.animation.json");
+        return Antarchy.id("animations/water_bomb.animation.json");
     }
 }

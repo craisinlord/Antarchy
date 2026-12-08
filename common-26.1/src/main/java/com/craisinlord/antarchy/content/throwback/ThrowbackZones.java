@@ -6,7 +6,6 @@ import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
@@ -22,15 +21,15 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 public final class ThrowbackZones {
     public static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     public static final TagKey<Structure> STRUCTURE_ZONES = TagKey.create(
             Registries.STRUCTURE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "throwback_zones")
+            Antarchy.id("throwback_zones")
     );
     public static final TagKey<Biome> WILD_ZONE_BIOMES = TagKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "has_throwback_zone")
+            Antarchy.id("has_throwback_zone")
     );
 
     private static final int REGION_SIZE = 320;

@@ -15,7 +15,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.renderer.state.level.SkyRenderState;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -26,7 +25,7 @@ import org.joml.Vector4f;
 public final class CavarynSkyRenderer {
     public static final ResourceKey<Level> CAVARYN = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "cavaryn")
+            Antarchy.id("cavaryn")
     );
     private static final Map<SkyRenderState, State> STATES = new WeakHashMap<>();
 

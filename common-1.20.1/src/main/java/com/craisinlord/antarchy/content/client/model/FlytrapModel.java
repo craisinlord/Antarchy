@@ -6,9 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class FlytrapModel extends GeoModel<FlytrapEntity> {
-    private static final ResourceLocation MODEL = new ResourceLocation(Antarchy.MODID, "geo/flytrap.geo.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/flytrap.png");
-    private static final ResourceLocation ANIMATION = new ResourceLocation(Antarchy.MODID, "animations/flytrap.animation.json");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/flytrap.geo.json");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/flytrap.png");
+    private static final ResourceLocation ANIMATION = Antarchy.id("animations/flytrap.animation.json");
 
     @Override
     public ResourceLocation getModelResource(FlytrapEntity animatable) {

@@ -1,0 +1,35 @@
+package com.craisinlord.antarchy.content.client.model;
+
+import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.entity.WaterBombEntity;
+import com.geckolib.constant.dataticket.DataTicket;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.resources.Identifier;
+
+public class WaterBombModel extends GeoModel<WaterBombEntity> {
+    public static final DataTicket<Boolean> GLIMMER_ECHO = DataTicket.create("antarchy_water_bomb_glimmer_echo", Boolean.class);
+    private static final Identifier NORMAL_TEXTURE = Antarchy.id("textures/vfx/water_bomb.png");
+    private static final Identifier GLIMMER_TEXTURE = Antarchy.id("textures/entity/glimmer/water_bomb_glimmer.png");
+
+    @Override
+    public void addAdditionalStateData(WaterBombEntity animatable, Object relatedObject, GeoRenderState renderState) {
+        super.addAdditionalStateData(animatable, relatedObject, renderState);
+        renderState.addGeckolibData(GLIMMER_ECHO, animatable.isGlimmerEcho());
+    }
+
+    @Override
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return Antarchy.id("water_bomb");
+    }
+
+    @Override
+    public Identifier getTextureResource(GeoRenderState renderState) {
+        return renderState.getOrDefaultGeckolibData(GLIMMER_ECHO, false) ? GLIMMER_TEXTURE : NORMAL_TEXTURE;
+    }
+
+    @Override
+    public Identifier getAnimationResource(WaterBombEntity animatable) {
+        return Antarchy.id("water_bomb");
+    }
+}

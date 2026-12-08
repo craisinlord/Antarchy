@@ -28,17 +28,22 @@ import java.util.concurrent.atomic.AtomicInteger;
 import net.codexarchonic.infinity.access.MinecraftServerAccess;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.PacketFlow;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ClientInformation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
 import net.minecraft.server.network.CommonListenerCookie;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.fml.loading.FMLPaths;
@@ -322,8 +327,8 @@ public final class DimFuzz {
         boolean loaded = level.getChunkSource().getChunkNow(cx, cz) != null;
         if (run.waitingSince != 0) {
             if (!loaded) {
-                net.minecraft.world.level.ChunkPos target = new net.minecraft.world.level.ChunkPos(cx, cz);
-                level.getChunkSource().addRegionTicket(net.minecraft.server.level.TicketType.UNKNOWN, target, 1, target);
+                ChunkPos target = new ChunkPos(cx, cz);
+                level.getChunkSource().addRegionTicket(TicketType.UNKNOWN, target, 1, target);
             }
             if (loaded) {
                 run.maxChunkWaitMs = Math.max(run.maxChunkWaitMs, (now - run.waitingSince) / 1_000_000f);
@@ -392,8 +397,8 @@ public final class DimFuzz {
         o.addProperty("ticks_over_50ms", over50);
         o.addProperty("ticks_over_250ms", over250);
 
-        ServerLevel level = server.getLevel(net.minecraft.resources.ResourceKey.create(
-                net.minecraft.core.registries.Registries.DIMENSION, run.dim));
+        ServerLevel level = server.getLevel(ResourceKey.create(
+                Registries.DIMENSION, run.dim));
         if (level != null) {
             o.addProperty("loaded_chunks", level.getChunkSource().getLoadedChunksCount());
             Map<String, Integer> byType = new HashMap<>();
@@ -401,7 +406,7 @@ public final class DimFuzz {
             Map<String, Integer> items = new HashMap<>();
             for (Entity e : level.getAllEntities()) {
                 byType.merge(BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString(), 1, Integer::sum);
-                if (e instanceof net.minecraft.world.entity.item.ItemEntity item) {
+                if (e instanceof ItemEntity item) {
                     items.merge(BuiltInRegistries.ITEM.getKey(item.getItem().getItem()).toString(), 1, Integer::sum);
                 }
                 total++;

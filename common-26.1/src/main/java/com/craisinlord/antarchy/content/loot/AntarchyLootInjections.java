@@ -12,7 +12,7 @@ import net.minecraft.world.level.storage.loot.providers.number.ConstantValue;
 
 public final class AntarchyLootInjections {
     private static final ResourceKey<LootTable> ANTROID_PHONE = ResourceKey.create(Registries.LOOT_TABLE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "inject/antroid_phone"));
+            Antarchy.id("inject/antroid_phone"));
     private static final Set<Identifier> PHONE_TARGETS = Set.of(
             vanilla("village/village_armorer"),
             vanilla("village/village_butcher"),

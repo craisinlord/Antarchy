@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import java.nio.charset.StandardCharsets;
@@ -25,9 +26,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public final class ManticoreWingsItem extends ElytraItem {
-    private static final ResourceLocation REPAIR_MATERIAL_ID = new ResourceLocation("antarchy", "manticore_wing");
-    private static final ResourceLocation ARMOR_MODIFIER_ID = new ResourceLocation("antarchy", "manticore_wings_armor");
-    private static final ResourceLocation TOUGHNESS_MODIFIER_ID = new ResourceLocation("antarchy", "manticore_wings_toughness");
+    private static final ResourceLocation REPAIR_MATERIAL_ID = Antarchy.id("manticore_wing");
+    private static final ResourceLocation ARMOR_MODIFIER_ID = Antarchy.id("manticore_wings_armor");
+    private static final ResourceLocation TOUGHNESS_MODIFIER_ID = Antarchy.id("manticore_wings_toughness");
     private static final int DAMAGE_COOLDOWN_TICKS = 10;
     private static final double MIN_COLLISION_SPEED = 0.2D;
     private static final float COLLISION_DAMAGE_PER_BLOCK_PER_TICK = 8.0F;

@@ -25,7 +25,7 @@ public final class NaturalDirectionalVineFeature extends Feature<NoneFeatureConf
     public NaturalDirectionalVineFeature(Codec<NoneFeatureConfiguration> codec, String blockName,
                                          Direction direction, int minimumLength, int maximumLength) {
         super(codec);
-        this.blockId = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, blockName);
+        this.blockId = Antarchy.id(blockName);
         this.direction = direction;
         this.minimumLength = minimumLength;
         this.maximumLength = maximumLength;

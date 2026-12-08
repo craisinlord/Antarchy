@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.forge.registry;
 
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.registries.RegistryObject;
@@ -322,6 +321,6 @@ public final class AntarchyForgeSounds {
 
     private static RegistryObject<SoundEvent> registerSoundEvent(String path) {
         return SOUND_EVENTS.register(path,
-                () -> SoundEvent.createVariableRangeEvent(new ResourceLocation(Antarchy.MODID, path)));
+                () -> SoundEvent.createVariableRangeEvent(Antarchy.id(path)));
     }
 }

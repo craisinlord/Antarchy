@@ -152,7 +152,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
             if (this.fedProgress > 0) {
                 this.progress += speed;
                 this.fedProgress -= speed;
-                this.setChanged();
+                level.blockEntityChanged(pos);
                 if (this.progress >= REQUIRED_PROGRESS) {
                     this.becomeReady(level, pos);
                 }

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.fabric.client;
 
+import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientHandler;
 import com.craisinlord.antarchy.fabric.compat.AlexsCavesPack;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyAnthologyHooks;
@@ -35,7 +36,7 @@ public final class AntarchyFabricClient implements ClientModInitializer {
         ResourceManagerHelper.get(PackType.CLIENT_RESOURCES).registerReloadListener(new IdentifiableResourceReloadListener() {
             @Override
             public ResourceLocation getFabricId() {
-                return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "tiger_eye_camouflage_client_cache");
+                return Antarchy.id("tiger_eye_camouflage_client_cache");
             }
 
             @Override

@@ -32,30 +32,30 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 
 public class RoyalBossRenderer extends GeoEntityRenderer<RoyalBossEntity, LivingEntityRenderState> {
-    private static final Identifier QUEEN_PURPLE_BEAM_OUTER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_outer.png");
-    private static final Identifier QUEEN_PURPLE_BEAM_INNER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_inner.png");
-    private static final Identifier QUEEN_PURPLE_BEAM_END_1 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_end_1.png");
-    private static final Identifier QUEEN_PURPLE_BEAM_END_2 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_purple_beam_end_2.png");
-    private static final Identifier QUEEN_RED_BEAM_OUTER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_red_beam_outer.png");
-    private static final Identifier QUEEN_RED_BEAM_INNER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_red_beam_inner.png");
-    private static final Identifier QUEEN_RED_BEAM_END_1 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_red_beam_end_1.png");
-    private static final Identifier QUEEN_RED_BEAM_END_2 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_red_beam_end_2.png");
-    private static final Identifier QUEEN_BLACK_BEAM_OUTER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_black_beam_outer.png");
-    private static final Identifier QUEEN_BLACK_BEAM_INNER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_black_beam_inner.png");
-    private static final Identifier QUEEN_BLACK_BEAM_END_1 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_black_beam_end_1.png");
-    private static final Identifier QUEEN_BLACK_BEAM_END_2 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/queen/queen_black_beam_end_2.png");
-    private static final Identifier KING_FIRE_BEAM_OUTER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_outer.png");
-    private static final Identifier KING_FIRE_BEAM_INNER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_inner.png");
-    private static final Identifier KING_FIRE_BEAM_END_1 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_end_1.png");
-    private static final Identifier KING_FIRE_BEAM_END_2 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/fire_beam_end_2.png");
-    private static final Identifier KING_LIGHTNING_BEAM_OUTER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_outer.png");
-    private static final Identifier KING_LIGHTNING_BEAM_INNER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_inner.png");
-    private static final Identifier KING_LIGHTNING_BEAM_END_1 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_end_1.png");
-    private static final Identifier KING_LIGHTNING_BEAM_END_2 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/lightning_beam_end_2.png");
-    private static final Identifier KING_ICE_BEAM_OUTER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_outer.png");
-    private static final Identifier KING_ICE_BEAM_INNER = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_inner.png");
-    private static final Identifier KING_ICE_BEAM_END_1 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_end_1.png");
-    private static final Identifier KING_ICE_BEAM_END_2 = Identifier.fromNamespaceAndPath("antarchy", "textures/entity/king/ice_beam_end_2.png");
+    private static final Identifier QUEEN_PURPLE_BEAM_OUTER = Antarchy.id("textures/entity/queen/queen_purple_beam_outer.png");
+    private static final Identifier QUEEN_PURPLE_BEAM_INNER = Antarchy.id("textures/entity/queen/queen_purple_beam_inner.png");
+    private static final Identifier QUEEN_PURPLE_BEAM_END_1 = Antarchy.id("textures/entity/queen/queen_purple_beam_end_1.png");
+    private static final Identifier QUEEN_PURPLE_BEAM_END_2 = Antarchy.id("textures/entity/queen/queen_purple_beam_end_2.png");
+    private static final Identifier QUEEN_RED_BEAM_OUTER = Antarchy.id("textures/entity/queen/queen_red_beam_outer.png");
+    private static final Identifier QUEEN_RED_BEAM_INNER = Antarchy.id("textures/entity/queen/queen_red_beam_inner.png");
+    private static final Identifier QUEEN_RED_BEAM_END_1 = Antarchy.id("textures/entity/queen/queen_red_beam_end_1.png");
+    private static final Identifier QUEEN_RED_BEAM_END_2 = Antarchy.id("textures/entity/queen/queen_red_beam_end_2.png");
+    private static final Identifier QUEEN_BLACK_BEAM_OUTER = Antarchy.id("textures/entity/queen/queen_black_beam_outer.png");
+    private static final Identifier QUEEN_BLACK_BEAM_INNER = Antarchy.id("textures/entity/queen/queen_black_beam_inner.png");
+    private static final Identifier QUEEN_BLACK_BEAM_END_1 = Antarchy.id("textures/entity/queen/queen_black_beam_end_1.png");
+    private static final Identifier QUEEN_BLACK_BEAM_END_2 = Antarchy.id("textures/entity/queen/queen_black_beam_end_2.png");
+    private static final Identifier KING_FIRE_BEAM_OUTER = Antarchy.id("textures/entity/king/fire_beam_outer.png");
+    private static final Identifier KING_FIRE_BEAM_INNER = Antarchy.id("textures/entity/king/fire_beam_inner.png");
+    private static final Identifier KING_FIRE_BEAM_END_1 = Antarchy.id("textures/entity/king/fire_beam_end_1.png");
+    private static final Identifier KING_FIRE_BEAM_END_2 = Antarchy.id("textures/entity/king/fire_beam_end_2.png");
+    private static final Identifier KING_LIGHTNING_BEAM_OUTER = Antarchy.id("textures/entity/king/lightning_beam_outer.png");
+    private static final Identifier KING_LIGHTNING_BEAM_INNER = Antarchy.id("textures/entity/king/lightning_beam_inner.png");
+    private static final Identifier KING_LIGHTNING_BEAM_END_1 = Antarchy.id("textures/entity/king/lightning_beam_end_1.png");
+    private static final Identifier KING_LIGHTNING_BEAM_END_2 = Antarchy.id("textures/entity/king/lightning_beam_end_2.png");
+    private static final Identifier KING_ICE_BEAM_OUTER = Antarchy.id("textures/entity/king/ice_beam_outer.png");
+    private static final Identifier KING_ICE_BEAM_INNER = Antarchy.id("textures/entity/king/ice_beam_inner.png");
+    private static final Identifier KING_ICE_BEAM_END_1 = Antarchy.id("textures/entity/king/ice_beam_end_1.png");
+    private static final Identifier KING_ICE_BEAM_END_2 = Antarchy.id("textures/entity/king/ice_beam_end_2.png");
     private static final Identifier[] GLIMMER_QUEEN_PURPLE_BEAM = glimmerBeam("queen_purple");
     private static final Identifier[] GLIMMER_QUEEN_RED_BEAM = glimmerBeam("queen_red");
     private static final Identifier[] GLIMMER_QUEEN_BLACK_BEAM = glimmerBeam("queen_black");
@@ -87,7 +87,7 @@ public class RoyalBossRenderer extends GeoEntityRenderer<RoyalBossEntity, Living
     }
 
     private static Identifier glimmerTexture(String name) {
-        return Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/glimmer/" + name + "_glimmer.png");
+        return Antarchy.id("textures/entity/glimmer/" + name + "_glimmer.png");
     }
 
     private record AfterimageData(boolean active, Vec3 movement, boolean queen) {

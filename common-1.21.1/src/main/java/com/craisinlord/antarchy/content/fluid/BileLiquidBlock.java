@@ -33,10 +33,10 @@ import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 
 public class BileLiquidBlock extends LiquidBlock {
-    private static final ResourceLocation BILE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile");
-    private static final ResourceLocation FLOWING_BILE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flowing_bile");
-    private static final ResourceLocation BROODSTONE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "broodstone");
-    private static final ResourceLocation MYRMITE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "myrmite");
+    private static final ResourceLocation BILE_ID = Antarchy.id("bile");
+    private static final ResourceLocation FLOWING_BILE_ID = Antarchy.id("flowing_bile");
+    private static final ResourceLocation BROODSTONE_ID = Antarchy.id("broodstone");
+    private static final ResourceLocation MYRMITE_ID = Antarchy.id("myrmite");
     private static final int EFFECT_DURATION_TICKS = 100;
     private static final Map<ItemEntity, Digestion> DIGESTING = new WeakHashMap<>();
 

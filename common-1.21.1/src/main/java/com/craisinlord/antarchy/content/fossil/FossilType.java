@@ -25,8 +25,8 @@ public enum FossilType {
     EGG;
 
     private final String name = this.name().toLowerCase(Locale.ROOT);
-    private final ResourceLocation itemId = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, this.name + "_fossil");
-    private final TagKey<EntityType<?>> poolTag = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "fossil_pool/" + this.name));
+    private final ResourceLocation itemId = Antarchy.id(this.name + "_fossil");
+    private final TagKey<EntityType<?>> poolTag = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("fossil_pool/" + this.name));
 
     public String serializedName() {
         return this.name;

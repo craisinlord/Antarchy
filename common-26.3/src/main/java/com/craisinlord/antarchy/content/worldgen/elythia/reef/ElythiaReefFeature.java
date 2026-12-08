@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia.reef;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.worldgen.ocean.StarCoralPatchFeature;
 import com.mojang.serialization.MapCodec;
 import java.util.List;
@@ -137,7 +138,7 @@ public final class ElythiaReefFeature implements Feature {
     }
     private static Feature coral(WorldGenLevel level, String kind) {
         return level.registryAccess().lookupOrThrow(Registries.FEATURE)
-                .getOrThrow(ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath("antarchy", "elythia_reef_coral_" + kind))).value();
+                .getOrThrow(ResourceKey.create(Registries.FEATURE, Antarchy.id("elythia_reef_coral_" + kind))).value();
     }
 
     private static double smoothstep(double value) {

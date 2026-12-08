@@ -19,15 +19,15 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynSpireDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> SPIRE_NOISE = ResourceKey.create(
             Registries.NOISE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_spire")
+            Antarchy.id("cavaryn_spire")
     );
-    private static final Identifier CHITIN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "chitin_block");
+    private static final Identifier CHITIN_ID = Antarchy.id("chitin_block");
     private static final CavarynBlockSet STRIPEABLE = new CavarynBlockSet(Set.of(
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "loam"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "biomite_turf"),
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_moss_block")
+            Antarchy.id("myrmite"),
+            Antarchy.id("loam"),
+            Antarchy.id("biomite"),
+            Antarchy.id("biomite_turf"),
+            Antarchy.id("amber_moss_block")
     ));
     private static final double SHELL = 2.0D;
 

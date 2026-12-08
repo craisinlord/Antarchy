@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class CheepModel extends GeoModel<CheepEntity> {
     @Override
     public ResourceLocation getModelResource(CheepEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/cheep.geo.json");
+        return Antarchy.id("geo/cheep.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(CheepEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/cheep/cheep_magenta.png");
+        return Antarchy.id("textures/entity/cheep/cheep_magenta.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(CheepEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/cheep.animation.json");
+        return Antarchy.id("animations/cheep.animation.json");
     }
 }

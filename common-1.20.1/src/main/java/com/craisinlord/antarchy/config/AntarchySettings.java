@@ -1,410 +1,24 @@
 package com.craisinlord.antarchy.config;
 
+import static com.craisinlord.antarchy.config.AntarchyOptions.*;
+
+import com.craisinlord.antarchy.config.ConfigOption.StringOption;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.function.Consumer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 public final class AntarchySettings {
-    private static boolean disableInfinityBookPortalCreation = true;
-    private static boolean easterBunnyEnabled = true;
-    private static int easterBunnyNaturalSpawnChancePercent = 1;
-    private static int easterBunnyMinLayCooldownSeconds = 180;
-    private static int easterBunnyMaxLayCooldownSeconds = 360;
-    private static boolean rainbowAntsLeadToInfinityDimensions = true;
-    private static boolean brownAntDescent = true;
-    private static boolean redAntFlip = true;
-    private static boolean termiteBurrow = true;
-    private static boolean rainbowAntPrism = true;
-    private static double rainbowAntInfinityEasterEggChance = 0.01D;
-    private static boolean brownAntRequiresReagent = false;
-    private static boolean brownAntRightClickDimension = true;
-    private static boolean redAntRequiresReagent = false;
-    private static boolean redAntRightClickDimension = true;
-    private static boolean rainbowAntRequiresReagent = true;
-    private static boolean rainbowAntRightClickDimension = true;
-    private static boolean termiteRequiresReagent = false;
-    private static boolean termitesFearBlockLight = true;
-    private static boolean termiteRightClickDimension = true;
-    private static boolean antsStealFromChests = true;
-    private static boolean duplicatorTreeEnabled = true;
-    private static boolean fossilsEnabled = true;
-    private static final String DEFAULT_FOSSIL_ENTITY_BLACKLIST = "minecraft:ender_dragon,minecraft:wither,minecraft:elder_guardian,minecraft:warden,antarchy:alpha_mantis,antarchy:brutalfly,antarchy:emperor_scorpion,antarchy:hercules_beetle,antarchy:kraken,antarchy:toreterror,antarchy:king,antarchy:queen,antarchy:prince,antarchy:princess";
-    private static String fossilEntityBlacklist = DEFAULT_FOSSIL_ENTITY_BLACKLIST;
-    private static List<String> fossilEntityBlacklistEntries = parseEntryList(DEFAULT_FOSSIL_ENTITY_BLACKLIST);
-    private static boolean glowVinesUnderLeaves = true;
-    private static boolean swingThroughGrassEnabled = true;
-    private static boolean antEndPoem = true;
-    private static boolean alexsCavesBiomes = true;
-    private static boolean boatsClimbWaterSteps = true;
-    private static double boatWaterStepMaxHeight = 1.0D;
-    private static boolean fabricKeybindingConflictFixEnabled = true;
-    private static boolean experimentalSettingsPopupDisabled = true;
-    private static boolean unlockAllArchives = true;
-    private static boolean sizeChangingRaysEnabled = true;
-    private static double sizeRayMinScale = 0.1D;
-    private static double sizeRayMaxScale = 10.0D;
-    private static double sizeRayDeltaPerHit = 0.25D;
-    private static double temporalTunerMinRate = 0.1D;
-    private static double temporalTunerMaxRate = 3.0D;
-    private static double shrinkingPotionDelta = 0.3D;
-    private static double growthPotionDelta = 0.5D;
-    private static double antDanceRadius = 5.0D;
-    private static double brownAntHealth = 5.0D;
-    private static double redAntHealth = 5.0D;
-    private static double rainbowAntHealth = 5.0D;
-    private static double termiteHealth = 5.0D;
-    private static double waspHealth = 16.0D;
-    private static double waspAttackDamage = 4.0D;
-    private static double waspMovementSpeed = 0.39D;
-    private static double bomberHealth = 15.0D;
-    private static double bomberAttackDamage = 4.0D;
-    private static double bomberExplosionDamage = 8.0D;
-    private static double bomberExplosionRadius = 4.0D;
-    private static double redAntAttackDamage = 3.0D;
-    private static double ultimateSwordAttackDamage = 34.0D;
-    private static double ultimatePickaxeAttackDamage = 24.0D;
-    private static double ultimateAxeAttackDamage = 42.0D;
-    private static double ultimateShovelAttackDamage = 26.0D;
-    private static double ultimateHoeAttackDamage = 8.0D;
-    private static double ultimateBowAttackDamage = 18.0D;
-    private static double ultimateBowPlayerHeal = 8.0D;
-    private static double ultimateBowDrawSpeedMultiplier = 2.5D;
-    private static boolean ultimateBowComesEnchantedWithFlame = true;
-    private static double ultimateCrossbowAttackDamage = 8.0D;
-    private static double ultimateCrossbowChargeSpeedMultiplier = 0.25D;
-    private static double ultimateMaceDamageMultiplier = 1.5D;
-    private static double battleAxeAttackDamage = 50.0D;
-    private static double bigBerthaAttackDamage = 62.0D;
-    private static double bigBerthaReachBonus = 3.0D;
-    private static double bigBerthaAttackSpeed = -3.0D;
-    private static double attitudeAdjusterBaseDamage = 61.0D;
-    private static boolean attitudeAdjusterBreaksBlocks = true;
-    private static double krakensGraspAttackDamage = 40.0D;
-    private static double krakensGraspAttackSpeed = -2.9D;
-    private static double krakensGraspThrownDamage = 45.0D;
-    private static double krakensGraspLightningDamage = 6.0D;
-    private static boolean krakensGraspInnateLoyalty = true;
-    private static int krakensGraspInnateLoyaltyLevel = 3;
-    private static int krakensGraspTentacleDurationTicks = 100;
-    private static double krakensGraspTentacleRadius = 3.0D;
-    private static int krakensGraspTentacleSlownessAmplifier = 8;
-    private static int krakensGraspTentacleSlownessRefreshTicks = 5;
-    private static double scorpionWhipBaseDamage = 10.0D;
-    private static double scorpionWhipReachBonus = 5.0D;
-    private static int scorpionWhipPoisonDurationTicks = 100;
-    private static double scorpionWhipTetherMaxRange = 10.0D;
-    private static double scorpionWhipSnapBonusDamage = 6.0D;
-    private static double scorpionWhipPullStrength = 0.75D;
-    private static double scorpionWhipHeavyPullMultiplier = 0.25D;
-    private static double scorpionWhipSelfPullMultiplier = 0.45D;
-    private static int bloodCrystalKatanaAttackDamage = 7;
-    private static double bloodCrystalKatanaLaunchStrength = 1.1D;
-    private static int bloodCrystalKatanaTrailDurationTicks = 12;
-    private static double bloodCrystalKatanaReachBonus = 4.0D;
-    private static int bloodCrystalKatanaInvulnTicks = 8;
-    private static int bloodCrystalKatanaDashCooldownTicks = 4;
-    private static double bigBerthaBasiliskCooldownSeconds = 7.0D;
-    private static double bigBerthaLucidInvertedDurationSeconds = 3.0D;
-    private static double bigBerthaLucidInvertedDamageBonusPercent = 25.0D;
-    private static double bigBerthaNoneModeDamageBonusPercent = 15.0D;
-    private static double bigBerthaNightmareDamageBonusPercent = 30.0D;
-    private static double potentNyxiteInvertedDurationSeconds = 60.0D;
-    private static boolean dimensionalTearsSpawnNaturally = true;
-    private static int dimensionalTearLifetimeTicks = 24000;
-    private static int dimensionalTearInvertedDurationTicks = 2400;
-    private static int dimensionalTearEmergenceMinIntervalTicks = 400;
-    private static int dimensionalTearEmergenceMaxIntervalTicks = 1200;
-    private static float dimensionalTearLucidEventChance = 0.65F;
-    private static int ultimateToolEnchantability = 25;
-    private static int ultimateArmorEnchantability = 10;
-    private static int ultimateBowEnchantability = 20;
-    private static int ultimateCrossbowEnchantability = 20;
-    private static int ultimateMaceEnchantability = 20;
-    private static boolean ultimateToolsThreeByThreeEnabled = true;
-    private static boolean ultimateToolsVeinMiningEnabled = true;
-    private static int ultimateToolsVeinMiningMaxBlocks = 64;
-    private static int ultimateToolsTreeFellingMaxLogs = 128;
-    private static boolean ultimateArmorComesEnchanted = true;
-    private static int ultimateHelmetArmorValue = 6;
-    private static int ultimateChestplateArmorValue = 11;
-    private static int ultimateLeggingsArmorValue = 9;
-    private static int ultimateBootsArmorValue = 6;
-    private static double ultimateHelmetArmorToughness = 4.5D;
-    private static double ultimateChestplateArmorToughness = 4.5D;
-    private static double ultimateLeggingsArmorToughness = 4.5D;
-    private static double ultimateBootsArmorToughness = 4.5D;
-    private static ResourceKey<Level> brownAntDestinationDimension = dimensionKey("antarchy:elythia");
-    private static ResourceKey<Level> redAntDestinationDimension = dimensionKey("antarchy:thoraxis");
-    private static ResourceKey<Level> termiteDestinationDimension = dimensionKey("antarchy:cavaryn");
-    private static ResourceKey<Level> rainbowAntNonInfinityFallbackDimension = dimensionKey("antarchy:elythia");
-    private static double krakenHealth = 1800.0D;
-    private static double krakenAttackDamage = 45.0D;
-    private static double octopusBombHealth = 100.0D;
-    private static double octopusBombAttackDamage = 16.0D;
-    private static double brutalflyHealth = 500.0D;
-    private static double brutalflySwipeDamage = 15.0D;
-    private static double brutalflySpitDamage = 5.0D;
-    private static double mantisHealth = 50.0D;
-    private static double mantisAttackDamage = 9.0D;
-    private static double mantisMovementSpeed = 0.42D;
-    private static double mantisFlyingSpeed = 0.77D;
-    private static boolean mantisIgnoreLightLevel = false;
-    private static double alphaMantisHealth = 420.0D;
-    private static double alphaMantisAttackDamage = 18.0D;
-    private static double alphaMantisMovementSpeed = 0.546D;
-    private static double alphaMantisFlyingSpeed = 0.77D;
-    private static int alphaMantisSummonIntervalTicks = 300;
-    private static int alphaMantisMaxMinions = 4;
-    private static double rollyPollyHealth = 25.0D;
-    private static double rollyPollyMovementSpeed = 0.3D;
-    private static double rollyPollyRollSpeedMultiplier = 2.2D;
-    private static int rollyPollyTameChance = 3;
-    private static double rollyPollyBowlingDamage = 3.0D;
-    private static double rollyPollyBowlingKnockback = 0.8D;
-    private static double rollyPollyArmor = 2.0D;
-    private static double rollyPollyRolledArmorBonus = 16.0D;
-    private static boolean krakenSquidSpawnEnabled = true;
-    private static boolean krakenRitualEnabled = true;
-    private static int krakenRitualInkCost = 8;
-    private static boolean krakenMassSpawnEnabled = true;
-    private static boolean krakenRequireBadOmenToSummon = true;
-    private static double squidzookaCooldownSeconds = 1.0D;
-    private static double squidzookaLaunchVelocity = 2.1D;
-    private static double rpoLauncherCooldownSeconds = 1.0D;
-    private static double rpoLauncherLaunchVelocity = 1.8D;
-    private static double rpoLauncherExplosionDamage = 34.0D;
-    private static double rpoLauncherExplosionRadius = 14.0D;
-    private static double anvilCannonCooldownSeconds = 2.5D;
-    private static double anvilCannonLaunchVelocity = 2.2D;
-    private static double anvilCannonImpactDamage = 30.0D;
-    private static double anvilCannonImpactKnockback = 1.5D;
-    private static double anvilCannonRecoilStrength = 0.8D;
-    private static boolean anvilCannonDegradeOnImpact = true;
-    private static double sizeRayCooldownSeconds = 1.0D;
-    private static boolean gravityGunEnabled = true;
-    private static boolean gravityGunBlocksEnabled = true;
-    private static boolean gravityGunEntitiesEnabled = true;
-    private static double gravityGunRange = 16.0D;
-    private static double gravityGunThrowStrength = 1.8D;
-    private static double gravityGunBlastStrength = 1.4D;
-    private static double gravityGunCooldownSeconds = 0.35D;
-    private static double gravityGunMaxHoldDistance = 10.0D;
-    private static double critterCageMaxCapturableWidth = 1.65D;
-    private static double critterCageMaxCapturableHeight = 1.65D;
-    private static double lucidAttackRange = 9.0D;
-    private static double lucidPearlInvertedDurationSeconds = 6.0D;
-    private static int corneaEarNightVisionSeconds = 15;
-    private static boolean americanizingEnabled = true;
-    private static int americanBonusNutrition = 2;
-    private static double americanBonusSaturation = 1.0D;
-    private static int americanRegenerationDurationTicks = 60;
-    private static int americanRegenerationAmplifier = 0;
-    private static boolean entitySpecificFireOverlayEnabled = true;
-    private static double dreamSandFallingBlockGravityMultiplier = 0.4D;
-    private static double giantLilyPadLaunchDistance = 4.0D;
-    private static boolean ichorWitherEnabled = true;
-    private static int nightmareHelmetArmorValue = 4;
-    private static int nightmareChestplateArmorValue = 9;
-    private static int nightmareLeggingsArmorValue = 7;
-    private static int nightmareBootsArmorValue = 4;
-    private static double nightmareHelmetArmorToughness = 4.0D;
-    private static double nightmareChestplateArmorToughness = 4.0D;
-    private static double nightmareLeggingsArmorToughness = 4.0D;
-    private static double nightmareBootsArmorToughness = 4.0D;
+    private static List<String> fossilEntityBlacklistEntries = parseEntryList(FOSSIL_ENTITY_BLACKLIST.get());
+    private static ResourceKey<Level> brownAntDestinationDimension = dimensionKey(BROWN_ANT_DESTINATION_DIMENSION.get());
+    private static ResourceKey<Level> redAntDestinationDimension = dimensionKey(RED_ANT_DESTINATION_DIMENSION.get());
+    private static ResourceKey<Level> termiteDestinationDimension = dimensionKey(TERMITE_DESTINATION_DIMENSION.get());
+    private static ResourceKey<Level> rainbowAntNonInfinityFallbackDimension = dimensionKey(RAINBOW_ANT_NON_INFINITY_FALLBACK_DIMENSION.get());
 
-    private static double nightmareHelmetDoubleDamageChance = 0.05D;
-    private static double nightmareChestplateDoubleDamageChance = 0.07D;
-    private static double nightmareLeggingsDoubleDamageChance = 0.07D;
-    private static double nightmareBootsDoubleDamageChance = 0.05D;
-
-    private static double nightmareSwordBaseDamage = 18.0D;
-
-    private static double nightmareSwordScalingFactor = 1.5D;
-
-    private static boolean royalArmorComesEnchanted = true;
-    private static int royalArmorProtectionLevel = 10;
-    private static int royalArmorEnchantability = 30;
-    private static int royalArmorDurabilityMultiplier = 93;
-    private static int royalGuardianHelmetArmorValue = 5;
-    private static int royalGuardianChestplateArmorValue = 10;
-    private static int royalGuardianLeggingsArmorValue = 8;
-    private static int royalGuardianBootsArmorValue = 5;
-    private static double royalGuardianArmorToughness = 4.0D;
-    private static double royalGuardianArmorKnockbackResistance = 0.15D;
-    private static double royalGuardianHelmetJudgmentBonus = 0.06D;
-    private static double royalGuardianChestplateJudgmentBonus = 0.08D;
-    private static double royalGuardianLeggingsJudgmentBonus = 0.07D;
-    private static double royalGuardianBootsJudgmentBonus = 0.05D;
-    private static int royalGuardianJudgmentDurationTicks = 160;
-    private static int royalAssailantHelmetArmorValue = 5;
-    private static int royalAssailantChestplateArmorValue = 10;
-    private static int royalAssailantLeggingsArmorValue = 8;
-    private static int royalAssailantBootsArmorValue = 5;
-    private static double royalAssailantArmorToughness = 3.0D;
-    private static double royalAssailantArmorKnockbackResistance = 0.15D;
-    private static double royalAssailantHelmetDoubleDamageChance = 0.06D;
-    private static double royalAssailantChestplateDoubleDamageChance = 0.08D;
-    private static double royalAssailantLeggingsDoubleDamageChance = 0.07D;
-    private static double royalAssailantBootsDoubleDamageChance = 0.05D;
-    private static double royalGuardianSwordAttackDamage = 111.0D;
-    private static double giantFryingPanAttackDamage = 50.0D;
-    private static int giantFryingPanCookTimeTicks = 200;
-    private static double royalGuardianSwordAttackSpeed = -2.5D;
-    private static int royalGuardianSwordElementalCooldownTicks = 120;
-    private static double royalGuardianSwordFirePrimaryDamage = 22.0D;
-    private static double royalGuardianSwordFireSplashDamage = 14.0D;
-    private static double royalGuardianSwordFrostSpikeDamage = 9.0D;
-    private static double royalGuardianSwordStormPrimaryDamage = 16.0D;
-    private static double royalGuardianSwordStormJumpDamage = 14.0D;
-    private static int royalGuardianSwordStormMaxJumps = 4;
-    private static double royalGuardianSwordStormJumpRange = 9.0D;
-    private static double royalAssailantBattleAxeAttackDamage = 151.0D;
-    private static double royalAssailantBattleAxeAttackSpeed = -2.9D;
-    private static double royalWeaponAttackReachBonus = 3.2D;
-    private static double royalWeaponAttackKnockbackBonus = 1.0D;
-    private static int royalWeaponDurability = 4608;
-    private static int royalWeaponEnchantability = 30;
-    private static int royalGuardianShieldDurability = 1008;
-    private static double royalGuardianMusterRange = 16.0D;
-    private static int royalGuardianMusterDurationTicks = 1200;
-    private static int royalGuardianMusterCooldownTicks = 500;
-    private static int royalGuardianMusterMobCap = 3;
-    private static double royalGuardianMusterDamageReduction = 0.40D;
-    private static double royalGuardianMusterAttackBonus = 0.50D;
-    private static double royalGuardianMusterSpeedBonus = 0.25D;
-    private static double royalGuardianMusterPassiveDamageFloor = 3.0D;
-    private static double royalGuardianBoundaryRadius = 9.0D;
-    private static int royalGuardianBoundaryDurationTicks = 120;
-    private static int royalGuardianBoundaryCooldownTicks = 700;
-    private static int royalGuardianBoundaryStrengthAmplifier = 1;
-    private static int royalGuardianBoundaryArrestTicks = 20;
-    private static int royalGuardianBoundaryDropTicks = 8;
-    private static int royalGuardianBoundaryProjectileCap = 64;
-    private static double royalBoltDamage = 6.0D;
-    private static int royalEggHatchChance = 3;
-    private static double princeHealth = 360.0D;
-    private static double princeAttackDamage = 14.0D;
-    private static double princeMovementSpeed = 0.28D;
-    private static double princeFlyingSpeed = 0.9D;
-    private static double princeArmor = 10.0D;
-    private static double princeKnockbackResistance = 0.6D;
-    private static double princeFollowRange = 48.0D;
-    private static double princessHealth = 330.0D;
-    private static double princessAttackDamage = 10.0D;
-    private static double princessMovementSpeed = 0.28D;
-    private static double princessFlyingSpeed = 0.95D;
-    private static double princessArmor = 8.0D;
-    private static double princessKnockbackResistance = 0.5D;
-    private static double princessFollowRange = 48.0D;
-    private static double kingHealth = 3400.0D;
-    private static double queenHealth = 4300.0D;
-    private static double kingAttackDamage = 50.0D;
-    private static double queenAttackDamage = 45.0D;
-    private static double royalBossSoundVolume = 4.5D;
-    private static double queenBlackHoleRadius = 14.0D;
-    private static int queenBlackHoleActiveTicks = 120;
-    private static double queenBlackHolePullStrength = 0.16D;
-    private static int queenBlackHoleBlockSuctionCap = 160;
-    private static double axeBlackHoleRadius = 28.0D;
-    private static int axeBlackHoleActiveTicks = 120;
-    private static double axeBlackHolePullStrength = 0.16D;
-    private static int axeBlackHoleBlockSuctionCap = 160;
-    private static double kingFireballDamage = 48.0D;
-    private static double kingFireballRadius = 4.5D;
-    private static int kingFireballCooldownTicks = 150;
-    private static double kingIceballDamage = 18.0D;
-    private static double kingIceballRadius = 5.0D;
-    private static int kingIceballCooldownTicks = 190;
-    private static double kingIceSpikeDamage = 24.0D;
-    private static int kingIceSpikeCooldownTicks = 240;
-    private static int kingElementalTerrainCap = 256;
-    private static double royalBossArmor = 20.0D;
-    private static double kingArmor = 30.0D;
-    private static double royalBossFollowRange = 128.0D;
-    private static double royalBossMovementSpeed = 0.22D;
-    private static double royalBossKnockbackResistance = 1.0D;
-    private static double royalBossStepHeight = 3.0D;
-    private static double royalBossMaxSingleHitDamage = 250.0D;
-    private static double royalBossHitOverflowRate = 0.25D;
-    private static double royalBossBiteReach = 12.0D;
-    private static double royalBossBiteDamageMultiplier = 1.6D;
-    private static int royalBossBiteCooldownTicks = 45;
-    private static boolean royalBossMultiplayerScalingEnabled = true;
-    private static int royalBossScalingMaxPlayers = 4;
-    private static double royalBossHealthPerAdditionalPlayer = 0.35D;
-    private static double royalBossDamagePerAdditionalPlayer = 0.10D;
-    private static double royalBoundaryRadius = 192.0D;
-    private static double royalBoundaryWarningRadius = 160.0D;
-    private static int royalBoundaryGraceTicks = 60;
-    private static boolean basiliskPetrifyingGazeEnabled = true;
-    private static int basiliskSpawnMaxLightLevel = 5;
-    private static double basiliskHealth = 320.0D;
-    private static double basiliskAttackDamage = 36.0D;
-    private static double basiliskMovementSpeed = 0.18D;
-    private static double basiliskArmor = 6.0D;
-    private static double basiliskKnockbackResistance = 0.5D;
-    private static double basiliskFollowRange = 28.0D;
-    private static int basiliskXpReward = 50;
-    private static int basiliskAttackAnimTicks = 18;
-    private static int basiliskAttackDamageTick = 9;
-    private static int basiliskHissCooldownTicks = 600;
-    private static double basiliskAttackReach = 3.0D;
-    private static double basiliskGazeRange = 12.0D;
-    private static double basiliskGazeDotThreshold = 0.64D;
-    private static double basiliskGazeFacingThreshold = 0.45D;
-    private static int basiliskHissChargeTicks = 30;
-    private static int basiliskPlayerParalyzeTicks = 50;
-    private static int basiliskPreyPetrifyCooldownTicks = 500;
-    private static double basiliskPreyPetrifyRange = 8.0D;
-    private static int basiliskPreyPetrifyTicks = 200;
-    private static boolean diamondMinecartEnabled = true;
-    private static boolean diamondMinecartPlacesRails = true;
-    private static double diamondMinecartCruiseSpeed = 0.0D;
-    private static double diamondMinecartMaxSpeed = 0.55D;
-    private static double diamondMinecartAcceleration = 0.02D;
-    private static double diamondMinecartDeceleration = 0.05D;
-    private static double diamondMinecartCoastDeceleration = 0.02D;
-    private static boolean diamondMinecartMobDamageEnabled = false;
-    private static double diamondMinecartMaxMobDamage = 4.0D;
-    private static double hoverboardMaxSpeed = 6.0D;
-    private static double hoverboardAcceleration = 0.05D;
-    private static boolean dreadHallucinationSoundsEnabled = true;
-    private static double dreadHallucinationSoundMinInterval = 3.0D;
-    private static double dreadHallucinationSoundMaxInterval = 10.0D;
-    private static boolean dreadHallucinationMobsEnabled = true;
-    private static double dreadHallucinationMobMinInterval = 6.0D;
-    private static double dreadHallucinationMobMaxInterval = 16.0D;
-    private static double brownAntMovementSpeed = 0.28D;
-    private static double redAntMovementSpeed = 0.30D;
-    private static double rainbowAntMovementSpeed = 0.28D;
-    private static double termiteMovementSpeed = 0.28D;
-    private static double brownAntAttackDamage = 1.0D;
-    private static double rainbowAntAttackDamage = 1.0D;
-    private static double termiteAttackDamage = 1.0D;
-    private static double flyingSquirrelHealth = 10.0D;
-    private static double flyingSquirrelMovementSpeed = 0.35D;
-    private static double caterpillarHealth = 6.0D;
-    private static double caterpillarMovementSpeed = 0.24D;
-    private static double caterpillarPupationTimeSeconds = 600.0D;
-    private static double butterflyHealth = 6.0D;
-    private static double butterflyMovementSpeed = 0.3D;
-    private static double butterflyFlyingSpeed = 0.55D;
-    private static double  reverieHealth = 20.0D;
-    private static double  reverieInterestRadius = 16.0D;
-    private static double  reverieAbandonPlayerDistance = 24.0D;
-    private static int     reverieNoticeDurationTicks = 20;
-    private static int     reverieInterestDurationTicks = 360;
-    private static int     reverieRebindCooldownTicks = 100;
-    private static int     reverieDamageReactionDurationTicks = 60;
-    private static double  reverieDangerousFallDistance = 4.0D;
-    private static double  reverieDangerousFallSpeed = 0.18D;
-    private static double  reverieWarningThreatRadius = 10.0D;
-    private static double  reverieWarningThreatVerticalRange = 5.0D;
-    private static int     reverieDuplicationCooldownTicks = 6000;
     private static final double  reveriePreferredFollowMinDistance = 2.5D;
     private static final double  reveriePreferredFollowMaxDistance = 2.5D;
     private static final double  reverieCatchUpDistance           = 12.0D;
@@ -418,123 +32,11 @@ public final class AntarchySettings {
     private static final int     reverieAmbientTargetMaxAgeTicks  = 40;
     private static final int     reverieAmbientPulseIntervalMinTicks = 12;
     private static final int     reverieAmbientPulseIntervalMaxTicks = 19;
-    private static double emperorScorpionHealth = 420.0D;
-    private static double emperorScorpionAttackDamage = 28.0D;
-    private static double emperorScorpionMovementSpeed = 0.384D;
-    private static double emperorScorpionArmor = 22.0D;
-    private static double emperorScorpionKnockbackResistance = 0.8D;
-    private static double emperorScorpionFollowRange = 80.0D;
-    private static int emperorScorpionXpReward = 25;
-    private static int emperorScorpionClawAnimTicks = 23;
-    private static int emperorScorpionClawHitTick = 6;
-    private static int emperorScorpionClawCooldownTicks = 28;
-    private static int emperorScorpionStingAnimTicks = 25;
-    private static int emperorScorpionStingHitTick = 9;
-    private static int emperorScorpionStingCooldownTicks = 60;
-    private static int emperorScorpionPoisonTicks = 300;
-    private static int emperorScorpionWeaknessTicks = 120;
-    private static int emperorScorpionSummonIntervalTicks = 140;
-    private static int emperorScorpionMaxSummonedScorpions = 4;
-    private static int emperorScorpionMaxNearbyScorpions = 4;
-    private static int emperorScorpionHardenCooldownTicks = 1200;
-    private static double emperorScorpionDamageRange = 25.0D;
-    private static int emperorScorpionMinDespawnTicks = 6000;
-    private static double scorpionHealth = 30.0D;
-    private static double scorpionAttackDamage = 5.0D;
-    private static double scorpionMovementSpeed = 0.29D;
-    private static double scorpionArmor = 2.0D;
-    private static double scorpionKnockbackResistance = 0.2D;
-    private static double bedBugHealth = 18.0D;
-    private static double bedBugAttackDamage = 4.0D;
-    private static double bedBugMovementSpeed = 0.24D;
-    private static double bedBugArmor = 2.0D;
-    private static double springbugHealth = 100.0D;
-    private static double springbugPounceDamage = 12.0D;
-    private static double springbugCamouflageAlpha = 0.18D;
-    private static double brutalflyArmor = 10.0D;
-    private static double brutalflyArmorToughness = 5.0D;
-    private static double brutalflyKnockbackResistance = 0.7D;
-    private static double brutalflyMovementSpeed = 0.34D;
-    private static double brutalflyFlyingSpeed = 0.55D;
-    private static double stratosharkHealth = 40.0D;
-    private static double stratosharkAttackDamage = 5.0D;
-    private static double stratosharkMovementSpeed = 0.34D;
-    private static double stratosharkFlyingSpeed = 0.5D;
-    private static double stratosharkKnockbackResistance = 0.2D;
-    private static double krakenMovementSpeed = 0.24D;
-    private static double krakenFlyingSpeed = 0.24D;
-    private static double krakenKnockbackResistance = 0.8D;
-    private static double krakenArmor = 8.0D;
-    private static double krakenBossBarRange = 40.0D;
-    private static double krakenFollowRange = 96.0D;
-    private static double krakenDamageRange = 35.0D;
-    private static double herculesBeetleDamageRange = 25.0D;
-    private static double toreterrorDamageRange = 25.0D;
-    private static double brutalflyDamageRange = 25.0D;
-    private static double alphaMantisDamageRange = 48.0D;
-    private static float krakenLightningDamagePhaseOne = 6.0F;
-    private static double lucidHealth = 70.0D;
-    private static double lucidAttackDamage = 4.0D;
-    private static double lucidMovementSpeed = 0.22D;
-    private static double lucidFlyingSpeed = 0.35D;
-    private static double lucidKnockbackResistance = 0.5D;
-    private static double vortexHealth = 70.0D;
-    private static double vortexAttackDamage = 4.0D;
-    private static double vortexMovementSpeed = 0.22D;
-    private static double vortexFlyingSpeed = 0.35D;
-    private static int vortexMaxActiveVortexes = 3;
-    private static int windVortexDurationTicks = 240;
-    private static double windVortexPullStrength = 0.32D;
-    private static double windVortexLaunchStrength = 1.0D;
-    private static boolean eyeOfTheStormEnabled = true;
-    private static int eyeOfTheStormUpdraftCooldownTicks = 40;
-    private static double eyeOfTheStormUpdraftLaunchStrength = 1.15D;
-    private static double eyeOfTheStormUpdraftHeight = 4.0D;
-    private static double eyeOfTheStormUpdraftRadius = 1.3D;
-    private static int eyeOfTheStormUpdraftDurationTicks = 32;
-    private static int eyeOfTheStormSurgeCooldownTicks = 70;
-    private static double eyeOfTheStormSurgeRange = 16.0D;
-    private static int eyeOfTheStormSurgeDurationTicks = 300;
-    private static double eyeOfTheStormSurgeRadius = 4.0D;
-    private static double eyeOfTheStormSurgeHeight = 6.0D;
-    private static double eyeOfTheStormSurgePullStrength = 0.85D;
-    private static double eyeOfTheStormSurgeReturnStrength = 1.4D;
-    private static float eyeOfTheStormSurgeDamage = 5.0F;
-    private static double vortexLensMinRadius = 1.5D;
-    private static double vortexLensMaxRadius = 10.0D;
-    private static double vortexLensMinHeight = 3.0D;
-    private static double vortexLensMaxHeight = 20.0D;
-    private static double vortexLensPullStrength = 0.65D;
-    private static double vortexLensPushStrength = 0.65D;
-    private static double vortexLensLaunchStrength = 1.4D;
-    private static double missileSquidHealth = 60.0D;
-    private static double missileSquidAttackDamage = 9.0D;
-    private static double missileSquidMovementSpeed = 0.84D;
-    private static double missileSquidFlyingSpeed = 0.84D;
-    private static double missileSquidKnockbackResistance = 0.15D;
-    private static double molewormHealth = 8.0D;
-    private static double molewormAttackDamage = 1.0D;
-    private static double molewormMovementSpeed = 0.25D;
-    private static double flytrapHealth = 160.0D;
-    private static double flytrapAttackDamage = 10.0D;
-    private static double flytrapGrabDamage = 15.0D;
-    private static int flytrapSweepHitCooldownTicks = 10;
-    private static double molevoreHealth = 140.0D;
-    private static double molevoreAttackDamage = 10.0D;
     private static double molevoreMovementSpeed = 0.27D;
     private static double molevoreArmor = 6.0D;
     private static double molevoreKnockbackResistance = 0.65D;
     private static double molevoreFollowRange = 28.0D;
     private static int molevoreXpReward = 20;
-    private static int molevoreSpinTicks = 12;
-    private static int molevoreCooldownTicks = 60;
-    private static double molevoreChargeSpeed = 1.15D;
-    private static double molevoreBreakRange = 1.8D;
-    private static double molevoreBreakVerticalRange = 2.2D;
-    private static double molevoreBreakHalfWidth = 1.1D;
-    private static double nightmareHealth = 380.0D;
-    private static double nightmareAttackDamage = 16.0D;
-    private static double nightmareMovementSpeed = 0.28D;
     private static double nightmareFlyingSpeed = 0.3D;
     private static double nightmareFollowRange = 48.0D;
     private static double nightmareKnockbackResistance = 0.75D;
@@ -547,164 +49,6 @@ public final class AntarchySettings {
     private static int nightmareDeathTicks = 36;
     private static int nightmareTargetResetTicks = 60;
     private static int nightmareBedBugEggSearchInterval = 30;
-    private static int nightmareDreadTicks = 160;
-    private static int nightmareWeaknessTicks = 100;
-    private static double battleAxeAttackSpeed = -3.1D;
-    private static double basiliskDaggerAttackDamage = 6.0D;
-    private static double basiliskDaggerAttackSpeed = -1.8D;
-    private static int basiliskDaggerPoisonDurationTicks = 200;
-    private static int basiliskDaggerPoisonAmplifier = 2;
-    private static double ultimateSwordAttackSpeed = -2.4D;
-    private static double ultimatePickaxeAttackSpeed = -2.8D;
-    private static double ultimateAxeAttackSpeed = -3.0D;
-    private static double ultimateShovelAttackSpeed = -3.0D;
-    private static double ultimateHoeAttackSpeed = 0.0D;
-    private static double ultimateMaceAttackSpeed = -3.4D;
-    private static double nightmareSwordAttackSpeed = -2.4D;
-    private static int bigBerthaBasiliskParalyzeDurationTicks = 80;
-    private static int bigBerthaKrakenSlowTicks = 80;
-    private static double ductTapeRepairPercentPerUse = 0.25D;
-    private static double ultimateArmorKnockbackResistance = 0.15D;
-    private static double nightmareArmorKnockbackResistance = 0.1D;
-    private static double primordialArmorKnockbackPerPiece = 0.5D;
-    private static double mogglesVisionRadius = 20.0D;
-    private static int fallenKingCrownArmorValue = 2;
-    private static double fallenKingCrownArmorToughness = 0.0D;
-    private static boolean permanentPortalsEnabled = true;
-    private static boolean permanentPortalsFlintAndSteelEnabled = false;
-    private static boolean elythiaPortalEnabled = true;
-    private static boolean thoraxisPortalEnabled = true;
-    private static boolean cavarynPortalEnabled = true;
-    private static boolean portalGunCanFireThroughGlass = false;
-    private static boolean portalGunCanFireThroughLiquid = false;
-    private static boolean portalGunCanPortalsResizeWhenCreated = true;
-    private static boolean portalGunCanPortalProjectilesChunkload = true;
-    private static boolean portalGunCanPortalsChunkload = true;
-    private static boolean portalGunSeeThroughPortals = true;
-    private static boolean portalGunFancyPortals = true;
-    private static int portalGunMaxShootDistance = 10000;
-    private static double portalGunMinFloorExitSpeed = 0.6D;
-    private static int portalGunMaxLiveViews = 8;
-    private static double portalGunMaxExitSpeed = 0.0D;
-    private static boolean portalGunMoonPullsBlocks = true;
-    private static int portalGunMoonPortalSeconds = 10;
-    private static int portalGunMoonBlockCap = 500;
-    private static boolean elythiaFireflyParticlesEnabled = true;
-    private static int bloodCrystalArmorShieldRechargeTicks = 600;
-    private static int bloodCrystalAppleShieldCount = 2;
-    private static int bloodCrystalAppleDurationTicks = 2400;
-    private static int bloodCrystalAppleShieldRechargeTicks = 600;
-    private static int bloodCrystalHardMaxShields = 10;
-    private static int bloodCrystalHelmetDefense = 3;
-    private static int bloodCrystalChestplateDefense = 7;
-    private static int bloodCrystalLeggingsDefense = 6;
-    private static int bloodCrystalBootsDefense = 3;
-    private static double bloodCrystalArmorToughness = 2.0D;
-    private static int bloodCrystalHelmetDurability = 92;
-    private static int bloodCrystalChestplateDurability = 134;
-    private static int bloodCrystalLeggingsDurability = 126;
-    private static int bloodCrystalBootsDurability = 109;
-    private static double toreterrorHealth = 450.0D;
-    private static double toreterrorJumpAttackDamage = 14.0D;
-    private static double toreterrorJumpAttackKnockback = 2.5D;
-    private static double toreterrorSpinDamage = 6.0D;
-    private static double toreterrorSpinKnockback = 0.9D;
-    private static double toreterrorProjectileDamageMultiplier = 0.5D;
-    private static double glimmerToreterrorHealthMultiplier = 1.75D;
-    private static double glimmerToreterrorDamageMultiplier = 1.35D;
-    private static double glimmerToreterrorCooldownMultiplier = 0.65D;
-    private static double glimmerBrutalflyHealthMultiplier = 1.75D;
-    private static double glimmerBrutalflyDamageMultiplier = 1.35D;
-    private static double glimmerBrutalflyCooldownMultiplier = 0.65D;
-    private static double glimmerKrakenHealthMultiplier = 1.75D;
-    private static double glimmerKrakenDamageMultiplier = 1.35D;
-    private static double glimmerKrakenCooldownMultiplier = 0.65D;
-    private static double glimmerKingHealthMultiplier = 1.75D;
-    private static double glimmerKingDamageMultiplier = 1.35D;
-    private static double glimmerKingCooldownMultiplier = 0.65D;
-    private static double glimmerQueenHealthMultiplier = 1.75D;
-    private static double glimmerQueenDamageMultiplier = 1.35D;
-    private static double glimmerQueenCooldownMultiplier = 0.65D;
-    private static double glimmerAlphaMantisHealthMultiplier = 1.75D;
-    private static double glimmerAlphaMantisDamageMultiplier = 1.35D;
-    private static double glimmerAlphaMantisCooldownMultiplier = 0.65D;
-    private static double glimmerEmperorScorpionHealthMultiplier = 1.75D;
-    private static double glimmerEmperorScorpionDamageMultiplier = 1.35D;
-    private static double glimmerEmperorScorpionCooldownMultiplier = 0.65D;
-    private static double glimmerHerculesBeetleHealthMultiplier = 1.75D;
-    private static double glimmerHerculesBeetleDamageMultiplier = 1.35D;
-    private static double glimmerHerculesBeetleCooldownMultiplier = 0.65D;
-    private static double waterBombDamage = 6.0D;
-    private static int waterBombLifetimeTicks = 120;
-    private static double waterBombGravity = 0.12D;
-    private static double waterBombKnockback = 1.2D;
-    private static double crawlingBlightHealth = 15.0D;
-    private static double crawlingBlightAttackDamage = 6.0D;
-    private static double skulkingFrightHealth = 15.0D;
-    private static double skulkingFrightAttackDamage = 6.0D;
-    private static double manticoreHealth = 60.0D;
-    private static double manticoreAttackDamage = 11.0D;
-    private static int manticoreStingPoisonTicks = 100;
-    private static int queenManticoreCap = 15;
-    private static int queenManticoreSummonCooldownTicks = 800;
-    private static int queenManticoreSummonCount = 2;
-    private static double queenManticoreSummonRange = 24.0D;
-    private static double queenBeamDamage = 45.0D;
-    private static double queenBeamRange = 100.0D;
-    private static double queenBeamMinimumRange = 22.0D;
-    private static int queenBeamDurationTicks = 30;
-    private static int queenBeamWindupTicks = 20;
-    private static int queenBeamTravelTicks = 12;
-    private static int queenBeamCooldownTicks = 90;
-    private static double queenBeamTracking = 0.1D;
-    private static double queenBeamTerrainRadius = 5.0D;
-    private static int queenBeamTerrainCap = 192;
-    private static int queenBeamPhaseOneCap = 1;
-    private static int queenBeamPhaseTwoCap = 2;
-    private static int queenBeamPhaseThreeCap = 3;
-    private static double queenBeamPhaseThreeMaxVolleyChance = 0.2D;
-    private static double kingBeamDamage = 50.0D;
-    private static double kingBeamRange = 100.0D;
-    private static double kingBeamMinimumRange = 32.0D;
-    private static int kingBeamDurationTicks = 30;
-    private static int kingBeamWindupTicks = 20;
-    private static int kingBeamTravelTicks = 12;
-    private static int kingBeamCooldownTicks = 90;
-    private static double kingBeamTracking = 0.1D;
-    private static double kingBeamTerrainRadius = 5.0D;
-    private static int kingBeamTerrainCap = 192;
-    private static int royalDecreeCooldownTicks = 700;
-    private static int royalDecreeViolationPenaltyTicks = 300;
-    private static double royalDecreeWarningDamage = 4.0D;
-    private static int royalFavorTicks = 160;
-    private static double royalFavorDamageMultiplier = 1.25D;
-    private static int kingStompWindupTicks = 22;
-    private static double kingStompRadius = 18.0D;
-    private static double royalDecreeDurationMultiplier = 1.0D;
-    private static double royalCloseQuartersRadius = 22.0D;
-    private static double royalComeNoCloserRadius = 16.0D;
-    private static double royalStandYourGroundDrift = 10.0D;
-    private static int kingRoyalMusterCooldownTicks = 500;
-    private static int kingRoyalMusterWindupTicks = 30;
-    private static int kingRoyalMusterDurationTicks = 600;
-    private static double kingRoyalMusterRadius = 32.0D;
-    private static int kingRoyalMusterCap = 12;
-    private static double jerryInfantHealth = 20.0D;
-    private static double jerryInfantAttackDamage = 2.0D;
-    private static double jerryMatureHealth = 40.0D;
-    private static double jerryMatureAttackDamage = 3.5D;
-    private static double jerryAlphaHealth = 60.0D;
-    private static double jerryAlphaAttackDamage = 6.0D;
-    private static double jerryGammaHealth = 60.0D;
-    private static double jerryGammaAttackDamage = 7.0D;
-    private static double cheepHealth = 8.0D;
-    private static double cheepAttackDamage = 3.0D;
-    private static double dorrieHealth = 60.0D;
-    private static double herculesBeetleHealth = 650.0D;
-    private static double herculesBeetleAttackDamage = 30.0D;
-    private static double herculesBeetleChargeDamage = 40.0D;
-    private static double ouranwoodDeerHealth = 20.0D;
-    private static double glimmerHealth = 20.0D;
 
     private static double lucidArmorToughness = 2.0D;
     private static double flytrapArmorToughness = 3.0D;
@@ -723,6 +67,14 @@ public final class AntarchySettings {
     private static int bossMagicWardTriggerBreaches = 2;
     private static List<String> magicBurstDamageNamespaces = new ArrayList<>(List.of("irons_spellbooks"));
 
+    static {
+        trackDimension(BROWN_ANT_DESTINATION_DIMENSION, key -> brownAntDestinationDimension = key);
+        trackDimension(RED_ANT_DESTINATION_DIMENSION, key -> redAntDestinationDimension = key);
+        trackDimension(TERMITE_DESTINATION_DIMENSION, key -> termiteDestinationDimension = key);
+        trackDimension(RAINBOW_ANT_NON_INFINITY_FALLBACK_DIMENSION, key -> rainbowAntNonInfinityFallbackDimension = key);
+        FOSSIL_ENTITY_BLACKLIST.onChange(value -> fossilEntityBlacklistEntries = parseEntryList(value));
+    }
+
     private AntarchySettings() {
     }
 
@@ -730,93 +82,98 @@ public final class AntarchySettings {
         return ResourceKey.create(Registries.DIMENSION, new ResourceLocation(id));
     }
 
+    private static void trackDimension(StringOption option, Consumer<ResourceKey<Level>> target) {
+        option.normalize(id -> dimensionKey(id).location().toString());
+        option.onChange(id -> target.accept(dimensionKey(id)));
+    }
+
     public static boolean disableInfinityBookPortalCreation() {
-        return disableInfinityBookPortalCreation;
+        return DISABLE_INFINITY_BOOK_PORTAL_CREATION.get();
     }
 
     public static boolean easterBunnyEnabled() {
-        return easterBunnyEnabled;
+        return EASTER_BUNNY_ENABLED.get();
     }
 
     public static int easterBunnyNaturalSpawnChancePercent() {
-        return easterBunnyNaturalSpawnChancePercent;
+        return EASTER_BUNNY_NATURAL_SPAWN_CHANCE_PERCENT.get();
     }
 
     public static int easterBunnyMinLayCooldownSeconds() {
-        return easterBunnyMinLayCooldownSeconds;
+        return EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS.get();
     }
 
     public static int easterBunnyMaxLayCooldownSeconds() {
-        return Math.max(easterBunnyMinLayCooldownSeconds, easterBunnyMaxLayCooldownSeconds);
+        return Math.max(EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS.get(), EASTER_BUNNY_MAX_LAY_COOLDOWN_SECONDS.get());
     }
 
-    public static boolean brownAntDescent() { return brownAntDescent; }
-    public static void setBrownAntDescent(boolean value) { brownAntDescent = value; }
-    public static boolean redAntFlip() { return redAntFlip; }
-    public static void setRedAntFlip(boolean value) { redAntFlip = value; }
-    public static boolean termiteBurrow() { return termiteBurrow; }
-    public static void setTermiteBurrow(boolean value) { termiteBurrow = value; }
-    public static boolean rainbowAntPrism() { return rainbowAntPrism; }
-    public static void setRainbowAntPrism(boolean value) { rainbowAntPrism = value; }
+    public static boolean brownAntDescent() { return BROWN_ANT_DESCENT.get(); }
+    public static void setBrownAntDescent(boolean value) { BROWN_ANT_DESCENT.set(value); }
+    public static boolean redAntFlip() { return RED_ANT_FLIP.get(); }
+    public static void setRedAntFlip(boolean value) { RED_ANT_FLIP.set(value); }
+    public static boolean termiteBurrow() { return TERMITE_BURROW.get(); }
+    public static void setTermiteBurrow(boolean value) { TERMITE_BURROW.set(value); }
+    public static boolean rainbowAntPrism() { return RAINBOW_ANT_PRISM.get(); }
+    public static void setRainbowAntPrism(boolean value) { RAINBOW_ANT_PRISM.set(value); }
 
     public static boolean rainbowAntsLeadToInfinityDimensions() {
-        return rainbowAntsLeadToInfinityDimensions;
+        return RAINBOW_ANTS_LEAD_TO_INFINITY_DIMENSIONS.get();
     }
 
     public static double rainbowAntInfinityEasterEggChance() {
-        return rainbowAntInfinityEasterEggChance;
+        return RAINBOW_ANT_INFINITY_EASTER_EGG_CHANCE.get();
     }
 
     public static boolean brownAntRightClickDimension() {
-        return brownAntRightClickDimension;
+        return BROWN_ANT_RIGHT_CLICK_DIMENSION.get();
     }
 
     public static boolean redAntRightClickDimension() {
-        return redAntRightClickDimension;
+        return RED_ANT_RIGHT_CLICK_DIMENSION.get();
     }
 
     public static boolean rainbowAntRightClickDimension() {
-        return rainbowAntRightClickDimension;
+        return RAINBOW_ANT_RIGHT_CLICK_DIMENSION.get();
     }
 
     public static boolean termiteRightClickDimension() {
-        return termiteRightClickDimension;
+        return TERMITE_RIGHT_CLICK_DIMENSION.get();
     }
 
     public static boolean brownAntRequiresReagent() {
-        return brownAntRequiresReagent;
+        return BROWN_ANT_REQUIRES_REAGENT.get();
     }
 
     public static boolean redAntRequiresReagent() {
-        return redAntRequiresReagent;
+        return RED_ANT_REQUIRES_REAGENT.get();
     }
 
     public static boolean rainbowAntRequiresReagent() {
-        return rainbowAntRequiresReagent;
+        return RAINBOW_ANT_REQUIRES_REAGENT.get();
     }
 
     public static boolean termiteRequiresReagent() {
-        return termiteRequiresReagent;
+        return TERMITE_REQUIRES_REAGENT.get();
     }
 
     public static boolean termitesFearBlockLight() {
-        return termitesFearBlockLight;
+        return TERMITES_FEAR_BLOCK_LIGHT.get();
     }
 
     public static boolean antsStealFromChests() {
-        return antsStealFromChests;
+        return ANTS_STEAL_FROM_CHESTS.get();
     }
 
     public static boolean duplicatorTreeEnabled() {
-        return duplicatorTreeEnabled;
+        return DUPLICATOR_TREE_ENABLED.get();
     }
 
     public static boolean fossilsEnabled() {
-        return fossilsEnabled;
+        return FOSSILS_ENABLED.get();
     }
 
     public static String fossilEntityBlacklist() {
-        return fossilEntityBlacklist;
+        return FOSSIL_ENTITY_BLACKLIST.get();
     }
 
     public static List<String> fossilEntityBlacklistEntries() {
@@ -824,321 +181,317 @@ public final class AntarchySettings {
     }
 
     public static String defaultFossilEntityBlacklist() {
-        return DEFAULT_FOSSIL_ENTITY_BLACKLIST;
+        return FOSSIL_ENTITY_BLACKLIST.defaultValue();
     }
 
     public static boolean glowVinesUnderLeaves() {
-        return glowVinesUnderLeaves;
+        return GLOW_VINES_UNDER_LEAVES.get();
     }
 
     public static boolean alexsCavesBiomes() {
-        return alexsCavesBiomes;
+        return ALEXS_CAVES_BIOMES.get();
     }
 
     public static void setAlexsCavesBiomes(boolean value) {
-        alexsCavesBiomes = value;
+        ALEXS_CAVES_BIOMES.set(value);
     }
 
     public static boolean antEndPoem() {
-        return antEndPoem;
+        return ANT_END_POEM.get();
     }
 
     public static boolean swingThroughGrassEnabled() {
-        return swingThroughGrassEnabled;
+        return SWING_THROUGH_GRASS_ENABLED.get();
     }
 
     public static boolean boatsClimbWaterSteps() {
-        return boatsClimbWaterSteps;
+        return BOATS_CLIMB_WATER_STEPS.get();
     }
 
     public static double boatWaterStepMaxHeight() {
-        return boatWaterStepMaxHeight;
+        return BOAT_WATER_STEP_MAX_HEIGHT.get();
     }
 
     public static boolean fabricKeybindingConflictFixEnabled() {
-        return fabricKeybindingConflictFixEnabled;
+        return FABRIC_KEYBINDING_CONFLICT_FIX_ENABLED.get();
     }
 
     public static boolean experimentalSettingsPopupDisabled() {
-        return experimentalSettingsPopupDisabled;
-    }
-
-    public static boolean unlockAllArchives() {
-        return unlockAllArchives;
+        return EXPERIMENTAL_SETTINGS_POPUP_DISABLED.get();
     }
 
     public static boolean sizeChangingRaysEnabled() {
-        return sizeChangingRaysEnabled;
+        return SIZE_CHANGING_RAYS_ENABLED.get();
     }
 
     public static double sizeRayMinScale() {
-        return sizeRayMinScale;
+        return SIZE_RAY_MIN_SCALE.get();
     }
 
     public static double sizeRayMaxScale() {
-        return sizeRayMaxScale;
+        return SIZE_RAY_MAX_SCALE.get();
     }
 
     public static double sizeRayDeltaPerHit() {
-        return sizeRayDeltaPerHit;
+        return SIZE_RAY_DELTA_PER_HIT.get();
     }
 
     public static double temporalTunerMinRate() {
-        return temporalTunerMinRate;
+        return TEMPORAL_TUNER_MIN_RATE.get();
     }
 
     public static double temporalTunerMaxRate() {
-        return temporalTunerMaxRate;
+        return TEMPORAL_TUNER_MAX_RATE.get();
     }
 
     public static double shrinkingPotionDelta() {
-        return shrinkingPotionDelta;
+        return SHRINKING_POTION_DELTA.get();
     }
 
     public static double growthPotionDelta() {
-        return growthPotionDelta;
+        return GROWTH_POTION_DELTA.get();
     }
 
     public static double antDanceRadius() {
-        return antDanceRadius;
+        return ANT_DANCE_RADIUS.get();
     }
 
     public static double brownAntHealth() {
-        return brownAntHealth;
+        return BROWN_ANT_HEALTH.get();
     }
 
     public static double redAntHealth() {
-        return redAntHealth;
+        return RED_ANT_HEALTH.get();
     }
 
     public static double rainbowAntHealth() {
-        return rainbowAntHealth;
+        return RAINBOW_ANT_HEALTH.get();
     }
 
     public static double termiteHealth() {
-        return termiteHealth;
+        return TERMITE_HEALTH.get();
     }
 
     public static double redAntAttackDamage() {
-        return redAntAttackDamage;
+        return RED_ANT_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateSwordAttackDamage() {
-        return ultimateSwordAttackDamage;
+        return ULTIMATE_SWORD_ATTACK_DAMAGE.get();
     }
 
     public static double ultimatePickaxeAttackDamage() {
-        return ultimatePickaxeAttackDamage;
+        return ULTIMATE_PICKAXE_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateAxeAttackDamage() {
-        return ultimateAxeAttackDamage;
+        return ULTIMATE_AXE_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateShovelAttackDamage() {
-        return ultimateShovelAttackDamage;
+        return ULTIMATE_SHOVEL_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateHoeAttackDamage() {
-        return ultimateHoeAttackDamage;
+        return ULTIMATE_HOE_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateBowAttackDamage() {
-        return ultimateBowAttackDamage;
+        return ULTIMATE_BOW_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateBowPlayerHeal() {
-        return ultimateBowPlayerHeal;
+        return ULTIMATE_BOW_PLAYER_HEAL.get();
     }
 
     public static double ultimateBowDrawSpeedMultiplier() {
-        return ultimateBowDrawSpeedMultiplier;
+        return ULTIMATE_BOW_DRAW_SPEED_MULTIPLIER.get();
     }
 
     public static boolean ultimateBowComesEnchantedWithFlame() {
-        return ultimateBowComesEnchantedWithFlame;
+        return ULTIMATE_BOW_COMES_ENCHANTED_WITH_FLAME.get();
     }
 
     public static double ultimateCrossbowAttackDamage() {
-        return ultimateCrossbowAttackDamage;
+        return ULTIMATE_CROSSBOW_ATTACK_DAMAGE.get();
     }
 
     public static double ultimateCrossbowChargeSpeedMultiplier() {
-        return ultimateCrossbowChargeSpeedMultiplier;
+        return ULTIMATE_CROSSBOW_CHARGE_SPEED_MULTIPLIER.get();
     }
 
     public static double ultimateMaceDamageMultiplier() {
-        return ultimateMaceDamageMultiplier;
+        return ULTIMATE_MACE_DAMAGE_MULTIPLIER.get();
     }
 
     public static double battleAxeAttackDamage() {
-        return battleAxeAttackDamage;
+        return BATTLE_AXE_ATTACK_DAMAGE.get();
     }
 
     public static double bigBerthaAttackDamage() {
-        return bigBerthaAttackDamage;
+        return BIG_BERTHA_ATTACK_DAMAGE.get();
     }
 
     public static double bigBerthaReachBonus() {
-        return bigBerthaReachBonus;
+        return BIG_BERTHA_REACH_BONUS.get();
     }
 
     public static double bigBerthaAttackSpeed() {
-        return bigBerthaAttackSpeed;
+        return BIG_BERTHA_ATTACK_SPEED.get();
     }
 
     public static double attitudeAdjusterBaseDamage() {
-        return attitudeAdjusterBaseDamage;
+        return ATTITUDE_ADJUSTER_BASE_DAMAGE.get();
     }
 
     public static boolean attitudeAdjusterBreaksBlocks() {
-        return attitudeAdjusterBreaksBlocks;
+        return ATTITUDE_ADJUSTER_BREAKS_BLOCKS.get();
     }
 
     public static double bigBerthaBasiliskCooldownSeconds() {
-        return bigBerthaBasiliskCooldownSeconds;
+        return BIG_BERTHA_BASILISK_COOLDOWN_SECONDS.get();
     }
 
     public static double bigBerthaLucidInvertedDurationSeconds() {
-        return bigBerthaLucidInvertedDurationSeconds;
+        return BIG_BERTHA_LUCID_INVERTED_DURATION_SECONDS.get();
     }
 
     public static double bigBerthaLucidInvertedDamageBonusPercent() {
-        return bigBerthaLucidInvertedDamageBonusPercent;
+        return BIG_BERTHA_LUCID_INVERTED_DAMAGE_BONUS_PERCENT.get();
     }
 
     public static double bigBerthaNoneModeDamageBonusPercent() {
-        return bigBerthaNoneModeDamageBonusPercent;
+        return BIG_BERTHA_NONE_MODE_DAMAGE_BONUS_PERCENT.get();
     }
 
     public static double bigBerthaNightmareDamageBonusPercent() {
-        return bigBerthaNightmareDamageBonusPercent;
+        return BIG_BERTHA_NIGHTMARE_DAMAGE_BONUS_PERCENT.get();
     }
 
-    public static double krakensGraspLightningDamage() { return krakensGraspLightningDamage; }
+    public static double krakensGraspLightningDamage() { return KRAKENS_GRASP_LIGHTNING_DAMAGE.get(); }
 
     public static double potentNyxiteInvertedDurationSeconds() {
-        return potentNyxiteInvertedDurationSeconds;
+        return POTENT_NYXITE_INVERTED_DURATION_SECONDS.get();
     }
 
     public static boolean dimensionalTearsSpawnNaturally() {
-        return dimensionalTearsSpawnNaturally;
+        return DIMENSIONAL_TEARS_SPAWN_NATURALLY.get();
     }
 
     public static void setDimensionalTearsSpawnNaturally(boolean value) {
-        dimensionalTearsSpawnNaturally = value;
+        DIMENSIONAL_TEARS_SPAWN_NATURALLY.set(value);
     }
 
     public static int dimensionalTearLifetimeTicks() {
-        return dimensionalTearLifetimeTicks;
+        return DIMENSIONAL_TEAR_LIFETIME_TICKS.get();
     }
 
     public static void setDimensionalTearLifetimeTicks(int value) {
-        dimensionalTearLifetimeTicks = value;
+        DIMENSIONAL_TEAR_LIFETIME_TICKS.set(value);
     }
 
     public static int dimensionalTearInvertedDurationTicks() {
-        return dimensionalTearInvertedDurationTicks;
+        return DIMENSIONAL_TEAR_INVERTED_DURATION_TICKS.get();
     }
 
     public static void setDimensionalTearInvertedDurationTicks(int value) {
-        dimensionalTearInvertedDurationTicks = value;
+        DIMENSIONAL_TEAR_INVERTED_DURATION_TICKS.set(value);
     }
 
     public static int dimensionalTearEmergenceMinIntervalTicks() {
-        return dimensionalTearEmergenceMinIntervalTicks;
+        return DIMENSIONAL_TEAR_EMERGENCE_MIN_INTERVAL_TICKS.get();
     }
 
     public static void setDimensionalTearEmergenceMinIntervalTicks(int value) {
-        dimensionalTearEmergenceMinIntervalTicks = value;
+        DIMENSIONAL_TEAR_EMERGENCE_MIN_INTERVAL_TICKS.set(value);
     }
 
     public static int dimensionalTearEmergenceMaxIntervalTicks() {
-        return dimensionalTearEmergenceMaxIntervalTicks;
+        return DIMENSIONAL_TEAR_EMERGENCE_MAX_INTERVAL_TICKS.get();
     }
 
     public static void setDimensionalTearEmergenceMaxIntervalTicks(int value) {
-        dimensionalTearEmergenceMaxIntervalTicks = value;
+        DIMENSIONAL_TEAR_EMERGENCE_MAX_INTERVAL_TICKS.set(value);
     }
 
     public static float dimensionalTearLucidEventChance() {
-        return dimensionalTearLucidEventChance;
+        return DIMENSIONAL_TEAR_LUCID_EVENT_CHANCE.get();
     }
 
     public static void setDimensionalTearLucidEventChance(float value) {
-        dimensionalTearLucidEventChance = value;
+        DIMENSIONAL_TEAR_LUCID_EVENT_CHANCE.set(value);
     }
 
     public static int ultimateToolEnchantability() {
-        return ultimateToolEnchantability;
+        return ULTIMATE_TOOL_ENCHANTABILITY.get();
     }
 
     public static int ultimateArmorEnchantability() {
-        return ultimateArmorEnchantability;
+        return ULTIMATE_ARMOR_ENCHANTABILITY.get();
     }
 
     public static int ultimateBowEnchantability() {
-        return ultimateBowEnchantability;
+        return ULTIMATE_BOW_ENCHANTABILITY.get();
     }
 
     public static int ultimateCrossbowEnchantability() {
-        return ultimateCrossbowEnchantability;
+        return ULTIMATE_CROSSBOW_ENCHANTABILITY.get();
     }
 
     public static int ultimateMaceEnchantability() {
-        return ultimateMaceEnchantability;
+        return ULTIMATE_MACE_ENCHANTABILITY.get();
     }
 
     public static boolean ultimateToolsThreeByThreeEnabled() {
-        return ultimateToolsThreeByThreeEnabled;
+        return ULTIMATE_TOOLS_THREE_BY_THREE_ENABLED.get();
     }
 
     public static boolean ultimateToolsVeinMiningEnabled() {
-        return ultimateToolsVeinMiningEnabled;
+        return ULTIMATE_TOOLS_VEIN_MINING_ENABLED.get();
     }
 
     public static int ultimateToolsVeinMiningMaxBlocks() {
-        return ultimateToolsVeinMiningMaxBlocks;
+        return ULTIMATE_TOOLS_VEIN_MINING_MAX_BLOCKS.get();
     }
 
     public static int ultimateToolsTreeFellingMaxLogs() {
-        return ultimateToolsTreeFellingMaxLogs;
+        return ULTIMATE_TOOLS_TREE_FELLING_MAX_LOGS.get();
     }
 
     public static boolean ultimateArmorComesEnchanted() {
-        return ultimateArmorComesEnchanted;
+        return ULTIMATE_ARMOR_COMES_ENCHANTED.get();
     }
 
     public static int ultimateHelmetArmorValue() {
-        return ultimateHelmetArmorValue;
+        return ULTIMATE_HELMET_ARMOR_VALUE.get();
     }
 
     public static int ultimateChestplateArmorValue() {
-        return ultimateChestplateArmorValue;
+        return ULTIMATE_CHESTPLATE_ARMOR_VALUE.get();
     }
 
     public static int ultimateLeggingsArmorValue() {
-        return ultimateLeggingsArmorValue;
+        return ULTIMATE_LEGGINGS_ARMOR_VALUE.get();
     }
 
     public static int ultimateBootsArmorValue() {
-        return ultimateBootsArmorValue;
+        return ULTIMATE_BOOTS_ARMOR_VALUE.get();
     }
 
     public static double ultimateHelmetArmorToughness() {
-        return ultimateHelmetArmorToughness;
+        return ULTIMATE_HELMET_ARMOR_TOUGHNESS.get();
     }
 
     public static double ultimateChestplateArmorToughness() {
-        return ultimateChestplateArmorToughness;
+        return ULTIMATE_CHESTPLATE_ARMOR_TOUGHNESS.get();
     }
 
     public static double ultimateLeggingsArmorToughness() {
-        return ultimateLeggingsArmorToughness;
+        return ULTIMATE_LEGGINGS_ARMOR_TOUGHNESS.get();
     }
 
     public static double ultimateBootsArmorToughness() {
-        return ultimateBootsArmorToughness;
+        return ULTIMATE_BOOTS_ARMOR_TOUGHNESS.get();
     }
 
     public static ResourceKey<Level> brownAntDestinationDimension() {
@@ -1158,408 +511,407 @@ public final class AntarchySettings {
     }
 
     public static double krakenHealth() {
-        return krakenHealth;
+        return KRAKEN_HEALTH.get();
     }
 
     public static double krakenAttackDamage() {
-        return krakenAttackDamage;
+        return KRAKEN_ATTACK_DAMAGE.get();
     }
 
-    public static double krakensGraspAttackDamage() { return krakensGraspAttackDamage; }
-    public static double krakensGraspAttackSpeed() { return krakensGraspAttackSpeed; }
-    public static double krakensGraspThrownDamage() { return krakensGraspThrownDamage; }
-    public static boolean krakensGraspInnateLoyalty() { return krakensGraspInnateLoyalty; }
-    public static int krakensGraspInnateLoyaltyLevel() { return krakensGraspInnateLoyaltyLevel; }
-    public static int krakensGraspTentacleDurationTicks() { return krakensGraspTentacleDurationTicks; }
-    public static double krakensGraspTentacleRadius() { return krakensGraspTentacleRadius; }
-    public static int krakensGraspTentacleSlownessAmplifier() { return krakensGraspTentacleSlownessAmplifier; }
-    public static int krakensGraspTentacleSlownessRefreshTicks() { return krakensGraspTentacleSlownessRefreshTicks; }
+    public static double krakensGraspAttackDamage() { return KRAKENS_GRASP_ATTACK_DAMAGE.get(); }
+    public static double krakensGraspAttackSpeed() { return KRAKENS_GRASP_ATTACK_SPEED.get(); }
+    public static double krakensGraspThrownDamage() { return KRAKENS_GRASP_THROWN_DAMAGE.get(); }
+    public static boolean krakensGraspInnateLoyalty() { return KRAKENS_GRASP_INNATE_LOYALTY.get(); }
+    public static int krakensGraspInnateLoyaltyLevel() { return KRAKENS_GRASP_INNATE_LOYALTY_LEVEL.get(); }
+    public static int krakensGraspTentacleDurationTicks() { return KRAKENS_GRASP_TENTACLE_DURATION_TICKS.get(); }
+    public static double krakensGraspTentacleRadius() { return KRAKENS_GRASP_TENTACLE_RADIUS.get(); }
+    public static int krakensGraspTentacleSlownessAmplifier() { return KRAKENS_GRASP_TENTACLE_SLOWNESS_AMPLIFIER.get(); }
+    public static int krakensGraspTentacleSlownessRefreshTicks() { return KRAKENS_GRASP_TENTACLE_SLOWNESS_REFRESH_TICKS.get(); }
 
     public static double octopusBombHealth() {
-        return octopusBombHealth;
+        return OCTOPUS_BOMB_HEALTH.get();
     }
 
-    public static void setOctopusBombHealth(double value) { octopusBombHealth = value; }
+    public static void setOctopusBombHealth(double value) { OCTOPUS_BOMB_HEALTH.set(value); }
 
     public static double octopusBombAttackDamage() {
-        return octopusBombAttackDamage;
+        return OCTOPUS_BOMB_ATTACK_DAMAGE.get();
     }
 
-    public static void setOctopusBombAttackDamage(double value) { octopusBombAttackDamage = value; }
+    public static void setOctopusBombAttackDamage(double value) { OCTOPUS_BOMB_ATTACK_DAMAGE.set(value); }
 
     public static double brutalflyHealth() {
-        return brutalflyHealth;
+        return BRUTALFLY_HEALTH.get();
     }
 
     public static double brutalflySwipeDamage() {
-        return brutalflySwipeDamage;
+        return BRUTALFLY_SWIPE_DAMAGE.get();
     }
 
     public static double brutalflySpitDamage() {
-        return brutalflySpitDamage;
+        return BRUTALFLY_SPIT_DAMAGE.get();
     }
 
     public static double mantisHealth() {
-        return mantisHealth;
+        return MANTIS_HEALTH.get();
     }
 
     public static double mantisAttackDamage() {
-        return mantisAttackDamage;
+        return MANTIS_ATTACK_DAMAGE.get();
     }
 
     public static double mantisMovementSpeed() {
-        return mantisMovementSpeed;
+        return MANTIS_MOVEMENT_SPEED.get();
     }
 
     public static double mantisFlyingSpeed() {
-        return mantisFlyingSpeed;
+        return MANTIS_FLYING_SPEED.get();
     }
 
     public static boolean mantisIgnoreLightLevel() {
-        return mantisIgnoreLightLevel;
+        return MANTIS_IGNORE_LIGHT_LEVEL.get();
     }
 
     public static void setMantisIgnoreLightLevel(boolean value) {
-        mantisIgnoreLightLevel = value;
+        MANTIS_IGNORE_LIGHT_LEVEL.set(value);
     }
 
     public static double alphaMantisHealth() {
-        return alphaMantisHealth;
+        return ALPHA_MANTIS_HEALTH.get();
     }
 
     public static double alphaMantisAttackDamage() {
-        return alphaMantisAttackDamage;
+        return ALPHA_MANTIS_ATTACK_DAMAGE.get();
     }
 
     public static double alphaMantisMovementSpeed() {
-        return alphaMantisMovementSpeed;
+        return ALPHA_MANTIS_MOVEMENT_SPEED.get();
     }
 
     public static double alphaMantisFlyingSpeed() {
-        return alphaMantisFlyingSpeed;
+        return ALPHA_MANTIS_FLYING_SPEED.get();
     }
 
     public static int alphaMantisSummonIntervalTicks() {
-        return alphaMantisSummonIntervalTicks;
+        return ALPHA_MANTIS_SUMMON_INTERVAL_TICKS.get();
     }
 
     public static int alphaMantisMaxMinions() {
-        return alphaMantisMaxMinions;
+        return ALPHA_MANTIS_MAX_MINIONS.get();
     }
 
     public static double rollyPollyHealth() {
-        return rollyPollyHealth;
+        return ROLLY_POLLY_HEALTH.get();
     }
 
     public static double rollyPollyMovementSpeed() {
-        return rollyPollyMovementSpeed;
+        return ROLLY_POLLY_MOVEMENT_SPEED.get();
     }
 
     public static double rollyPollyRollSpeedMultiplier() {
-        return rollyPollyRollSpeedMultiplier;
+        return ROLLY_POLLY_ROLL_SPEED_MULTIPLIER.get();
     }
 
     public static int rollyPollyTameChance() {
-        return rollyPollyTameChance;
+        return ROLLY_POLLY_TAME_CHANCE.get();
     }
 
     public static double rollyPollyBowlingDamage() {
-        return rollyPollyBowlingDamage;
+        return ROLLY_POLLY_BOWLING_DAMAGE.get();
     }
 
     public static double rollyPollyBowlingKnockback() {
-        return rollyPollyBowlingKnockback;
+        return ROLLY_POLLY_BOWLING_KNOCKBACK.get();
     }
 
     public static double rollyPollyArmor() {
-        return rollyPollyArmor;
+        return ROLLY_POLLY_ARMOR.get();
     }
 
     public static double rollyPollyRolledArmorBonus() {
-        return rollyPollyRolledArmorBonus;
+        return ROLLY_POLLY_ROLLED_ARMOR_BONUS.get();
     }
 
     public static double waspHealth() {
-        return waspHealth;
+        return WASP_HEALTH.get();
     }
 
     public static double waspAttackDamage() {
-        return waspAttackDamage;
+        return WASP_ATTACK_DAMAGE.get();
     }
 
     public static double waspMovementSpeed() {
-        return waspMovementSpeed;
+        return WASP_MOVEMENT_SPEED.get();
     }
 
     public static void setWaspMovementSpeed(double value) {
-        waspMovementSpeed = value;
+        WASP_MOVEMENT_SPEED.set(value);
     }
 
     public static double bomberHealth() {
-        return bomberHealth;
+        return BOMBER_HEALTH.get();
     }
 
     public static double bomberAttackDamage() {
-        return bomberAttackDamage;
+        return BOMBER_ATTACK_DAMAGE.get();
     }
 
     public static double bomberExplosionDamage() {
-        return bomberExplosionDamage;
+        return BOMBER_EXPLOSION_DAMAGE.get();
     }
 
     public static double bomberExplosionRadius() {
-        return bomberExplosionRadius;
+        return BOMBER_EXPLOSION_RADIUS.get();
     }
 
-    public static boolean krakenRitualEnabled() { return krakenRitualEnabled; }
-    public static int krakenRitualInkCost() { return krakenRitualInkCost; }
+    public static boolean krakenRitualEnabled() { return KRAKEN_RITUAL_ENABLED.get(); }
+    public static int krakenRitualInkCost() { return KRAKEN_RITUAL_INK_COST.get(); }
     public static boolean krakenSquidSpawnEnabled() {
-        return krakenSquidSpawnEnabled;
+        return KRAKEN_SQUID_SPAWN_ENABLED.get();
     }
 
     public static boolean krakenMassSpawnEnabled() {
-        return krakenMassSpawnEnabled;
+        return KRAKEN_MASS_SPAWN_ENABLED.get();
     }
 
     public static boolean krakenRequireBadOmenToSummon() {
-        return krakenRequireBadOmenToSummon;
+        return KRAKEN_REQUIRE_BAD_OMEN_TO_SUMMON.get();
     }
 
     public static double squidzookaCooldownSeconds() {
-        return squidzookaCooldownSeconds;
+        return SQUIDZOOKA_COOLDOWN_SECONDS.get();
     }
 
     public static double squidzookaLaunchVelocity() {
-        return squidzookaLaunchVelocity;
+        return SQUIDZOOKA_LAUNCH_VELOCITY.get();
     }
 
-    public static double rpoLauncherCooldownSeconds() { return rpoLauncherCooldownSeconds; }
-    public static double rpoLauncherLaunchVelocity() { return rpoLauncherLaunchVelocity; }
-    public static double rpoLauncherExplosionDamage() { return rpoLauncherExplosionDamage; }
-    public static double rpoLauncherExplosionRadius() { return rpoLauncherExplosionRadius; }
-    public static double anvilCannonCooldownSeconds() { return anvilCannonCooldownSeconds; }
-    public static double anvilCannonLaunchVelocity() { return anvilCannonLaunchVelocity; }
-    public static double anvilCannonImpactDamage() { return anvilCannonImpactDamage; }
-    public static double anvilCannonImpactKnockback() { return anvilCannonImpactKnockback; }
-    public static double anvilCannonRecoilStrength() { return anvilCannonRecoilStrength; }
-    public static boolean anvilCannonDegradeOnImpact() { return anvilCannonDegradeOnImpact; }
+    public static double rpoLauncherCooldownSeconds() { return RPO_LAUNCHER_COOLDOWN_SECONDS.get(); }
+    public static double rpoLauncherLaunchVelocity() { return RPO_LAUNCHER_LAUNCH_VELOCITY.get(); }
+    public static double rpoLauncherExplosionDamage() { return RPO_LAUNCHER_EXPLOSION_DAMAGE.get(); }
+    public static double rpoLauncherExplosionRadius() { return RPO_LAUNCHER_EXPLOSION_RADIUS.get(); }
+    public static double anvilCannonCooldownSeconds() { return ANVIL_CANNON_COOLDOWN_SECONDS.get(); }
+    public static double anvilCannonLaunchVelocity() { return ANVIL_CANNON_LAUNCH_VELOCITY.get(); }
+    public static double anvilCannonImpactDamage() { return ANVIL_CANNON_IMPACT_DAMAGE.get(); }
+    public static double anvilCannonImpactKnockback() { return ANVIL_CANNON_IMPACT_KNOCKBACK.get(); }
+    public static double anvilCannonRecoilStrength() { return ANVIL_CANNON_RECOIL_STRENGTH.get(); }
+    public static boolean anvilCannonDegradeOnImpact() { return ANVIL_CANNON_DEGRADE_ON_IMPACT.get(); }
 
     public static double sizeRayCooldownSeconds() {
-        return sizeRayCooldownSeconds;
+        return SIZE_RAY_COOLDOWN_SECONDS.get();
     }
 
     public static boolean gravityGunEnabled() {
-        return gravityGunEnabled;
+        return GRAVITY_GUN_ENABLED.get();
     }
 
     public static boolean gravityGunBlocksEnabled() {
-        return gravityGunBlocksEnabled;
+        return GRAVITY_GUN_BLOCKS_ENABLED.get();
     }
 
     public static boolean gravityGunEntitiesEnabled() {
-        return gravityGunEntitiesEnabled;
+        return GRAVITY_GUN_ENTITIES_ENABLED.get();
     }
 
     public static double gravityGunRange() {
-        return gravityGunRange;
+        return GRAVITY_GUN_RANGE.get();
     }
 
     public static double gravityGunThrowStrength() {
-        return gravityGunThrowStrength;
+        return GRAVITY_GUN_THROW_STRENGTH.get();
     }
 
     public static double gravityGunBlastStrength() {
-        return gravityGunBlastStrength;
+        return GRAVITY_GUN_BLAST_STRENGTH.get();
     }
 
     public static double gravityGunCooldownSeconds() {
-        return gravityGunCooldownSeconds;
+        return GRAVITY_GUN_COOLDOWN_SECONDS.get();
     }
 
     public static double gravityGunMaxHoldDistance() {
-        return gravityGunMaxHoldDistance;
+        return GRAVITY_GUN_MAX_HOLD_DISTANCE.get();
     }
 
     public static double critterCageMaxCapturableWidth() {
-        return critterCageMaxCapturableWidth;
+        return CRITTER_CAGE_MAX_CAPTURABLE_WIDTH.get();
     }
 
     public static double critterCageMaxCapturableHeight() {
-        return critterCageMaxCapturableHeight;
+        return CRITTER_CAGE_MAX_CAPTURABLE_HEIGHT.get();
     }
 
     public static void setDisableInfinityBookPortalCreation(boolean value) {
-        disableInfinityBookPortalCreation = value;
+        DISABLE_INFINITY_BOOK_PORTAL_CREATION.set(value);
     }
 
     public static void setEasterBunnyEnabled(boolean value) {
-        easterBunnyEnabled = value;
+        EASTER_BUNNY_ENABLED.set(value);
     }
 
     public static void setEasterBunnyNaturalSpawnChancePercent(int value) {
-        easterBunnyNaturalSpawnChancePercent = value;
+        EASTER_BUNNY_NATURAL_SPAWN_CHANCE_PERCENT.set(value);
     }
 
     public static void setEasterBunnyLayCooldownSeconds(int min, int max) {
-        easterBunnyMinLayCooldownSeconds = Math.max(1, min);
-        easterBunnyMaxLayCooldownSeconds = Math.max(easterBunnyMinLayCooldownSeconds, max);
+        EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS.set(Math.max(1, min));
+        EASTER_BUNNY_MAX_LAY_COOLDOWN_SECONDS.set(Math.max(EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS.get(), max));
     }
 
     public static void setRainbowAntsLeadToInfinityDimensions(boolean value) {
-        rainbowAntsLeadToInfinityDimensions = value;
+        RAINBOW_ANTS_LEAD_TO_INFINITY_DIMENSIONS.set(value);
     }
 
     public static void setRainbowAntInfinityEasterEggChance(double value) {
-        rainbowAntInfinityEasterEggChance = value;
+        RAINBOW_ANT_INFINITY_EASTER_EGG_CHANCE.set(value);
     }
 
     public static void setBrownAntRightClickDimension(boolean value) {
-        brownAntRightClickDimension = value;
+        BROWN_ANT_RIGHT_CLICK_DIMENSION.set(value);
     }
 
     public static void setRedAntRightClickDimension(boolean value) {
-        redAntRightClickDimension = value;
+        RED_ANT_RIGHT_CLICK_DIMENSION.set(value);
     }
 
     public static void setRainbowAntRightClickDimension(boolean value) {
-        rainbowAntRightClickDimension = value;
+        RAINBOW_ANT_RIGHT_CLICK_DIMENSION.set(value);
     }
 
     public static void setTermiteRightClickDimension(boolean value) {
-        termiteRightClickDimension = value;
+        TERMITE_RIGHT_CLICK_DIMENSION.set(value);
     }
 
     public static void setPermanentPortalsEnabled(boolean value) {
-        permanentPortalsEnabled = value;
+        PERMANENT_PORTALS_ENABLED.set(value);
     }
 
     public static void setPermanentPortalsFlintAndSteelEnabled(boolean value) {
-        permanentPortalsFlintAndSteelEnabled = value;
+        PERMANENT_PORTALS_FLINT_AND_STEEL_ENABLED.set(value);
     }
 
     public static void setElythiaPortalEnabled(boolean value) {
-        elythiaPortalEnabled = value;
+        ELYTHIA_PORTAL_ENABLED.set(value);
     }
 
     public static void setThoraxisPortalEnabled(boolean value) {
-        thoraxisPortalEnabled = value;
+        THORAXIS_PORTAL_ENABLED.set(value);
     }
 
     public static void setCavarynPortalEnabled(boolean value) {
-        cavarynPortalEnabled = value;
+        CAVARYN_PORTAL_ENABLED.set(value);
     }
 
     public static void setPortalGunCanFireThroughGlass(boolean value) {
-        portalGunCanFireThroughGlass = value;
+        PORTAL_GUN_CAN_FIRE_THROUGH_GLASS.set(value);
     }
 
     public static void setPortalGunCanFireThroughLiquid(boolean value) {
-        portalGunCanFireThroughLiquid = value;
+        PORTAL_GUN_CAN_FIRE_THROUGH_LIQUID.set(value);
     }
 
     public static void setPortalGunCanPortalsResizeWhenCreated(boolean value) {
-        portalGunCanPortalsResizeWhenCreated = value;
+        PORTAL_GUN_CAN_PORTALS_RESIZE_WHEN_CREATED.set(value);
     }
 
     public static void setPortalGunCanPortalProjectilesChunkload(boolean value) {
-        portalGunCanPortalProjectilesChunkload = value;
+        PORTAL_GUN_CAN_PORTAL_PROJECTILES_CHUNKLOAD.set(value);
     }
 
     public static void setPortalGunCanPortalsChunkload(boolean value) {
-        portalGunCanPortalsChunkload = value;
+        PORTAL_GUN_CAN_PORTALS_CHUNKLOAD.set(value);
     }
 
     public static void setPortalGunSeeThroughPortals(boolean value) {
-        portalGunSeeThroughPortals = value;
+        PORTAL_GUN_SEE_THROUGH_PORTALS.set(value);
     }
 
     public static void setPortalGunFancyPortals(boolean value) {
-        portalGunFancyPortals = value;
+        PORTAL_GUN_FANCY_PORTALS.set(value);
     }
 
     public static void setPortalGunMaxShootDistance(int value) {
-        portalGunMaxShootDistance = Math.max(1, value);
+        PORTAL_GUN_MAX_SHOOT_DISTANCE.set(value);
     }
 
     public static void setPortalGunMaxLiveViews(int value) {
-        portalGunMaxLiveViews = Math.max(0, Math.min(32, value));
+        PORTAL_GUN_MAX_LIVE_VIEWS.set(value);
     }
 
     public static void setPortalGunMinFloorExitSpeed(double value) {
-        portalGunMinFloorExitSpeed = Math.max(0.0D, Math.min(4.0D, value));
+        PORTAL_GUN_MIN_FLOOR_EXIT_SPEED.set(value);
     }
 
     public static void setPortalGunMoonPullsBlocks(boolean value) {
-        portalGunMoonPullsBlocks = value;
+        PORTAL_GUN_MOON_PULLS_BLOCKS.set(value);
     }
 
     public static void setPortalGunMoonPortalSeconds(int value) {
-        portalGunMoonPortalSeconds = Math.max(1, Math.min(120, value));
+        PORTAL_GUN_MOON_PORTAL_SECONDS.set(value);
     }
 
     public static void setPortalGunMoonBlockCap(int value) {
-        portalGunMoonBlockCap = Math.max(0, Math.min(2000, value));
+        PORTAL_GUN_MOON_BLOCK_CAP.set(value);
     }
 
     public static void setPortalGunMaxExitSpeed(double value) {
-        portalGunMaxExitSpeed = Math.max(0.0D, Math.min(100.0D, value));
+        PORTAL_GUN_MAX_EXIT_SPEED.set(value);
     }
 
-    public static boolean permanentPortalsEnabled() { return permanentPortalsEnabled; }
-    public static boolean permanentPortalsFlintAndSteelEnabled() { return permanentPortalsFlintAndSteelEnabled; }
-    public static boolean elythiaPortalEnabled() { return elythiaPortalEnabled; }
-    public static boolean thoraxisPortalEnabled() { return thoraxisPortalEnabled; }
-    public static boolean cavarynPortalEnabled() { return cavarynPortalEnabled; }
-    public static boolean portalGunCanFireThroughGlass() { return portalGunCanFireThroughGlass; }
-    public static boolean portalGunCanFireThroughLiquid() { return portalGunCanFireThroughLiquid; }
-    public static boolean portalGunCanPortalsResizeWhenCreated() { return portalGunCanPortalsResizeWhenCreated; }
-    public static boolean portalGunCanPortalProjectilesChunkload() { return portalGunCanPortalProjectilesChunkload; }
-    public static boolean portalGunCanPortalsChunkload() { return portalGunCanPortalsChunkload; }
-    public static boolean portalGunSeeThroughPortals() { return portalGunSeeThroughPortals; }
-    public static boolean portalGunFancyPortals() { return portalGunFancyPortals; }
-    public static int portalGunMaxShootDistance() { return portalGunMaxShootDistance; }
-    public static double portalGunMinFloorExitSpeed() { return portalGunMinFloorExitSpeed; }
-    public static int portalGunMaxLiveViews() { return portalGunMaxLiveViews; }
-    public static double portalGunMaxExitSpeed() { return portalGunMaxExitSpeed; }
-    public static boolean portalGunMoonPullsBlocks() { return portalGunMoonPullsBlocks; }
-    public static int portalGunMoonPortalSeconds() { return portalGunMoonPortalSeconds; }
-    public static int portalGunMoonBlockCap() { return portalGunMoonBlockCap; }
+    public static boolean permanentPortalsEnabled() { return PERMANENT_PORTALS_ENABLED.get(); }
+    public static boolean permanentPortalsFlintAndSteelEnabled() { return PERMANENT_PORTALS_FLINT_AND_STEEL_ENABLED.get(); }
+    public static boolean elythiaPortalEnabled() { return ELYTHIA_PORTAL_ENABLED.get(); }
+    public static boolean thoraxisPortalEnabled() { return THORAXIS_PORTAL_ENABLED.get(); }
+    public static boolean cavarynPortalEnabled() { return CAVARYN_PORTAL_ENABLED.get(); }
+    public static boolean portalGunCanFireThroughGlass() { return PORTAL_GUN_CAN_FIRE_THROUGH_GLASS.get(); }
+    public static boolean portalGunCanFireThroughLiquid() { return PORTAL_GUN_CAN_FIRE_THROUGH_LIQUID.get(); }
+    public static boolean portalGunCanPortalsResizeWhenCreated() { return PORTAL_GUN_CAN_PORTALS_RESIZE_WHEN_CREATED.get(); }
+    public static boolean portalGunCanPortalProjectilesChunkload() { return PORTAL_GUN_CAN_PORTAL_PROJECTILES_CHUNKLOAD.get(); }
+    public static boolean portalGunCanPortalsChunkload() { return PORTAL_GUN_CAN_PORTALS_CHUNKLOAD.get(); }
+    public static boolean portalGunSeeThroughPortals() { return PORTAL_GUN_SEE_THROUGH_PORTALS.get(); }
+    public static boolean portalGunFancyPortals() { return PORTAL_GUN_FANCY_PORTALS.get(); }
+    public static int portalGunMaxShootDistance() { return PORTAL_GUN_MAX_SHOOT_DISTANCE.get(); }
+    public static double portalGunMinFloorExitSpeed() { return PORTAL_GUN_MIN_FLOOR_EXIT_SPEED.get(); }
+    public static int portalGunMaxLiveViews() { return PORTAL_GUN_MAX_LIVE_VIEWS.get(); }
+    public static double portalGunMaxExitSpeed() { return PORTAL_GUN_MAX_EXIT_SPEED.get(); }
+    public static boolean portalGunMoonPullsBlocks() { return PORTAL_GUN_MOON_PULLS_BLOCKS.get(); }
+    public static int portalGunMoonPortalSeconds() { return PORTAL_GUN_MOON_PORTAL_SECONDS.get(); }
+    public static int portalGunMoonBlockCap() { return PORTAL_GUN_MOON_BLOCK_CAP.get(); }
 
     public static void setBrownAntRequiresReagent(boolean value) {
-        brownAntRequiresReagent = value;
+        BROWN_ANT_REQUIRES_REAGENT.set(value);
     }
 
     public static void setRedAntRequiresReagent(boolean value) {
-        redAntRequiresReagent = value;
+        RED_ANT_REQUIRES_REAGENT.set(value);
     }
 
     public static void setRainbowAntRequiresReagent(boolean value) {
-        rainbowAntRequiresReagent = value;
+        RAINBOW_ANT_REQUIRES_REAGENT.set(value);
     }
 
     public static void setTermiteRequiresReagent(boolean value) {
-        termiteRequiresReagent = value;
+        TERMITE_REQUIRES_REAGENT.set(value);
     }
 
     public static void setTermitesFearBlockLight(boolean value) {
-        termitesFearBlockLight = value;
+        TERMITES_FEAR_BLOCK_LIGHT.set(value);
     }
 
     public static void setAntsStealFromChests(boolean value) {
-        antsStealFromChests = value;
+        ANTS_STEAL_FROM_CHESTS.set(value);
     }
 
     public static void setDuplicatorTreeEnabled(boolean value) {
-        duplicatorTreeEnabled = value;
+        DUPLICATOR_TREE_ENABLED.set(value);
     }
 
     public static void setFossilsEnabled(boolean value) {
-        fossilsEnabled = value;
+        FOSSILS_ENABLED.set(value);
     }
 
     public static void setFossilEntityBlacklist(String value) {
-        fossilEntityBlacklist = value == null ? "" : value;
-        fossilEntityBlacklistEntries = parseEntryList(fossilEntityBlacklist);
+        FOSSIL_ENTITY_BLACKLIST.set(value == null ? "" : value);
     }
 
     private static List<String> parseEntryList(String value) {
@@ -1574,1141 +926,1128 @@ public final class AntarchySettings {
     }
 
     public static void setGlowVinesUnderLeaves(boolean value) {
-        glowVinesUnderLeaves = value;
+        GLOW_VINES_UNDER_LEAVES.set(value);
     }
 
     public static void setAntEndPoem(boolean value) {
-        antEndPoem = value;
+        ANT_END_POEM.set(value);
     }
 
     public static void setSwingThroughGrassEnabled(boolean value) {
-        swingThroughGrassEnabled = value;
+        SWING_THROUGH_GRASS_ENABLED.set(value);
     }
 
     public static void setBoatsClimbWaterSteps(boolean value) {
-        boatsClimbWaterSteps = value;
+        BOATS_CLIMB_WATER_STEPS.set(value);
     }
 
     public static void setBoatWaterStepMaxHeight(double value) {
-        boatWaterStepMaxHeight = value;
+        BOAT_WATER_STEP_MAX_HEIGHT.set(value);
     }
 
     public static void setFabricKeybindingConflictFixEnabled(boolean value) {
-        fabricKeybindingConflictFixEnabled = value;
+        FABRIC_KEYBINDING_CONFLICT_FIX_ENABLED.set(value);
     }
 
     public static void setExperimentalSettingsPopupDisabled(boolean value) {
-        experimentalSettingsPopupDisabled = value;
-    }
-
-    public static void setUnlockAllArchives(boolean value) {
-        unlockAllArchives = value;
+        EXPERIMENTAL_SETTINGS_POPUP_DISABLED.set(value);
     }
 
     public static void setSizeChangingRaysEnabled(boolean value) {
-        sizeChangingRaysEnabled = value;
+        SIZE_CHANGING_RAYS_ENABLED.set(value);
     }
 
     public static void setSizeRayMinScale(double value) {
-        sizeRayMinScale = value;
+        SIZE_RAY_MIN_SCALE.set(value);
     }
 
     public static void setSizeRayMaxScale(double value) {
-        sizeRayMaxScale = value;
+        SIZE_RAY_MAX_SCALE.set(value);
     }
 
     public static void setSizeRayDeltaPerHit(double value) {
-        sizeRayDeltaPerHit = value;
+        SIZE_RAY_DELTA_PER_HIT.set(value);
     }
 
     public static void setTemporalTunerMinRate(double value) {
-        temporalTunerMinRate = value;
+        TEMPORAL_TUNER_MIN_RATE.set(value);
     }
 
     public static void setTemporalTunerMaxRate(double value) {
-        temporalTunerMaxRate = value;
+        TEMPORAL_TUNER_MAX_RATE.set(value);
     }
 
     public static void setShrinkingPotionDelta(double value) {
-        shrinkingPotionDelta = value;
+        SHRINKING_POTION_DELTA.set(value);
     }
 
     public static void setGrowthPotionDelta(double value) {
-        growthPotionDelta = value;
+        GROWTH_POTION_DELTA.set(value);
     }
 
     public static void setAntDanceRadius(double value) {
-        antDanceRadius = value;
+        ANT_DANCE_RADIUS.set(value);
     }
 
     public static void setBrownAntHealth(double value) {
-        brownAntHealth = value;
+        BROWN_ANT_HEALTH.set(value);
     }
 
     public static void setRedAntHealth(double value) {
-        redAntHealth = value;
+        RED_ANT_HEALTH.set(value);
     }
 
     public static void setRainbowAntHealth(double value) {
-        rainbowAntHealth = value;
+        RAINBOW_ANT_HEALTH.set(value);
     }
 
     public static void setTermiteHealth(double value) {
-        termiteHealth = value;
+        TERMITE_HEALTH.set(value);
     }
 
     public static void setWaspHealth(double value) {
-        waspHealth = value;
+        WASP_HEALTH.set(value);
     }
 
     public static void setWaspAttackDamage(double value) {
-        waspAttackDamage = value;
+        WASP_ATTACK_DAMAGE.set(value);
     }
 
     public static void setBomberHealth(double value) {
-        bomberHealth = value;
+        BOMBER_HEALTH.set(value);
     }
 
     public static void setBomberAttackDamage(double value) {
-        bomberAttackDamage = value;
+        BOMBER_ATTACK_DAMAGE.set(value);
     }
 
     public static void setBomberExplosionDamage(double value) {
-        bomberExplosionDamage = value;
+        BOMBER_EXPLOSION_DAMAGE.set(value);
     }
 
     public static void setBomberExplosionRadius(double value) {
-        bomberExplosionRadius = value;
+        BOMBER_EXPLOSION_RADIUS.set(value);
     }
 
     public static void setRedAntAttackDamage(double value) {
-        redAntAttackDamage = value;
+        RED_ANT_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateSwordAttackDamage(double value) {
-        ultimateSwordAttackDamage = value;
+        ULTIMATE_SWORD_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimatePickaxeAttackDamage(double value) {
-        ultimatePickaxeAttackDamage = value;
+        ULTIMATE_PICKAXE_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateAxeAttackDamage(double value) {
-        ultimateAxeAttackDamage = value;
+        ULTIMATE_AXE_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateShovelAttackDamage(double value) {
-        ultimateShovelAttackDamage = value;
+        ULTIMATE_SHOVEL_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateHoeAttackDamage(double value) {
-        ultimateHoeAttackDamage = value;
+        ULTIMATE_HOE_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateBowAttackDamage(double value) {
-        ultimateBowAttackDamage = value;
+        ULTIMATE_BOW_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateBowPlayerHeal(double value) {
-        ultimateBowPlayerHeal = value;
+        ULTIMATE_BOW_PLAYER_HEAL.set(value);
     }
 
     public static void setUltimateBowDrawSpeedMultiplier(double value) {
-        ultimateBowDrawSpeedMultiplier = value;
+        ULTIMATE_BOW_DRAW_SPEED_MULTIPLIER.set(value);
     }
 
     public static void setUltimateBowComesEnchantedWithFlame(boolean value) {
-        ultimateBowComesEnchantedWithFlame = value;
+        ULTIMATE_BOW_COMES_ENCHANTED_WITH_FLAME.set(value);
     }
 
     public static void setUltimateCrossbowAttackDamage(double value) {
-        ultimateCrossbowAttackDamage = value;
+        ULTIMATE_CROSSBOW_ATTACK_DAMAGE.set(value);
     }
 
     public static void setUltimateCrossbowChargeSpeedMultiplier(double value) {
-        ultimateCrossbowChargeSpeedMultiplier = value;
+        ULTIMATE_CROSSBOW_CHARGE_SPEED_MULTIPLIER.set(value);
     }
 
     public static void setUltimateMaceDamageMultiplier(double value) {
-        ultimateMaceDamageMultiplier = value;
+        ULTIMATE_MACE_DAMAGE_MULTIPLIER.set(value);
     }
 
     public static void setBattleAxeAttackDamage(double value) {
-        battleAxeAttackDamage = value;
+        BATTLE_AXE_ATTACK_DAMAGE.set(value);
     }
 
     public static void setBigBerthaAttackDamage(double value) {
-        bigBerthaAttackDamage = value;
+        BIG_BERTHA_ATTACK_DAMAGE.set(value);
     }
 
     public static void setBigBerthaReachBonus(double value) {
-        bigBerthaReachBonus = value;
+        BIG_BERTHA_REACH_BONUS.set(value);
     }
 
     public static void setBigBerthaAttackSpeed(double value) {
-        bigBerthaAttackSpeed = value;
+        BIG_BERTHA_ATTACK_SPEED.set(value);
     }
 
     public static void setAttitudeAdjusterBaseDamage(double value) {
-        attitudeAdjusterBaseDamage = value;
+        ATTITUDE_ADJUSTER_BASE_DAMAGE.set(value);
     }
 
     public static void setAttitudeAdjusterBreaksBlocks(boolean value) {
-        attitudeAdjusterBreaksBlocks = value;
+        ATTITUDE_ADJUSTER_BREAKS_BLOCKS.set(value);
     }
 
     public static void setBigBerthaBasiliskCooldownSeconds(double value) {
-        bigBerthaBasiliskCooldownSeconds = value;
+        BIG_BERTHA_BASILISK_COOLDOWN_SECONDS.set(value);
     }
 
     public static void setBigBerthaLucidInvertedDurationSeconds(double value) {
-        bigBerthaLucidInvertedDurationSeconds = value;
+        BIG_BERTHA_LUCID_INVERTED_DURATION_SECONDS.set(value);
     }
 
     public static void setBigBerthaLucidInvertedDamageBonusPercent(double value) {
-        bigBerthaLucidInvertedDamageBonusPercent = value;
+        BIG_BERTHA_LUCID_INVERTED_DAMAGE_BONUS_PERCENT.set(value);
     }
 
     public static void setBigBerthaNoneModeDamageBonusPercent(double value) {
-        bigBerthaNoneModeDamageBonusPercent = value;
+        BIG_BERTHA_NONE_MODE_DAMAGE_BONUS_PERCENT.set(value);
     }
 
     public static void setBigBerthaNightmareDamageBonusPercent(double value) {
-        bigBerthaNightmareDamageBonusPercent = value;
+        BIG_BERTHA_NIGHTMARE_DAMAGE_BONUS_PERCENT.set(value);
     }
 
     public static void setPotentNyxiteInvertedDurationSeconds(double value) {
-        potentNyxiteInvertedDurationSeconds = value;
+        POTENT_NYXITE_INVERTED_DURATION_SECONDS.set(value);
     }
 
     public static void setUltimateToolEnchantability(int value) {
-        ultimateToolEnchantability = value;
+        ULTIMATE_TOOL_ENCHANTABILITY.set(value);
     }
 
     public static void setUltimateArmorEnchantability(int value) {
-        ultimateArmorEnchantability = value;
+        ULTIMATE_ARMOR_ENCHANTABILITY.set(value);
     }
 
     public static void setUltimateBowEnchantability(int value) {
-        ultimateBowEnchantability = value;
+        ULTIMATE_BOW_ENCHANTABILITY.set(value);
     }
 
     public static void setUltimateCrossbowEnchantability(int value) {
-        ultimateCrossbowEnchantability = value;
+        ULTIMATE_CROSSBOW_ENCHANTABILITY.set(value);
     }
 
     public static void setUltimateMaceEnchantability(int value) {
-        ultimateMaceEnchantability = value;
+        ULTIMATE_MACE_ENCHANTABILITY.set(value);
     }
 
     public static void setUltimateToolsThreeByThreeEnabled(boolean value) {
-        ultimateToolsThreeByThreeEnabled = value;
+        ULTIMATE_TOOLS_THREE_BY_THREE_ENABLED.set(value);
     }
 
     public static void setUltimateToolsVeinMiningEnabled(boolean value) {
-        ultimateToolsVeinMiningEnabled = value;
+        ULTIMATE_TOOLS_VEIN_MINING_ENABLED.set(value);
     }
 
     public static void setUltimateToolsVeinMiningMaxBlocks(int value) {
-        ultimateToolsVeinMiningMaxBlocks = value;
+        ULTIMATE_TOOLS_VEIN_MINING_MAX_BLOCKS.set(value);
     }
 
     public static void setUltimateToolsTreeFellingMaxLogs(int value) {
-        ultimateToolsTreeFellingMaxLogs = value;
+        ULTIMATE_TOOLS_TREE_FELLING_MAX_LOGS.set(value);
     }
 
     public static void setUltimateArmorComesEnchanted(boolean value) {
-        ultimateArmorComesEnchanted = value;
+        ULTIMATE_ARMOR_COMES_ENCHANTED.set(value);
     }
 
     public static void setUltimateHelmetArmorValue(int value) {
-        ultimateHelmetArmorValue = value;
+        ULTIMATE_HELMET_ARMOR_VALUE.set(value);
     }
 
     public static void setUltimateChestplateArmorValue(int value) {
-        ultimateChestplateArmorValue = value;
+        ULTIMATE_CHESTPLATE_ARMOR_VALUE.set(value);
     }
 
     public static void setUltimateLeggingsArmorValue(int value) {
-        ultimateLeggingsArmorValue = value;
+        ULTIMATE_LEGGINGS_ARMOR_VALUE.set(value);
     }
 
     public static void setUltimateBootsArmorValue(int value) {
-        ultimateBootsArmorValue = value;
+        ULTIMATE_BOOTS_ARMOR_VALUE.set(value);
     }
 
     public static void setUltimateHelmetArmorToughness(double value) {
-        ultimateHelmetArmorToughness = value;
+        ULTIMATE_HELMET_ARMOR_TOUGHNESS.set(value);
     }
 
     public static void setUltimateChestplateArmorToughness(double value) {
-        ultimateChestplateArmorToughness = value;
+        ULTIMATE_CHESTPLATE_ARMOR_TOUGHNESS.set(value);
     }
 
     public static void setUltimateLeggingsArmorToughness(double value) {
-        ultimateLeggingsArmorToughness = value;
+        ULTIMATE_LEGGINGS_ARMOR_TOUGHNESS.set(value);
     }
 
     public static void setUltimateBootsArmorToughness(double value) {
-        ultimateBootsArmorToughness = value;
+        ULTIMATE_BOOTS_ARMOR_TOUGHNESS.set(value);
     }
 
     public static void setBrownAntDestinationDimension(String value) {
-        brownAntDestinationDimension = dimensionKey(value);
+        BROWN_ANT_DESTINATION_DIMENSION.set(value);
     }
 
     public static void setRedAntDestinationDimension(String value) {
-        redAntDestinationDimension = dimensionKey(value);
+        RED_ANT_DESTINATION_DIMENSION.set(value);
     }
 
     public static void setTermiteDestinationDimension(String value) {
-        termiteDestinationDimension = dimensionKey(value);
+        TERMITE_DESTINATION_DIMENSION.set(value);
     }
 
     public static void setRainbowAntNonInfinityFallbackDimension(String value) {
-        rainbowAntNonInfinityFallbackDimension = dimensionKey(value);
+        RAINBOW_ANT_NON_INFINITY_FALLBACK_DIMENSION.set(value);
     }
 
     public static void setKrakenHealth(double value) {
-        krakenHealth = value;
+        KRAKEN_HEALTH.set(value);
     }
 
     public static void setKrakenAttackDamage(double value) {
-        krakenAttackDamage = value;
+        KRAKEN_ATTACK_DAMAGE.set(value);
     }
 
-    public static void setKrakensGraspAttackDamage(double value) { krakensGraspAttackDamage = value; }
-    public static void setKrakensGraspAttackSpeed(double value) { krakensGraspAttackSpeed = value; }
-    public static void setKrakensGraspThrownDamage(double value) { krakensGraspThrownDamage = value; }
-    public static void setKrakensGraspLightningDamage(double value) { krakensGraspLightningDamage = value; }
-    public static void setKrakensGraspInnateLoyalty(boolean value) { krakensGraspInnateLoyalty = value; }
-    public static void setKrakensGraspInnateLoyaltyLevel(int value) { krakensGraspInnateLoyaltyLevel = value; }
-    public static void setKrakensGraspTentacleDurationTicks(int value) { krakensGraspTentacleDurationTicks = value; }
-    public static void setKrakensGraspTentacleRadius(double value) { krakensGraspTentacleRadius = value; }
-    public static void setKrakensGraspTentacleSlownessAmplifier(int value) { krakensGraspTentacleSlownessAmplifier = value; }
-    public static void setKrakensGraspTentacleSlownessRefreshTicks(int value) { krakensGraspTentacleSlownessRefreshTicks = value; }
+    public static void setKrakensGraspAttackDamage(double value) { KRAKENS_GRASP_ATTACK_DAMAGE.set(value); }
+    public static void setKrakensGraspAttackSpeed(double value) { KRAKENS_GRASP_ATTACK_SPEED.set(value); }
+    public static void setKrakensGraspThrownDamage(double value) { KRAKENS_GRASP_THROWN_DAMAGE.set(value); }
+    public static void setKrakensGraspLightningDamage(double value) { KRAKENS_GRASP_LIGHTNING_DAMAGE.set(value); }
+    public static void setKrakensGraspInnateLoyalty(boolean value) { KRAKENS_GRASP_INNATE_LOYALTY.set(value); }
+    public static void setKrakensGraspInnateLoyaltyLevel(int value) { KRAKENS_GRASP_INNATE_LOYALTY_LEVEL.set(value); }
+    public static void setKrakensGraspTentacleDurationTicks(int value) { KRAKENS_GRASP_TENTACLE_DURATION_TICKS.set(value); }
+    public static void setKrakensGraspTentacleRadius(double value) { KRAKENS_GRASP_TENTACLE_RADIUS.set(value); }
+    public static void setKrakensGraspTentacleSlownessAmplifier(int value) { KRAKENS_GRASP_TENTACLE_SLOWNESS_AMPLIFIER.set(value); }
+    public static void setKrakensGraspTentacleSlownessRefreshTicks(int value) { KRAKENS_GRASP_TENTACLE_SLOWNESS_REFRESH_TICKS.set(value); }
 
     public static void setBrutalflyHealth(double value) {
-        brutalflyHealth = value;
+        BRUTALFLY_HEALTH.set(value);
     }
 
     public static void setBrutalflySwipeDamage(double value) {
-        brutalflySwipeDamage = value;
+        BRUTALFLY_SWIPE_DAMAGE.set(value);
     }
 
     public static void setBrutalflySpitDamage(double value) {
-        brutalflySpitDamage = value;
+        BRUTALFLY_SPIT_DAMAGE.set(value);
     }
 
     public static void setMantisHealth(double value) {
-        mantisHealth = value;
+        MANTIS_HEALTH.set(value);
     }
 
     public static void setMantisAttackDamage(double value) {
-        mantisAttackDamage = value;
+        MANTIS_ATTACK_DAMAGE.set(value);
     }
 
     public static void setMantisMovementSpeed(double value) {
-        mantisMovementSpeed = value;
+        MANTIS_MOVEMENT_SPEED.set(value);
     }
 
     public static void setMantisFlyingSpeed(double value) {
-        mantisFlyingSpeed = value;
+        MANTIS_FLYING_SPEED.set(value);
     }
 
     public static void setAlphaMantisHealth(double value) {
-        alphaMantisHealth = value;
+        ALPHA_MANTIS_HEALTH.set(value);
     }
 
     public static void setAlphaMantisAttackDamage(double value) {
-        alphaMantisAttackDamage = value;
+        ALPHA_MANTIS_ATTACK_DAMAGE.set(value);
     }
 
     public static void setAlphaMantisMovementSpeed(double value) {
-        alphaMantisMovementSpeed = value;
+        ALPHA_MANTIS_MOVEMENT_SPEED.set(value);
     }
 
     public static void setAlphaMantisFlyingSpeed(double value) {
-        alphaMantisFlyingSpeed = value;
+        ALPHA_MANTIS_FLYING_SPEED.set(value);
     }
 
     public static void setAlphaMantisSummonIntervalTicks(int value) {
-        alphaMantisSummonIntervalTicks = value;
+        ALPHA_MANTIS_SUMMON_INTERVAL_TICKS.set(value);
     }
 
     public static void setAlphaMantisMaxMinions(int value) {
-        alphaMantisMaxMinions = value;
+        ALPHA_MANTIS_MAX_MINIONS.set(value);
     }
 
     public static void setRollyPollyHealth(double value) {
-        rollyPollyHealth = value;
+        ROLLY_POLLY_HEALTH.set(value);
     }
 
     public static void setRollyPollyMovementSpeed(double value) {
-        rollyPollyMovementSpeed = value;
+        ROLLY_POLLY_MOVEMENT_SPEED.set(value);
     }
 
     public static void setRollyPollyRollSpeedMultiplier(double value) {
-        rollyPollyRollSpeedMultiplier = value;
+        ROLLY_POLLY_ROLL_SPEED_MULTIPLIER.set(value);
     }
 
     public static void setRollyPollyTameChance(int value) {
-        rollyPollyTameChance = value;
+        ROLLY_POLLY_TAME_CHANCE.set(value);
     }
 
     public static void setRollyPollyBowlingDamage(double value) {
-        rollyPollyBowlingDamage = value;
+        ROLLY_POLLY_BOWLING_DAMAGE.set(value);
     }
 
     public static void setRollyPollyBowlingKnockback(double value) {
-        rollyPollyBowlingKnockback = value;
+        ROLLY_POLLY_BOWLING_KNOCKBACK.set(value);
     }
 
     public static void setRollyPollyArmor(double value) {
-        rollyPollyArmor = value;
+        ROLLY_POLLY_ARMOR.set(value);
     }
 
     public static void setRollyPollyRolledArmorBonus(double value) {
-        rollyPollyRolledArmorBonus = value;
+        ROLLY_POLLY_ROLLED_ARMOR_BONUS.set(value);
     }
 
-    public static void setKrakenRitualEnabled(boolean value) { krakenRitualEnabled = value; }
-    public static void setKrakenRitualInkCost(int value) { krakenRitualInkCost = value; }
+    public static void setKrakenRitualEnabled(boolean value) { KRAKEN_RITUAL_ENABLED.set(value); }
+    public static void setKrakenRitualInkCost(int value) { KRAKEN_RITUAL_INK_COST.set(value); }
     public static void setKrakenSquidSpawnEnabled(boolean value) {
-        krakenSquidSpawnEnabled = value;
+        KRAKEN_SQUID_SPAWN_ENABLED.set(value);
     }
 
     public static void setKrakenMassSpawnEnabled(boolean value) {
-        krakenMassSpawnEnabled = value;
+        KRAKEN_MASS_SPAWN_ENABLED.set(value);
     }
 
     public static void setKrakenRequireBadOmenToSummon(boolean value) {
-        krakenRequireBadOmenToSummon = value;
+        KRAKEN_REQUIRE_BAD_OMEN_TO_SUMMON.set(value);
     }
 
     public static void setSquidzookaCooldownSeconds(double value) {
-        squidzookaCooldownSeconds = value;
+        SQUIDZOOKA_COOLDOWN_SECONDS.set(value);
     }
 
     public static void setSquidzookaLaunchVelocity(double value) {
-        squidzookaLaunchVelocity = value;
+        SQUIDZOOKA_LAUNCH_VELOCITY.set(value);
     }
 
-    public static void setRpoLauncherCooldownSeconds(double value) { rpoLauncherCooldownSeconds = value; }
-    public static void setRpoLauncherLaunchVelocity(double value) { rpoLauncherLaunchVelocity = value; }
-    public static void setRpoLauncherExplosionDamage(double value) { rpoLauncherExplosionDamage = value; }
-    public static void setRpoLauncherExplosionRadius(double value) { rpoLauncherExplosionRadius = value; }
-    public static void setAnvilCannonCooldownSeconds(double value) { anvilCannonCooldownSeconds = value; }
-    public static void setAnvilCannonLaunchVelocity(double value) { anvilCannonLaunchVelocity = value; }
-    public static void setAnvilCannonImpactDamage(double value) { anvilCannonImpactDamage = value; }
-    public static void setAnvilCannonImpactKnockback(double value) { anvilCannonImpactKnockback = value; }
-    public static void setAnvilCannonRecoilStrength(double value) { anvilCannonRecoilStrength = value; }
-    public static void setAnvilCannonDegradeOnImpact(boolean value) { anvilCannonDegradeOnImpact = value; }
+    public static void setRpoLauncherCooldownSeconds(double value) { RPO_LAUNCHER_COOLDOWN_SECONDS.set(value); }
+    public static void setRpoLauncherLaunchVelocity(double value) { RPO_LAUNCHER_LAUNCH_VELOCITY.set(value); }
+    public static void setRpoLauncherExplosionDamage(double value) { RPO_LAUNCHER_EXPLOSION_DAMAGE.set(value); }
+    public static void setRpoLauncherExplosionRadius(double value) { RPO_LAUNCHER_EXPLOSION_RADIUS.set(value); }
+    public static void setAnvilCannonCooldownSeconds(double value) { ANVIL_CANNON_COOLDOWN_SECONDS.set(value); }
+    public static void setAnvilCannonLaunchVelocity(double value) { ANVIL_CANNON_LAUNCH_VELOCITY.set(value); }
+    public static void setAnvilCannonImpactDamage(double value) { ANVIL_CANNON_IMPACT_DAMAGE.set(value); }
+    public static void setAnvilCannonImpactKnockback(double value) { ANVIL_CANNON_IMPACT_KNOCKBACK.set(value); }
+    public static void setAnvilCannonRecoilStrength(double value) { ANVIL_CANNON_RECOIL_STRENGTH.set(value); }
+    public static void setAnvilCannonDegradeOnImpact(boolean value) { ANVIL_CANNON_DEGRADE_ON_IMPACT.set(value); }
 
     public static void setSizeRayCooldownSeconds(double value) {
-        sizeRayCooldownSeconds = value;
+        SIZE_RAY_COOLDOWN_SECONDS.set(value);
     }
 
     public static void setGravityGunEnabled(boolean value) {
-        gravityGunEnabled = value;
+        GRAVITY_GUN_ENABLED.set(value);
     }
 
     public static void setGravityGunBlocksEnabled(boolean value) {
-        gravityGunBlocksEnabled = value;
+        GRAVITY_GUN_BLOCKS_ENABLED.set(value);
     }
 
     public static void setGravityGunEntitiesEnabled(boolean value) {
-        gravityGunEntitiesEnabled = value;
+        GRAVITY_GUN_ENTITIES_ENABLED.set(value);
     }
 
     public static void setGravityGunRange(double value) {
-        gravityGunRange = value;
+        GRAVITY_GUN_RANGE.set(value);
     }
 
     public static void setGravityGunThrowStrength(double value) {
-        gravityGunThrowStrength = value;
+        GRAVITY_GUN_THROW_STRENGTH.set(value);
     }
 
     public static void setGravityGunBlastStrength(double value) {
-        gravityGunBlastStrength = value;
+        GRAVITY_GUN_BLAST_STRENGTH.set(value);
     }
 
     public static void setGravityGunCooldownSeconds(double value) {
-        gravityGunCooldownSeconds = value;
+        GRAVITY_GUN_COOLDOWN_SECONDS.set(value);
     }
 
     public static void setGravityGunMaxHoldDistance(double value) {
-        gravityGunMaxHoldDistance = value;
+        GRAVITY_GUN_MAX_HOLD_DISTANCE.set(value);
     }
 
     public static void setCritterCageMaxCapturableWidth(double value) {
-        critterCageMaxCapturableWidth = value;
+        CRITTER_CAGE_MAX_CAPTURABLE_WIDTH.set(value);
     }
 
     public static void setCritterCageMaxCapturableHeight(double value) {
-        critterCageMaxCapturableHeight = value;
+        CRITTER_CAGE_MAX_CAPTURABLE_HEIGHT.set(value);
     }
 
     public static double lucidAttackRange() {
-        return lucidAttackRange;
+        return LUCID_ATTACK_RANGE.get();
     }
 
     public static void setLucidAttackRange(double value) {
-        lucidAttackRange = value;
+        LUCID_ATTACK_RANGE.set(value);
     }
 
     public static double lucidPearlInvertedDurationSeconds() {
-        return lucidPearlInvertedDurationSeconds;
+        return LUCID_PEARL_INVERTED_DURATION_SECONDS.get();
     }
 
     public static void setLucidPearlInvertedDurationSeconds(double value) {
-        lucidPearlInvertedDurationSeconds = value;
+        LUCID_PEARL_INVERTED_DURATION_SECONDS.set(value);
     }
 
     public static int corneaEarNightVisionSeconds() {
-        return corneaEarNightVisionSeconds;
+        return CORNEA_EAR_NIGHT_VISION_SECONDS.get();
     }
 
     public static void setCorneaEarNightVisionSeconds(int value) {
-        corneaEarNightVisionSeconds = value;
+        CORNEA_EAR_NIGHT_VISION_SECONDS.set(value);
     }
 
     public static boolean americanizingEnabled() {
-        return americanizingEnabled;
+        return AMERICANIZING_ENABLED.get();
     }
 
     public static void setAmericanizingEnabled(boolean value) {
-        americanizingEnabled = value;
+        AMERICANIZING_ENABLED.set(value);
     }
 
     public static int americanBonusNutrition() {
-        return americanBonusNutrition;
+        return AMERICAN_BONUS_NUTRITION.get();
     }
 
     public static void setAmericanBonusNutrition(int value) {
-        americanBonusNutrition = value;
+        AMERICAN_BONUS_NUTRITION.set(value);
     }
 
     public static double americanBonusSaturation() {
-        return americanBonusSaturation;
+        return AMERICAN_BONUS_SATURATION.get();
     }
 
     public static void setAmericanBonusSaturation(double value) {
-        americanBonusSaturation = value;
+        AMERICAN_BONUS_SATURATION.set(value);
     }
 
     public static int americanRegenerationDurationTicks() {
-        return americanRegenerationDurationTicks;
+        return AMERICAN_REGENERATION_DURATION_TICKS.get();
     }
 
     public static void setAmericanRegenerationDurationTicks(int value) {
-        americanRegenerationDurationTicks = value;
+        AMERICAN_REGENERATION_DURATION_TICKS.set(value);
     }
 
     public static int americanRegenerationAmplifier() {
-        return americanRegenerationAmplifier;
+        return AMERICAN_REGENERATION_AMPLIFIER.get();
     }
 
     public static void setAmericanRegenerationAmplifier(int value) {
-        americanRegenerationAmplifier = value;
+        AMERICAN_REGENERATION_AMPLIFIER.set(value);
     }
 
     public static boolean entitySpecificFireOverlayEnabled() {
-        return entitySpecificFireOverlayEnabled;
+        return ENTITY_SPECIFIC_FIRE_OVERLAY_ENABLED.get();
     }
 
     public static void setEntitySpecificFireOverlayEnabled(boolean value) {
-        entitySpecificFireOverlayEnabled = value;
+        ENTITY_SPECIFIC_FIRE_OVERLAY_ENABLED.set(value);
     }
 
     public static double giantLilyPadLaunchDistance() {
-        return giantLilyPadLaunchDistance;
+        return GIANT_LILY_PAD_LAUNCH_DISTANCE.get();
     }
 
     public static void setGiantLilyPadLaunchDistance(double value) {
-        giantLilyPadLaunchDistance = value;
-    }
-
-    public static double dreamSandFallingBlockGravityMultiplier() {
-        return dreamSandFallingBlockGravityMultiplier;
-    }
-
-    public static void setDreamSandFallingBlockGravityMultiplier(double value) {
-        dreamSandFallingBlockGravityMultiplier = value;
+        GIANT_LILY_PAD_LAUNCH_DISTANCE.set(value);
     }
 
     public static boolean ichorWitherEnabled() {
-        return ichorWitherEnabled;
+        return ICHOR_WITHER_ENABLED.get();
     }
 
     public static void setIchorWitherEnabled(boolean value) {
-        ichorWitherEnabled = value;
+        ICHOR_WITHER_ENABLED.set(value);
     }
 
-    public static int nightmareHelmetArmorValue() { return nightmareHelmetArmorValue; }
-    public static void setNightmareHelmetArmorValue(int v) { nightmareHelmetArmorValue = v; }
+    public static int nightmareHelmetArmorValue() { return NIGHTMARE_HELMET_ARMOR_VALUE.get(); }
+    public static void setNightmareHelmetArmorValue(int v) { NIGHTMARE_HELMET_ARMOR_VALUE.set(v); }
 
-    public static int nightmareChestplateArmorValue() { return nightmareChestplateArmorValue; }
-    public static void setNightmareChestplateArmorValue(int v) { nightmareChestplateArmorValue = v; }
+    public static int nightmareChestplateArmorValue() { return NIGHTMARE_CHESTPLATE_ARMOR_VALUE.get(); }
+    public static void setNightmareChestplateArmorValue(int v) { NIGHTMARE_CHESTPLATE_ARMOR_VALUE.set(v); }
 
-    public static int nightmareLeggingsArmorValue() { return nightmareLeggingsArmorValue; }
-    public static void setNightmareLeggingsArmorValue(int v) { nightmareLeggingsArmorValue = v; }
+    public static int nightmareLeggingsArmorValue() { return NIGHTMARE_LEGGINGS_ARMOR_VALUE.get(); }
+    public static void setNightmareLeggingsArmorValue(int v) { NIGHTMARE_LEGGINGS_ARMOR_VALUE.set(v); }
 
-    public static int nightmareBootsArmorValue() { return nightmareBootsArmorValue; }
-    public static void setNightmareBootsArmorValue(int v) { nightmareBootsArmorValue = v; }
+    public static int nightmareBootsArmorValue() { return NIGHTMARE_BOOTS_ARMOR_VALUE.get(); }
+    public static void setNightmareBootsArmorValue(int v) { NIGHTMARE_BOOTS_ARMOR_VALUE.set(v); }
 
-    public static double nightmareHelmetArmorToughness() { return nightmareHelmetArmorToughness; }
-    public static void setNightmareHelmetArmorToughness(double v) { nightmareHelmetArmorToughness = v; }
+    public static double nightmareHelmetArmorToughness() { return NIGHTMARE_HELMET_ARMOR_TOUGHNESS.get(); }
+    public static void setNightmareHelmetArmorToughness(double v) { NIGHTMARE_HELMET_ARMOR_TOUGHNESS.set(v); }
 
-    public static double nightmareChestplateArmorToughness() { return nightmareChestplateArmorToughness; }
-    public static void setNightmareChestplateArmorToughness(double v) { nightmareChestplateArmorToughness = v; }
+    public static double nightmareChestplateArmorToughness() { return NIGHTMARE_CHESTPLATE_ARMOR_TOUGHNESS.get(); }
+    public static void setNightmareChestplateArmorToughness(double v) { NIGHTMARE_CHESTPLATE_ARMOR_TOUGHNESS.set(v); }
 
-    public static double nightmareLeggingsArmorToughness() { return nightmareLeggingsArmorToughness; }
-    public static void setNightmareLeggingsArmorToughness(double v) { nightmareLeggingsArmorToughness = v; }
+    public static double nightmareLeggingsArmorToughness() { return NIGHTMARE_LEGGINGS_ARMOR_TOUGHNESS.get(); }
+    public static void setNightmareLeggingsArmorToughness(double v) { NIGHTMARE_LEGGINGS_ARMOR_TOUGHNESS.set(v); }
 
-    public static double nightmareBootsArmorToughness() { return nightmareBootsArmorToughness; }
-    public static void setNightmareBootsArmorToughness(double v) { nightmareBootsArmorToughness = v; }
+    public static double nightmareBootsArmorToughness() { return NIGHTMARE_BOOTS_ARMOR_TOUGHNESS.get(); }
+    public static void setNightmareBootsArmorToughness(double v) { NIGHTMARE_BOOTS_ARMOR_TOUGHNESS.set(v); }
 
-    public static void setMogglesVisionRadius(double v) { mogglesVisionRadius = v; }
-    public static double mogglesVisionRadius() { return mogglesVisionRadius; }
+    public static void setMogglesVisionRadius(double v) { MOGGLES_VISION_RADIUS.set(v); }
+    public static double mogglesVisionRadius() { return MOGGLES_VISION_RADIUS.get(); }
 
-    public static double nightmareHelmetDoubleDamageChance() { return nightmareHelmetDoubleDamageChance; }
-    public static void setNightmareHelmetDoubleDamageChance(double v) { nightmareHelmetDoubleDamageChance = v; }
+    public static double nightmareHelmetDoubleDamageChance() { return NIGHTMARE_HELMET_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setNightmareHelmetDoubleDamageChance(double v) { NIGHTMARE_HELMET_DOUBLE_DAMAGE_CHANCE.set(v); }
 
-    public static double nightmareChestplateDoubleDamageChance() { return nightmareChestplateDoubleDamageChance; }
-    public static void setNightmareChestplateDoubleDamageChance(double v) { nightmareChestplateDoubleDamageChance = v; }
+    public static double nightmareChestplateDoubleDamageChance() { return NIGHTMARE_CHESTPLATE_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setNightmareChestplateDoubleDamageChance(double v) { NIGHTMARE_CHESTPLATE_DOUBLE_DAMAGE_CHANCE.set(v); }
 
-    public static double nightmareLeggingsDoubleDamageChance() { return nightmareLeggingsDoubleDamageChance; }
-    public static void setNightmareLeggingsDoubleDamageChance(double v) { nightmareLeggingsDoubleDamageChance = v; }
+    public static double nightmareLeggingsDoubleDamageChance() { return NIGHTMARE_LEGGINGS_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setNightmareLeggingsDoubleDamageChance(double v) { NIGHTMARE_LEGGINGS_DOUBLE_DAMAGE_CHANCE.set(v); }
 
-    public static double nightmareBootsDoubleDamageChance() { return nightmareBootsDoubleDamageChance; }
-    public static void setNightmareBootsDoubleDamageChance(double v) { nightmareBootsDoubleDamageChance = v; }
+    public static double nightmareBootsDoubleDamageChance() { return NIGHTMARE_BOOTS_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setNightmareBootsDoubleDamageChance(double v) { NIGHTMARE_BOOTS_DOUBLE_DAMAGE_CHANCE.set(v); }
 
-    public static boolean royalArmorComesEnchanted() { return royalArmorComesEnchanted; }
-    public static void setRoyalArmorComesEnchanted(boolean v) { royalArmorComesEnchanted = v; }
+    public static boolean royalArmorComesEnchanted() { return ROYAL_ARMOR_COMES_ENCHANTED.get(); }
+    public static void setRoyalArmorComesEnchanted(boolean v) { ROYAL_ARMOR_COMES_ENCHANTED.set(v); }
 
-    public static int royalArmorProtectionLevel() { return royalArmorProtectionLevel; }
-    public static void setRoyalArmorProtectionLevel(int v) { royalArmorProtectionLevel = v; }
+    public static int royalArmorProtectionLevel() { return ROYAL_ARMOR_PROTECTION_LEVEL.get(); }
+    public static void setRoyalArmorProtectionLevel(int v) { ROYAL_ARMOR_PROTECTION_LEVEL.set(v); }
 
-    public static int royalArmorEnchantability() { return royalArmorEnchantability; }
-    public static void setRoyalArmorEnchantability(int v) { royalArmorEnchantability = v; }
+    public static int royalArmorEnchantability() { return ROYAL_ARMOR_ENCHANTABILITY.get(); }
+    public static void setRoyalArmorEnchantability(int v) { ROYAL_ARMOR_ENCHANTABILITY.set(v); }
 
-    public static int royalArmorDurabilityMultiplier() { return royalArmorDurabilityMultiplier; }
-    public static void setRoyalArmorDurabilityMultiplier(int v) { royalArmorDurabilityMultiplier = v; }
+    public static int royalArmorDurabilityMultiplier() { return ROYAL_ARMOR_DURABILITY_MULTIPLIER.get(); }
+    public static void setRoyalArmorDurabilityMultiplier(int v) { ROYAL_ARMOR_DURABILITY_MULTIPLIER.set(v); }
 
-    public static int royalGuardianHelmetArmorValue() { return royalGuardianHelmetArmorValue; }
-    public static void setRoyalGuardianHelmetArmorValue(int v) { royalGuardianHelmetArmorValue = v; }
+    public static int royalGuardianHelmetArmorValue() { return ROYAL_GUARDIAN_HELMET_ARMOR_VALUE.get(); }
+    public static void setRoyalGuardianHelmetArmorValue(int v) { ROYAL_GUARDIAN_HELMET_ARMOR_VALUE.set(v); }
 
-    public static int royalGuardianChestplateArmorValue() { return royalGuardianChestplateArmorValue; }
-    public static void setRoyalGuardianChestplateArmorValue(int v) { royalGuardianChestplateArmorValue = v; }
+    public static int royalGuardianChestplateArmorValue() { return ROYAL_GUARDIAN_CHESTPLATE_ARMOR_VALUE.get(); }
+    public static void setRoyalGuardianChestplateArmorValue(int v) { ROYAL_GUARDIAN_CHESTPLATE_ARMOR_VALUE.set(v); }
 
-    public static int royalGuardianLeggingsArmorValue() { return royalGuardianLeggingsArmorValue; }
-    public static void setRoyalGuardianLeggingsArmorValue(int v) { royalGuardianLeggingsArmorValue = v; }
+    public static int royalGuardianLeggingsArmorValue() { return ROYAL_GUARDIAN_LEGGINGS_ARMOR_VALUE.get(); }
+    public static void setRoyalGuardianLeggingsArmorValue(int v) { ROYAL_GUARDIAN_LEGGINGS_ARMOR_VALUE.set(v); }
 
-    public static int royalGuardianBootsArmorValue() { return royalGuardianBootsArmorValue; }
-    public static void setRoyalGuardianBootsArmorValue(int v) { royalGuardianBootsArmorValue = v; }
+    public static int royalGuardianBootsArmorValue() { return ROYAL_GUARDIAN_BOOTS_ARMOR_VALUE.get(); }
+    public static void setRoyalGuardianBootsArmorValue(int v) { ROYAL_GUARDIAN_BOOTS_ARMOR_VALUE.set(v); }
 
-    public static double royalGuardianArmorToughness() { return royalGuardianArmorToughness; }
-    public static void setRoyalGuardianArmorToughness(double v) { royalGuardianArmorToughness = v; }
+    public static double royalGuardianArmorToughness() { return ROYAL_GUARDIAN_ARMOR_TOUGHNESS.get(); }
+    public static void setRoyalGuardianArmorToughness(double v) { ROYAL_GUARDIAN_ARMOR_TOUGHNESS.set(v); }
 
-    public static double royalGuardianArmorKnockbackResistance() { return royalGuardianArmorKnockbackResistance; }
-    public static void setRoyalGuardianArmorKnockbackResistance(double v) { royalGuardianArmorKnockbackResistance = v; }
+    public static double royalGuardianArmorKnockbackResistance() { return ROYAL_GUARDIAN_ARMOR_KNOCKBACK_RESISTANCE.get(); }
+    public static void setRoyalGuardianArmorKnockbackResistance(double v) { ROYAL_GUARDIAN_ARMOR_KNOCKBACK_RESISTANCE.set(v); }
 
-    public static double royalGuardianHelmetJudgmentBonus() { return royalGuardianHelmetJudgmentBonus; }
-    public static void setRoyalGuardianHelmetJudgmentBonus(double v) { royalGuardianHelmetJudgmentBonus = v; }
-    public static double royalGuardianChestplateJudgmentBonus() { return royalGuardianChestplateJudgmentBonus; }
-    public static void setRoyalGuardianChestplateJudgmentBonus(double v) { royalGuardianChestplateJudgmentBonus = v; }
-    public static double royalGuardianLeggingsJudgmentBonus() { return royalGuardianLeggingsJudgmentBonus; }
-    public static void setRoyalGuardianLeggingsJudgmentBonus(double v) { royalGuardianLeggingsJudgmentBonus = v; }
-    public static double royalGuardianBootsJudgmentBonus() { return royalGuardianBootsJudgmentBonus; }
-    public static void setRoyalGuardianBootsJudgmentBonus(double v) { royalGuardianBootsJudgmentBonus = v; }
-    public static int royalGuardianJudgmentDurationTicks() { return royalGuardianJudgmentDurationTicks; }
-    public static void setRoyalGuardianJudgmentDurationTicks(int v) { royalGuardianJudgmentDurationTicks = v; }
-
-    public static int royalAssailantHelmetArmorValue() { return royalAssailantHelmetArmorValue; }
-    public static void setRoyalAssailantHelmetArmorValue(int v) { royalAssailantHelmetArmorValue = v; }
-
-    public static int royalAssailantChestplateArmorValue() { return royalAssailantChestplateArmorValue; }
-    public static void setRoyalAssailantChestplateArmorValue(int v) { royalAssailantChestplateArmorValue = v; }
-
-    public static int royalAssailantLeggingsArmorValue() { return royalAssailantLeggingsArmorValue; }
-    public static void setRoyalAssailantLeggingsArmorValue(int v) { royalAssailantLeggingsArmorValue = v; }
-
-    public static int royalAssailantBootsArmorValue() { return royalAssailantBootsArmorValue; }
-    public static void setRoyalAssailantBootsArmorValue(int v) { royalAssailantBootsArmorValue = v; }
-
-    public static double royalAssailantArmorToughness() { return royalAssailantArmorToughness; }
-    public static void setRoyalAssailantArmorToughness(double v) { royalAssailantArmorToughness = v; }
-
-    public static double royalAssailantArmorKnockbackResistance() { return royalAssailantArmorKnockbackResistance; }
-    public static void setRoyalAssailantArmorKnockbackResistance(double v) { royalAssailantArmorKnockbackResistance = v; }
-
-    public static double royalAssailantHelmetDoubleDamageChance() { return royalAssailantHelmetDoubleDamageChance; }
-    public static void setRoyalAssailantHelmetDoubleDamageChance(double v) { royalAssailantHelmetDoubleDamageChance = v; }
-
-    public static double royalAssailantChestplateDoubleDamageChance() { return royalAssailantChestplateDoubleDamageChance; }
-    public static void setRoyalAssailantChestplateDoubleDamageChance(double v) { royalAssailantChestplateDoubleDamageChance = v; }
-
-    public static double royalAssailantLeggingsDoubleDamageChance() { return royalAssailantLeggingsDoubleDamageChance; }
-    public static void setRoyalAssailantLeggingsDoubleDamageChance(double v) { royalAssailantLeggingsDoubleDamageChance = v; }
-
-    public static double royalAssailantBootsDoubleDamageChance() { return royalAssailantBootsDoubleDamageChance; }
-    public static void setRoyalAssailantBootsDoubleDamageChance(double v) { royalAssailantBootsDoubleDamageChance = v; }
-
-    public static double royalGuardianSwordAttackDamage() { return royalGuardianSwordAttackDamage; }
-    public static void setRoyalGuardianSwordAttackDamage(double v) { royalGuardianSwordAttackDamage = v; }
-    public static double giantFryingPanAttackDamage() { return giantFryingPanAttackDamage; }
-    public static void setGiantFryingPanAttackDamage(double v) { giantFryingPanAttackDamage = v; }
-    public static int giantFryingPanCookTimeTicks() { return giantFryingPanCookTimeTicks; }
-    public static void setGiantFryingPanCookTimeTicks(int v) { giantFryingPanCookTimeTicks = v; }
-
-    public static double royalGuardianSwordAttackSpeed() { return royalGuardianSwordAttackSpeed; }
-    public static void setRoyalGuardianSwordAttackSpeed(double v) { royalGuardianSwordAttackSpeed = v; }
-
-    public static int royalGuardianSwordElementalCooldownTicks() { return royalGuardianSwordElementalCooldownTicks; }
-    public static void setRoyalGuardianSwordElementalCooldownTicks(int v) { royalGuardianSwordElementalCooldownTicks = v; }
-    public static double royalGuardianSwordFirePrimaryDamage() { return royalGuardianSwordFirePrimaryDamage; }
-    public static void setRoyalGuardianSwordFirePrimaryDamage(double v) { royalGuardianSwordFirePrimaryDamage = v; }
-    public static double royalGuardianSwordFireSplashDamage() { return royalGuardianSwordFireSplashDamage; }
-    public static void setRoyalGuardianSwordFireSplashDamage(double v) { royalGuardianSwordFireSplashDamage = v; }
-    public static double royalGuardianSwordFrostSpikeDamage() { return royalGuardianSwordFrostSpikeDamage; }
-    public static void setRoyalGuardianSwordFrostSpikeDamage(double v) { royalGuardianSwordFrostSpikeDamage = v; }
-    public static double royalGuardianSwordStormPrimaryDamage() { return royalGuardianSwordStormPrimaryDamage; }
-    public static void setRoyalGuardianSwordStormPrimaryDamage(double v) { royalGuardianSwordStormPrimaryDamage = v; }
-    public static double royalGuardianSwordStormJumpDamage() { return royalGuardianSwordStormJumpDamage; }
-    public static void setRoyalGuardianSwordStormJumpDamage(double v) { royalGuardianSwordStormJumpDamage = v; }
-    public static int royalGuardianSwordStormMaxJumps() { return royalGuardianSwordStormMaxJumps; }
-    public static void setRoyalGuardianSwordStormMaxJumps(int v) { royalGuardianSwordStormMaxJumps = v; }
-    public static double royalGuardianSwordStormJumpRange() { return royalGuardianSwordStormJumpRange; }
-    public static void setRoyalGuardianSwordStormJumpRange(double v) { royalGuardianSwordStormJumpRange = v; }
-
-    public static double royalAssailantBattleAxeAttackDamage() { return royalAssailantBattleAxeAttackDamage; }
-    public static void setRoyalAssailantBattleAxeAttackDamage(double v) { royalAssailantBattleAxeAttackDamage = v; }
-
-    public static double royalAssailantBattleAxeAttackSpeed() { return royalAssailantBattleAxeAttackSpeed; }
-    public static void setRoyalAssailantBattleAxeAttackSpeed(double v) { royalAssailantBattleAxeAttackSpeed = v; }
-
-    public static double royalWeaponAttackReachBonus() { return royalWeaponAttackReachBonus; }
-    public static void setRoyalWeaponAttackReachBonus(double v) { royalWeaponAttackReachBonus = v; }
-
-    public static double royalWeaponAttackKnockbackBonus() { return royalWeaponAttackKnockbackBonus; }
-    public static void setRoyalWeaponAttackKnockbackBonus(double v) { royalWeaponAttackKnockbackBonus = v; }
-
-    public static int royalWeaponDurability() { return royalWeaponDurability; }
-    public static void setRoyalWeaponDurability(int v) { royalWeaponDurability = v; }
-
-    public static int royalWeaponEnchantability() { return royalWeaponEnchantability; }
-    public static void setRoyalWeaponEnchantability(int v) { royalWeaponEnchantability = v; }
-
-    public static int royalGuardianShieldDurability() { return royalGuardianShieldDurability; }
-    public static void setRoyalGuardianShieldDurability(int v) { royalGuardianShieldDurability = v; }
-
-    public static double royalGuardianMusterRange() { return royalGuardianMusterRange; }
-    public static void setRoyalGuardianMusterRange(double v) { royalGuardianMusterRange = v; }
-    public static int royalGuardianMusterDurationTicks() { return royalGuardianMusterDurationTicks; }
-    public static void setRoyalGuardianMusterDurationTicks(int v) { royalGuardianMusterDurationTicks = v; }
-    public static int royalGuardianMusterCooldownTicks() { return royalGuardianMusterCooldownTicks; }
-    public static void setRoyalGuardianMusterCooldownTicks(int v) { royalGuardianMusterCooldownTicks = v; }
-    public static int royalGuardianMusterMobCap() { return royalGuardianMusterMobCap; }
-    public static void setRoyalGuardianMusterMobCap(int v) { royalGuardianMusterMobCap = v; }
-    public static double royalGuardianMusterDamageReduction() { return royalGuardianMusterDamageReduction; }
-    public static void setRoyalGuardianMusterDamageReduction(double v) { royalGuardianMusterDamageReduction = v; }
-    public static double royalGuardianMusterAttackBonus() { return royalGuardianMusterAttackBonus; }
-    public static void setRoyalGuardianMusterAttackBonus(double v) { royalGuardianMusterAttackBonus = v; }
-    public static double royalGuardianMusterSpeedBonus() { return royalGuardianMusterSpeedBonus; }
-    public static void setRoyalGuardianMusterSpeedBonus(double v) { royalGuardianMusterSpeedBonus = v; }
-    public static double royalGuardianMusterPassiveDamageFloor() { return royalGuardianMusterPassiveDamageFloor; }
-    public static void setRoyalGuardianMusterPassiveDamageFloor(double v) { royalGuardianMusterPassiveDamageFloor = v; }
-    public static double royalGuardianBoundaryRadius() { return royalGuardianBoundaryRadius; }
-    public static void setRoyalGuardianBoundaryRadius(double v) { royalGuardianBoundaryRadius = v; }
-    public static int royalGuardianBoundaryDurationTicks() { return royalGuardianBoundaryDurationTicks; }
-    public static void setRoyalGuardianBoundaryDurationTicks(int v) { royalGuardianBoundaryDurationTicks = v; }
-    public static int royalGuardianBoundaryCooldownTicks() { return royalGuardianBoundaryCooldownTicks; }
-    public static void setRoyalGuardianBoundaryCooldownTicks(int v) { royalGuardianBoundaryCooldownTicks = v; }
-    public static int royalGuardianBoundaryStrengthAmplifier() { return royalGuardianBoundaryStrengthAmplifier; }
-    public static void setRoyalGuardianBoundaryStrengthAmplifier(int v) { royalGuardianBoundaryStrengthAmplifier = v; }
-    public static int royalGuardianBoundaryArrestTicks() { return royalGuardianBoundaryArrestTicks; }
-    public static void setRoyalGuardianBoundaryArrestTicks(int v) { royalGuardianBoundaryArrestTicks = v; }
-    public static int royalGuardianBoundaryDropTicks() { return royalGuardianBoundaryDropTicks; }
-    public static void setRoyalGuardianBoundaryDropTicks(int v) { royalGuardianBoundaryDropTicks = v; }
-    public static int royalGuardianBoundaryProjectileCap() { return royalGuardianBoundaryProjectileCap; }
-    public static void setRoyalGuardianBoundaryProjectileCap(int v) { royalGuardianBoundaryProjectileCap = v; }
-
-    public static double royalBoltDamage() { return royalBoltDamage; }
-    public static void setRoyalBoltDamage(double v) { royalBoltDamage = v; }
-
-    public static int royalEggHatchChance() { return royalEggHatchChance; }
-    public static void setRoyalEggHatchChance(int v) { royalEggHatchChance = v; }
-
-    public static double princeHealth() { return princeHealth; }
-    public static void setPrinceHealth(double v) { princeHealth = v; }
-    public static double princeAttackDamage() { return princeAttackDamage; }
-    public static void setPrinceAttackDamage(double v) { princeAttackDamage = v; }
-    public static double princeMovementSpeed() { return princeMovementSpeed; }
-    public static void setPrinceMovementSpeed(double v) { princeMovementSpeed = v; }
-    public static double princeFlyingSpeed() { return princeFlyingSpeed; }
-    public static void setPrinceFlyingSpeed(double v) { princeFlyingSpeed = v; }
-    public static double princeArmor() { return princeArmor; }
-    public static void setPrinceArmor(double v) { princeArmor = v; }
-    public static double princeKnockbackResistance() { return princeKnockbackResistance; }
-    public static void setPrinceKnockbackResistance(double v) { princeKnockbackResistance = v; }
-    public static double princeFollowRange() { return princeFollowRange; }
-    public static void setPrinceFollowRange(double v) { princeFollowRange = v; }
-
-    public static double princessHealth() { return princessHealth; }
-    public static void setPrincessHealth(double v) { princessHealth = v; }
-    public static double princessAttackDamage() { return princessAttackDamage; }
-    public static void setPrincessAttackDamage(double v) { princessAttackDamage = v; }
-    public static double princessMovementSpeed() { return princessMovementSpeed; }
-    public static void setPrincessMovementSpeed(double v) { princessMovementSpeed = v; }
-    public static double princessFlyingSpeed() { return princessFlyingSpeed; }
-    public static void setPrincessFlyingSpeed(double v) { princessFlyingSpeed = v; }
-    public static double princessArmor() { return princessArmor; }
-    public static void setPrincessArmor(double v) { princessArmor = v; }
-    public static double princessKnockbackResistance() { return princessKnockbackResistance; }
-    public static void setPrincessKnockbackResistance(double v) { princessKnockbackResistance = v; }
-    public static double princessFollowRange() { return princessFollowRange; }
-    public static void setPrincessFollowRange(double v) { princessFollowRange = v; }
-
-    public static double kingHealth() { return kingHealth; }
-    public static void setKingHealth(double v) { kingHealth = v; }
-
-    public static double queenHealth() { return queenHealth; }
-    public static void setQueenHealth(double v) { queenHealth = v; }
-
-    public static double kingAttackDamage() { return kingAttackDamage; }
-    public static void setKingAttackDamage(double v) { kingAttackDamage = v; }
-
-    public static double queenAttackDamage() { return queenAttackDamage; }
-    public static void setQueenAttackDamage(double v) { queenAttackDamage = v; }
-    public static double royalBossSoundVolume() { return royalBossSoundVolume; }
-    public static void setRoyalBossSoundVolume(double v) { royalBossSoundVolume = v; }
-    public static double queenBlackHoleRadius() { return queenBlackHoleRadius; }
-    public static void setQueenBlackHoleRadius(double v) { queenBlackHoleRadius = v; }
-    public static int queenBlackHoleActiveTicks() { return queenBlackHoleActiveTicks; }
-    public static void setQueenBlackHoleActiveTicks(int v) { queenBlackHoleActiveTicks = v; }
-    public static double queenBlackHolePullStrength() { return queenBlackHolePullStrength; }
-    public static void setQueenBlackHolePullStrength(double v) { queenBlackHolePullStrength = v; }
-    public static int queenBlackHoleBlockSuctionCap() { return queenBlackHoleBlockSuctionCap; }
-    public static void setQueenBlackHoleBlockSuctionCap(int v) { queenBlackHoleBlockSuctionCap = v; }
-    public static double axeBlackHoleRadius() { return axeBlackHoleRadius; }
-    public static void setAxeBlackHoleRadius(double v) { axeBlackHoleRadius = v; }
-    public static int axeBlackHoleActiveTicks() { return axeBlackHoleActiveTicks; }
-    public static void setAxeBlackHoleActiveTicks(int v) { axeBlackHoleActiveTicks = v; }
-    public static double axeBlackHolePullStrength() { return axeBlackHolePullStrength; }
-    public static void setAxeBlackHolePullStrength(double v) { axeBlackHolePullStrength = v; }
-    public static int axeBlackHoleBlockSuctionCap() { return axeBlackHoleBlockSuctionCap; }
-    public static void setAxeBlackHoleBlockSuctionCap(int v) { axeBlackHoleBlockSuctionCap = v; }
-    public static double kingFireballDamage() { return kingFireballDamage; }
-    public static void setKingFireballDamage(double v) { kingFireballDamage = v; }
-    public static double kingFireballRadius() { return kingFireballRadius; }
-    public static void setKingFireballRadius(double v) { kingFireballRadius = v; }
-    public static int kingFireballCooldownTicks() { return kingFireballCooldownTicks; }
-    public static void setKingFireballCooldownTicks(int v) { kingFireballCooldownTicks = v; }
-    public static double kingIceballDamage() { return kingIceballDamage; }
-    public static void setKingIceballDamage(double v) { kingIceballDamage = v; }
-    public static double kingIceballRadius() { return kingIceballRadius; }
-    public static void setKingIceballRadius(double v) { kingIceballRadius = v; }
-    public static int kingIceballCooldownTicks() { return kingIceballCooldownTicks; }
-    public static void setKingIceballCooldownTicks(int v) { kingIceballCooldownTicks = v; }
-    public static double kingIceSpikeDamage() { return kingIceSpikeDamage; }
-    public static void setKingIceSpikeDamage(double v) { kingIceSpikeDamage = v; }
-    public static int kingIceSpikeCooldownTicks() { return kingIceSpikeCooldownTicks; }
-    public static void setKingIceSpikeCooldownTicks(int v) { kingIceSpikeCooldownTicks = v; }
-    public static int kingElementalTerrainCap() { return kingElementalTerrainCap; }
-    public static void setKingElementalTerrainCap(int v) { kingElementalTerrainCap = v; }
-
-    public static double royalBossArmor() { return royalBossArmor; }
-    public static void setRoyalBossArmor(double v) { royalBossArmor = v; }
-    public static double kingArmor() { return kingArmor; }
-    public static void setKingArmor(double v) { kingArmor = v; }
-
-    public static double royalBossFollowRange() { return royalBossFollowRange; }
-    public static void setRoyalBossFollowRange(double v) { royalBossFollowRange = v; }
-
-    public static double royalBossMovementSpeed() { return royalBossMovementSpeed; }
-    public static void setRoyalBossMovementSpeed(double v) { royalBossMovementSpeed = v; }
-
-    public static double royalBossKnockbackResistance() { return royalBossKnockbackResistance; }
-    public static void setRoyalBossKnockbackResistance(double v) { royalBossKnockbackResistance = v; }
-
-    public static double royalBossStepHeight() { return royalBossStepHeight; }
-    public static void setRoyalBossStepHeight(double v) { royalBossStepHeight = v; }
-
-    public static double royalBossMaxSingleHitDamage() { return royalBossMaxSingleHitDamage; }
-    public static void setRoyalBossMaxSingleHitDamage(double v) { royalBossMaxSingleHitDamage = v; }
-
-    public static double royalBossHitOverflowRate() { return royalBossHitOverflowRate; }
-    public static void setRoyalBossHitOverflowRate(double v) { royalBossHitOverflowRate = v; }
-
-    public static double royalBossBiteReach() { return royalBossBiteReach; }
-    public static void setRoyalBossBiteReach(double v) { royalBossBiteReach = v; }
-
-    public static double royalBossBiteDamageMultiplier() { return royalBossBiteDamageMultiplier; }
-    public static void setRoyalBossBiteDamageMultiplier(double v) { royalBossBiteDamageMultiplier = v; }
-
-    public static int royalBossBiteCooldownTicks() { return royalBossBiteCooldownTicks; }
-    public static void setRoyalBossBiteCooldownTicks(int v) { royalBossBiteCooldownTicks = v; }
-    public static boolean royalBossMultiplayerScalingEnabled() { return royalBossMultiplayerScalingEnabled; }
-    public static void setRoyalBossMultiplayerScalingEnabled(boolean v) { royalBossMultiplayerScalingEnabled = v; }
-    public static int royalBossScalingMaxPlayers() { return royalBossScalingMaxPlayers; }
-    public static void setRoyalBossScalingMaxPlayers(int v) { royalBossScalingMaxPlayers = v; }
-    public static double royalBossHealthPerAdditionalPlayer() { return royalBossHealthPerAdditionalPlayer; }
-    public static void setRoyalBossHealthPerAdditionalPlayer(double v) { royalBossHealthPerAdditionalPlayer = v; }
-    public static double royalBossDamagePerAdditionalPlayer() { return royalBossDamagePerAdditionalPlayer; }
-    public static void setRoyalBossDamagePerAdditionalPlayer(double v) { royalBossDamagePerAdditionalPlayer = v; }
-    public static double royalBoundaryRadius() { return royalBoundaryRadius; }
-    public static void setRoyalBoundaryRadius(double v) { royalBoundaryRadius = v; }
-    public static double royalBoundaryWarningRadius() { return royalBoundaryWarningRadius; }
-    public static void setRoyalBoundaryWarningRadius(double v) { royalBoundaryWarningRadius = v; }
-    public static int royalBoundaryGraceTicks() { return royalBoundaryGraceTicks; }
-    public static void setRoyalBoundaryGraceTicks(int v) { royalBoundaryGraceTicks = v; }
-
-    public static double nightmareSwordBaseDamage() { return nightmareSwordBaseDamage; }
-    public static void setNightmareSwordBaseDamage(double v) { nightmareSwordBaseDamage = v; }
-
-    public static double nightmareSwordScalingFactor() { return nightmareSwordScalingFactor; }
-    public static void setNightmareSwordScalingFactor(double v) { nightmareSwordScalingFactor = v; }
+    public static double royalGuardianHelmetJudgmentBonus() { return ROYAL_GUARDIAN_HELMET_JUDGMENT_BONUS.get(); }
+    public static void setRoyalGuardianHelmetJudgmentBonus(double v) { ROYAL_GUARDIAN_HELMET_JUDGMENT_BONUS.set(v); }
+    public static double royalGuardianChestplateJudgmentBonus() { return ROYAL_GUARDIAN_CHESTPLATE_JUDGMENT_BONUS.get(); }
+    public static void setRoyalGuardianChestplateJudgmentBonus(double v) { ROYAL_GUARDIAN_CHESTPLATE_JUDGMENT_BONUS.set(v); }
+    public static double royalGuardianLeggingsJudgmentBonus() { return ROYAL_GUARDIAN_LEGGINGS_JUDGMENT_BONUS.get(); }
+    public static void setRoyalGuardianLeggingsJudgmentBonus(double v) { ROYAL_GUARDIAN_LEGGINGS_JUDGMENT_BONUS.set(v); }
+    public static double royalGuardianBootsJudgmentBonus() { return ROYAL_GUARDIAN_BOOTS_JUDGMENT_BONUS.get(); }
+    public static void setRoyalGuardianBootsJudgmentBonus(double v) { ROYAL_GUARDIAN_BOOTS_JUDGMENT_BONUS.set(v); }
+    public static int royalGuardianJudgmentDurationTicks() { return ROYAL_GUARDIAN_JUDGMENT_DURATION_TICKS.get(); }
+    public static void setRoyalGuardianJudgmentDurationTicks(int v) { ROYAL_GUARDIAN_JUDGMENT_DURATION_TICKS.set(v); }
+
+    public static int royalAssailantHelmetArmorValue() { return ROYAL_ASSAILANT_HELMET_ARMOR_VALUE.get(); }
+    public static void setRoyalAssailantHelmetArmorValue(int v) { ROYAL_ASSAILANT_HELMET_ARMOR_VALUE.set(v); }
+
+    public static int royalAssailantChestplateArmorValue() { return ROYAL_ASSAILANT_CHESTPLATE_ARMOR_VALUE.get(); }
+    public static void setRoyalAssailantChestplateArmorValue(int v) { ROYAL_ASSAILANT_CHESTPLATE_ARMOR_VALUE.set(v); }
+
+    public static int royalAssailantLeggingsArmorValue() { return ROYAL_ASSAILANT_LEGGINGS_ARMOR_VALUE.get(); }
+    public static void setRoyalAssailantLeggingsArmorValue(int v) { ROYAL_ASSAILANT_LEGGINGS_ARMOR_VALUE.set(v); }
+
+    public static int royalAssailantBootsArmorValue() { return ROYAL_ASSAILANT_BOOTS_ARMOR_VALUE.get(); }
+    public static void setRoyalAssailantBootsArmorValue(int v) { ROYAL_ASSAILANT_BOOTS_ARMOR_VALUE.set(v); }
+
+    public static double royalAssailantArmorToughness() { return ROYAL_ASSAILANT_ARMOR_TOUGHNESS.get(); }
+    public static void setRoyalAssailantArmorToughness(double v) { ROYAL_ASSAILANT_ARMOR_TOUGHNESS.set(v); }
+
+    public static double royalAssailantArmorKnockbackResistance() { return ROYAL_ASSAILANT_ARMOR_KNOCKBACK_RESISTANCE.get(); }
+    public static void setRoyalAssailantArmorKnockbackResistance(double v) { ROYAL_ASSAILANT_ARMOR_KNOCKBACK_RESISTANCE.set(v); }
+
+    public static double royalAssailantHelmetDoubleDamageChance() { return ROYAL_ASSAILANT_HELMET_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setRoyalAssailantHelmetDoubleDamageChance(double v) { ROYAL_ASSAILANT_HELMET_DOUBLE_DAMAGE_CHANCE.set(v); }
+
+    public static double royalAssailantChestplateDoubleDamageChance() { return ROYAL_ASSAILANT_CHESTPLATE_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setRoyalAssailantChestplateDoubleDamageChance(double v) { ROYAL_ASSAILANT_CHESTPLATE_DOUBLE_DAMAGE_CHANCE.set(v); }
+
+    public static double royalAssailantLeggingsDoubleDamageChance() { return ROYAL_ASSAILANT_LEGGINGS_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setRoyalAssailantLeggingsDoubleDamageChance(double v) { ROYAL_ASSAILANT_LEGGINGS_DOUBLE_DAMAGE_CHANCE.set(v); }
+
+    public static double royalAssailantBootsDoubleDamageChance() { return ROYAL_ASSAILANT_BOOTS_DOUBLE_DAMAGE_CHANCE.get(); }
+    public static void setRoyalAssailantBootsDoubleDamageChance(double v) { ROYAL_ASSAILANT_BOOTS_DOUBLE_DAMAGE_CHANCE.set(v); }
+
+    public static double royalGuardianSwordAttackDamage() { return ROYAL_GUARDIAN_SWORD_ATTACK_DAMAGE.get(); }
+    public static void setRoyalGuardianSwordAttackDamage(double v) { ROYAL_GUARDIAN_SWORD_ATTACK_DAMAGE.set(v); }
+    public static double giantFryingPanAttackDamage() { return GIANT_FRYING_PAN_ATTACK_DAMAGE.get(); }
+    public static void setGiantFryingPanAttackDamage(double v) { GIANT_FRYING_PAN_ATTACK_DAMAGE.set(v); }
+    public static int giantFryingPanCookTimeTicks() { return GIANT_FRYING_PAN_COOK_TIME_TICKS.get(); }
+    public static void setGiantFryingPanCookTimeTicks(int v) { GIANT_FRYING_PAN_COOK_TIME_TICKS.set(v); }
+
+    public static double royalGuardianSwordAttackSpeed() { return ROYAL_GUARDIAN_SWORD_ATTACK_SPEED.get(); }
+    public static void setRoyalGuardianSwordAttackSpeed(double v) { ROYAL_GUARDIAN_SWORD_ATTACK_SPEED.set(v); }
+
+    public static int royalGuardianSwordElementalCooldownTicks() { return ROYAL_GUARDIAN_SWORD_ELEMENTAL_COOLDOWN_TICKS.get(); }
+    public static void setRoyalGuardianSwordElementalCooldownTicks(int v) { ROYAL_GUARDIAN_SWORD_ELEMENTAL_COOLDOWN_TICKS.set(v); }
+    public static double royalGuardianSwordFirePrimaryDamage() { return ROYAL_GUARDIAN_SWORD_FIRE_PRIMARY_DAMAGE.get(); }
+    public static void setRoyalGuardianSwordFirePrimaryDamage(double v) { ROYAL_GUARDIAN_SWORD_FIRE_PRIMARY_DAMAGE.set(v); }
+    public static double royalGuardianSwordFireSplashDamage() { return ROYAL_GUARDIAN_SWORD_FIRE_SPLASH_DAMAGE.get(); }
+    public static void setRoyalGuardianSwordFireSplashDamage(double v) { ROYAL_GUARDIAN_SWORD_FIRE_SPLASH_DAMAGE.set(v); }
+    public static double royalGuardianSwordFrostSpikeDamage() { return ROYAL_GUARDIAN_SWORD_FROST_SPIKE_DAMAGE.get(); }
+    public static void setRoyalGuardianSwordFrostSpikeDamage(double v) { ROYAL_GUARDIAN_SWORD_FROST_SPIKE_DAMAGE.set(v); }
+    public static double royalGuardianSwordStormPrimaryDamage() { return ROYAL_GUARDIAN_SWORD_STORM_PRIMARY_DAMAGE.get(); }
+    public static void setRoyalGuardianSwordStormPrimaryDamage(double v) { ROYAL_GUARDIAN_SWORD_STORM_PRIMARY_DAMAGE.set(v); }
+    public static double royalGuardianSwordStormJumpDamage() { return ROYAL_GUARDIAN_SWORD_STORM_JUMP_DAMAGE.get(); }
+    public static void setRoyalGuardianSwordStormJumpDamage(double v) { ROYAL_GUARDIAN_SWORD_STORM_JUMP_DAMAGE.set(v); }
+    public static int royalGuardianSwordStormMaxJumps() { return ROYAL_GUARDIAN_SWORD_STORM_MAX_JUMPS.get(); }
+    public static void setRoyalGuardianSwordStormMaxJumps(int v) { ROYAL_GUARDIAN_SWORD_STORM_MAX_JUMPS.set(v); }
+    public static double royalGuardianSwordStormJumpRange() { return ROYAL_GUARDIAN_SWORD_STORM_JUMP_RANGE.get(); }
+    public static void setRoyalGuardianSwordStormJumpRange(double v) { ROYAL_GUARDIAN_SWORD_STORM_JUMP_RANGE.set(v); }
+
+    public static double royalAssailantBattleAxeAttackDamage() { return ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_DAMAGE.get(); }
+    public static void setRoyalAssailantBattleAxeAttackDamage(double v) { ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_DAMAGE.set(v); }
+
+    public static double royalAssailantBattleAxeAttackSpeed() { return ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_SPEED.get(); }
+    public static void setRoyalAssailantBattleAxeAttackSpeed(double v) { ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_SPEED.set(v); }
+
+    public static double royalWeaponAttackReachBonus() { return ROYAL_WEAPON_ATTACK_REACH_BONUS.get(); }
+    public static void setRoyalWeaponAttackReachBonus(double v) { ROYAL_WEAPON_ATTACK_REACH_BONUS.set(v); }
+
+    public static double royalWeaponAttackKnockbackBonus() { return ROYAL_WEAPON_ATTACK_KNOCKBACK_BONUS.get(); }
+    public static void setRoyalWeaponAttackKnockbackBonus(double v) { ROYAL_WEAPON_ATTACK_KNOCKBACK_BONUS.set(v); }
+
+    public static int royalWeaponDurability() { return ROYAL_WEAPON_DURABILITY.get(); }
+    public static void setRoyalWeaponDurability(int v) { ROYAL_WEAPON_DURABILITY.set(v); }
+
+    public static int royalWeaponEnchantability() { return ROYAL_WEAPON_ENCHANTABILITY.get(); }
+    public static void setRoyalWeaponEnchantability(int v) { ROYAL_WEAPON_ENCHANTABILITY.set(v); }
+
+    public static int royalGuardianShieldDurability() { return ROYAL_GUARDIAN_SHIELD_DURABILITY.get(); }
+    public static void setRoyalGuardianShieldDurability(int v) { ROYAL_GUARDIAN_SHIELD_DURABILITY.set(v); }
+
+    public static double royalGuardianMusterRange() { return ROYAL_GUARDIAN_MUSTER_RANGE.get(); }
+    public static void setRoyalGuardianMusterRange(double v) { ROYAL_GUARDIAN_MUSTER_RANGE.set(v); }
+    public static int royalGuardianMusterDurationTicks() { return ROYAL_GUARDIAN_MUSTER_DURATION_TICKS.get(); }
+    public static void setRoyalGuardianMusterDurationTicks(int v) { ROYAL_GUARDIAN_MUSTER_DURATION_TICKS.set(v); }
+    public static int royalGuardianMusterCooldownTicks() { return ROYAL_GUARDIAN_MUSTER_COOLDOWN_TICKS.get(); }
+    public static void setRoyalGuardianMusterCooldownTicks(int v) { ROYAL_GUARDIAN_MUSTER_COOLDOWN_TICKS.set(v); }
+    public static int royalGuardianMusterMobCap() { return ROYAL_GUARDIAN_MUSTER_MOB_CAP.get(); }
+    public static void setRoyalGuardianMusterMobCap(int v) { ROYAL_GUARDIAN_MUSTER_MOB_CAP.set(v); }
+    public static double royalGuardianMusterDamageReduction() { return ROYAL_GUARDIAN_MUSTER_DAMAGE_REDUCTION.get(); }
+    public static void setRoyalGuardianMusterDamageReduction(double v) { ROYAL_GUARDIAN_MUSTER_DAMAGE_REDUCTION.set(v); }
+    public static double royalGuardianMusterAttackBonus() { return ROYAL_GUARDIAN_MUSTER_ATTACK_BONUS.get(); }
+    public static void setRoyalGuardianMusterAttackBonus(double v) { ROYAL_GUARDIAN_MUSTER_ATTACK_BONUS.set(v); }
+    public static double royalGuardianMusterSpeedBonus() { return ROYAL_GUARDIAN_MUSTER_SPEED_BONUS.get(); }
+    public static void setRoyalGuardianMusterSpeedBonus(double v) { ROYAL_GUARDIAN_MUSTER_SPEED_BONUS.set(v); }
+    public static double royalGuardianMusterPassiveDamageFloor() { return ROYAL_GUARDIAN_MUSTER_PASSIVE_DAMAGE_FLOOR.get(); }
+    public static void setRoyalGuardianMusterPassiveDamageFloor(double v) { ROYAL_GUARDIAN_MUSTER_PASSIVE_DAMAGE_FLOOR.set(v); }
+    public static double royalGuardianBoundaryRadius() { return ROYAL_GUARDIAN_BOUNDARY_RADIUS.get(); }
+    public static void setRoyalGuardianBoundaryRadius(double v) { ROYAL_GUARDIAN_BOUNDARY_RADIUS.set(v); }
+    public static int royalGuardianBoundaryDurationTicks() { return ROYAL_GUARDIAN_BOUNDARY_DURATION_TICKS.get(); }
+    public static void setRoyalGuardianBoundaryDurationTicks(int v) { ROYAL_GUARDIAN_BOUNDARY_DURATION_TICKS.set(v); }
+    public static int royalGuardianBoundaryCooldownTicks() { return ROYAL_GUARDIAN_BOUNDARY_COOLDOWN_TICKS.get(); }
+    public static void setRoyalGuardianBoundaryCooldownTicks(int v) { ROYAL_GUARDIAN_BOUNDARY_COOLDOWN_TICKS.set(v); }
+    public static int royalGuardianBoundaryStrengthAmplifier() { return ROYAL_GUARDIAN_BOUNDARY_STRENGTH_AMPLIFIER.get(); }
+    public static void setRoyalGuardianBoundaryStrengthAmplifier(int v) { ROYAL_GUARDIAN_BOUNDARY_STRENGTH_AMPLIFIER.set(v); }
+    public static int royalGuardianBoundaryArrestTicks() { return ROYAL_GUARDIAN_BOUNDARY_ARREST_TICKS.get(); }
+    public static void setRoyalGuardianBoundaryArrestTicks(int v) { ROYAL_GUARDIAN_BOUNDARY_ARREST_TICKS.set(v); }
+    public static int royalGuardianBoundaryDropTicks() { return ROYAL_GUARDIAN_BOUNDARY_DROP_TICKS.get(); }
+    public static void setRoyalGuardianBoundaryDropTicks(int v) { ROYAL_GUARDIAN_BOUNDARY_DROP_TICKS.set(v); }
+    public static int royalGuardianBoundaryProjectileCap() { return ROYAL_GUARDIAN_BOUNDARY_PROJECTILE_CAP.get(); }
+    public static void setRoyalGuardianBoundaryProjectileCap(int v) { ROYAL_GUARDIAN_BOUNDARY_PROJECTILE_CAP.set(v); }
+
+    public static double royalBoltDamage() { return ROYAL_BOLT_DAMAGE.get(); }
+    public static void setRoyalBoltDamage(double v) { ROYAL_BOLT_DAMAGE.set(v); }
+
+    public static int royalEggHatchChance() { return ROYAL_EGG_HATCH_CHANCE.get(); }
+    public static void setRoyalEggHatchChance(int v) { ROYAL_EGG_HATCH_CHANCE.set(v); }
+
+    public static double princeHealth() { return PRINCE_HEALTH.get(); }
+    public static void setPrinceHealth(double v) { PRINCE_HEALTH.set(v); }
+    public static double princeAttackDamage() { return PRINCE_ATTACK_DAMAGE.get(); }
+    public static void setPrinceAttackDamage(double v) { PRINCE_ATTACK_DAMAGE.set(v); }
+    public static double princeMovementSpeed() { return PRINCE_MOVEMENT_SPEED.get(); }
+    public static void setPrinceMovementSpeed(double v) { PRINCE_MOVEMENT_SPEED.set(v); }
+    public static double princeFlyingSpeed() { return PRINCE_FLYING_SPEED.get(); }
+    public static void setPrinceFlyingSpeed(double v) { PRINCE_FLYING_SPEED.set(v); }
+    public static double princeArmor() { return PRINCE_ARMOR.get(); }
+    public static void setPrinceArmor(double v) { PRINCE_ARMOR.set(v); }
+    public static double princeKnockbackResistance() { return PRINCE_KNOCKBACK_RESISTANCE.get(); }
+    public static void setPrinceKnockbackResistance(double v) { PRINCE_KNOCKBACK_RESISTANCE.set(v); }
+    public static double princeFollowRange() { return PRINCE_FOLLOW_RANGE.get(); }
+    public static void setPrinceFollowRange(double v) { PRINCE_FOLLOW_RANGE.set(v); }
+
+    public static double princessHealth() { return PRINCESS_HEALTH.get(); }
+    public static void setPrincessHealth(double v) { PRINCESS_HEALTH.set(v); }
+    public static double princessAttackDamage() { return PRINCESS_ATTACK_DAMAGE.get(); }
+    public static void setPrincessAttackDamage(double v) { PRINCESS_ATTACK_DAMAGE.set(v); }
+    public static double princessMovementSpeed() { return PRINCESS_MOVEMENT_SPEED.get(); }
+    public static void setPrincessMovementSpeed(double v) { PRINCESS_MOVEMENT_SPEED.set(v); }
+    public static double princessFlyingSpeed() { return PRINCESS_FLYING_SPEED.get(); }
+    public static void setPrincessFlyingSpeed(double v) { PRINCESS_FLYING_SPEED.set(v); }
+    public static double princessArmor() { return PRINCESS_ARMOR.get(); }
+    public static void setPrincessArmor(double v) { PRINCESS_ARMOR.set(v); }
+    public static double princessKnockbackResistance() { return PRINCESS_KNOCKBACK_RESISTANCE.get(); }
+    public static void setPrincessKnockbackResistance(double v) { PRINCESS_KNOCKBACK_RESISTANCE.set(v); }
+    public static double princessFollowRange() { return PRINCESS_FOLLOW_RANGE.get(); }
+    public static void setPrincessFollowRange(double v) { PRINCESS_FOLLOW_RANGE.set(v); }
+
+    public static double kingHealth() { return KING_HEALTH.get(); }
+    public static void setKingHealth(double v) { KING_HEALTH.set(v); }
+
+    public static double queenHealth() { return QUEEN_HEALTH.get(); }
+    public static void setQueenHealth(double v) { QUEEN_HEALTH.set(v); }
+
+    public static double kingAttackDamage() { return KING_ATTACK_DAMAGE.get(); }
+    public static void setKingAttackDamage(double v) { KING_ATTACK_DAMAGE.set(v); }
+
+    public static double queenAttackDamage() { return QUEEN_ATTACK_DAMAGE.get(); }
+    public static void setQueenAttackDamage(double v) { QUEEN_ATTACK_DAMAGE.set(v); }
+    public static double royalBossSoundVolume() { return ROYAL_BOSS_SOUND_VOLUME.get(); }
+    public static void setRoyalBossSoundVolume(double v) { ROYAL_BOSS_SOUND_VOLUME.set(v); }
+    public static double queenBlackHoleRadius() { return QUEEN_BLACK_HOLE_RADIUS.get(); }
+    public static void setQueenBlackHoleRadius(double v) { QUEEN_BLACK_HOLE_RADIUS.set(v); }
+    public static int queenBlackHoleActiveTicks() { return QUEEN_BLACK_HOLE_ACTIVE_TICKS.get(); }
+    public static void setQueenBlackHoleActiveTicks(int v) { QUEEN_BLACK_HOLE_ACTIVE_TICKS.set(v); }
+    public static double queenBlackHolePullStrength() { return QUEEN_BLACK_HOLE_PULL_STRENGTH.get(); }
+    public static void setQueenBlackHolePullStrength(double v) { QUEEN_BLACK_HOLE_PULL_STRENGTH.set(v); }
+    public static int queenBlackHoleBlockSuctionCap() { return QUEEN_BLACK_HOLE_BLOCK_SUCTION_CAP.get(); }
+    public static void setQueenBlackHoleBlockSuctionCap(int v) { QUEEN_BLACK_HOLE_BLOCK_SUCTION_CAP.set(v); }
+    public static double axeBlackHoleRadius() { return AXE_BLACK_HOLE_RADIUS.get(); }
+    public static void setAxeBlackHoleRadius(double v) { AXE_BLACK_HOLE_RADIUS.set(v); }
+    public static int axeBlackHoleActiveTicks() { return AXE_BLACK_HOLE_ACTIVE_TICKS.get(); }
+    public static void setAxeBlackHoleActiveTicks(int v) { AXE_BLACK_HOLE_ACTIVE_TICKS.set(v); }
+    public static double axeBlackHolePullStrength() { return AXE_BLACK_HOLE_PULL_STRENGTH.get(); }
+    public static void setAxeBlackHolePullStrength(double v) { AXE_BLACK_HOLE_PULL_STRENGTH.set(v); }
+    public static int axeBlackHoleBlockSuctionCap() { return AXE_BLACK_HOLE_BLOCK_SUCTION_CAP.get(); }
+    public static void setAxeBlackHoleBlockSuctionCap(int v) { AXE_BLACK_HOLE_BLOCK_SUCTION_CAP.set(v); }
+    public static double kingFireballDamage() { return KING_FIREBALL_DAMAGE.get(); }
+    public static void setKingFireballDamage(double v) { KING_FIREBALL_DAMAGE.set(v); }
+    public static double kingFireballRadius() { return KING_FIREBALL_RADIUS.get(); }
+    public static void setKingFireballRadius(double v) { KING_FIREBALL_RADIUS.set(v); }
+    public static int kingFireballCooldownTicks() { return KING_FIREBALL_COOLDOWN_TICKS.get(); }
+    public static void setKingFireballCooldownTicks(int v) { KING_FIREBALL_COOLDOWN_TICKS.set(v); }
+    public static double kingIceballDamage() { return KING_ICEBALL_DAMAGE.get(); }
+    public static void setKingIceballDamage(double v) { KING_ICEBALL_DAMAGE.set(v); }
+    public static double kingIceballRadius() { return KING_ICEBALL_RADIUS.get(); }
+    public static void setKingIceballRadius(double v) { KING_ICEBALL_RADIUS.set(v); }
+    public static int kingIceballCooldownTicks() { return KING_ICEBALL_COOLDOWN_TICKS.get(); }
+    public static void setKingIceballCooldownTicks(int v) { KING_ICEBALL_COOLDOWN_TICKS.set(v); }
+    public static double kingIceSpikeDamage() { return KING_ICE_SPIKE_DAMAGE.get(); }
+    public static void setKingIceSpikeDamage(double v) { KING_ICE_SPIKE_DAMAGE.set(v); }
+    public static int kingIceSpikeCooldownTicks() { return KING_ICE_SPIKE_COOLDOWN_TICKS.get(); }
+    public static void setKingIceSpikeCooldownTicks(int v) { KING_ICE_SPIKE_COOLDOWN_TICKS.set(v); }
+    public static int kingElementalTerrainCap() { return KING_ELEMENTAL_TERRAIN_CAP.get(); }
+    public static void setKingElementalTerrainCap(int v) { KING_ELEMENTAL_TERRAIN_CAP.set(v); }
+
+    public static double royalBossArmor() { return ROYAL_BOSS_ARMOR.get(); }
+    public static void setRoyalBossArmor(double v) { ROYAL_BOSS_ARMOR.set(v); }
+    public static double kingArmor() { return KING_ARMOR.get(); }
+    public static void setKingArmor(double v) { KING_ARMOR.set(v); }
+
+    public static double royalBossFollowRange() { return ROYAL_BOSS_FOLLOW_RANGE.get(); }
+    public static void setRoyalBossFollowRange(double v) { ROYAL_BOSS_FOLLOW_RANGE.set(v); }
+
+    public static double royalBossMovementSpeed() { return ROYAL_BOSS_MOVEMENT_SPEED.get(); }
+    public static void setRoyalBossMovementSpeed(double v) { ROYAL_BOSS_MOVEMENT_SPEED.set(v); }
+
+    public static double royalBossKnockbackResistance() { return ROYAL_BOSS_KNOCKBACK_RESISTANCE.get(); }
+    public static void setRoyalBossKnockbackResistance(double v) { ROYAL_BOSS_KNOCKBACK_RESISTANCE.set(v); }
+
+    public static double royalBossStepHeight() { return ROYAL_BOSS_STEP_HEIGHT.get(); }
+    public static void setRoyalBossStepHeight(double v) { ROYAL_BOSS_STEP_HEIGHT.set(v); }
+
+    public static double royalBossMaxSingleHitDamage() { return ROYAL_BOSS_MAX_SINGLE_HIT_DAMAGE.get(); }
+    public static void setRoyalBossMaxSingleHitDamage(double v) { ROYAL_BOSS_MAX_SINGLE_HIT_DAMAGE.set(v); }
+
+    public static double royalBossHitOverflowRate() { return ROYAL_BOSS_HIT_OVERFLOW_RATE.get(); }
+    public static void setRoyalBossHitOverflowRate(double v) { ROYAL_BOSS_HIT_OVERFLOW_RATE.set(v); }
+
+    public static double royalBossBiteReach() { return ROYAL_BOSS_BITE_REACH.get(); }
+    public static void setRoyalBossBiteReach(double v) { ROYAL_BOSS_BITE_REACH.set(v); }
+
+    public static double royalBossBiteDamageMultiplier() { return ROYAL_BOSS_BITE_DAMAGE_MULTIPLIER.get(); }
+    public static void setRoyalBossBiteDamageMultiplier(double v) { ROYAL_BOSS_BITE_DAMAGE_MULTIPLIER.set(v); }
+
+    public static int royalBossBiteCooldownTicks() { return ROYAL_BOSS_BITE_COOLDOWN_TICKS.get(); }
+    public static void setRoyalBossBiteCooldownTicks(int v) { ROYAL_BOSS_BITE_COOLDOWN_TICKS.set(v); }
+    public static boolean royalBossMultiplayerScalingEnabled() { return ROYAL_BOSS_MULTIPLAYER_SCALING_ENABLED.get(); }
+    public static void setRoyalBossMultiplayerScalingEnabled(boolean v) { ROYAL_BOSS_MULTIPLAYER_SCALING_ENABLED.set(v); }
+    public static int royalBossScalingMaxPlayers() { return ROYAL_BOSS_SCALING_MAX_PLAYERS.get(); }
+    public static void setRoyalBossScalingMaxPlayers(int v) { ROYAL_BOSS_SCALING_MAX_PLAYERS.set(v); }
+    public static double royalBossHealthPerAdditionalPlayer() { return ROYAL_BOSS_HEALTH_PER_ADDITIONAL_PLAYER.get(); }
+    public static void setRoyalBossHealthPerAdditionalPlayer(double v) { ROYAL_BOSS_HEALTH_PER_ADDITIONAL_PLAYER.set(v); }
+    public static double royalBossDamagePerAdditionalPlayer() { return ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER.get(); }
+    public static void setRoyalBossDamagePerAdditionalPlayer(double v) { ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER.set(v); }
+    public static double royalBoundaryRadius() { return ROYAL_BOUNDARY_RADIUS.get(); }
+    public static void setRoyalBoundaryRadius(double v) { ROYAL_BOUNDARY_RADIUS.set(v); }
+    public static double royalBoundaryWarningRadius() { return ROYAL_BOUNDARY_WARNING_RADIUS.get(); }
+    public static void setRoyalBoundaryWarningRadius(double v) { ROYAL_BOUNDARY_WARNING_RADIUS.set(v); }
+    public static int royalBoundaryGraceTicks() { return ROYAL_BOUNDARY_GRACE_TICKS.get(); }
+    public static void setRoyalBoundaryGraceTicks(int v) { ROYAL_BOUNDARY_GRACE_TICKS.set(v); }
+
+    public static double nightmareSwordBaseDamage() { return NIGHTMARE_SWORD_BASE_DAMAGE.get(); }
+    public static void setNightmareSwordBaseDamage(double v) { NIGHTMARE_SWORD_BASE_DAMAGE.set(v); }
+
+    public static double nightmareSwordScalingFactor() { return NIGHTMARE_SWORD_SCALING_FACTOR.get(); }
+    public static void setNightmareSwordScalingFactor(double v) { NIGHTMARE_SWORD_SCALING_FACTOR.set(v); }
 
     public static boolean basiliskPetrifyingGazeEnabled() {
-        return basiliskPetrifyingGazeEnabled;
+        return BASILISK_PETRIFYING_GAZE_ENABLED.get();
     }
 
     public static void setBasiliskPetrifyingGazeEnabled(boolean value) {
-        basiliskPetrifyingGazeEnabled = value;
+        BASILISK_PETRIFYING_GAZE_ENABLED.set(value);
     }
 
     public static int basiliskSpawnMaxLightLevel() {
-        return basiliskSpawnMaxLightLevel;
+        return BASILISK_SPAWN_MAX_LIGHT_LEVEL.get();
     }
 
     public static void setBasiliskSpawnMaxLightLevel(int value) {
-        basiliskSpawnMaxLightLevel = value;
+        BASILISK_SPAWN_MAX_LIGHT_LEVEL.set(value);
     }
 
-    public static double basiliskHealth() { return basiliskHealth; }
-    public static void setBasiliskHealth(double value) { basiliskHealth = value; }
+    public static double basiliskHealth() { return BASILISK_HEALTH.get(); }
+    public static void setBasiliskHealth(double value) { BASILISK_HEALTH.set(value); }
 
-    public static double basiliskAttackDamage() { return basiliskAttackDamage; }
-    public static void setBasiliskAttackDamage(double value) { basiliskAttackDamage = value; }
+    public static double basiliskAttackDamage() { return BASILISK_ATTACK_DAMAGE.get(); }
+    public static void setBasiliskAttackDamage(double value) { BASILISK_ATTACK_DAMAGE.set(value); }
 
-    public static double basiliskMovementSpeed() { return basiliskMovementSpeed; }
-    public static void setBasiliskMovementSpeed(double value) { basiliskMovementSpeed = value; }
+    public static double basiliskMovementSpeed() { return BASILISK_MOVEMENT_SPEED.get(); }
+    public static void setBasiliskMovementSpeed(double value) { BASILISK_MOVEMENT_SPEED.set(value); }
 
-    public static double basiliskArmor() { return basiliskArmor; }
-    public static void setBasiliskArmor(double value) { basiliskArmor = value; }
+    public static double basiliskArmor() { return BASILISK_ARMOR.get(); }
+    public static void setBasiliskArmor(double value) { BASILISK_ARMOR.set(value); }
 
-    public static double basiliskKnockbackResistance() { return basiliskKnockbackResistance; }
-    public static void setBasiliskKnockbackResistance(double value) { basiliskKnockbackResistance = value; }
+    public static double basiliskKnockbackResistance() { return BASILISK_KNOCKBACK_RESISTANCE.get(); }
+    public static void setBasiliskKnockbackResistance(double value) { BASILISK_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double basiliskFollowRange() { return basiliskFollowRange; }
-    public static void setBasiliskFollowRange(double value) { basiliskFollowRange = value; }
+    public static double basiliskFollowRange() { return BASILISK_FOLLOW_RANGE.get(); }
+    public static void setBasiliskFollowRange(double value) { BASILISK_FOLLOW_RANGE.set(value); }
 
-    public static int basiliskXpReward() { return basiliskXpReward; }
-    public static void setBasiliskXpReward(int value) { basiliskXpReward = value; }
+    public static int basiliskXpReward() { return BASILISK_XP_REWARD.get(); }
+    public static void setBasiliskXpReward(int value) { BASILISK_XP_REWARD.set(value); }
 
-    public static int basiliskAttackAnimTicks() { return basiliskAttackAnimTicks; }
-    public static void setBasiliskAttackAnimTicks(int value) { basiliskAttackAnimTicks = value; }
+    public static int basiliskAttackAnimTicks() { return BASILISK_ATTACK_ANIM_TICKS.get(); }
+    public static void setBasiliskAttackAnimTicks(int value) { BASILISK_ATTACK_ANIM_TICKS.set(value); }
 
-    public static int basiliskAttackDamageTick() { return basiliskAttackDamageTick; }
-    public static void setBasiliskAttackDamageTick(int value) { basiliskAttackDamageTick = value; }
+    public static int basiliskAttackDamageTick() { return BASILISK_ATTACK_DAMAGE_TICK.get(); }
+    public static void setBasiliskAttackDamageTick(int value) { BASILISK_ATTACK_DAMAGE_TICK.set(value); }
 
-    public static int basiliskHissCooldownTicks() { return basiliskHissCooldownTicks; }
-    public static void setBasiliskHissCooldownTicks(int value) { basiliskHissCooldownTicks = value; }
+    public static int basiliskHissCooldownTicks() { return BASILISK_HISS_COOLDOWN_TICKS.get(); }
+    public static void setBasiliskHissCooldownTicks(int value) { BASILISK_HISS_COOLDOWN_TICKS.set(value); }
 
-    public static double basiliskAttackReach() { return basiliskAttackReach; }
-    public static void setBasiliskAttackReach(double value) { basiliskAttackReach = value; }
+    public static double basiliskAttackReach() { return BASILISK_ATTACK_REACH.get(); }
+    public static void setBasiliskAttackReach(double value) { BASILISK_ATTACK_REACH.set(value); }
 
-    public static double basiliskGazeRange() { return basiliskGazeRange; }
-    public static void setBasiliskGazeRange(double value) { basiliskGazeRange = value; }
+    public static double basiliskGazeRange() { return BASILISK_GAZE_RANGE.get(); }
+    public static void setBasiliskGazeRange(double value) { BASILISK_GAZE_RANGE.set(value); }
 
-    public static double basiliskGazeDotThreshold() { return basiliskGazeDotThreshold; }
-    public static void setBasiliskGazeDotThreshold(double value) { basiliskGazeDotThreshold = value; }
+    public static double basiliskGazeDotThreshold() { return BASILISK_GAZE_DOT_THRESHOLD.get(); }
+    public static void setBasiliskGazeDotThreshold(double value) { BASILISK_GAZE_DOT_THRESHOLD.set(value); }
 
-    public static double basiliskGazeFacingThreshold() { return basiliskGazeFacingThreshold; }
-    public static void setBasiliskGazeFacingThreshold(double value) { basiliskGazeFacingThreshold = value; }
+    public static double basiliskGazeFacingThreshold() { return BASILISK_GAZE_FACING_THRESHOLD.get(); }
+    public static void setBasiliskGazeFacingThreshold(double value) { BASILISK_GAZE_FACING_THRESHOLD.set(value); }
 
-    public static int basiliskHissChargeTicks() { return basiliskHissChargeTicks; }
-    public static void setBasiliskHissChargeTicks(int value) { basiliskHissChargeTicks = value; }
+    public static int basiliskHissChargeTicks() { return BASILISK_HISS_CHARGE_TICKS.get(); }
+    public static void setBasiliskHissChargeTicks(int value) { BASILISK_HISS_CHARGE_TICKS.set(value); }
 
-    public static int basiliskPlayerParalyzeTicks() { return basiliskPlayerParalyzeTicks; }
-    public static void setBasiliskPlayerParalyzeTicks(int value) { basiliskPlayerParalyzeTicks = value; }
+    public static int basiliskPlayerParalyzeTicks() { return BASILISK_PLAYER_PARALYZE_TICKS.get(); }
+    public static void setBasiliskPlayerParalyzeTicks(int value) { BASILISK_PLAYER_PARALYZE_TICKS.set(value); }
 
-    public static int basiliskPreyPetrifyCooldownTicks() { return basiliskPreyPetrifyCooldownTicks; }
-    public static void setBasiliskPreyPetrifyCooldownTicks(int value) { basiliskPreyPetrifyCooldownTicks = value; }
+    public static int basiliskPreyPetrifyCooldownTicks() { return BASILISK_PREY_PETRIFY_COOLDOWN_TICKS.get(); }
+    public static void setBasiliskPreyPetrifyCooldownTicks(int value) { BASILISK_PREY_PETRIFY_COOLDOWN_TICKS.set(value); }
 
-    public static double basiliskPreyPetrifyRange() { return basiliskPreyPetrifyRange; }
-    public static void setBasiliskPreyPetrifyRange(double value) { basiliskPreyPetrifyRange = value; }
+    public static double basiliskPreyPetrifyRange() { return BASILISK_PREY_PETRIFY_RANGE.get(); }
+    public static void setBasiliskPreyPetrifyRange(double value) { BASILISK_PREY_PETRIFY_RANGE.set(value); }
 
-    public static int basiliskPreyPetrifyTicks() { return basiliskPreyPetrifyTicks; }
-    public static void setBasiliskPreyPetrifyTicks(int value) { basiliskPreyPetrifyTicks = value; }
+    public static int basiliskPreyPetrifyTicks() { return BASILISK_PREY_PETRIFY_TICKS.get(); }
+    public static void setBasiliskPreyPetrifyTicks(int value) { BASILISK_PREY_PETRIFY_TICKS.set(value); }
 
-    public static boolean diamondMinecartEnabled() { return diamondMinecartEnabled; }
-    public static void setDiamondMinecartEnabled(boolean v) { diamondMinecartEnabled = v; }
+    public static boolean diamondMinecartEnabled() { return DIAMOND_MINECART_ENABLED.get(); }
+    public static void setDiamondMinecartEnabled(boolean v) { DIAMOND_MINECART_ENABLED.set(v); }
 
-    public static boolean diamondMinecartPlacesRails() { return diamondMinecartPlacesRails; }
-    public static void setDiamondMinecartPlacesRails(boolean v) { diamondMinecartPlacesRails = v; }
+    public static boolean diamondMinecartPlacesRails() { return DIAMOND_MINECART_PLACES_RAILS.get(); }
+    public static void setDiamondMinecartPlacesRails(boolean v) { DIAMOND_MINECART_PLACES_RAILS.set(v); }
 
-    public static double diamondMinecartCruiseSpeed() { return diamondMinecartCruiseSpeed; }
-    public static void setDiamondMinecartCruiseSpeed(double v) { diamondMinecartCruiseSpeed = v; }
+    public static double diamondMinecartCruiseSpeed() { return DIAMOND_MINECART_CRUISE_SPEED.get(); }
+    public static void setDiamondMinecartCruiseSpeed(double v) { DIAMOND_MINECART_CRUISE_SPEED.set(v); }
 
-    public static double diamondMinecartMaxSpeed() { return diamondMinecartMaxSpeed; }
-    public static void setDiamondMinecartMaxSpeed(double v) { diamondMinecartMaxSpeed = v; }
+    public static double diamondMinecartMaxSpeed() { return DIAMOND_MINECART_MAX_SPEED.get(); }
+    public static void setDiamondMinecartMaxSpeed(double v) { DIAMOND_MINECART_MAX_SPEED.set(v); }
 
-    public static double diamondMinecartAcceleration() { return diamondMinecartAcceleration; }
-    public static void setDiamondMinecartAcceleration(double v) { diamondMinecartAcceleration = v; }
+    public static double diamondMinecartAcceleration() { return DIAMOND_MINECART_ACCELERATION.get(); }
+    public static void setDiamondMinecartAcceleration(double v) { DIAMOND_MINECART_ACCELERATION.set(v); }
 
-    public static double diamondMinecartDeceleration() { return diamondMinecartDeceleration; }
-    public static void setDiamondMinecartDeceleration(double v) { diamondMinecartDeceleration = v; }
+    public static double diamondMinecartDeceleration() { return DIAMOND_MINECART_DECELERATION.get(); }
+    public static void setDiamondMinecartDeceleration(double v) { DIAMOND_MINECART_DECELERATION.set(v); }
 
-    public static double diamondMinecartCoastDeceleration() { return diamondMinecartCoastDeceleration; }
-    public static void setDiamondMinecartCoastDeceleration(double v) { diamondMinecartCoastDeceleration = v; }
+    public static double diamondMinecartCoastDeceleration() { return DIAMOND_MINECART_COAST_DECELERATION.get(); }
+    public static void setDiamondMinecartCoastDeceleration(double v) { DIAMOND_MINECART_COAST_DECELERATION.set(v); }
 
-    public static boolean diamondMinecartMobDamageEnabled() { return diamondMinecartMobDamageEnabled; }
-    public static void setDiamondMinecartMobDamageEnabled(boolean v) { diamondMinecartMobDamageEnabled = v; }
+    public static boolean diamondMinecartMobDamageEnabled() { return DIAMOND_MINECART_MOB_DAMAGE_ENABLED.get(); }
+    public static void setDiamondMinecartMobDamageEnabled(boolean v) { DIAMOND_MINECART_MOB_DAMAGE_ENABLED.set(v); }
 
-    public static double diamondMinecartMaxMobDamage() { return diamondMinecartMaxMobDamage; }
-    public static void setDiamondMinecartMaxMobDamage(double v) { diamondMinecartMaxMobDamage = v; }
+    public static double diamondMinecartMaxMobDamage() { return DIAMOND_MINECART_MAX_MOB_DAMAGE.get(); }
+    public static void setDiamondMinecartMaxMobDamage(double v) { DIAMOND_MINECART_MAX_MOB_DAMAGE.set(v); }
 
-    public static double hoverboardMaxSpeed() { return hoverboardMaxSpeed; }
-    public static void setHoverboardMaxSpeed(double value) { hoverboardMaxSpeed = value; }
+    public static double hoverboardMaxSpeed() { return HOVERBOARD_MAX_SPEED.get(); }
+    public static void setHoverboardMaxSpeed(double value) { HOVERBOARD_MAX_SPEED.set(value); }
 
-    public static double hoverboardAcceleration() { return hoverboardAcceleration; }
-    public static void setHoverboardAcceleration(double value) { hoverboardAcceleration = value; }
+    public static double hoverboardAcceleration() { return HOVERBOARD_ACCELERATION.get(); }
+    public static void setHoverboardAcceleration(double value) { HOVERBOARD_ACCELERATION.set(value); }
 
     public static boolean dreadHallucinationSoundsEnabled() {
-        return dreadHallucinationSoundsEnabled;
+        return DREAD_HALLUCINATION_SOUNDS_ENABLED.get();
     }
 
     public static void setDreadHallucinationSoundsEnabled(boolean value) {
-        dreadHallucinationSoundsEnabled = value;
+        DREAD_HALLUCINATION_SOUNDS_ENABLED.set(value);
     }
 
     public static double dreadHallucinationSoundMinInterval() {
-        return dreadHallucinationSoundMinInterval;
+        return DREAD_HALLUCINATION_SOUND_MIN_INTERVAL.get();
     }
 
     public static void setDreadHallucinationSoundMinInterval(double value) {
-        dreadHallucinationSoundMinInterval = value;
+        DREAD_HALLUCINATION_SOUND_MIN_INTERVAL.set(value);
     }
 
     public static double dreadHallucinationSoundMaxInterval() {
-        return dreadHallucinationSoundMaxInterval;
+        return DREAD_HALLUCINATION_SOUND_MAX_INTERVAL.get();
     }
 
     public static void setDreadHallucinationSoundMaxInterval(double value) {
-        dreadHallucinationSoundMaxInterval = value;
+        DREAD_HALLUCINATION_SOUND_MAX_INTERVAL.set(value);
     }
 
     public static boolean dreadHallucinationMobsEnabled() {
-        return dreadHallucinationMobsEnabled;
+        return DREAD_HALLUCINATION_MOBS_ENABLED.get();
     }
 
     public static void setDreadHallucinationMobsEnabled(boolean value) {
-        dreadHallucinationMobsEnabled = value;
+        DREAD_HALLUCINATION_MOBS_ENABLED.set(value);
     }
 
     public static double dreadHallucinationMobMinInterval() {
-        return dreadHallucinationMobMinInterval;
+        return DREAD_HALLUCINATION_MOB_MIN_INTERVAL.get();
     }
 
     public static void setDreadHallucinationMobMinInterval(double value) {
-        dreadHallucinationMobMinInterval = value;
+        DREAD_HALLUCINATION_MOB_MIN_INTERVAL.set(value);
     }
 
     public static double dreadHallucinationMobMaxInterval() {
-        return dreadHallucinationMobMaxInterval;
+        return DREAD_HALLUCINATION_MOB_MAX_INTERVAL.get();
     }
 
     public static void setDreadHallucinationMobMaxInterval(double value) {
-        dreadHallucinationMobMaxInterval = value;
+        DREAD_HALLUCINATION_MOB_MAX_INTERVAL.set(value);
     }
 
-    public static double brownAntMovementSpeed() { return brownAntMovementSpeed; }
-    public static void setBrownAntMovementSpeed(double value) { brownAntMovementSpeed = value; }
+    public static double brownAntMovementSpeed() { return BROWN_ANT_MOVEMENT_SPEED.get(); }
+    public static void setBrownAntMovementSpeed(double value) { BROWN_ANT_MOVEMENT_SPEED.set(value); }
 
-    public static double redAntMovementSpeed() { return redAntMovementSpeed; }
-    public static void setRedAntMovementSpeed(double value) { redAntMovementSpeed = value; }
+    public static double redAntMovementSpeed() { return RED_ANT_MOVEMENT_SPEED.get(); }
+    public static void setRedAntMovementSpeed(double value) { RED_ANT_MOVEMENT_SPEED.set(value); }
 
-    public static double rainbowAntMovementSpeed() { return rainbowAntMovementSpeed; }
-    public static void setRainbowAntMovementSpeed(double value) { rainbowAntMovementSpeed = value; }
+    public static double rainbowAntMovementSpeed() { return RAINBOW_ANT_MOVEMENT_SPEED.get(); }
+    public static void setRainbowAntMovementSpeed(double value) { RAINBOW_ANT_MOVEMENT_SPEED.set(value); }
 
-    public static double termiteMovementSpeed() { return termiteMovementSpeed; }
-    public static void setTermiteMovementSpeed(double value) { termiteMovementSpeed = value; }
+    public static double termiteMovementSpeed() { return TERMITE_MOVEMENT_SPEED.get(); }
+    public static void setTermiteMovementSpeed(double value) { TERMITE_MOVEMENT_SPEED.set(value); }
 
-    public static double brownAntAttackDamage() { return brownAntAttackDamage; }
-    public static void setBrownAntAttackDamage(double value) { brownAntAttackDamage = value; }
+    public static double brownAntAttackDamage() { return BROWN_ANT_ATTACK_DAMAGE.get(); }
+    public static void setBrownAntAttackDamage(double value) { BROWN_ANT_ATTACK_DAMAGE.set(value); }
 
-    public static double rainbowAntAttackDamage() { return rainbowAntAttackDamage; }
-    public static void setRainbowAntAttackDamage(double value) { rainbowAntAttackDamage = value; }
+    public static double rainbowAntAttackDamage() { return RAINBOW_ANT_ATTACK_DAMAGE.get(); }
+    public static void setRainbowAntAttackDamage(double value) { RAINBOW_ANT_ATTACK_DAMAGE.set(value); }
 
-    public static double termiteAttackDamage() { return termiteAttackDamage; }
-    public static void setTermiteAttackDamage(double value) { termiteAttackDamage = value; }
+    public static double termiteAttackDamage() { return TERMITE_ATTACK_DAMAGE.get(); }
+    public static void setTermiteAttackDamage(double value) { TERMITE_ATTACK_DAMAGE.set(value); }
 
-    public static double flyingSquirrelHealth() { return flyingSquirrelHealth; }
-    public static void setFlyingSquirrelHealth(double value) { flyingSquirrelHealth = value; }
+    public static double flyingSquirrelHealth() { return FLYING_SQUIRREL_HEALTH.get(); }
+    public static void setFlyingSquirrelHealth(double value) { FLYING_SQUIRREL_HEALTH.set(value); }
 
-    public static double flyingSquirrelMovementSpeed() { return flyingSquirrelMovementSpeed; }
-    public static void setFlyingSquirrelMovementSpeed(double value) { flyingSquirrelMovementSpeed = value; }
+    public static double flyingSquirrelMovementSpeed() { return FLYING_SQUIRREL_MOVEMENT_SPEED.get(); }
+    public static void setFlyingSquirrelMovementSpeed(double value) { FLYING_SQUIRREL_MOVEMENT_SPEED.set(value); }
 
-    public static double caterpillarHealth() { return caterpillarHealth; }
-    public static void setCaterpillarHealth(double value) { caterpillarHealth = value; }
+    public static double caterpillarHealth() { return CATERPILLAR_HEALTH.get(); }
+    public static void setCaterpillarHealth(double value) { CATERPILLAR_HEALTH.set(value); }
 
-    public static double caterpillarMovementSpeed() { return caterpillarMovementSpeed; }
-    public static void setCaterpillarMovementSpeed(double value) { caterpillarMovementSpeed = value; }
+    public static double caterpillarMovementSpeed() { return CATERPILLAR_MOVEMENT_SPEED.get(); }
+    public static void setCaterpillarMovementSpeed(double value) { CATERPILLAR_MOVEMENT_SPEED.set(value); }
 
-    public static double caterpillarPupationTimeSeconds() { return caterpillarPupationTimeSeconds; }
-    public static void setCaterpillarPupationTimeSeconds(double value) { caterpillarPupationTimeSeconds = value; }
-    public static int caterpillarPupationTimeTicks() { return Math.max(1, (int)Math.round(caterpillarPupationTimeSeconds * 20.0D)); }
+    public static double caterpillarPupationTimeSeconds() { return CATERPILLAR_PUPATION_TIME_SECONDS.get(); }
+    public static void setCaterpillarPupationTimeSeconds(double value) { CATERPILLAR_PUPATION_TIME_SECONDS.set(value); }
+    public static int caterpillarPupationTimeTicks() { return Math.max(1, (int)Math.round(CATERPILLAR_PUPATION_TIME_SECONDS.get() * 20.0D)); }
 
-    private static double hushweedSporeLifetimeSeconds = 5.0D;
-    public static double hushweedSporeLifetimeSeconds() { return hushweedSporeLifetimeSeconds; }
-    public static void setHushweedSporeLifetimeSeconds(double value) { hushweedSporeLifetimeSeconds = value; }
-    public static int hushweedSporeLifetimeTicks() { return Math.max(1, (int)Math.round(hushweedSporeLifetimeSeconds * 20.0D)); }
+    public static double hushweedSporeLifetimeSeconds() { return HUSHWEED_SPORE_LIFETIME_SECONDS.get(); }
+    public static void setHushweedSporeLifetimeSeconds(double value) { HUSHWEED_SPORE_LIFETIME_SECONDS.set(value); }
+    public static int hushweedSporeLifetimeTicks() { return Math.max(1, (int)Math.round(HUSHWEED_SPORE_LIFETIME_SECONDS.get() * 20.0D)); }
 
-    public static double butterflyHealth() { return butterflyHealth; }
-    public static void setButterflyHealth(double value) { butterflyHealth = value; }
+    public static double butterflyHealth() { return BUTTERFLY_HEALTH.get(); }
+    public static void setButterflyHealth(double value) { BUTTERFLY_HEALTH.set(value); }
 
-    public static double butterflyMovementSpeed() { return butterflyMovementSpeed; }
-    public static void setButterflyMovementSpeed(double value) { butterflyMovementSpeed = value; }
+    public static double butterflyMovementSpeed() { return BUTTERFLY_MOVEMENT_SPEED.get(); }
+    public static void setButterflyMovementSpeed(double value) { BUTTERFLY_MOVEMENT_SPEED.set(value); }
 
-    public static double butterflyFlyingSpeed() { return butterflyFlyingSpeed; }
-    public static void setButterflyFlyingSpeed(double value) { butterflyFlyingSpeed = value; }
+    public static double butterflyFlyingSpeed() { return BUTTERFLY_FLYING_SPEED.get(); }
+    public static void setButterflyFlyingSpeed(double value) { BUTTERFLY_FLYING_SPEED.set(value); }
 
-    public static double  reverieHealth()                      { return reverieHealth; }
-    public static void    setReverieHealth(double value)       { reverieHealth = value; }
+    public static double  reverieHealth()                      { return REVERIE_HEALTH.get(); }
+    public static void    setReverieHealth(double value)       { REVERIE_HEALTH.set(value); }
 
-    public static double  reverieInterestRadius()              { return reverieInterestRadius; }
-    public static void    setReverieInterestRadius(double v)   { reverieInterestRadius = v; }
+    public static double  reverieInterestRadius()              { return REVERIE_INTEREST_RADIUS.get(); }
+    public static void    setReverieInterestRadius(double v)   { REVERIE_INTEREST_RADIUS.set(v); }
 
-    public static double  reverieAbandonPlayerDistance()           { return reverieAbandonPlayerDistance; }
-    public static void    setReverieAbandonPlayerDistance(double v){ reverieAbandonPlayerDistance = v; }
+    public static double  reverieAbandonPlayerDistance()           { return REVERIE_ABANDON_PLAYER_DISTANCE.get(); }
+    public static void    setReverieAbandonPlayerDistance(double v){ REVERIE_ABANDON_PLAYER_DISTANCE.set(v); }
 
-    public static int     reverieNoticeDurationTicks()             { return reverieNoticeDurationTicks; }
-    public static void    setReverieNoticeDurationTicks(int v)     { reverieNoticeDurationTicks = v; }
+    public static int     reverieNoticeDurationTicks()             { return REVERIE_NOTICE_DURATION_TICKS.get(); }
+    public static void    setReverieNoticeDurationTicks(int v)     { REVERIE_NOTICE_DURATION_TICKS.set(v); }
 
-    public static int     reverieInterestDurationTicks()           { return reverieInterestDurationTicks; }
-    public static void    setReverieInterestDurationTicks(int v)   { reverieInterestDurationTicks = v; }
+    public static int     reverieInterestDurationTicks()           { return REVERIE_INTEREST_DURATION_TICKS.get(); }
+    public static void    setReverieInterestDurationTicks(int v)   { REVERIE_INTEREST_DURATION_TICKS.set(v); }
 
-    public static int     reverieRebindCooldownTicks()             { return reverieRebindCooldownTicks; }
-    public static void    setReverieRebindCooldownTicks(int v)     { reverieRebindCooldownTicks = v; }
-    public static int     reverieDamageReactionDurationTicks()     { return reverieDamageReactionDurationTicks; }
-    public static void    setReverieDamageReactionDurationTicks(int v) { reverieDamageReactionDurationTicks = v; }
+    public static int     reverieRebindCooldownTicks()             { return REVERIE_REBIND_COOLDOWN_TICKS.get(); }
+    public static void    setReverieRebindCooldownTicks(int v)     { REVERIE_REBIND_COOLDOWN_TICKS.set(v); }
+    public static int     reverieDamageReactionDurationTicks()     { return REVERIE_DAMAGE_REACTION_DURATION_TICKS.get(); }
+    public static void    setReverieDamageReactionDurationTicks(int v) { REVERIE_DAMAGE_REACTION_DURATION_TICKS.set(v); }
 
-    public static double  reverieDangerousFallDistance()           { return reverieDangerousFallDistance; }
-    public static void    setReverieDangerousFallDistance(double v){ reverieDangerousFallDistance = v; }
+    public static double  reverieDangerousFallDistance()           { return REVERIE_DANGEROUS_FALL_DISTANCE.get(); }
+    public static void    setReverieDangerousFallDistance(double v){ REVERIE_DANGEROUS_FALL_DISTANCE.set(v); }
 
-    public static double  reverieDangerousFallSpeed()              { return reverieDangerousFallSpeed; }
-    public static void    setReverieDangerousFallSpeed(double v)   { reverieDangerousFallSpeed = v; }
+    public static double  reverieDangerousFallSpeed()              { return REVERIE_DANGEROUS_FALL_SPEED.get(); }
+    public static void    setReverieDangerousFallSpeed(double v)   { REVERIE_DANGEROUS_FALL_SPEED.set(v); }
 
-    public static double  reverieWarningThreatRadius()             { return reverieWarningThreatRadius; }
-    public static void    setReverieWarningThreatRadius(double v)  { reverieWarningThreatRadius = v; }
+    public static double  reverieWarningThreatRadius()             { return REVERIE_WARNING_THREAT_RADIUS.get(); }
+    public static void    setReverieWarningThreatRadius(double v)  { REVERIE_WARNING_THREAT_RADIUS.set(v); }
 
-    public static double  reverieWarningThreatVerticalRange()          { return reverieWarningThreatVerticalRange; }
-    public static void    setReverieWarningThreatVerticalRange(double v){ reverieWarningThreatVerticalRange = v; }
+    public static double  reverieWarningThreatVerticalRange()          { return REVERIE_WARNING_THREAT_VERTICAL_RANGE.get(); }
+    public static void    setReverieWarningThreatVerticalRange(double v){ REVERIE_WARNING_THREAT_VERTICAL_RANGE.set(v); }
 
-    public static int     reverieDuplicationCooldownTicks()        { return reverieDuplicationCooldownTicks; }
-    public static void    setReverieDuplicationCooldownTicks(int v){ reverieDuplicationCooldownTicks = v; }
+    public static int     reverieDuplicationCooldownTicks()        { return REVERIE_DUPLICATION_COOLDOWN_TICKS.get(); }
+    public static void    setReverieDuplicationCooldownTicks(int v){ REVERIE_DUPLICATION_COOLDOWN_TICKS.set(v); }
 
     public static double  reveriePreferredFollowMinDistance()    { return reveriePreferredFollowMinDistance; }
     public static double  reveriePreferredFollowMaxDistance()    { return reveriePreferredFollowMaxDistance; }
@@ -2724,690 +2063,687 @@ public final class AntarchySettings {
     public static int     reverieAmbientPulseIntervalMinTicks()  { return reverieAmbientPulseIntervalMinTicks; }
     public static int     reverieAmbientPulseIntervalMaxTicks()  { return reverieAmbientPulseIntervalMaxTicks; }
 
-    public static double emperorScorpionHealth() { return emperorScorpionHealth; }
-    public static void setEmperorScorpionHealth(double value) { emperorScorpionHealth = value; }
+    public static double emperorScorpionHealth() { return EMPEROR_SCORPION_HEALTH.get(); }
+    public static void setEmperorScorpionHealth(double value) { EMPEROR_SCORPION_HEALTH.set(value); }
 
-    public static double scorpionWhipBaseDamage() { return scorpionWhipBaseDamage; }
-    public static void setScorpionWhipBaseDamage(double value) { scorpionWhipBaseDamage = value; }
+    public static double scorpionWhipBaseDamage() { return SCORPION_WHIP_BASE_DAMAGE.get(); }
+    public static void setScorpionWhipBaseDamage(double value) { SCORPION_WHIP_BASE_DAMAGE.set(value); }
 
-    public static double scorpionWhipReachBonus() { return scorpionWhipReachBonus; }
-    public static void setScorpionWhipReachBonus(double value) { scorpionWhipReachBonus = value; }
+    public static double scorpionWhipReachBonus() { return SCORPION_WHIP_REACH_BONUS.get(); }
+    public static void setScorpionWhipReachBonus(double value) { SCORPION_WHIP_REACH_BONUS.set(value); }
 
-    public static int scorpionWhipPoisonDurationTicks() { return scorpionWhipPoisonDurationTicks; }
-    public static void setScorpionWhipPoisonDurationTicks(int value) { scorpionWhipPoisonDurationTicks = value; }
+    public static int scorpionWhipPoisonDurationTicks() { return SCORPION_WHIP_POISON_DURATION_TICKS.get(); }
+    public static void setScorpionWhipPoisonDurationTicks(int value) { SCORPION_WHIP_POISON_DURATION_TICKS.set(value); }
 
-    public static double scorpionWhipTetherMaxRange() { return scorpionWhipTetherMaxRange; }
-    public static void setScorpionWhipTetherMaxRange(double value) { scorpionWhipTetherMaxRange = value; }
+    public static double scorpionWhipTetherMaxRange() { return SCORPION_WHIP_TETHER_MAX_RANGE.get(); }
+    public static void setScorpionWhipTetherMaxRange(double value) { SCORPION_WHIP_TETHER_MAX_RANGE.set(value); }
 
-    public static double scorpionWhipSnapBonusDamage() { return scorpionWhipSnapBonusDamage; }
-    public static void setScorpionWhipSnapBonusDamage(double value) { scorpionWhipSnapBonusDamage = value; }
+    public static double scorpionWhipSnapBonusDamage() { return SCORPION_WHIP_SNAP_BONUS_DAMAGE.get(); }
+    public static void setScorpionWhipSnapBonusDamage(double value) { SCORPION_WHIP_SNAP_BONUS_DAMAGE.set(value); }
 
-    public static double scorpionWhipPullStrength() { return scorpionWhipPullStrength; }
-    public static void setScorpionWhipPullStrength(double value) { scorpionWhipPullStrength = value; }
+    public static double scorpionWhipPullStrength() { return SCORPION_WHIP_PULL_STRENGTH.get(); }
+    public static void setScorpionWhipPullStrength(double value) { SCORPION_WHIP_PULL_STRENGTH.set(value); }
 
-    public static double scorpionWhipHeavyPullMultiplier() { return scorpionWhipHeavyPullMultiplier; }
-    public static void setScorpionWhipHeavyPullMultiplier(double value) { scorpionWhipHeavyPullMultiplier = value; }
+    public static double scorpionWhipHeavyPullMultiplier() { return SCORPION_WHIP_HEAVY_PULL_MULTIPLIER.get(); }
+    public static void setScorpionWhipHeavyPullMultiplier(double value) { SCORPION_WHIP_HEAVY_PULL_MULTIPLIER.set(value); }
 
-    public static double scorpionWhipSelfPullMultiplier() { return scorpionWhipSelfPullMultiplier; }
-    public static void setScorpionWhipSelfPullMultiplier(double value) { scorpionWhipSelfPullMultiplier = value; }
+    public static double scorpionWhipSelfPullMultiplier() { return SCORPION_WHIP_SELF_PULL_MULTIPLIER.get(); }
+    public static void setScorpionWhipSelfPullMultiplier(double value) { SCORPION_WHIP_SELF_PULL_MULTIPLIER.set(value); }
 
-    public static int bloodCrystalKatanaAttackDamage() { return bloodCrystalKatanaAttackDamage; }
-    public static void setBloodCrystalKatanaAttackDamage(int value) { bloodCrystalKatanaAttackDamage = value; }
+    public static int bloodCrystalKatanaAttackDamage() { return BLOOD_CRYSTAL_KATANA_ATTACK_DAMAGE.get(); }
+    public static void setBloodCrystalKatanaAttackDamage(int value) { BLOOD_CRYSTAL_KATANA_ATTACK_DAMAGE.set(value); }
 
-    public static double bloodCrystalKatanaLaunchStrength() { return bloodCrystalKatanaLaunchStrength; }
-    public static void setBloodCrystalKatanaLaunchStrength(double value) { bloodCrystalKatanaLaunchStrength = value; }
+    public static double bloodCrystalKatanaLaunchStrength() { return BLOOD_CRYSTAL_KATANA_LAUNCH_STRENGTH.get(); }
+    public static void setBloodCrystalKatanaLaunchStrength(double value) { BLOOD_CRYSTAL_KATANA_LAUNCH_STRENGTH.set(value); }
 
-    public static int bloodCrystalKatanaTrailDurationTicks() { return bloodCrystalKatanaTrailDurationTicks; }
-    public static void setBloodCrystalKatanaTrailDurationTicks(int value) { bloodCrystalKatanaTrailDurationTicks = value; }
+    public static int bloodCrystalKatanaTrailDurationTicks() { return BLOOD_CRYSTAL_KATANA_TRAIL_DURATION_TICKS.get(); }
+    public static void setBloodCrystalKatanaTrailDurationTicks(int value) { BLOOD_CRYSTAL_KATANA_TRAIL_DURATION_TICKS.set(value); }
 
-    public static double bloodCrystalKatanaReachBonus() { return bloodCrystalKatanaReachBonus; }
-    public static void setBloodCrystalKatanaReachBonus(double value) { bloodCrystalKatanaReachBonus = value; }
+    public static double bloodCrystalKatanaReachBonus() { return BLOOD_CRYSTAL_KATANA_REACH_BONUS.get(); }
+    public static void setBloodCrystalKatanaReachBonus(double value) { BLOOD_CRYSTAL_KATANA_REACH_BONUS.set(value); }
 
-    public static int bloodCrystalKatanaInvulnTicks() { return bloodCrystalKatanaInvulnTicks; }
-    public static void setBloodCrystalKatanaInvulnTicks(int value) { bloodCrystalKatanaInvulnTicks = value; }
+    public static int bloodCrystalKatanaInvulnTicks() { return BLOOD_CRYSTAL_KATANA_INVULN_TICKS.get(); }
+    public static void setBloodCrystalKatanaInvulnTicks(int value) { BLOOD_CRYSTAL_KATANA_INVULN_TICKS.set(value); }
 
-    public static int bloodCrystalKatanaDashCooldownTicks() { return bloodCrystalKatanaDashCooldownTicks; }
-    public static void setBloodCrystalKatanaDashCooldownTicks(int value) { bloodCrystalKatanaDashCooldownTicks = value; }
+    public static int bloodCrystalKatanaDashCooldownTicks() { return BLOOD_CRYSTAL_KATANA_DASH_COOLDOWN_TICKS.get(); }
+    public static void setBloodCrystalKatanaDashCooldownTicks(int value) { BLOOD_CRYSTAL_KATANA_DASH_COOLDOWN_TICKS.set(value); }
 
-    public static double emperorScorpionAttackDamage() { return emperorScorpionAttackDamage; }
-    public static void setEmperorScorpionAttackDamage(double value) { emperorScorpionAttackDamage = value; }
+    public static double emperorScorpionAttackDamage() { return EMPEROR_SCORPION_ATTACK_DAMAGE.get(); }
+    public static void setEmperorScorpionAttackDamage(double value) { EMPEROR_SCORPION_ATTACK_DAMAGE.set(value); }
 
-    public static double emperorScorpionMovementSpeed() { return emperorScorpionMovementSpeed; }
-    public static void setEmperorScorpionMovementSpeed(double value) { emperorScorpionMovementSpeed = value; }
+    public static double emperorScorpionMovementSpeed() { return EMPEROR_SCORPION_MOVEMENT_SPEED.get(); }
+    public static void setEmperorScorpionMovementSpeed(double value) { EMPEROR_SCORPION_MOVEMENT_SPEED.set(value); }
 
-    public static double emperorScorpionArmor() { return emperorScorpionArmor; }
-    public static void setEmperorScorpionArmor(double value) { emperorScorpionArmor = value; }
+    public static double emperorScorpionArmor() { return EMPEROR_SCORPION_ARMOR.get(); }
+    public static void setEmperorScorpionArmor(double value) { EMPEROR_SCORPION_ARMOR.set(value); }
 
-    public static double emperorScorpionKnockbackResistance() { return emperorScorpionKnockbackResistance; }
-    public static void setEmperorScorpionKnockbackResistance(double value) { emperorScorpionKnockbackResistance = value; }
+    public static double emperorScorpionKnockbackResistance() { return EMPEROR_SCORPION_KNOCKBACK_RESISTANCE.get(); }
+    public static void setEmperorScorpionKnockbackResistance(double value) { EMPEROR_SCORPION_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double emperorScorpionFollowRange() { return emperorScorpionFollowRange; }
-    public static void setEmperorScorpionFollowRange(double value) { emperorScorpionFollowRange = value; }
+    public static double emperorScorpionFollowRange() { return EMPEROR_SCORPION_FOLLOW_RANGE.get(); }
+    public static void setEmperorScorpionFollowRange(double value) { EMPEROR_SCORPION_FOLLOW_RANGE.set(value); }
 
-    public static int emperorScorpionXpReward() { return emperorScorpionXpReward; }
-    public static void setEmperorScorpionXpReward(int value) { emperorScorpionXpReward = value; }
+    public static int emperorScorpionXpReward() { return EMPEROR_SCORPION_XP_REWARD.get(); }
+    public static void setEmperorScorpionXpReward(int value) { EMPEROR_SCORPION_XP_REWARD.set(value); }
 
-    public static int emperorScorpionClawAnimTicks() { return emperorScorpionClawAnimTicks; }
-    public static void setEmperorScorpionClawAnimTicks(int value) { emperorScorpionClawAnimTicks = value; }
+    public static int emperorScorpionClawAnimTicks() { return EMPEROR_SCORPION_CLAW_ANIM_TICKS.get(); }
+    public static void setEmperorScorpionClawAnimTicks(int value) { EMPEROR_SCORPION_CLAW_ANIM_TICKS.set(value); }
 
-    public static int emperorScorpionClawHitTick() { return emperorScorpionClawHitTick; }
-    public static void setEmperorScorpionClawHitTick(int value) { emperorScorpionClawHitTick = value; }
+    public static int emperorScorpionClawHitTick() { return EMPEROR_SCORPION_CLAW_HIT_TICK.get(); }
+    public static void setEmperorScorpionClawHitTick(int value) { EMPEROR_SCORPION_CLAW_HIT_TICK.set(value); }
 
-    public static int emperorScorpionClawCooldownTicks() { return emperorScorpionClawCooldownTicks; }
-    public static void setEmperorScorpionClawCooldownTicks(int value) { emperorScorpionClawCooldownTicks = value; }
+    public static int emperorScorpionClawCooldownTicks() { return EMPEROR_SCORPION_CLAW_COOLDOWN_TICKS.get(); }
+    public static void setEmperorScorpionClawCooldownTicks(int value) { EMPEROR_SCORPION_CLAW_COOLDOWN_TICKS.set(value); }
 
-    public static int emperorScorpionStingAnimTicks() { return emperorScorpionStingAnimTicks; }
-    public static void setEmperorScorpionStingAnimTicks(int value) { emperorScorpionStingAnimTicks = value; }
+    public static int emperorScorpionStingAnimTicks() { return EMPEROR_SCORPION_STING_ANIM_TICKS.get(); }
+    public static void setEmperorScorpionStingAnimTicks(int value) { EMPEROR_SCORPION_STING_ANIM_TICKS.set(value); }
 
-    public static int emperorScorpionStingHitTick() { return emperorScorpionStingHitTick; }
-    public static void setEmperorScorpionStingHitTick(int value) { emperorScorpionStingHitTick = value; }
+    public static int emperorScorpionStingHitTick() { return EMPEROR_SCORPION_STING_HIT_TICK.get(); }
+    public static void setEmperorScorpionStingHitTick(int value) { EMPEROR_SCORPION_STING_HIT_TICK.set(value); }
 
-    public static int emperorScorpionStingCooldownTicks() { return emperorScorpionStingCooldownTicks; }
-    public static void setEmperorScorpionStingCooldownTicks(int value) { emperorScorpionStingCooldownTicks = value; }
+    public static int emperorScorpionStingCooldownTicks() { return EMPEROR_SCORPION_STING_COOLDOWN_TICKS.get(); }
+    public static void setEmperorScorpionStingCooldownTicks(int value) { EMPEROR_SCORPION_STING_COOLDOWN_TICKS.set(value); }
 
-    public static int emperorScorpionPoisonTicks() { return emperorScorpionPoisonTicks; }
-    public static void setEmperorScorpionPoisonTicks(int value) { emperorScorpionPoisonTicks = value; }
+    public static int emperorScorpionPoisonTicks() { return EMPEROR_SCORPION_POISON_TICKS.get(); }
+    public static void setEmperorScorpionPoisonTicks(int value) { EMPEROR_SCORPION_POISON_TICKS.set(value); }
 
-    public static int emperorScorpionWeaknessTicks() { return emperorScorpionWeaknessTicks; }
-    public static void setEmperorScorpionWeaknessTicks(int value) { emperorScorpionWeaknessTicks = value; }
+    public static int emperorScorpionWeaknessTicks() { return EMPEROR_SCORPION_WEAKNESS_TICKS.get(); }
+    public static void setEmperorScorpionWeaknessTicks(int value) { EMPEROR_SCORPION_WEAKNESS_TICKS.set(value); }
 
-    public static int emperorScorpionSummonIntervalTicks() { return emperorScorpionSummonIntervalTicks; }
-    public static void setEmperorScorpionSummonIntervalTicks(int value) { emperorScorpionSummonIntervalTicks = value; }
+    public static int emperorScorpionSummonIntervalTicks() { return EMPEROR_SCORPION_SUMMON_INTERVAL_TICKS.get(); }
+    public static void setEmperorScorpionSummonIntervalTicks(int value) { EMPEROR_SCORPION_SUMMON_INTERVAL_TICKS.set(value); }
 
-    public static int emperorScorpionMaxSummonedScorpions() { return emperorScorpionMaxSummonedScorpions; }
-    public static void setEmperorScorpionMaxSummonedScorpions(int value) { emperorScorpionMaxSummonedScorpions = value; }
+    public static int emperorScorpionMaxSummonedScorpions() { return EMPEROR_SCORPION_MAX_SUMMONED_SCORPIONS.get(); }
+    public static void setEmperorScorpionMaxSummonedScorpions(int value) { EMPEROR_SCORPION_MAX_SUMMONED_SCORPIONS.set(value); }
 
-    public static int emperorScorpionMaxNearbyScorpions() { return emperorScorpionMaxNearbyScorpions; }
-    public static void setEmperorScorpionMaxNearbyScorpions(int value) { emperorScorpionMaxNearbyScorpions = value; }
+    public static int emperorScorpionMaxNearbyScorpions() { return EMPEROR_SCORPION_MAX_NEARBY_SCORPIONS.get(); }
+    public static void setEmperorScorpionMaxNearbyScorpions(int value) { EMPEROR_SCORPION_MAX_NEARBY_SCORPIONS.set(value); }
 
-    public static int emperorScorpionHardenCooldownTicks() { return emperorScorpionHardenCooldownTicks; }
-    public static void setEmperorScorpionHardenCooldownTicks(int value) { emperorScorpionHardenCooldownTicks = value; }
+    public static int emperorScorpionHardenCooldownTicks() { return EMPEROR_SCORPION_HARDEN_COOLDOWN_TICKS.get(); }
+    public static void setEmperorScorpionHardenCooldownTicks(int value) { EMPEROR_SCORPION_HARDEN_COOLDOWN_TICKS.set(value); }
 
-    public static double emperorScorpionDamageRange() { return emperorScorpionDamageRange; }
-    public static void setEmperorScorpionDamageRange(double value) { emperorScorpionDamageRange = value; }
+    public static double emperorScorpionDamageRange() { return EMPEROR_SCORPION_DAMAGE_RANGE.get(); }
+    public static void setEmperorScorpionDamageRange(double value) { EMPEROR_SCORPION_DAMAGE_RANGE.set(value); }
 
-    public static int emperorScorpionMinDespawnTicks() { return emperorScorpionMinDespawnTicks; }
-    public static void setEmperorScorpionMinDespawnTicks(int value) { emperorScorpionMinDespawnTicks = value; }
+    public static int emperorScorpionMinDespawnTicks() { return EMPEROR_SCORPION_MIN_DESPAWN_TICKS.get(); }
+    public static void setEmperorScorpionMinDespawnTicks(int value) { EMPEROR_SCORPION_MIN_DESPAWN_TICKS.set(value); }
 
-    public static double scorpionHealth() { return scorpionHealth; }
-    public static void setScorpionHealth(double value) { scorpionHealth = value; }
+    public static double scorpionHealth() { return SCORPION_HEALTH.get(); }
+    public static void setScorpionHealth(double value) { SCORPION_HEALTH.set(value); }
 
-    public static double scorpionAttackDamage() { return scorpionAttackDamage; }
-    public static void setScorpionAttackDamage(double value) { scorpionAttackDamage = value; }
+    public static double scorpionAttackDamage() { return SCORPION_ATTACK_DAMAGE.get(); }
+    public static void setScorpionAttackDamage(double value) { SCORPION_ATTACK_DAMAGE.set(value); }
 
-    public static double scorpionMovementSpeed() { return scorpionMovementSpeed; }
-    public static void setScorpionMovementSpeed(double value) { scorpionMovementSpeed = value; }
+    public static double scorpionMovementSpeed() { return SCORPION_MOVEMENT_SPEED.get(); }
+    public static void setScorpionMovementSpeed(double value) { SCORPION_MOVEMENT_SPEED.set(value); }
 
-    public static double scorpionArmor() { return scorpionArmor; }
-    public static void setScorpionArmor(double value) { scorpionArmor = value; }
+    public static double scorpionArmor() { return SCORPION_ARMOR.get(); }
+    public static void setScorpionArmor(double value) { SCORPION_ARMOR.set(value); }
 
-    public static double scorpionKnockbackResistance() { return scorpionKnockbackResistance; }
-    public static void setScorpionKnockbackResistance(double value) { scorpionKnockbackResistance = value; }
+    public static double scorpionKnockbackResistance() { return SCORPION_KNOCKBACK_RESISTANCE.get(); }
+    public static void setScorpionKnockbackResistance(double value) { SCORPION_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double bedBugHealth() { return bedBugHealth; }
-    public static void setBedBugHealth(double value) { bedBugHealth = value; }
+    public static double bedBugHealth() { return BED_BUG_HEALTH.get(); }
+    public static void setBedBugHealth(double value) { BED_BUG_HEALTH.set(value); }
 
-    public static double bedBugAttackDamage() { return bedBugAttackDamage; }
-    public static void setBedBugAttackDamage(double value) { bedBugAttackDamage = value; }
+    public static double bedBugAttackDamage() { return BED_BUG_ATTACK_DAMAGE.get(); }
+    public static void setBedBugAttackDamage(double value) { BED_BUG_ATTACK_DAMAGE.set(value); }
 
-    public static double bedBugMovementSpeed() { return bedBugMovementSpeed; }
-    public static void setBedBugMovementSpeed(double value) { bedBugMovementSpeed = value; }
+    public static double bedBugMovementSpeed() { return BED_BUG_MOVEMENT_SPEED.get(); }
+    public static void setBedBugMovementSpeed(double value) { BED_BUG_MOVEMENT_SPEED.set(value); }
 
-    public static double bedBugArmor() { return bedBugArmor; }
-    public static void setBedBugArmor(double value) { bedBugArmor = value; }
+    public static double bedBugArmor() { return BED_BUG_ARMOR.get(); }
+    public static void setBedBugArmor(double value) { BED_BUG_ARMOR.set(value); }
 
-    public static double springbugHealth() { return springbugHealth; }
-    public static void setSpringbugHealth(double value) { springbugHealth = value; }
+    public static double springbugHealth() { return SPRINGBUG_HEALTH.get(); }
+    public static void setSpringbugHealth(double value) { SPRINGBUG_HEALTH.set(value); }
 
-    public static double springbugPounceDamage() { return springbugPounceDamage; }
-    public static void setSpringbugPounceDamage(double value) { springbugPounceDamage = value; }
+    public static double springbugPounceDamage() { return SPRINGBUG_POUNCE_DAMAGE.get(); }
+    public static void setSpringbugPounceDamage(double value) { SPRINGBUG_POUNCE_DAMAGE.set(value); }
 
-    public static double springbugCamouflageAlpha() { return springbugCamouflageAlpha; }
-    public static void setSpringbugCamouflageAlpha(double value) { springbugCamouflageAlpha = value; }
+    public static double springbugCamouflageAlpha() { return SPRINGBUG_CAMOUFLAGE_ALPHA.get(); }
+    public static void setSpringbugCamouflageAlpha(double value) { SPRINGBUG_CAMOUFLAGE_ALPHA.set(value); }
 
-    public static double brutalflyArmor() { return brutalflyArmor; }
-    public static void setBrutalflyArmor(double value) { brutalflyArmor = value; }
+    public static double brutalflyArmor() { return BRUTALFLY_ARMOR.get(); }
+    public static void setBrutalflyArmor(double value) { BRUTALFLY_ARMOR.set(value); }
 
-    public static double brutalflyArmorToughness() { return brutalflyArmorToughness; }
-    public static void setBrutalflyArmorToughness(double value) { brutalflyArmorToughness = value; }
+    public static double brutalflyArmorToughness() { return BRUTALFLY_ARMOR_TOUGHNESS.get(); }
+    public static void setBrutalflyArmorToughness(double value) { BRUTALFLY_ARMOR_TOUGHNESS.set(value); }
 
-    public static double brutalflyKnockbackResistance() { return brutalflyKnockbackResistance; }
-    public static void setBrutalflyKnockbackResistance(double value) { brutalflyKnockbackResistance = value; }
+    public static double brutalflyKnockbackResistance() { return BRUTALFLY_KNOCKBACK_RESISTANCE.get(); }
+    public static void setBrutalflyKnockbackResistance(double value) { BRUTALFLY_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double brutalflyMovementSpeed() { return brutalflyMovementSpeed; }
-    public static void setBrutalflyMovementSpeed(double value) { brutalflyMovementSpeed = value; }
+    public static double brutalflyMovementSpeed() { return BRUTALFLY_MOVEMENT_SPEED.get(); }
+    public static void setBrutalflyMovementSpeed(double value) { BRUTALFLY_MOVEMENT_SPEED.set(value); }
 
-    public static double brutalflyFlyingSpeed() { return brutalflyFlyingSpeed; }
-    public static void setBrutalflyFlyingSpeed(double value) { brutalflyFlyingSpeed = value; }
+    public static double brutalflyFlyingSpeed() { return BRUTALFLY_FLYING_SPEED.get(); }
+    public static void setBrutalflyFlyingSpeed(double value) { BRUTALFLY_FLYING_SPEED.set(value); }
 
-    public static double stratosharkHealth() { return stratosharkHealth; }
-    public static void setStratosharkHealth(double value) { stratosharkHealth = value; }
+    public static double stratosharkHealth() { return STRATOSHARK_HEALTH.get(); }
+    public static void setStratosharkHealth(double value) { STRATOSHARK_HEALTH.set(value); }
 
-    public static double stratosharkAttackDamage() { return stratosharkAttackDamage; }
-    public static void setStratosharkAttackDamage(double value) { stratosharkAttackDamage = value; }
+    public static double stratosharkAttackDamage() { return STRATOSHARK_ATTACK_DAMAGE.get(); }
+    public static void setStratosharkAttackDamage(double value) { STRATOSHARK_ATTACK_DAMAGE.set(value); }
 
-    public static double stratosharkMovementSpeed() { return stratosharkMovementSpeed; }
-    public static void setStratosharkMovementSpeed(double value) { stratosharkMovementSpeed = value; }
+    public static double stratosharkMovementSpeed() { return STRATOSHARK_MOVEMENT_SPEED.get(); }
+    public static void setStratosharkMovementSpeed(double value) { STRATOSHARK_MOVEMENT_SPEED.set(value); }
 
-    public static double stratosharkFlyingSpeed() { return stratosharkFlyingSpeed; }
-    public static void setStratosharkFlyingSpeed(double value) { stratosharkFlyingSpeed = value; }
+    public static double stratosharkFlyingSpeed() { return STRATOSHARK_FLYING_SPEED.get(); }
+    public static void setStratosharkFlyingSpeed(double value) { STRATOSHARK_FLYING_SPEED.set(value); }
 
-    public static double stratosharkKnockbackResistance() { return stratosharkKnockbackResistance; }
-    public static void setStratosharkKnockbackResistance(double value) { stratosharkKnockbackResistance = value; }
+    public static double stratosharkKnockbackResistance() { return STRATOSHARK_KNOCKBACK_RESISTANCE.get(); }
+    public static void setStratosharkKnockbackResistance(double value) { STRATOSHARK_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double krakenMovementSpeed() { return krakenMovementSpeed; }
-    public static void setKrakenMovementSpeed(double value) { krakenMovementSpeed = value; }
+    public static double krakenMovementSpeed() { return KRAKEN_MOVEMENT_SPEED.get(); }
+    public static void setKrakenMovementSpeed(double value) { KRAKEN_MOVEMENT_SPEED.set(value); }
 
-    public static double krakenFlyingSpeed() { return krakenFlyingSpeed; }
-    public static void setKrakenFlyingSpeed(double value) { krakenFlyingSpeed = value; }
+    public static double krakenFlyingSpeed() { return KRAKEN_FLYING_SPEED.get(); }
+    public static void setKrakenFlyingSpeed(double value) { KRAKEN_FLYING_SPEED.set(value); }
 
-    public static double krakenKnockbackResistance() { return krakenKnockbackResistance; }
-    public static void setKrakenKnockbackResistance(double value) { krakenKnockbackResistance = value; }
+    public static double krakenKnockbackResistance() { return KRAKEN_KNOCKBACK_RESISTANCE.get(); }
+    public static void setKrakenKnockbackResistance(double value) { KRAKEN_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double krakenArmor() { return krakenArmor; }
-    public static void setKrakenArmor(double value) { krakenArmor = value; }
+    public static double krakenArmor() { return KRAKEN_ARMOR.get(); }
+    public static void setKrakenArmor(double value) { KRAKEN_ARMOR.set(value); }
 
-    public static double krakenBossBarRange() { return krakenBossBarRange; }
-    public static void setKrakenBossBarRange(double value) { krakenBossBarRange = value; }
+    public static double krakenBossBarRange() { return KRAKEN_BOSS_BAR_RANGE.get(); }
+    public static void setKrakenBossBarRange(double value) { KRAKEN_BOSS_BAR_RANGE.set(value); }
 
-    public static double krakenFollowRange() { return krakenFollowRange; }
-    public static void setKrakenFollowRange(double value) { krakenFollowRange = value; }
+    public static double krakenFollowRange() { return KRAKEN_FOLLOW_RANGE.get(); }
+    public static void setKrakenFollowRange(double value) { KRAKEN_FOLLOW_RANGE.set(value); }
 
-    public static double krakenDamageRange() { return krakenDamageRange; }
-    public static void setKrakenDamageRange(double value) { krakenDamageRange = value; }
+    public static double krakenDamageRange() { return KRAKEN_DAMAGE_RANGE.get(); }
+    public static void setKrakenDamageRange(double value) { KRAKEN_DAMAGE_RANGE.set(value); }
 
-    public static double herculesBeetleDamageRange() { return herculesBeetleDamageRange; }
-    public static void setHerculesBeetleDamageRange(double value) { herculesBeetleDamageRange = value; }
+    public static double herculesBeetleDamageRange() { return HERCULES_BEETLE_DAMAGE_RANGE.get(); }
+    public static void setHerculesBeetleDamageRange(double value) { HERCULES_BEETLE_DAMAGE_RANGE.set(value); }
 
-    public static double toreterrorDamageRange() { return toreterrorDamageRange; }
-    public static void setToreterrorDamageRange(double value) { toreterrorDamageRange = value; }
+    public static double toreterrorDamageRange() { return TORETERROR_DAMAGE_RANGE.get(); }
+    public static void setToreterrorDamageRange(double value) { TORETERROR_DAMAGE_RANGE.set(value); }
 
-    public static double brutalflyDamageRange() { return brutalflyDamageRange; }
-    public static void setBrutalflyDamageRange(double value) { brutalflyDamageRange = value; }
+    public static double brutalflyDamageRange() { return BRUTALFLY_DAMAGE_RANGE.get(); }
+    public static void setBrutalflyDamageRange(double value) { BRUTALFLY_DAMAGE_RANGE.set(value); }
 
-    public static double alphaMantisDamageRange() { return alphaMantisDamageRange; }
-    public static void setAlphaMantisDamageRange(double value) { alphaMantisDamageRange = value; }
+    public static double alphaMantisDamageRange() { return ALPHA_MANTIS_DAMAGE_RANGE.get(); }
+    public static void setAlphaMantisDamageRange(double value) { ALPHA_MANTIS_DAMAGE_RANGE.set(value); }
 
-    public static float krakenLightningDamagePhaseOne() { return krakenLightningDamagePhaseOne; }
-    public static void setKrakenLightningDamagePhaseOne(float value) { krakenLightningDamagePhaseOne = value; }
+    public static float krakenLightningDamagePhaseOne() { return KRAKEN_LIGHTNING_DAMAGE_PHASE_ONE.get(); }
+    public static void setKrakenLightningDamagePhaseOne(float value) { KRAKEN_LIGHTNING_DAMAGE_PHASE_ONE.set(value); }
 
-    public static double lucidHealth() { return lucidHealth; }
-    public static void setLucidHealth(double value) { lucidHealth = value; }
+    public static double lucidHealth() { return LUCID_HEALTH.get(); }
+    public static void setLucidHealth(double value) { LUCID_HEALTH.set(value); }
 
-    public static double lucidAttackDamage() { return lucidAttackDamage; }
-    public static void setLucidAttackDamage(double value) { lucidAttackDamage = value; }
+    public static double lucidAttackDamage() { return LUCID_ATTACK_DAMAGE.get(); }
+    public static void setLucidAttackDamage(double value) { LUCID_ATTACK_DAMAGE.set(value); }
 
-    public static double lucidMovementSpeed() { return lucidMovementSpeed; }
-    public static void setLucidMovementSpeed(double value) { lucidMovementSpeed = value; }
+    public static double lucidMovementSpeed() { return LUCID_MOVEMENT_SPEED.get(); }
+    public static void setLucidMovementSpeed(double value) { LUCID_MOVEMENT_SPEED.set(value); }
 
-    public static double lucidFlyingSpeed() { return lucidFlyingSpeed; }
-    public static void setLucidFlyingSpeed(double value) { lucidFlyingSpeed = value; }
+    public static double lucidFlyingSpeed() { return LUCID_FLYING_SPEED.get(); }
+    public static void setLucidFlyingSpeed(double value) { LUCID_FLYING_SPEED.set(value); }
 
-    public static double lucidKnockbackResistance() { return lucidKnockbackResistance; }
-    public static void setLucidKnockbackResistance(double value) { lucidKnockbackResistance = value; }
+    public static double lucidKnockbackResistance() { return LUCID_KNOCKBACK_RESISTANCE.get(); }
+    public static void setLucidKnockbackResistance(double value) { LUCID_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double vortexHealth() { return vortexHealth; }
-    public static void setVortexHealth(double value) { vortexHealth = value; }
+    public static double vortexHealth() { return VORTEX_HEALTH.get(); }
+    public static void setVortexHealth(double value) { VORTEX_HEALTH.set(value); }
 
-    public static double vortexAttackDamage() { return vortexAttackDamage; }
-    public static void setVortexAttackDamage(double value) { vortexAttackDamage = value; }
+    public static double vortexAttackDamage() { return VORTEX_ATTACK_DAMAGE.get(); }
+    public static void setVortexAttackDamage(double value) { VORTEX_ATTACK_DAMAGE.set(value); }
 
-    public static double vortexMovementSpeed() { return vortexMovementSpeed; }
-    public static void setVortexMovementSpeed(double value) { vortexMovementSpeed = value; }
+    public static double vortexMovementSpeed() { return VORTEX_MOVEMENT_SPEED.get(); }
+    public static void setVortexMovementSpeed(double value) { VORTEX_MOVEMENT_SPEED.set(value); }
 
-    public static double vortexFlyingSpeed() { return vortexFlyingSpeed; }
-    public static void setVortexFlyingSpeed(double value) { vortexFlyingSpeed = value; }
+    public static double vortexFlyingSpeed() { return VORTEX_FLYING_SPEED.get(); }
+    public static void setVortexFlyingSpeed(double value) { VORTEX_FLYING_SPEED.set(value); }
 
-    public static int vortexMaxActiveVortexes() { return vortexMaxActiveVortexes; }
-    public static void setVortexMaxActiveVortexes(int value) { vortexMaxActiveVortexes = value; }
+    public static int vortexMaxActiveVortexes() { return VORTEX_MAX_ACTIVE_VORTEXES.get(); }
+    public static void setVortexMaxActiveVortexes(int value) { VORTEX_MAX_ACTIVE_VORTEXES.set(value); }
 
-    public static int windVortexDurationTicks() { return windVortexDurationTicks; }
-    public static void setWindVortexDurationTicks(int value) { windVortexDurationTicks = value; }
+    public static int windVortexDurationTicks() { return WIND_VORTEX_DURATION_TICKS.get(); }
+    public static void setWindVortexDurationTicks(int value) { WIND_VORTEX_DURATION_TICKS.set(value); }
 
-    public static double windVortexPullStrength() { return windVortexPullStrength; }
-    public static void setWindVortexPullStrength(double value) { windVortexPullStrength = value; }
+    public static double windVortexPullStrength() { return WIND_VORTEX_PULL_STRENGTH.get(); }
+    public static void setWindVortexPullStrength(double value) { WIND_VORTEX_PULL_STRENGTH.set(value); }
 
-    public static double windVortexLaunchStrength() { return windVortexLaunchStrength; }
-    public static void setWindVortexLaunchStrength(double value) { windVortexLaunchStrength = value; }
+    public static double windVortexLaunchStrength() { return WIND_VORTEX_LAUNCH_STRENGTH.get(); }
+    public static void setWindVortexLaunchStrength(double value) { WIND_VORTEX_LAUNCH_STRENGTH.set(value); }
 
-    public static boolean eyeOfTheStormEnabled() { return eyeOfTheStormEnabled; }
-    public static void setEyeOfTheStormEnabled(boolean value) { eyeOfTheStormEnabled = value; }
+    public static boolean eyeOfTheStormEnabled() { return EYE_OF_THE_STORM_ENABLED.get(); }
+    public static void setEyeOfTheStormEnabled(boolean value) { EYE_OF_THE_STORM_ENABLED.set(value); }
 
-    public static int eyeOfTheStormUpdraftCooldownTicks() { return eyeOfTheStormUpdraftCooldownTicks; }
-    public static void setEyeOfTheStormUpdraftCooldownTicks(int value) { eyeOfTheStormUpdraftCooldownTicks = value; }
+    public static int eyeOfTheStormUpdraftCooldownTicks() { return EYE_OF_THE_STORM_UPDRAFT_COOLDOWN_TICKS.get(); }
+    public static void setEyeOfTheStormUpdraftCooldownTicks(int value) { EYE_OF_THE_STORM_UPDRAFT_COOLDOWN_TICKS.set(value); }
 
-    public static double eyeOfTheStormUpdraftLaunchStrength() { return eyeOfTheStormUpdraftLaunchStrength; }
-    public static void setEyeOfTheStormUpdraftLaunchStrength(double value) { eyeOfTheStormUpdraftLaunchStrength = value; }
+    public static double eyeOfTheStormUpdraftLaunchStrength() { return EYE_OF_THE_STORM_UPDRAFT_LAUNCH_STRENGTH.get(); }
+    public static void setEyeOfTheStormUpdraftLaunchStrength(double value) { EYE_OF_THE_STORM_UPDRAFT_LAUNCH_STRENGTH.set(value); }
 
-    public static double eyeOfTheStormUpdraftHeight() { return eyeOfTheStormUpdraftHeight; }
-    public static void setEyeOfTheStormUpdraftHeight(double value) { eyeOfTheStormUpdraftHeight = value; }
+    public static double eyeOfTheStormUpdraftHeight() { return EYE_OF_THE_STORM_UPDRAFT_HEIGHT.get(); }
+    public static void setEyeOfTheStormUpdraftHeight(double value) { EYE_OF_THE_STORM_UPDRAFT_HEIGHT.set(value); }
 
-    public static double eyeOfTheStormUpdraftRadius() { return eyeOfTheStormUpdraftRadius; }
-    public static void setEyeOfTheStormUpdraftRadius(double value) { eyeOfTheStormUpdraftRadius = value; }
+    public static double eyeOfTheStormUpdraftRadius() { return EYE_OF_THE_STORM_UPDRAFT_RADIUS.get(); }
+    public static void setEyeOfTheStormUpdraftRadius(double value) { EYE_OF_THE_STORM_UPDRAFT_RADIUS.set(value); }
 
-    public static int eyeOfTheStormUpdraftDurationTicks() { return eyeOfTheStormUpdraftDurationTicks; }
-    public static void setEyeOfTheStormUpdraftDurationTicks(int value) { eyeOfTheStormUpdraftDurationTicks = value; }
+    public static int eyeOfTheStormUpdraftDurationTicks() { return EYE_OF_THE_STORM_UPDRAFT_DURATION_TICKS.get(); }
+    public static void setEyeOfTheStormUpdraftDurationTicks(int value) { EYE_OF_THE_STORM_UPDRAFT_DURATION_TICKS.set(value); }
 
-    public static int eyeOfTheStormSurgeCooldownTicks() { return eyeOfTheStormSurgeCooldownTicks; }
-    public static void setEyeOfTheStormSurgeCooldownTicks(int value) { eyeOfTheStormSurgeCooldownTicks = value; }
+    public static int eyeOfTheStormSurgeCooldownTicks() { return EYE_OF_THE_STORM_SURGE_COOLDOWN_TICKS.get(); }
+    public static void setEyeOfTheStormSurgeCooldownTicks(int value) { EYE_OF_THE_STORM_SURGE_COOLDOWN_TICKS.set(value); }
 
-    public static double eyeOfTheStormSurgeRange() { return eyeOfTheStormSurgeRange; }
-    public static void setEyeOfTheStormSurgeRange(double value) { eyeOfTheStormSurgeRange = value; }
+    public static int eyeOfTheStormSurgeDurationTicks() { return EYE_OF_THE_STORM_SURGE_DURATION_TICKS.get(); }
+    public static void setEyeOfTheStormSurgeDurationTicks(int value) { EYE_OF_THE_STORM_SURGE_DURATION_TICKS.set(value); }
 
-    public static int eyeOfTheStormSurgeDurationTicks() { return eyeOfTheStormSurgeDurationTicks; }
-    public static void setEyeOfTheStormSurgeDurationTicks(int value) { eyeOfTheStormSurgeDurationTicks = value; }
+    public static double eyeOfTheStormSurgeRadius() { return EYE_OF_THE_STORM_SURGE_RADIUS.get(); }
+    public static void setEyeOfTheStormSurgeRadius(double value) { EYE_OF_THE_STORM_SURGE_RADIUS.set(value); }
 
-    public static double eyeOfTheStormSurgeRadius() { return eyeOfTheStormSurgeRadius; }
-    public static void setEyeOfTheStormSurgeRadius(double value) { eyeOfTheStormSurgeRadius = value; }
+    public static double eyeOfTheStormSurgeHeight() { return EYE_OF_THE_STORM_SURGE_HEIGHT.get(); }
+    public static void setEyeOfTheStormSurgeHeight(double value) { EYE_OF_THE_STORM_SURGE_HEIGHT.set(value); }
 
-    public static double eyeOfTheStormSurgeHeight() { return eyeOfTheStormSurgeHeight; }
-    public static void setEyeOfTheStormSurgeHeight(double value) { eyeOfTheStormSurgeHeight = value; }
+    public static double eyeOfTheStormSurgePullStrength() { return EYE_OF_THE_STORM_SURGE_PULL_STRENGTH.get(); }
+    public static void setEyeOfTheStormSurgePullStrength(double value) { EYE_OF_THE_STORM_SURGE_PULL_STRENGTH.set(value); }
 
-    public static double eyeOfTheStormSurgePullStrength() { return eyeOfTheStormSurgePullStrength; }
-    public static void setEyeOfTheStormSurgePullStrength(double value) { eyeOfTheStormSurgePullStrength = value; }
+    public static double eyeOfTheStormSurgeReturnStrength() { return EYE_OF_THE_STORM_SURGE_RETURN_STRENGTH.get(); }
+    public static void setEyeOfTheStormSurgeReturnStrength(double value) { EYE_OF_THE_STORM_SURGE_RETURN_STRENGTH.set(value); }
 
-    public static double eyeOfTheStormSurgeReturnStrength() { return eyeOfTheStormSurgeReturnStrength; }
-    public static void setEyeOfTheStormSurgeReturnStrength(double value) { eyeOfTheStormSurgeReturnStrength = value; }
+    public static float eyeOfTheStormSurgeDamage() { return EYE_OF_THE_STORM_SURGE_DAMAGE.get(); }
+    public static void setEyeOfTheStormSurgeDamage(float value) { EYE_OF_THE_STORM_SURGE_DAMAGE.set(value); }
 
-    public static float eyeOfTheStormSurgeDamage() { return eyeOfTheStormSurgeDamage; }
-    public static void setEyeOfTheStormSurgeDamage(float value) { eyeOfTheStormSurgeDamage = value; }
+    public static double vortexLensMinRadius() { return VORTEX_LENS_MIN_RADIUS.get(); }
+    public static void setVortexLensMinRadius(double value) { VORTEX_LENS_MIN_RADIUS.set(value); }
 
-    public static double vortexLensMinRadius() { return vortexLensMinRadius; }
-    public static void setVortexLensMinRadius(double value) { vortexLensMinRadius = value; }
+    public static double vortexLensMaxRadius() { return VORTEX_LENS_MAX_RADIUS.get(); }
+    public static void setVortexLensMaxRadius(double value) { VORTEX_LENS_MAX_RADIUS.set(value); }
 
-    public static double vortexLensMaxRadius() { return vortexLensMaxRadius; }
-    public static void setVortexLensMaxRadius(double value) { vortexLensMaxRadius = value; }
+    public static double vortexLensMinHeight() { return VORTEX_LENS_MIN_HEIGHT.get(); }
+    public static void setVortexLensMinHeight(double value) { VORTEX_LENS_MIN_HEIGHT.set(value); }
 
-    public static double vortexLensMinHeight() { return vortexLensMinHeight; }
-    public static void setVortexLensMinHeight(double value) { vortexLensMinHeight = value; }
+    public static double vortexLensMaxHeight() { return VORTEX_LENS_MAX_HEIGHT.get(); }
+    public static void setVortexLensMaxHeight(double value) { VORTEX_LENS_MAX_HEIGHT.set(value); }
 
-    public static double vortexLensMaxHeight() { return vortexLensMaxHeight; }
-    public static void setVortexLensMaxHeight(double value) { vortexLensMaxHeight = value; }
+    public static double vortexLensPullStrength() { return VORTEX_LENS_PULL_STRENGTH.get(); }
+    public static void setVortexLensPullStrength(double value) { VORTEX_LENS_PULL_STRENGTH.set(value); }
 
-    public static double vortexLensPullStrength() { return vortexLensPullStrength; }
-    public static void setVortexLensPullStrength(double value) { vortexLensPullStrength = value; }
+    public static double vortexLensPushStrength() { return VORTEX_LENS_PUSH_STRENGTH.get(); }
+    public static void setVortexLensPushStrength(double value) { VORTEX_LENS_PUSH_STRENGTH.set(value); }
 
-    public static double vortexLensPushStrength() { return vortexLensPushStrength; }
-    public static void setVortexLensPushStrength(double value) { vortexLensPushStrength = value; }
+    public static double vortexLensLaunchStrength() { return VORTEX_LENS_LAUNCH_STRENGTH.get(); }
+    public static void setVortexLensLaunchStrength(double value) { VORTEX_LENS_LAUNCH_STRENGTH.set(value); }
 
-    public static double vortexLensLaunchStrength() { return vortexLensLaunchStrength; }
-    public static void setVortexLensLaunchStrength(double value) { vortexLensLaunchStrength = value; }
+    public static double missileSquidHealth() { return MISSILE_SQUID_HEALTH.get(); }
+    public static void setMissileSquidHealth(double value) { MISSILE_SQUID_HEALTH.set(value); }
 
-    public static double missileSquidHealth() { return missileSquidHealth; }
-    public static void setMissileSquidHealth(double value) { missileSquidHealth = value; }
+    public static double missileSquidAttackDamage() { return MISSILE_SQUID_ATTACK_DAMAGE.get(); }
+    public static void setMissileSquidAttackDamage(double value) { MISSILE_SQUID_ATTACK_DAMAGE.set(value); }
 
-    public static double missileSquidAttackDamage() { return missileSquidAttackDamage; }
-    public static void setMissileSquidAttackDamage(double value) { missileSquidAttackDamage = value; }
+    public static double missileSquidMovementSpeed() { return MISSILE_SQUID_MOVEMENT_SPEED.get(); }
+    public static void setMissileSquidMovementSpeed(double value) { MISSILE_SQUID_MOVEMENT_SPEED.set(value); }
 
-    public static double missileSquidMovementSpeed() { return missileSquidMovementSpeed; }
-    public static void setMissileSquidMovementSpeed(double value) { missileSquidMovementSpeed = value; }
+    public static double missileSquidFlyingSpeed() { return MISSILE_SQUID_FLYING_SPEED.get(); }
+    public static void setMissileSquidFlyingSpeed(double value) { MISSILE_SQUID_FLYING_SPEED.set(value); }
 
-    public static double missileSquidFlyingSpeed() { return missileSquidFlyingSpeed; }
-    public static void setMissileSquidFlyingSpeed(double value) { missileSquidFlyingSpeed = value; }
+    public static double missileSquidKnockbackResistance() { return MISSILE_SQUID_KNOCKBACK_RESISTANCE.get(); }
+    public static void setMissileSquidKnockbackResistance(double value) { MISSILE_SQUID_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double missileSquidKnockbackResistance() { return missileSquidKnockbackResistance; }
-    public static void setMissileSquidKnockbackResistance(double value) { missileSquidKnockbackResistance = value; }
+    public static double molewormHealth() { return MOLEWORM_HEALTH.get(); }
+    public static void setMolewormHealth(double value) { MOLEWORM_HEALTH.set(value); }
 
-    public static double molewormHealth() { return molewormHealth; }
-    public static void setMolewormHealth(double value) { molewormHealth = value; }
+    public static double molewormAttackDamage() { return MOLEWORM_ATTACK_DAMAGE.get(); }
+    public static void setMolewormAttackDamage(double value) { MOLEWORM_ATTACK_DAMAGE.set(value); }
 
-    public static double molewormAttackDamage() { return molewormAttackDamage; }
-    public static void setMolewormAttackDamage(double value) { molewormAttackDamage = value; }
+    public static double molewormMovementSpeed() { return MOLEWORM_MOVEMENT_SPEED.get(); }
+    public static void setMolewormMovementSpeed(double value) { MOLEWORM_MOVEMENT_SPEED.set(value); }
 
-    public static double molewormMovementSpeed() { return molewormMovementSpeed; }
-    public static void setMolewormMovementSpeed(double value) { molewormMovementSpeed = value; }
+    public static double flytrapHealth() { return FLYTRAP_HEALTH.get(); }
+    public static void setFlytrapHealth(double value) { FLYTRAP_HEALTH.set(value); }
 
-    public static double flytrapHealth() { return flytrapHealth; }
-    public static void setFlytrapHealth(double value) { flytrapHealth = value; }
+    public static double flytrapAttackDamage() { return FLYTRAP_ATTACK_DAMAGE.get(); }
+    public static void setFlytrapAttackDamage(double value) { FLYTRAP_ATTACK_DAMAGE.set(value); }
 
-    public static double flytrapAttackDamage() { return flytrapAttackDamage; }
-    public static void setFlytrapAttackDamage(double value) { flytrapAttackDamage = value; }
+    public static double flytrapGrabDamage() { return FLYTRAP_GRAB_DAMAGE.get(); }
+    public static void setFlytrapGrabDamage(double value) { FLYTRAP_GRAB_DAMAGE.set(value); }
 
-    public static double flytrapGrabDamage() { return flytrapGrabDamage; }
-    public static void setFlytrapGrabDamage(double value) { flytrapGrabDamage = value; }
+    public static int flytrapSweepHitCooldownTicks() { return FLYTRAP_SWEEP_HIT_COOLDOWN_TICKS.get(); }
+    public static void setFlytrapSweepHitCooldownTicks(int value) { FLYTRAP_SWEEP_HIT_COOLDOWN_TICKS.set(value); }
 
-    public static int flytrapSweepHitCooldownTicks() { return flytrapSweepHitCooldownTicks; }
-    public static void setFlytrapSweepHitCooldownTicks(int value) { flytrapSweepHitCooldownTicks = value; }
+    public static double molevoreHealth() { return MOLEVORE_HEALTH.get(); }
+    public static void setMolevoreHealth(double value) { MOLEVORE_HEALTH.set(value); }
 
-    public static double molevoreHealth() { return molevoreHealth; }
-    public static void setMolevoreHealth(double value) { molevoreHealth = value; }
+    public static double molevoreAttackDamage() { return MOLEVORE_ATTACK_DAMAGE.get(); }
+    public static void setMolevoreAttackDamage(double value) { MOLEVORE_ATTACK_DAMAGE.set(value); }
 
-    public static double molevoreAttackDamage() { return molevoreAttackDamage; }
-    public static void setMolevoreAttackDamage(double value) { molevoreAttackDamage = value; }
+    public static int molevoreSpinTicks() { return MOLEVORE_SPIN_TICKS.get(); }
+    public static void setMolevoreSpinTicks(int value) { MOLEVORE_SPIN_TICKS.set(value); }
 
-    public static int molevoreSpinTicks() { return molevoreSpinTicks; }
-    public static void setMolevoreSpinTicks(int value) { molevoreSpinTicks = value; }
+    public static int molevoreCooldownTicks() { return MOLEVORE_COOLDOWN_TICKS.get(); }
+    public static void setMolevoreCooldownTicks(int value) { MOLEVORE_COOLDOWN_TICKS.set(value); }
 
-    public static int molevoreCooldownTicks() { return molevoreCooldownTicks; }
-    public static void setMolevoreCooldownTicks(int value) { molevoreCooldownTicks = value; }
+    public static double molevoreChargeSpeed() { return MOLEVORE_CHARGE_SPEED.get(); }
+    public static void setMolevoreChargeSpeed(double value) { MOLEVORE_CHARGE_SPEED.set(value); }
 
-    public static double molevoreChargeSpeed() { return molevoreChargeSpeed; }
-    public static void setMolevoreChargeSpeed(double value) { molevoreChargeSpeed = value; }
+    public static double molevoreBreakRange() { return MOLEVORE_BREAK_RANGE.get(); }
+    public static void setMolevoreBreakRange(double value) { MOLEVORE_BREAK_RANGE.set(value); }
 
-    public static double molevoreBreakRange() { return molevoreBreakRange; }
-    public static void setMolevoreBreakRange(double value) { molevoreBreakRange = value; }
+    public static double molevoreBreakVerticalRange() { return MOLEVORE_BREAK_VERTICAL_RANGE.get(); }
+    public static void setMolevoreBreakVerticalRange(double value) { MOLEVORE_BREAK_VERTICAL_RANGE.set(value); }
 
-    public static double molevoreBreakVerticalRange() { return molevoreBreakVerticalRange; }
-    public static void setMolevoreBreakVerticalRange(double value) { molevoreBreakVerticalRange = value; }
+    public static double molevoreBreakHalfWidth() { return MOLEVORE_BREAK_HALF_WIDTH.get(); }
+    public static void setMolevoreBreakHalfWidth(double value) { MOLEVORE_BREAK_HALF_WIDTH.set(value); }
 
-    public static double molevoreBreakHalfWidth() { return molevoreBreakHalfWidth; }
-    public static void setMolevoreBreakHalfWidth(double value) { molevoreBreakHalfWidth = value; }
+    public static double nightmareHealth() { return NIGHTMARE_HEALTH.get(); }
+    public static void setNightmareHealth(double value) { NIGHTMARE_HEALTH.set(value); }
 
-    public static double nightmareHealth() { return nightmareHealth; }
-    public static void setNightmareHealth(double value) { nightmareHealth = value; }
+    public static double nightmareAttackDamage() { return NIGHTMARE_ATTACK_DAMAGE.get(); }
+    public static void setNightmareAttackDamage(double value) { NIGHTMARE_ATTACK_DAMAGE.set(value); }
 
-    public static double nightmareAttackDamage() { return nightmareAttackDamage; }
-    public static void setNightmareAttackDamage(double value) { nightmareAttackDamage = value; }
+    public static double nightmareMovementSpeed() { return NIGHTMARE_MOVEMENT_SPEED.get(); }
+    public static void setNightmareMovementSpeed(double value) { NIGHTMARE_MOVEMENT_SPEED.set(value); }
 
-    public static double nightmareMovementSpeed() { return nightmareMovementSpeed; }
-    public static void setNightmareMovementSpeed(double value) { nightmareMovementSpeed = value; }
+    public static int nightmareDreadTicks() { return NIGHTMARE_DREAD_TICKS.get(); }
+    public static void setNightmareDreadTicks(int value) { NIGHTMARE_DREAD_TICKS.set(value); }
 
-    public static int nightmareDreadTicks() { return nightmareDreadTicks; }
-    public static void setNightmareDreadTicks(int value) { nightmareDreadTicks = value; }
+    public static int nightmareWeaknessTicks() { return NIGHTMARE_WEAKNESS_TICKS.get(); }
+    public static void setNightmareWeaknessTicks(int value) { NIGHTMARE_WEAKNESS_TICKS.set(value); }
 
-    public static int nightmareWeaknessTicks() { return nightmareWeaknessTicks; }
-    public static void setNightmareWeaknessTicks(int value) { nightmareWeaknessTicks = value; }
+    public static double battleAxeAttackSpeed() { return BATTLE_AXE_ATTACK_SPEED.get(); }
+    public static void setBattleAxeAttackSpeed(double value) { BATTLE_AXE_ATTACK_SPEED.set(value); }
 
-    public static double battleAxeAttackSpeed() { return battleAxeAttackSpeed; }
-    public static void setBattleAxeAttackSpeed(double value) { battleAxeAttackSpeed = value; }
+    public static double basiliskDaggerAttackDamage() { return BASILISK_DAGGER_ATTACK_DAMAGE.get(); }
+    public static void setBasiliskDaggerAttackDamage(double value) { BASILISK_DAGGER_ATTACK_DAMAGE.set(value); }
 
-    public static double basiliskDaggerAttackDamage() { return basiliskDaggerAttackDamage; }
-    public static void setBasiliskDaggerAttackDamage(double value) { basiliskDaggerAttackDamage = value; }
+    public static double basiliskDaggerAttackSpeed() { return BASILISK_DAGGER_ATTACK_SPEED.get(); }
+    public static void setBasiliskDaggerAttackSpeed(double value) { BASILISK_DAGGER_ATTACK_SPEED.set(value); }
 
-    public static double basiliskDaggerAttackSpeed() { return basiliskDaggerAttackSpeed; }
-    public static void setBasiliskDaggerAttackSpeed(double value) { basiliskDaggerAttackSpeed = value; }
+    public static int basiliskDaggerPoisonDurationTicks() { return BASILISK_DAGGER_POISON_DURATION_TICKS.get(); }
+    public static void setBasiliskDaggerPoisonDurationTicks(int value) { BASILISK_DAGGER_POISON_DURATION_TICKS.set(value); }
 
-    public static int basiliskDaggerPoisonDurationTicks() { return basiliskDaggerPoisonDurationTicks; }
-    public static void setBasiliskDaggerPoisonDurationTicks(int value) { basiliskDaggerPoisonDurationTicks = value; }
+    public static int basiliskDaggerPoisonAmplifier() { return BASILISK_DAGGER_POISON_AMPLIFIER.get(); }
+    public static void setBasiliskDaggerPoisonAmplifier(int value) { BASILISK_DAGGER_POISON_AMPLIFIER.set(value); }
 
-    public static int basiliskDaggerPoisonAmplifier() { return basiliskDaggerPoisonAmplifier; }
-    public static void setBasiliskDaggerPoisonAmplifier(int value) { basiliskDaggerPoisonAmplifier = value; }
+    public static double ultimateSwordAttackSpeed() { return ULTIMATE_SWORD_ATTACK_SPEED.get(); }
+    public static void setUltimateSwordAttackSpeed(double value) { ULTIMATE_SWORD_ATTACK_SPEED.set(value); }
 
-    public static double ultimateSwordAttackSpeed() { return ultimateSwordAttackSpeed; }
-    public static void setUltimateSwordAttackSpeed(double value) { ultimateSwordAttackSpeed = value; }
+    public static double ultimatePickaxeAttackSpeed() { return ULTIMATE_PICKAXE_ATTACK_SPEED.get(); }
+    public static void setUltimatePickaxeAttackSpeed(double value) { ULTIMATE_PICKAXE_ATTACK_SPEED.set(value); }
 
-    public static double ultimatePickaxeAttackSpeed() { return ultimatePickaxeAttackSpeed; }
-    public static void setUltimatePickaxeAttackSpeed(double value) { ultimatePickaxeAttackSpeed = value; }
+    public static double ultimateAxeAttackSpeed() { return ULTIMATE_AXE_ATTACK_SPEED.get(); }
+    public static void setUltimateAxeAttackSpeed(double value) { ULTIMATE_AXE_ATTACK_SPEED.set(value); }
 
-    public static double ultimateAxeAttackSpeed() { return ultimateAxeAttackSpeed; }
-    public static void setUltimateAxeAttackSpeed(double value) { ultimateAxeAttackSpeed = value; }
+    public static double ultimateShovelAttackSpeed() { return ULTIMATE_SHOVEL_ATTACK_SPEED.get(); }
+    public static void setUltimateShovelAttackSpeed(double value) { ULTIMATE_SHOVEL_ATTACK_SPEED.set(value); }
 
-    public static double ultimateShovelAttackSpeed() { return ultimateShovelAttackSpeed; }
-    public static void setUltimateShovelAttackSpeed(double value) { ultimateShovelAttackSpeed = value; }
+    public static double ultimateHoeAttackSpeed() { return ULTIMATE_HOE_ATTACK_SPEED.get(); }
+    public static void setUltimateHoeAttackSpeed(double value) { ULTIMATE_HOE_ATTACK_SPEED.set(value); }
 
-    public static double ultimateHoeAttackSpeed() { return ultimateHoeAttackSpeed; }
-    public static void setUltimateHoeAttackSpeed(double value) { ultimateHoeAttackSpeed = value; }
+    public static double ultimateMaceAttackSpeed() { return ULTIMATE_MACE_ATTACK_SPEED.get(); }
+    public static void setUltimateMaceAttackSpeed(double value) { ULTIMATE_MACE_ATTACK_SPEED.set(value); }
 
-    public static double ultimateMaceAttackSpeed() { return ultimateMaceAttackSpeed; }
-    public static void setUltimateMaceAttackSpeed(double value) { ultimateMaceAttackSpeed = value; }
+    public static double nightmareSwordAttackSpeed() { return NIGHTMARE_SWORD_ATTACK_SPEED.get(); }
+    public static void setNightmareSwordAttackSpeed(double value) { NIGHTMARE_SWORD_ATTACK_SPEED.set(value); }
 
-    public static double nightmareSwordAttackSpeed() { return nightmareSwordAttackSpeed; }
-    public static void setNightmareSwordAttackSpeed(double value) { nightmareSwordAttackSpeed = value; }
+    public static int bigBerthaBasiliskParalyzeDurationTicks() { return BIG_BERTHA_BASILISK_PARALYZE_DURATION_TICKS.get(); }
+    public static void setBigBerthaBasiliskParalyzeDurationTicks(int value) { BIG_BERTHA_BASILISK_PARALYZE_DURATION_TICKS.set(value); }
 
-    public static int bigBerthaBasiliskParalyzeDurationTicks() { return bigBerthaBasiliskParalyzeDurationTicks; }
-    public static void setBigBerthaBasiliskParalyzeDurationTicks(int value) { bigBerthaBasiliskParalyzeDurationTicks = value; }
+    public static int bigBerthaKrakenSlowTicks() { return BIG_BERTHA_KRAKEN_SLOW_TICKS.get(); }
+    public static void setBigBerthaKrakenSlowTicks(int value) { BIG_BERTHA_KRAKEN_SLOW_TICKS.set(value); }
 
-    public static int bigBerthaKrakenSlowTicks() { return bigBerthaKrakenSlowTicks; }
-    public static void setBigBerthaKrakenSlowTicks(int value) { bigBerthaKrakenSlowTicks = value; }
+    public static double ductTapeRepairPercentPerUse() { return DUCT_TAPE_REPAIR_PERCENT_PER_USE.get(); }
+    public static void setDuctTapeRepairPercentPerUse(double value) { DUCT_TAPE_REPAIR_PERCENT_PER_USE.set(value); }
 
-    public static double ductTapeRepairPercentPerUse() { return ductTapeRepairPercentPerUse; }
-    public static void setDuctTapeRepairPercentPerUse(double value) { ductTapeRepairPercentPerUse = value; }
+    public static double ultimateArmorKnockbackResistance() { return ULTIMATE_ARMOR_KNOCKBACK_RESISTANCE.get(); }
+    public static void setUltimateArmorKnockbackResistance(double value) { ULTIMATE_ARMOR_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double ultimateArmorKnockbackResistance() { return ultimateArmorKnockbackResistance; }
-    public static void setUltimateArmorKnockbackResistance(double value) { ultimateArmorKnockbackResistance = value; }
+    public static double nightmareArmorKnockbackResistance() { return NIGHTMARE_ARMOR_KNOCKBACK_RESISTANCE.get(); }
+    public static void setNightmareArmorKnockbackResistance(double value) { NIGHTMARE_ARMOR_KNOCKBACK_RESISTANCE.set(value); }
 
-    public static double nightmareArmorKnockbackResistance() { return nightmareArmorKnockbackResistance; }
-    public static void setNightmareArmorKnockbackResistance(double value) { nightmareArmorKnockbackResistance = value; }
+    public static double primordialArmorKnockbackPerPiece() { return PRIMORDIAL_ARMOR_KNOCKBACK_PER_PIECE.get(); }
+    public static void setPrimordialArmorKnockbackPerPiece(double value) { PRIMORDIAL_ARMOR_KNOCKBACK_PER_PIECE.set(value); }
 
-    public static double primordialArmorKnockbackPerPiece() { return primordialArmorKnockbackPerPiece; }
-    public static void setPrimordialArmorKnockbackPerPiece(double value) { primordialArmorKnockbackPerPiece = value; }
+    public static int fallenKingCrownArmorValue() { return FALLEN_KING_CROWN_ARMOR_VALUE.get(); }
+    public static void setFallenKingCrownArmorValue(int value) { FALLEN_KING_CROWN_ARMOR_VALUE.set(value); }
 
-    public static int fallenKingCrownArmorValue() { return fallenKingCrownArmorValue; }
-    public static void setFallenKingCrownArmorValue(int value) { fallenKingCrownArmorValue = value; }
+    public static double fallenKingCrownArmorToughness() { return FALLEN_KING_CROWN_ARMOR_TOUGHNESS.get(); }
+    public static void setFallenKingCrownArmorToughness(double value) { FALLEN_KING_CROWN_ARMOR_TOUGHNESS.set(value); }
 
-    public static double fallenKingCrownArmorToughness() { return fallenKingCrownArmorToughness; }
-    public static void setFallenKingCrownArmorToughness(double value) { fallenKingCrownArmorToughness = value; }
+    public static boolean elythiaFireflyParticlesEnabled() { return ELYTHIA_FIREFLY_PARTICLES_ENABLED.get(); }
+    public static void setElythiaFireflyParticlesEnabled(boolean value) { ELYTHIA_FIREFLY_PARTICLES_ENABLED.set(value); }
 
-    public static boolean elythiaFireflyParticlesEnabled() { return elythiaFireflyParticlesEnabled; }
-    public static void setElythiaFireflyParticlesEnabled(boolean value) { elythiaFireflyParticlesEnabled = value; }
+    public static int bloodCrystalArmorShieldRechargeTicks() { return BLOOD_CRYSTAL_ARMOR_SHIELD_RECHARGE_TICKS.get(); }
+    public static void setBloodCrystalArmorShieldRechargeTicks(int v) { BLOOD_CRYSTAL_ARMOR_SHIELD_RECHARGE_TICKS.set(v); }
 
-    public static int bloodCrystalArmorShieldRechargeTicks() { return bloodCrystalArmorShieldRechargeTicks; }
-    public static void setBloodCrystalArmorShieldRechargeTicks(int v) { bloodCrystalArmorShieldRechargeTicks = v; }
+    public static int bloodCrystalAppleShieldCount() { return BLOOD_CRYSTAL_APPLE_SHIELD_COUNT.get(); }
+    public static void setBloodCrystalAppleShieldCount(int v) { BLOOD_CRYSTAL_APPLE_SHIELD_COUNT.set(v); }
 
-    public static int bloodCrystalAppleShieldCount() { return bloodCrystalAppleShieldCount; }
-    public static void setBloodCrystalAppleShieldCount(int v) { bloodCrystalAppleShieldCount = v; }
+    public static int bloodCrystalHelmetDefense() { return BLOOD_CRYSTAL_HELMET_DEFENSE.get(); }
+    public static void setBloodCrystalHelmetDefense(int v) { BLOOD_CRYSTAL_HELMET_DEFENSE.set(v); }
+    public static int bloodCrystalChestplateDefense() { return BLOOD_CRYSTAL_CHESTPLATE_DEFENSE.get(); }
+    public static void setBloodCrystalChestplateDefense(int v) { BLOOD_CRYSTAL_CHESTPLATE_DEFENSE.set(v); }
+    public static int bloodCrystalLeggingsDefense() { return BLOOD_CRYSTAL_LEGGINGS_DEFENSE.get(); }
+    public static void setBloodCrystalLeggingsDefense(int v) { BLOOD_CRYSTAL_LEGGINGS_DEFENSE.set(v); }
+    public static int bloodCrystalBootsDefense() { return BLOOD_CRYSTAL_BOOTS_DEFENSE.get(); }
+    public static void setBloodCrystalBootsDefense(int v) { BLOOD_CRYSTAL_BOOTS_DEFENSE.set(v); }
+    public static double bloodCrystalArmorToughness() { return BLOOD_CRYSTAL_ARMOR_TOUGHNESS.get(); }
+    public static void setBloodCrystalArmorToughness(double v) { BLOOD_CRYSTAL_ARMOR_TOUGHNESS.set(v); }
+    public static int bloodCrystalHelmetDurability() { return BLOOD_CRYSTAL_HELMET_DURABILITY.get(); }
+    public static void setBloodCrystalHelmetDurability(int v) { BLOOD_CRYSTAL_HELMET_DURABILITY.set(v); }
+    public static int bloodCrystalChestplateDurability() { return BLOOD_CRYSTAL_CHESTPLATE_DURABILITY.get(); }
+    public static void setBloodCrystalChestplateDurability(int v) { BLOOD_CRYSTAL_CHESTPLATE_DURABILITY.set(v); }
+    public static int bloodCrystalLeggingsDurability() { return BLOOD_CRYSTAL_LEGGINGS_DURABILITY.get(); }
+    public static void setBloodCrystalLeggingsDurability(int v) { BLOOD_CRYSTAL_LEGGINGS_DURABILITY.set(v); }
+    public static int bloodCrystalBootsDurability() { return BLOOD_CRYSTAL_BOOTS_DURABILITY.get(); }
+    public static void setBloodCrystalBootsDurability(int v) { BLOOD_CRYSTAL_BOOTS_DURABILITY.set(v); }
 
-    public static int bloodCrystalHelmetDefense() { return bloodCrystalHelmetDefense; }
-    public static void setBloodCrystalHelmetDefense(int v) { bloodCrystalHelmetDefense = v; }
-    public static int bloodCrystalChestplateDefense() { return bloodCrystalChestplateDefense; }
-    public static void setBloodCrystalChestplateDefense(int v) { bloodCrystalChestplateDefense = v; }
-    public static int bloodCrystalLeggingsDefense() { return bloodCrystalLeggingsDefense; }
-    public static void setBloodCrystalLeggingsDefense(int v) { bloodCrystalLeggingsDefense = v; }
-    public static int bloodCrystalBootsDefense() { return bloodCrystalBootsDefense; }
-    public static void setBloodCrystalBootsDefense(int v) { bloodCrystalBootsDefense = v; }
-    public static double bloodCrystalArmorToughness() { return bloodCrystalArmorToughness; }
-    public static void setBloodCrystalArmorToughness(double v) { bloodCrystalArmorToughness = v; }
-    public static int bloodCrystalHelmetDurability() { return bloodCrystalHelmetDurability; }
-    public static void setBloodCrystalHelmetDurability(int v) { bloodCrystalHelmetDurability = v; }
-    public static int bloodCrystalChestplateDurability() { return bloodCrystalChestplateDurability; }
-    public static void setBloodCrystalChestplateDurability(int v) { bloodCrystalChestplateDurability = v; }
-    public static int bloodCrystalLeggingsDurability() { return bloodCrystalLeggingsDurability; }
-    public static void setBloodCrystalLeggingsDurability(int v) { bloodCrystalLeggingsDurability = v; }
-    public static int bloodCrystalBootsDurability() { return bloodCrystalBootsDurability; }
-    public static void setBloodCrystalBootsDurability(int v) { bloodCrystalBootsDurability = v; }
+    public static int bloodCrystalAppleDurationTicks() { return BLOOD_CRYSTAL_APPLE_DURATION_TICKS.get(); }
+    public static void setBloodCrystalAppleDurationTicks(int v) { BLOOD_CRYSTAL_APPLE_DURATION_TICKS.set(v); }
 
-    public static int bloodCrystalAppleDurationTicks() { return bloodCrystalAppleDurationTicks; }
-    public static void setBloodCrystalAppleDurationTicks(int v) { bloodCrystalAppleDurationTicks = v; }
+    public static int bloodCrystalAppleShieldRechargeTicks() { return BLOOD_CRYSTAL_APPLE_SHIELD_RECHARGE_TICKS.get(); }
+    public static void setBloodCrystalAppleShieldRechargeTicks(int v) { BLOOD_CRYSTAL_APPLE_SHIELD_RECHARGE_TICKS.set(v); }
 
-    public static int bloodCrystalAppleShieldRechargeTicks() { return bloodCrystalAppleShieldRechargeTicks; }
-    public static void setBloodCrystalAppleShieldRechargeTicks(int v) { bloodCrystalAppleShieldRechargeTicks = v; }
+    public static int bloodCrystalHardMaxShields() { return BLOOD_CRYSTAL_HARD_MAX_SHIELDS.get(); }
+    public static void setBloodCrystalHardMaxShields(int v) { BLOOD_CRYSTAL_HARD_MAX_SHIELDS.set(v); }
 
-    public static int bloodCrystalHardMaxShields() { return bloodCrystalHardMaxShields; }
-    public static void setBloodCrystalHardMaxShields(int v) { bloodCrystalHardMaxShields = v; }
-
-    public static double toreterrorHealth() { return toreterrorHealth; }
-    public static void setToreterrorHealth(double v) { toreterrorHealth = v; }
-    public static double toreterrorJumpAttackDamage() { return toreterrorJumpAttackDamage; }
-    public static void setToreterrorJumpAttackDamage(double v) { toreterrorJumpAttackDamage = v; }
-    public static double toreterrorJumpAttackKnockback() { return toreterrorJumpAttackKnockback; }
-    public static void setToreterrorJumpAttackKnockback(double v) { toreterrorJumpAttackKnockback = v; }
-    public static double toreterrorSpinDamage() { return toreterrorSpinDamage; }
-    public static void setToreterrorSpinDamage(double v) { toreterrorSpinDamage = v; }
-    public static double toreterrorSpinKnockback() { return toreterrorSpinKnockback; }
-    public static void setToreterrorSpinKnockback(double v) { toreterrorSpinKnockback = v; }
-    public static double toreterrorProjectileDamageMultiplier() { return toreterrorProjectileDamageMultiplier; }
-    public static void setToreterrorProjectileDamageMultiplier(double v) { toreterrorProjectileDamageMultiplier = v; }
-    public static double glimmerToreterrorHealthMultiplier() { return glimmerToreterrorHealthMultiplier; }
-    public static void setGlimmerToreterrorHealthMultiplier(double v) { glimmerToreterrorHealthMultiplier = v; }
-    public static double glimmerToreterrorDamageMultiplier() { return glimmerToreterrorDamageMultiplier; }
-    public static void setGlimmerToreterrorDamageMultiplier(double v) { glimmerToreterrorDamageMultiplier = v; }
-    public static double glimmerToreterrorCooldownMultiplier() { return glimmerToreterrorCooldownMultiplier; }
-    public static void setGlimmerToreterrorCooldownMultiplier(double v) { glimmerToreterrorCooldownMultiplier = v; }
-    public static double glimmerBrutalflyHealthMultiplier() { return glimmerBrutalflyHealthMultiplier; }
-    public static void setGlimmerBrutalflyHealthMultiplier(double v) { glimmerBrutalflyHealthMultiplier = v; }
-    public static double glimmerBrutalflyDamageMultiplier() { return glimmerBrutalflyDamageMultiplier; }
-    public static void setGlimmerBrutalflyDamageMultiplier(double v) { glimmerBrutalflyDamageMultiplier = v; }
-    public static double glimmerBrutalflyCooldownMultiplier() { return glimmerBrutalflyCooldownMultiplier; }
-    public static void setGlimmerBrutalflyCooldownMultiplier(double v) { glimmerBrutalflyCooldownMultiplier = v; }
-    public static double glimmerKrakenHealthMultiplier() { return glimmerKrakenHealthMultiplier; }
-    public static void setGlimmerKrakenHealthMultiplier(double v) { glimmerKrakenHealthMultiplier = v; }
-    public static double glimmerKrakenDamageMultiplier() { return glimmerKrakenDamageMultiplier; }
-    public static void setGlimmerKrakenDamageMultiplier(double v) { glimmerKrakenDamageMultiplier = v; }
-    public static double glimmerKrakenCooldownMultiplier() { return glimmerKrakenCooldownMultiplier; }
-    public static void setGlimmerKrakenCooldownMultiplier(double v) { glimmerKrakenCooldownMultiplier = v; }
-    public static double glimmerKingHealthMultiplier() { return glimmerKingHealthMultiplier; }
-    public static void setGlimmerKingHealthMultiplier(double v) { glimmerKingHealthMultiplier = v; }
-    public static double glimmerKingDamageMultiplier() { return glimmerKingDamageMultiplier; }
-    public static void setGlimmerKingDamageMultiplier(double v) { glimmerKingDamageMultiplier = v; }
-    public static double glimmerKingCooldownMultiplier() { return glimmerKingCooldownMultiplier; }
-    public static void setGlimmerKingCooldownMultiplier(double v) { glimmerKingCooldownMultiplier = v; }
-    public static double glimmerQueenHealthMultiplier() { return glimmerQueenHealthMultiplier; }
-    public static void setGlimmerQueenHealthMultiplier(double v) { glimmerQueenHealthMultiplier = v; }
-    public static double glimmerQueenDamageMultiplier() { return glimmerQueenDamageMultiplier; }
-    public static void setGlimmerQueenDamageMultiplier(double v) { glimmerQueenDamageMultiplier = v; }
-    public static double glimmerQueenCooldownMultiplier() { return glimmerQueenCooldownMultiplier; }
-    public static void setGlimmerQueenCooldownMultiplier(double v) { glimmerQueenCooldownMultiplier = v; }
-    public static double glimmerAlphaMantisHealthMultiplier() { return glimmerAlphaMantisHealthMultiplier; }
-    public static void setGlimmerAlphaMantisHealthMultiplier(double v) { glimmerAlphaMantisHealthMultiplier = v; }
-    public static double glimmerAlphaMantisDamageMultiplier() { return glimmerAlphaMantisDamageMultiplier; }
-    public static void setGlimmerAlphaMantisDamageMultiplier(double v) { glimmerAlphaMantisDamageMultiplier = v; }
-    public static double glimmerAlphaMantisCooldownMultiplier() { return glimmerAlphaMantisCooldownMultiplier; }
-    public static void setGlimmerAlphaMantisCooldownMultiplier(double v) { glimmerAlphaMantisCooldownMultiplier = v; }
-    public static double glimmerEmperorScorpionHealthMultiplier() { return glimmerEmperorScorpionHealthMultiplier; }
-    public static void setGlimmerEmperorScorpionHealthMultiplier(double v) { glimmerEmperorScorpionHealthMultiplier = v; }
-    public static double glimmerEmperorScorpionDamageMultiplier() { return glimmerEmperorScorpionDamageMultiplier; }
-    public static void setGlimmerEmperorScorpionDamageMultiplier(double v) { glimmerEmperorScorpionDamageMultiplier = v; }
-    public static double glimmerEmperorScorpionCooldownMultiplier() { return glimmerEmperorScorpionCooldownMultiplier; }
-    public static void setGlimmerEmperorScorpionCooldownMultiplier(double v) { glimmerEmperorScorpionCooldownMultiplier = v; }
-    public static double glimmerHerculesBeetleHealthMultiplier() { return glimmerHerculesBeetleHealthMultiplier; }
-    public static void setGlimmerHerculesBeetleHealthMultiplier(double v) { glimmerHerculesBeetleHealthMultiplier = v; }
-    public static double glimmerHerculesBeetleDamageMultiplier() { return glimmerHerculesBeetleDamageMultiplier; }
-    public static void setGlimmerHerculesBeetleDamageMultiplier(double v) { glimmerHerculesBeetleDamageMultiplier = v; }
-    public static double glimmerHerculesBeetleCooldownMultiplier() { return glimmerHerculesBeetleCooldownMultiplier; }
-    public static void setGlimmerHerculesBeetleCooldownMultiplier(double v) { glimmerHerculesBeetleCooldownMultiplier = v; }
-    public static double waterBombDamage() { return waterBombDamage; }
-    public static void setWaterBombDamage(double v) { waterBombDamage = v; }
-    public static int waterBombLifetimeTicks() { return waterBombLifetimeTicks; }
-    public static void setWaterBombLifetimeTicks(int v) { waterBombLifetimeTicks = v; }
-    public static double waterBombGravity() { return waterBombGravity; }
-    public static void setWaterBombGravity(double v) { waterBombGravity = v; }
-    public static double waterBombKnockback() { return waterBombKnockback; }
-    public static void setWaterBombKnockback(double v) { waterBombKnockback = v; }
-
-    public static double crawlingBlightHealth() { return crawlingBlightHealth; }
-    public static void setCrawlingBlightHealth(double v) { crawlingBlightHealth = v; }
-    public static double crawlingBlightAttackDamage() { return crawlingBlightAttackDamage; }
-    public static void setCrawlingBlightAttackDamage(double v) { crawlingBlightAttackDamage = v; }
-    public static double skulkingFrightHealth() { return skulkingFrightHealth; }
-    public static void setSkulkingFrightHealth(double v) { skulkingFrightHealth = v; }
-    public static double skulkingFrightAttackDamage() { return skulkingFrightAttackDamage; }
-    public static void setSkulkingFrightAttackDamage(double v) { skulkingFrightAttackDamage = v; }
-    public static double manticoreHealth() { return manticoreHealth; }
-    public static void setManticoreHealth(double v) { manticoreHealth = v; }
-    public static double manticoreAttackDamage() { return manticoreAttackDamage; }
-    public static void setManticoreAttackDamage(double v) { manticoreAttackDamage = v; }
-    public static int manticoreStingPoisonTicks() { return manticoreStingPoisonTicks; }
-    public static void setManticoreStingPoisonTicks(int v) { manticoreStingPoisonTicks = v; }
-    public static int queenManticoreCap() { return queenManticoreCap; }
-    public static void setQueenManticoreCap(int v) { queenManticoreCap = v; }
-    public static int queenManticoreSummonCooldownTicks() { return queenManticoreSummonCooldownTicks; }
-    public static void setQueenManticoreSummonCooldownTicks(int v) { queenManticoreSummonCooldownTicks = v; }
-    public static int queenManticoreSummonCount() { return queenManticoreSummonCount; }
-    public static void setQueenManticoreSummonCount(int v) { queenManticoreSummonCount = v; }
-    public static double queenManticoreSummonRange() { return queenManticoreSummonRange; }
-    public static void setQueenManticoreSummonRange(double v) { queenManticoreSummonRange = v; }
-    public static double queenBeamDamage() { return queenBeamDamage; }
-    public static void setQueenBeamDamage(double v) { queenBeamDamage = v; }
-    public static double queenBeamRange() { return queenBeamRange; }
-    public static void setQueenBeamRange(double v) { queenBeamRange = v; }
-    public static double queenBeamMinimumRange() { return queenBeamMinimumRange; }
-    public static void setQueenBeamMinimumRange(double v) { queenBeamMinimumRange = v; }
-    public static int queenBeamDurationTicks() { return queenBeamDurationTicks; }
-    public static void setQueenBeamDurationTicks(int v) { queenBeamDurationTicks = v; }
-    public static int queenBeamWindupTicks() { return queenBeamWindupTicks; }
-    public static void setQueenBeamWindupTicks(int v) { queenBeamWindupTicks = v; }
-    public static int queenBeamTravelTicks() { return queenBeamTravelTicks; }
-    public static void setQueenBeamTravelTicks(int v) { queenBeamTravelTicks = v; }
-    public static int queenBeamCooldownTicks() { return queenBeamCooldownTicks; }
-    public static void setQueenBeamCooldownTicks(int v) { queenBeamCooldownTicks = v; }
-    public static double queenBeamTracking() { return queenBeamTracking; }
-    public static void setQueenBeamTracking(double v) { queenBeamTracking = v; }
-    public static double queenBeamTerrainRadius() { return queenBeamTerrainRadius; }
-    public static void setQueenBeamTerrainRadius(double v) { queenBeamTerrainRadius = v; }
-    public static int queenBeamTerrainCap() { return queenBeamTerrainCap; }
-    public static void setQueenBeamTerrainCap(int v) { queenBeamTerrainCap = v; }
-    public static int queenBeamPhaseOneCap() { return queenBeamPhaseOneCap; }
-    public static void setQueenBeamPhaseOneCap(int v) { queenBeamPhaseOneCap = v; }
-    public static int queenBeamPhaseTwoCap() { return queenBeamPhaseTwoCap; }
-    public static void setQueenBeamPhaseTwoCap(int v) { queenBeamPhaseTwoCap = v; }
-    public static int queenBeamPhaseThreeCap() { return queenBeamPhaseThreeCap; }
-    public static void setQueenBeamPhaseThreeCap(int v) { queenBeamPhaseThreeCap = v; }
-    public static double queenBeamPhaseThreeMaxVolleyChance() { return queenBeamPhaseThreeMaxVolleyChance; }
-    public static void setQueenBeamPhaseThreeMaxVolleyChance(double v) { queenBeamPhaseThreeMaxVolleyChance = v; }
-    public static double kingBeamDamage() { return kingBeamDamage; }
-    public static void setKingBeamDamage(double v) { kingBeamDamage = v; }
-    public static double kingBeamRange() { return kingBeamRange; }
-    public static void setKingBeamRange(double v) { kingBeamRange = v; }
-    public static double kingBeamMinimumRange() { return kingBeamMinimumRange; }
-    public static void setKingBeamMinimumRange(double v) { kingBeamMinimumRange = v; }
-    public static int kingBeamDurationTicks() { return kingBeamDurationTicks; }
-    public static void setKingBeamDurationTicks(int v) { kingBeamDurationTicks = v; }
-    public static int kingBeamWindupTicks() { return kingBeamWindupTicks; }
-    public static void setKingBeamWindupTicks(int v) { kingBeamWindupTicks = v; }
-    public static int kingBeamTravelTicks() { return kingBeamTravelTicks; }
-    public static void setKingBeamTravelTicks(int v) { kingBeamTravelTicks = v; }
-    public static int kingBeamCooldownTicks() { return kingBeamCooldownTicks; }
-    public static void setKingBeamCooldownTicks(int v) { kingBeamCooldownTicks = v; }
-    public static double kingBeamTracking() { return kingBeamTracking; }
-    public static void setKingBeamTracking(double v) { kingBeamTracking = v; }
-    public static double kingBeamTerrainRadius() { return kingBeamTerrainRadius; }
-    public static void setKingBeamTerrainRadius(double v) { kingBeamTerrainRadius = v; }
-    public static int kingBeamTerrainCap() { return kingBeamTerrainCap; }
-    public static void setKingBeamTerrainCap(int v) { kingBeamTerrainCap = v; }
-    public static int royalDecreeCooldownTicks() { return royalDecreeCooldownTicks; }
-    public static void setRoyalDecreeCooldownTicks(int v) { royalDecreeCooldownTicks = v; }
-    public static int royalDecreeViolationPenaltyTicks() { return royalDecreeViolationPenaltyTicks; }
-    public static void setRoyalDecreeViolationPenaltyTicks(int v) { royalDecreeViolationPenaltyTicks = v; }
-    public static double royalDecreeWarningDamage() { return royalDecreeWarningDamage; }
-    public static void setRoyalDecreeWarningDamage(double v) { royalDecreeWarningDamage = v; }
-    public static int royalFavorTicks() { return royalFavorTicks; }
-    public static void setRoyalFavorTicks(int v) { royalFavorTicks = v; }
-    public static double royalFavorDamageMultiplier() { return royalFavorDamageMultiplier; }
-    public static void setRoyalFavorDamageMultiplier(double v) { royalFavorDamageMultiplier = v; }
-    public static int kingStompWindupTicks() { return kingStompWindupTicks; }
-    public static void setKingStompWindupTicks(int v) { kingStompWindupTicks = v; }
-    public static double kingStompRadius() { return kingStompRadius; }
-    public static void setKingStompRadius(double v) { kingStompRadius = v; }
-    public static double royalDecreeDurationMultiplier() { return royalDecreeDurationMultiplier; }
-    public static void setRoyalDecreeDurationMultiplier(double v) { royalDecreeDurationMultiplier = v; }
-    public static double royalCloseQuartersRadius() { return royalCloseQuartersRadius; }
-    public static void setRoyalCloseQuartersRadius(double v) { royalCloseQuartersRadius = v; }
-    public static double royalComeNoCloserRadius() { return royalComeNoCloserRadius; }
-    public static void setRoyalComeNoCloserRadius(double v) { royalComeNoCloserRadius = v; }
-    public static double royalStandYourGroundDrift() { return royalStandYourGroundDrift; }
-    public static void setRoyalStandYourGroundDrift(double v) { royalStandYourGroundDrift = v; }
-    public static int kingRoyalMusterCooldownTicks() { return kingRoyalMusterCooldownTicks; }
-    public static void setKingRoyalMusterCooldownTicks(int v) { kingRoyalMusterCooldownTicks = v; }
-    public static int kingRoyalMusterWindupTicks() { return kingRoyalMusterWindupTicks; }
-    public static void setKingRoyalMusterWindupTicks(int v) { kingRoyalMusterWindupTicks = v; }
-    public static int kingRoyalMusterDurationTicks() { return kingRoyalMusterDurationTicks; }
-    public static void setKingRoyalMusterDurationTicks(int v) { kingRoyalMusterDurationTicks = v; }
-    public static double kingRoyalMusterRadius() { return kingRoyalMusterRadius; }
-    public static void setKingRoyalMusterRadius(double v) { kingRoyalMusterRadius = v; }
-    public static int kingRoyalMusterCap() { return kingRoyalMusterCap; }
-    public static void setKingRoyalMusterCap(int v) { kingRoyalMusterCap = v; }
-    public static double jerryInfantHealth() { return jerryInfantHealth; }
-    public static void setJerryInfantHealth(double v) { jerryInfantHealth = v; }
-    public static double jerryInfantAttackDamage() { return jerryInfantAttackDamage; }
-    public static void setJerryInfantAttackDamage(double v) { jerryInfantAttackDamage = v; }
-    public static double jerryMatureHealth() { return jerryMatureHealth; }
-    public static void setJerryMatureHealth(double v) { jerryMatureHealth = v; }
-    public static double jerryMatureAttackDamage() { return jerryMatureAttackDamage; }
-    public static void setJerryMatureAttackDamage(double v) { jerryMatureAttackDamage = v; }
-    public static double jerryAlphaHealth() { return jerryAlphaHealth; }
-    public static void setJerryAlphaHealth(double v) { jerryAlphaHealth = v; }
-    public static double jerryAlphaAttackDamage() { return jerryAlphaAttackDamage; }
-    public static void setJerryAlphaAttackDamage(double v) { jerryAlphaAttackDamage = v; }
-    public static double jerryGammaHealth() { return jerryGammaHealth; }
-    public static void setJerryGammaHealth(double v) { jerryGammaHealth = v; }
-    public static double jerryGammaAttackDamage() { return jerryGammaAttackDamage; }
-    public static void setJerryGammaAttackDamage(double v) { jerryGammaAttackDamage = v; }
-    public static double cheepHealth() { return cheepHealth; }
-    public static void setCheepHealth(double v) { cheepHealth = v; }
-    public static double cheepAttackDamage() { return cheepAttackDamage; }
-    public static void setCheepAttackDamage(double v) { cheepAttackDamage = v; }
-    public static double dorrieHealth() { return dorrieHealth; }
-    public static double herculesBeetleHealth() { return herculesBeetleHealth; }
-    public static void setHerculesBeetleHealth(double v) { herculesBeetleHealth = v; }
-    public static double herculesBeetleAttackDamage() { return herculesBeetleAttackDamage; }
-    public static void setHerculesBeetleAttackDamage(double v) { herculesBeetleAttackDamage = v; }
-    public static double herculesBeetleChargeDamage() { return herculesBeetleChargeDamage; }
-    public static void setHerculesBeetleChargeDamage(double v) { herculesBeetleChargeDamage = v; }
-    public static void setDorrieHealth(double v) { dorrieHealth = v; }
-    public static double ouranwoodDeerHealth() { return ouranwoodDeerHealth; }
-    public static void setOuranwoodDeerHealth(double v) { ouranwoodDeerHealth = v; }
-    public static double glimmerHealth() { return glimmerHealth; }
-    public static void setGlimmerHealth(double v) { glimmerHealth = v; }
+    public static double toreterrorHealth() { return TORETERROR_HEALTH.get(); }
+    public static void setToreterrorHealth(double v) { TORETERROR_HEALTH.set(v); }
+    public static double toreterrorJumpAttackDamage() { return TORETERROR_JUMP_ATTACK_DAMAGE.get(); }
+    public static void setToreterrorJumpAttackDamage(double v) { TORETERROR_JUMP_ATTACK_DAMAGE.set(v); }
+    public static double toreterrorJumpAttackKnockback() { return TORETERROR_JUMP_ATTACK_KNOCKBACK.get(); }
+    public static void setToreterrorJumpAttackKnockback(double v) { TORETERROR_JUMP_ATTACK_KNOCKBACK.set(v); }
+    public static double toreterrorSpinDamage() { return TORETERROR_SPIN_DAMAGE.get(); }
+    public static void setToreterrorSpinDamage(double v) { TORETERROR_SPIN_DAMAGE.set(v); }
+    public static double toreterrorSpinKnockback() { return TORETERROR_SPIN_KNOCKBACK.get(); }
+    public static void setToreterrorSpinKnockback(double v) { TORETERROR_SPIN_KNOCKBACK.set(v); }
+    public static double toreterrorProjectileDamageMultiplier() { return TORETERROR_PROJECTILE_DAMAGE_MULTIPLIER.get(); }
+    public static void setToreterrorProjectileDamageMultiplier(double v) { TORETERROR_PROJECTILE_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerToreterrorHealthMultiplier() { return GLIMMER_TORETERROR_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerToreterrorHealthMultiplier(double v) { GLIMMER_TORETERROR_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerToreterrorDamageMultiplier() { return GLIMMER_TORETERROR_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerToreterrorDamageMultiplier(double v) { GLIMMER_TORETERROR_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerToreterrorCooldownMultiplier() { return GLIMMER_TORETERROR_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerToreterrorCooldownMultiplier(double v) { GLIMMER_TORETERROR_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerBrutalflyHealthMultiplier() { return GLIMMER_BRUTALFLY_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerBrutalflyHealthMultiplier(double v) { GLIMMER_BRUTALFLY_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerBrutalflyDamageMultiplier() { return GLIMMER_BRUTALFLY_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerBrutalflyDamageMultiplier(double v) { GLIMMER_BRUTALFLY_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerBrutalflyCooldownMultiplier() { return GLIMMER_BRUTALFLY_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerBrutalflyCooldownMultiplier(double v) { GLIMMER_BRUTALFLY_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerKrakenHealthMultiplier() { return GLIMMER_KRAKEN_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerKrakenHealthMultiplier(double v) { GLIMMER_KRAKEN_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerKrakenDamageMultiplier() { return GLIMMER_KRAKEN_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerKrakenDamageMultiplier(double v) { GLIMMER_KRAKEN_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerKrakenCooldownMultiplier() { return GLIMMER_KRAKEN_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerKrakenCooldownMultiplier(double v) { GLIMMER_KRAKEN_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerKingHealthMultiplier() { return GLIMMER_KING_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerKingHealthMultiplier(double v) { GLIMMER_KING_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerKingDamageMultiplier() { return GLIMMER_KING_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerKingDamageMultiplier(double v) { GLIMMER_KING_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerKingCooldownMultiplier() { return GLIMMER_KING_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerKingCooldownMultiplier(double v) { GLIMMER_KING_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerQueenHealthMultiplier() { return GLIMMER_QUEEN_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerQueenHealthMultiplier(double v) { GLIMMER_QUEEN_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerQueenDamageMultiplier() { return GLIMMER_QUEEN_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerQueenDamageMultiplier(double v) { GLIMMER_QUEEN_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerQueenCooldownMultiplier() { return GLIMMER_QUEEN_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerQueenCooldownMultiplier(double v) { GLIMMER_QUEEN_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerAlphaMantisHealthMultiplier() { return GLIMMER_ALPHA_MANTIS_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerAlphaMantisHealthMultiplier(double v) { GLIMMER_ALPHA_MANTIS_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerAlphaMantisDamageMultiplier() { return GLIMMER_ALPHA_MANTIS_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerAlphaMantisDamageMultiplier(double v) { GLIMMER_ALPHA_MANTIS_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerAlphaMantisCooldownMultiplier() { return GLIMMER_ALPHA_MANTIS_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerAlphaMantisCooldownMultiplier(double v) { GLIMMER_ALPHA_MANTIS_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerEmperorScorpionHealthMultiplier() { return GLIMMER_EMPEROR_SCORPION_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerEmperorScorpionHealthMultiplier(double v) { GLIMMER_EMPEROR_SCORPION_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerEmperorScorpionDamageMultiplier() { return GLIMMER_EMPEROR_SCORPION_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerEmperorScorpionDamageMultiplier(double v) { GLIMMER_EMPEROR_SCORPION_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerEmperorScorpionCooldownMultiplier() { return GLIMMER_EMPEROR_SCORPION_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerEmperorScorpionCooldownMultiplier(double v) { GLIMMER_EMPEROR_SCORPION_COOLDOWN_MULTIPLIER.set(v); }
+    public static double glimmerHerculesBeetleHealthMultiplier() { return GLIMMER_HERCULES_BEETLE_HEALTH_MULTIPLIER.get(); }
+    public static void setGlimmerHerculesBeetleHealthMultiplier(double v) { GLIMMER_HERCULES_BEETLE_HEALTH_MULTIPLIER.set(v); }
+    public static double glimmerHerculesBeetleDamageMultiplier() { return GLIMMER_HERCULES_BEETLE_DAMAGE_MULTIPLIER.get(); }
+    public static void setGlimmerHerculesBeetleDamageMultiplier(double v) { GLIMMER_HERCULES_BEETLE_DAMAGE_MULTIPLIER.set(v); }
+    public static double glimmerHerculesBeetleCooldownMultiplier() { return GLIMMER_HERCULES_BEETLE_COOLDOWN_MULTIPLIER.get(); }
+    public static void setGlimmerHerculesBeetleCooldownMultiplier(double v) { GLIMMER_HERCULES_BEETLE_COOLDOWN_MULTIPLIER.set(v); }
+    public static double waterBombDamage() { return WATER_BOMB_DAMAGE.get(); }
+    public static void setWaterBombDamage(double v) { WATER_BOMB_DAMAGE.set(v); }
+    public static int waterBombLifetimeTicks() { return WATER_BOMB_LIFETIME_TICKS.get(); }
+    public static void setWaterBombLifetimeTicks(int v) { WATER_BOMB_LIFETIME_TICKS.set(v); }
+    public static double waterBombGravity() { return WATER_BOMB_GRAVITY.get(); }
+    public static void setWaterBombGravity(double v) { WATER_BOMB_GRAVITY.set(v); }
+    public static double waterBombKnockback() { return WATER_BOMB_KNOCKBACK.get(); }
+    public static void setWaterBombKnockback(double v) { WATER_BOMB_KNOCKBACK.set(v); }
+
+    public static double crawlingBlightHealth() { return CRAWLING_BLIGHT_HEALTH.get(); }
+    public static void setCrawlingBlightHealth(double v) { CRAWLING_BLIGHT_HEALTH.set(v); }
+    public static double crawlingBlightAttackDamage() { return CRAWLING_BLIGHT_ATTACK_DAMAGE.get(); }
+    public static void setCrawlingBlightAttackDamage(double v) { CRAWLING_BLIGHT_ATTACK_DAMAGE.set(v); }
+    public static double skulkingFrightHealth() { return SKULKING_FRIGHT_HEALTH.get(); }
+    public static void setSkulkingFrightHealth(double v) { SKULKING_FRIGHT_HEALTH.set(v); }
+    public static double skulkingFrightAttackDamage() { return SKULKING_FRIGHT_ATTACK_DAMAGE.get(); }
+    public static void setSkulkingFrightAttackDamage(double v) { SKULKING_FRIGHT_ATTACK_DAMAGE.set(v); }
+    public static double manticoreHealth() { return MANTICORE_HEALTH.get(); }
+    public static void setManticoreHealth(double v) { MANTICORE_HEALTH.set(v); }
+    public static double manticoreAttackDamage() { return MANTICORE_ATTACK_DAMAGE.get(); }
+    public static void setManticoreAttackDamage(double v) { MANTICORE_ATTACK_DAMAGE.set(v); }
+    public static int manticoreStingPoisonTicks() { return MANTICORE_STING_POISON_TICKS.get(); }
+    public static void setManticoreStingPoisonTicks(int v) { MANTICORE_STING_POISON_TICKS.set(v); }
+    public static int queenManticoreCap() { return QUEEN_MANTICORE_CAP.get(); }
+    public static void setQueenManticoreCap(int v) { QUEEN_MANTICORE_CAP.set(v); }
+    public static int queenManticoreSummonCooldownTicks() { return QUEEN_MANTICORE_SUMMON_COOLDOWN_TICKS.get(); }
+    public static void setQueenManticoreSummonCooldownTicks(int v) { QUEEN_MANTICORE_SUMMON_COOLDOWN_TICKS.set(v); }
+    public static int queenManticoreSummonCount() { return QUEEN_MANTICORE_SUMMON_COUNT.get(); }
+    public static void setQueenManticoreSummonCount(int v) { QUEEN_MANTICORE_SUMMON_COUNT.set(v); }
+    public static double queenManticoreSummonRange() { return QUEEN_MANTICORE_SUMMON_RANGE.get(); }
+    public static void setQueenManticoreSummonRange(double v) { QUEEN_MANTICORE_SUMMON_RANGE.set(v); }
+    public static double queenBeamDamage() { return QUEEN_BEAM_DAMAGE.get(); }
+    public static void setQueenBeamDamage(double v) { QUEEN_BEAM_DAMAGE.set(v); }
+    public static double queenBeamRange() { return QUEEN_BEAM_RANGE.get(); }
+    public static void setQueenBeamRange(double v) { QUEEN_BEAM_RANGE.set(v); }
+    public static double queenBeamMinimumRange() { return QUEEN_BEAM_MINIMUM_RANGE.get(); }
+    public static void setQueenBeamMinimumRange(double v) { QUEEN_BEAM_MINIMUM_RANGE.set(v); }
+    public static int queenBeamDurationTicks() { return QUEEN_BEAM_DURATION_TICKS.get(); }
+    public static void setQueenBeamDurationTicks(int v) { QUEEN_BEAM_DURATION_TICKS.set(v); }
+    public static int queenBeamWindupTicks() { return QUEEN_BEAM_WINDUP_TICKS.get(); }
+    public static void setQueenBeamWindupTicks(int v) { QUEEN_BEAM_WINDUP_TICKS.set(v); }
+    public static int queenBeamTravelTicks() { return QUEEN_BEAM_TRAVEL_TICKS.get(); }
+    public static void setQueenBeamTravelTicks(int v) { QUEEN_BEAM_TRAVEL_TICKS.set(v); }
+    public static int queenBeamCooldownTicks() { return QUEEN_BEAM_COOLDOWN_TICKS.get(); }
+    public static void setQueenBeamCooldownTicks(int v) { QUEEN_BEAM_COOLDOWN_TICKS.set(v); }
+    public static double queenBeamTracking() { return QUEEN_BEAM_TRACKING.get(); }
+    public static void setQueenBeamTracking(double v) { QUEEN_BEAM_TRACKING.set(v); }
+    public static double queenBeamTerrainRadius() { return QUEEN_BEAM_TERRAIN_RADIUS.get(); }
+    public static void setQueenBeamTerrainRadius(double v) { QUEEN_BEAM_TERRAIN_RADIUS.set(v); }
+    public static int queenBeamTerrainCap() { return QUEEN_BEAM_TERRAIN_CAP.get(); }
+    public static void setQueenBeamTerrainCap(int v) { QUEEN_BEAM_TERRAIN_CAP.set(v); }
+    public static int queenBeamPhaseOneCap() { return QUEEN_BEAM_PHASE_ONE_CAP.get(); }
+    public static void setQueenBeamPhaseOneCap(int v) { QUEEN_BEAM_PHASE_ONE_CAP.set(v); }
+    public static int queenBeamPhaseTwoCap() { return QUEEN_BEAM_PHASE_TWO_CAP.get(); }
+    public static void setQueenBeamPhaseTwoCap(int v) { QUEEN_BEAM_PHASE_TWO_CAP.set(v); }
+    public static int queenBeamPhaseThreeCap() { return QUEEN_BEAM_PHASE_THREE_CAP.get(); }
+    public static void setQueenBeamPhaseThreeCap(int v) { QUEEN_BEAM_PHASE_THREE_CAP.set(v); }
+    public static double queenBeamPhaseThreeMaxVolleyChance() { return QUEEN_BEAM_PHASE_THREE_MAX_VOLLEY_CHANCE.get(); }
+    public static void setQueenBeamPhaseThreeMaxVolleyChance(double v) { QUEEN_BEAM_PHASE_THREE_MAX_VOLLEY_CHANCE.set(v); }
+    public static double kingBeamDamage() { return KING_BEAM_DAMAGE.get(); }
+    public static void setKingBeamDamage(double v) { KING_BEAM_DAMAGE.set(v); }
+    public static double kingBeamRange() { return KING_BEAM_RANGE.get(); }
+    public static void setKingBeamRange(double v) { KING_BEAM_RANGE.set(v); }
+    public static double kingBeamMinimumRange() { return KING_BEAM_MINIMUM_RANGE.get(); }
+    public static void setKingBeamMinimumRange(double v) { KING_BEAM_MINIMUM_RANGE.set(v); }
+    public static int kingBeamDurationTicks() { return KING_BEAM_DURATION_TICKS.get(); }
+    public static void setKingBeamDurationTicks(int v) { KING_BEAM_DURATION_TICKS.set(v); }
+    public static int kingBeamWindupTicks() { return KING_BEAM_WINDUP_TICKS.get(); }
+    public static void setKingBeamWindupTicks(int v) { KING_BEAM_WINDUP_TICKS.set(v); }
+    public static int kingBeamTravelTicks() { return KING_BEAM_TRAVEL_TICKS.get(); }
+    public static void setKingBeamTravelTicks(int v) { KING_BEAM_TRAVEL_TICKS.set(v); }
+    public static int kingBeamCooldownTicks() { return KING_BEAM_COOLDOWN_TICKS.get(); }
+    public static void setKingBeamCooldownTicks(int v) { KING_BEAM_COOLDOWN_TICKS.set(v); }
+    public static double kingBeamTracking() { return KING_BEAM_TRACKING.get(); }
+    public static void setKingBeamTracking(double v) { KING_BEAM_TRACKING.set(v); }
+    public static double kingBeamTerrainRadius() { return KING_BEAM_TERRAIN_RADIUS.get(); }
+    public static void setKingBeamTerrainRadius(double v) { KING_BEAM_TERRAIN_RADIUS.set(v); }
+    public static int kingBeamTerrainCap() { return KING_BEAM_TERRAIN_CAP.get(); }
+    public static void setKingBeamTerrainCap(int v) { KING_BEAM_TERRAIN_CAP.set(v); }
+    public static int royalDecreeCooldownTicks() { return ROYAL_DECREE_COOLDOWN_TICKS.get(); }
+    public static void setRoyalDecreeCooldownTicks(int v) { ROYAL_DECREE_COOLDOWN_TICKS.set(v); }
+    public static int royalDecreeViolationPenaltyTicks() { return ROYAL_DECREE_VIOLATION_PENALTY_TICKS.get(); }
+    public static void setRoyalDecreeViolationPenaltyTicks(int v) { ROYAL_DECREE_VIOLATION_PENALTY_TICKS.set(v); }
+    public static double royalDecreeWarningDamage() { return ROYAL_DECREE_WARNING_DAMAGE.get(); }
+    public static void setRoyalDecreeWarningDamage(double v) { ROYAL_DECREE_WARNING_DAMAGE.set(v); }
+    public static int royalFavorTicks() { return ROYAL_FAVOR_TICKS.get(); }
+    public static void setRoyalFavorTicks(int v) { ROYAL_FAVOR_TICKS.set(v); }
+    public static double royalFavorDamageMultiplier() { return ROYAL_FAVOR_DAMAGE_MULTIPLIER.get(); }
+    public static void setRoyalFavorDamageMultiplier(double v) { ROYAL_FAVOR_DAMAGE_MULTIPLIER.set(v); }
+    public static int kingStompWindupTicks() { return KING_STOMP_WINDUP_TICKS.get(); }
+    public static void setKingStompWindupTicks(int v) { KING_STOMP_WINDUP_TICKS.set(v); }
+    public static double kingStompRadius() { return KING_STOMP_RADIUS.get(); }
+    public static void setKingStompRadius(double v) { KING_STOMP_RADIUS.set(v); }
+    public static double royalDecreeDurationMultiplier() { return ROYAL_DECREE_DURATION_MULTIPLIER.get(); }
+    public static void setRoyalDecreeDurationMultiplier(double v) { ROYAL_DECREE_DURATION_MULTIPLIER.set(v); }
+    public static double royalCloseQuartersRadius() { return ROYAL_CLOSE_QUARTERS_RADIUS.get(); }
+    public static void setRoyalCloseQuartersRadius(double v) { ROYAL_CLOSE_QUARTERS_RADIUS.set(v); }
+    public static double royalComeNoCloserRadius() { return ROYAL_COME_NO_CLOSER_RADIUS.get(); }
+    public static void setRoyalComeNoCloserRadius(double v) { ROYAL_COME_NO_CLOSER_RADIUS.set(v); }
+    public static double royalStandYourGroundDrift() { return ROYAL_STAND_YOUR_GROUND_DRIFT.get(); }
+    public static void setRoyalStandYourGroundDrift(double v) { ROYAL_STAND_YOUR_GROUND_DRIFT.set(v); }
+    public static int kingRoyalMusterCooldownTicks() { return KING_ROYAL_MUSTER_COOLDOWN_TICKS.get(); }
+    public static void setKingRoyalMusterCooldownTicks(int v) { KING_ROYAL_MUSTER_COOLDOWN_TICKS.set(v); }
+    public static int kingRoyalMusterWindupTicks() { return KING_ROYAL_MUSTER_WINDUP_TICKS.get(); }
+    public static void setKingRoyalMusterWindupTicks(int v) { KING_ROYAL_MUSTER_WINDUP_TICKS.set(v); }
+    public static int kingRoyalMusterDurationTicks() { return KING_ROYAL_MUSTER_DURATION_TICKS.get(); }
+    public static void setKingRoyalMusterDurationTicks(int v) { KING_ROYAL_MUSTER_DURATION_TICKS.set(v); }
+    public static double kingRoyalMusterRadius() { return KING_ROYAL_MUSTER_RADIUS.get(); }
+    public static void setKingRoyalMusterRadius(double v) { KING_ROYAL_MUSTER_RADIUS.set(v); }
+    public static int kingRoyalMusterCap() { return KING_ROYAL_MUSTER_CAP.get(); }
+    public static void setKingRoyalMusterCap(int v) { KING_ROYAL_MUSTER_CAP.set(v); }
+    public static double jerryInfantHealth() { return JERRY_INFANT_HEALTH.get(); }
+    public static void setJerryInfantHealth(double v) { JERRY_INFANT_HEALTH.set(v); }
+    public static double jerryInfantAttackDamage() { return JERRY_INFANT_ATTACK_DAMAGE.get(); }
+    public static void setJerryInfantAttackDamage(double v) { JERRY_INFANT_ATTACK_DAMAGE.set(v); }
+    public static double jerryMatureHealth() { return JERRY_MATURE_HEALTH.get(); }
+    public static void setJerryMatureHealth(double v) { JERRY_MATURE_HEALTH.set(v); }
+    public static double jerryMatureAttackDamage() { return JERRY_MATURE_ATTACK_DAMAGE.get(); }
+    public static void setJerryMatureAttackDamage(double v) { JERRY_MATURE_ATTACK_DAMAGE.set(v); }
+    public static double jerryAlphaHealth() { return JERRY_ALPHA_HEALTH.get(); }
+    public static void setJerryAlphaHealth(double v) { JERRY_ALPHA_HEALTH.set(v); }
+    public static double jerryAlphaAttackDamage() { return JERRY_ALPHA_ATTACK_DAMAGE.get(); }
+    public static void setJerryAlphaAttackDamage(double v) { JERRY_ALPHA_ATTACK_DAMAGE.set(v); }
+    public static double jerryGammaHealth() { return JERRY_GAMMA_HEALTH.get(); }
+    public static void setJerryGammaHealth(double v) { JERRY_GAMMA_HEALTH.set(v); }
+    public static double jerryGammaAttackDamage() { return JERRY_GAMMA_ATTACK_DAMAGE.get(); }
+    public static void setJerryGammaAttackDamage(double v) { JERRY_GAMMA_ATTACK_DAMAGE.set(v); }
+    public static double cheepHealth() { return CHEEP_HEALTH.get(); }
+    public static void setCheepHealth(double v) { CHEEP_HEALTH.set(v); }
+    public static double cheepAttackDamage() { return CHEEP_ATTACK_DAMAGE.get(); }
+    public static void setCheepAttackDamage(double v) { CHEEP_ATTACK_DAMAGE.set(v); }
+    public static double dorrieHealth() { return DORRIE_HEALTH.get(); }
+    public static double herculesBeetleHealth() { return HERCULES_BEETLE_HEALTH.get(); }
+    public static void setHerculesBeetleHealth(double v) { HERCULES_BEETLE_HEALTH.set(v); }
+    public static double herculesBeetleAttackDamage() { return HERCULES_BEETLE_ATTACK_DAMAGE.get(); }
+    public static void setHerculesBeetleAttackDamage(double v) { HERCULES_BEETLE_ATTACK_DAMAGE.set(v); }
+    public static double herculesBeetleChargeDamage() { return HERCULES_BEETLE_CHARGE_DAMAGE.get(); }
+    public static void setHerculesBeetleChargeDamage(double v) { HERCULES_BEETLE_CHARGE_DAMAGE.set(v); }
+    public static void setDorrieHealth(double v) { DORRIE_HEALTH.set(v); }
+    public static double ouranwoodDeerHealth() { return OURANWOOD_DEER_HEALTH.get(); }
+    public static void setOuranwoodDeerHealth(double v) { OURANWOOD_DEER_HEALTH.set(v); }
+    public static double glimmerHealth() { return GLIMMER_HEALTH.get(); }
+    public static void setGlimmerHealth(double v) { GLIMMER_HEALTH.set(v); }
 
     public static double lucidArmorToughness() { return lucidArmorToughness; }
     public static double flytrapArmorToughness() { return flytrapArmorToughness; }
@@ -3426,112 +2762,78 @@ public final class AntarchySettings {
     public static int bossMagicWardTriggerBreaches() { return bossMagicWardTriggerBreaches; }
     public static List<String> magicBurstDamageNamespaces() { return magicBurstDamageNamespaces; }
 
-    private static int throwbackWildZoneMinRadius = 48;
-    private static int throwbackWildZoneMaxRadius = 72;
-    public static int throwbackWildZoneMinRadius() { return throwbackWildZoneMinRadius; }
-    public static void setThrowbackWildZoneMinRadius(int value) { throwbackWildZoneMinRadius = value; }
-    public static int throwbackWildZoneMaxRadius() { return throwbackWildZoneMaxRadius; }
-    public static void setThrowbackWildZoneMaxRadius(int value) { throwbackWildZoneMaxRadius = value; }
-    private static double throwbackWildZoneChance = 0.25D;
-    public static double throwbackWildZoneChance() { return throwbackWildZoneChance; }
-    public static void setThrowbackWildZoneChance(double value) { throwbackWildZoneChance = value; }
-    private static boolean throwbackZonesEnabled = true;
-    private static int throwbackTorchRadius = 24;
-    private static boolean elythiaGrassWindEnabled = true;
-    private static boolean elythiaWindSoundsEnabled = true;
-    private static boolean elythiaWindLinesEnabled = true;
-    private static int primordialGrassDrawDistance = 40;
-    private static boolean primordialGrassDynamic = true;
-    private static int primordialGrassQuality = 1;
+    public static int throwbackWildZoneMinRadius() { return THROWBACK_WILD_ZONE_MIN_RADIUS.get(); }
+    public static void setThrowbackWildZoneMinRadius(int value) { THROWBACK_WILD_ZONE_MIN_RADIUS.set(value); }
+    public static int throwbackWildZoneMaxRadius() { return THROWBACK_WILD_ZONE_MAX_RADIUS.get(); }
+    public static void setThrowbackWildZoneMaxRadius(int value) { THROWBACK_WILD_ZONE_MAX_RADIUS.set(value); }
+    public static double throwbackWildZoneChance() { return THROWBACK_WILD_ZONE_CHANCE.get(); }
+    public static void setThrowbackWildZoneChance(double value) { THROWBACK_WILD_ZONE_CHANCE.set(value); }
     private static Runnable primordialGrassSaver = () -> {};
-    private static boolean throwbackNoAttackCooldown = true;
-    private static boolean throwbackClassicHurtSound = true;
-    private static boolean throwbackClassicFood = true;
-    private static boolean throwbackClassicMusic = true;
-    private static boolean throwbackDenseFog = true;
-    private static boolean throwbackDreamHaze = true;
-    private static double throwbackDreamStrength = 1.0D;
-    private static boolean throwbackAfterimages = true;
-    public static boolean throwbackZonesEnabled() { return throwbackZonesEnabled; }
-    public static void setThrowbackZonesEnabled(boolean value) { throwbackZonesEnabled = value; }
-    public static int throwbackTorchRadius() { return throwbackTorchRadius; }
-    public static void setThrowbackTorchRadius(int value) { throwbackTorchRadius = value; }
-    public static boolean elythiaGrassWindEnabled() { return elythiaGrassWindEnabled; }
-    public static void setElythiaGrassWindEnabled(boolean value) { elythiaGrassWindEnabled = value; }
-    public static boolean elythiaWindSoundsEnabled() { return elythiaWindSoundsEnabled; }
-    public static void setElythiaWindSoundsEnabled(boolean value) { elythiaWindSoundsEnabled = value; }
-    public static boolean elythiaWindLinesEnabled() { return elythiaWindLinesEnabled; }
-    public static void setElythiaWindLinesEnabled(boolean value) { elythiaWindLinesEnabled = value; }
-    public static int primordialGrassDrawDistance() { return primordialGrassDrawDistance; }
-    public static void setPrimordialGrassDrawDistance(int value) { primordialGrassDrawDistance = Math.max(16, Math.min(128, value)); }
-    public static boolean primordialGrassDynamic() { return primordialGrassDynamic; }
-    public static void setPrimordialGrassDynamic(boolean value) { primordialGrassDynamic = value; }
-    public static int primordialGrassQuality() { return primordialGrassQuality; }
-    public static void setPrimordialGrassQuality(int value) { primordialGrassQuality = Math.max(0, Math.min(2, value)); }
+    public static boolean throwbackZonesEnabled() { return THROWBACK_ZONES_ENABLED.get(); }
+    public static void setThrowbackZonesEnabled(boolean value) { THROWBACK_ZONES_ENABLED.set(value); }
+    public static int throwbackTorchRadius() { return THROWBACK_TORCH_RADIUS.get(); }
+    public static void setThrowbackTorchRadius(int value) { THROWBACK_TORCH_RADIUS.set(value); }
+    public static boolean elythiaGrassWindEnabled() { return ELYTHIA_GRASS_WIND_ENABLED.get(); }
+    public static void setElythiaGrassWindEnabled(boolean value) { ELYTHIA_GRASS_WIND_ENABLED.set(value); }
+    public static boolean elythiaWindSoundsEnabled() { return ELYTHIA_WIND_SOUNDS_ENABLED.get(); }
+    public static void setElythiaWindSoundsEnabled(boolean value) { ELYTHIA_WIND_SOUNDS_ENABLED.set(value); }
+    public static boolean elythiaWindLinesEnabled() { return ELYTHIA_WIND_LINES_ENABLED.get(); }
+    public static void setElythiaWindLinesEnabled(boolean value) { ELYTHIA_WIND_LINES_ENABLED.set(value); }
+    public static int primordialGrassDrawDistance() { return PRIMORDIAL_GRASS_DRAW_DISTANCE.get(); }
+    public static void setPrimordialGrassDrawDistance(int value) { PRIMORDIAL_GRASS_DRAW_DISTANCE.set(value); }
+    public static boolean primordialGrassDynamic() { return PRIMORDIAL_GRASS_DYNAMIC.get(); }
+    public static void setPrimordialGrassDynamic(boolean value) { PRIMORDIAL_GRASS_DYNAMIC.set(value); }
+    public static int primordialGrassQuality() { return PRIMORDIAL_GRASS_QUALITY.get(); }
+    public static void setPrimordialGrassQuality(int value) { PRIMORDIAL_GRASS_QUALITY.set(value); }
     public static void setPrimordialGrassSaver(Runnable saver) { primordialGrassSaver = saver; }
     public static void savePrimordialGrass() { primordialGrassSaver.run(); }
-    public static boolean throwbackNoAttackCooldown() { return throwbackNoAttackCooldown; }
-    public static void setThrowbackNoAttackCooldown(boolean value) { throwbackNoAttackCooldown = value; }
-    public static boolean throwbackClassicHurtSound() { return throwbackClassicHurtSound; }
-    public static void setThrowbackClassicHurtSound(boolean value) { throwbackClassicHurtSound = value; }
-    public static boolean throwbackClassicFood() { return throwbackClassicFood; }
-    public static void setThrowbackClassicFood(boolean value) { throwbackClassicFood = value; }
-    public static boolean throwbackClassicMusic() { return throwbackClassicMusic; }
-    public static void setThrowbackClassicMusic(boolean value) { throwbackClassicMusic = value; }
-    public static boolean throwbackDenseFog() { return throwbackDenseFog; }
-    public static void setThrowbackDenseFog(boolean value) { throwbackDenseFog = value; }
-    public static boolean throwbackDreamHaze() { return throwbackDreamHaze; }
-    public static void setThrowbackDreamHaze(boolean value) { throwbackDreamHaze = value; }
-    public static double throwbackDreamStrength() { return throwbackDreamStrength; }
-    public static void setThrowbackDreamStrength(double value) { throwbackDreamStrength = value; }
-    public static boolean throwbackAfterimages() { return throwbackAfterimages; }
-    public static void setThrowbackAfterimages(boolean value) { throwbackAfterimages = value; }
-    private static boolean elythiaEvents = true;
-    public static boolean elythiaEvents() { return elythiaEvents; }
-    public static void setElythiaEvents(boolean value) { elythiaEvents = value; }
+    public static boolean throwbackNoAttackCooldown() { return THROWBACK_NO_ATTACK_COOLDOWN.get(); }
+    public static void setThrowbackNoAttackCooldown(boolean value) { THROWBACK_NO_ATTACK_COOLDOWN.set(value); }
+    public static boolean throwbackClassicHurtSound() { return THROWBACK_CLASSIC_HURT_SOUND.get(); }
+    public static void setThrowbackClassicHurtSound(boolean value) { THROWBACK_CLASSIC_HURT_SOUND.set(value); }
+    public static boolean throwbackClassicFood() { return THROWBACK_CLASSIC_FOOD.get(); }
+    public static void setThrowbackClassicFood(boolean value) { THROWBACK_CLASSIC_FOOD.set(value); }
+    public static boolean throwbackClassicMusic() { return THROWBACK_CLASSIC_MUSIC.get(); }
+    public static void setThrowbackClassicMusic(boolean value) { THROWBACK_CLASSIC_MUSIC.set(value); }
+    public static boolean throwbackDenseFog() { return THROWBACK_DENSE_FOG.get(); }
+    public static void setThrowbackDenseFog(boolean value) { THROWBACK_DENSE_FOG.set(value); }
+    public static boolean throwbackDreamHaze() { return THROWBACK_DREAM_HAZE.get(); }
+    public static void setThrowbackDreamHaze(boolean value) { THROWBACK_DREAM_HAZE.set(value); }
+    public static double throwbackDreamStrength() { return THROWBACK_DREAM_STRENGTH.get(); }
+    public static void setThrowbackDreamStrength(double value) { THROWBACK_DREAM_STRENGTH.set(value); }
+    public static boolean throwbackAfterimages() { return THROWBACK_AFTERIMAGES.get(); }
+    public static void setThrowbackAfterimages(boolean value) { THROWBACK_AFTERIMAGES.set(value); }
+    public static boolean elythiaEvents() { return ELYTHIA_EVENTS.get(); }
+    public static void setElythiaEvents(boolean value) { ELYTHIA_EVENTS.set(value); }
 
-    private static boolean elythiaRainGrowth = true;
-    public static boolean elythiaRainGrowth() { return elythiaRainGrowth; }
-    public static void setElythiaRainGrowth(boolean value) { elythiaRainGrowth = value; }
+    public static boolean elythiaRainGrowth() { return ELYTHIA_RAIN_GROWTH.get(); }
+    public static void setElythiaRainGrowth(boolean value) { ELYTHIA_RAIN_GROWTH.set(value); }
 
-    private static boolean thoraxisEvents = true;
-    public static boolean thoraxisEvents() { return thoraxisEvents; }
-    public static void setThoraxisEvents(boolean value) { thoraxisEvents = value; }
+    public static boolean thoraxisEvents() { return THORAXIS_EVENTS.get(); }
+    public static void setThoraxisEvents(boolean value) { THORAXIS_EVENTS.set(value); }
 
-    private static boolean elythiaFogEnabled = true;
-    public static boolean elythiaFogEnabled() { return elythiaFogEnabled; }
-    public static void setElythiaFogEnabled(boolean value) { elythiaFogEnabled = value; }
+    public static boolean elythiaFogEnabled() { return ELYTHIA_FOG_ENABLED.get(); }
+    public static void setElythiaFogEnabled(boolean value) { ELYTHIA_FOG_ENABLED.set(value); }
 
-    private static boolean elythiaGroundMistEnabled = true;
-    public static boolean elythiaGroundMistEnabled() { return elythiaGroundMistEnabled; }
-    public static void setElythiaGroundMistEnabled(boolean value) { elythiaGroundMistEnabled = value; }
+    public static boolean elythiaGroundMistEnabled() { return ELYTHIA_GROUND_MIST_ENABLED.get(); }
+    public static void setElythiaGroundMistEnabled(boolean value) { ELYTHIA_GROUND_MIST_ENABLED.set(value); }
 
-    private static boolean elythiaSoftCloudsEnabled = true;
-    public static boolean elythiaSoftCloudsEnabled() { return elythiaSoftCloudsEnabled; }
-    public static void setElythiaSoftCloudsEnabled(boolean value) { elythiaSoftCloudsEnabled = value; }
+    public static boolean elythiaSoftCloudsEnabled() { return ELYTHIA_SOFT_CLOUDS_ENABLED.get(); }
+    public static void setElythiaSoftCloudsEnabled(boolean value) { ELYTHIA_SOFT_CLOUDS_ENABLED.set(value); }
 
-    private static boolean elythiaEchoes = true;
-    public static boolean elythiaEchoes() { return elythiaEchoes; }
-    public static void setElythiaEchoes(boolean value) { elythiaEchoes = value; }
+    public static boolean elythiaEchoes() { return ELYTHIA_ECHOES.get(); }
+    public static void setElythiaEchoes(boolean value) { ELYTHIA_ECHOES.set(value); }
 
-    private static boolean elythiaClearWater = true;
-    public static boolean elythiaClearWater() { return elythiaClearWater; }
-    public static void setElythiaClearWater(boolean value) { elythiaClearWater = value; }
+    public static boolean elythiaClearWater() { return ELYTHIA_CLEAR_WATER.get(); }
+    public static void setElythiaClearWater(boolean value) { ELYTHIA_CLEAR_WATER.set(value); }
 
-    private static boolean elythiaPurpleRain = true;
-    public static boolean elythiaPurpleRain() { return elythiaPurpleRain; }
-    public static void setElythiaPurpleRain(boolean value) { elythiaPurpleRain = value; }
+    public static boolean elythiaDreamShadowsEnabled() { return ELYTHIA_DREAM_SHADOWS_ENABLED.get(); }
+    public static void setElythiaDreamShadowsEnabled(boolean value) { ELYTHIA_DREAM_SHADOWS_ENABLED.set(value); }
 
-    private static boolean elythiaDreamShadowsEnabled = true;
-    public static boolean elythiaDreamShadowsEnabled() { return elythiaDreamShadowsEnabled; }
-    public static void setElythiaDreamShadowsEnabled(boolean value) { elythiaDreamShadowsEnabled = value; }
+    public static double elythiaDreamShadowsStrength() { return ELYTHIA_DREAM_SHADOWS_STRENGTH.get(); }
+    public static void setElythiaDreamShadowsStrength(double value) { ELYTHIA_DREAM_SHADOWS_STRENGTH.set(value); }
 
-    private static double elythiaDreamShadowsStrength = 1.0D;
-    public static double elythiaDreamShadowsStrength() { return elythiaDreamShadowsStrength; }
-    public static void setElythiaDreamShadowsStrength(double value) { elythiaDreamShadowsStrength = value; }
-
-    private static boolean elythiaAlreadyDreaming = true;
-    public static boolean elythiaAlreadyDreaming() { return elythiaAlreadyDreaming; }
-    public static void setElythiaAlreadyDreaming(boolean value) { elythiaAlreadyDreaming = value; }
+    public static boolean elythiaAlreadyDreaming() { return ELYTHIA_ALREADY_DREAMING.get(); }
+    public static void setElythiaAlreadyDreaming(boolean value) { ELYTHIA_ALREADY_DREAMING.set(value); }
 
 }

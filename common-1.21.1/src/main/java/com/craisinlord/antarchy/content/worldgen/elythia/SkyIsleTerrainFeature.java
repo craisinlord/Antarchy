@@ -8,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -33,7 +32,7 @@ public final class SkyIsleTerrainFeature extends Feature<NoneFeatureConfiguratio
     private static final double RUIN_CHANCE = 0.3D;
     private static final long COVER_SALT = 0xA1C3E5F7L;
     private static final long PLANT_SALT = 0x5B7D9F13L;
-    private static final ResourceKey<ConfiguredFeature<?, ?>> ZEBRA_RUIN = ResourceKey.create(Registries.CONFIGURED_FEATURE, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "zebra_stone_ruin"));
+    private static final ResourceKey<ConfiguredFeature<?, ?>> ZEBRA_RUIN = ResourceKey.create(Registries.CONFIGURED_FEATURE, Antarchy.id("zebra_stone_ruin"));
 
     private static final EnumSet<Heightmap.Types> WORLDGEN_HEIGHTMAPS = EnumSet.of(Heightmap.Types.WORLD_SURFACE_WG, Heightmap.Types.OCEAN_FLOOR_WG);
 
@@ -389,7 +388,7 @@ public final class SkyIsleTerrainFeature extends Feature<NoneFeatureConfiguratio
     }
 
     private static BlockState block(String path) {
-        return BuiltInRegistries.BLOCK.getOptional(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path))
+        return BuiltInRegistries.BLOCK.getOptional(Antarchy.id(path))
                 .orElseThrow(() -> new IllegalStateException("Missing sky isle block: " + path)).defaultBlockState();
     }
 

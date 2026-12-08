@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -21,7 +20,7 @@ public class PrimordialMossBlock extends Block implements BonemealableBlock {
     public static final MapCodec<PrimordialMossBlock> CODEC = Block.simpleCodec(PrimordialMossBlock::new);
     private static final ResourceKey<ConfiguredFeature<?, ?>> PRIMORDIAL_MOSS_PATCH_BONEMEAL = ResourceKey.create(
             Registries.CONFIGURED_FEATURE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "primordial_moss_patch_bonemeal")
+            Antarchy.id("primordial_moss_patch_bonemeal")
     );
 
     public PrimordialMossBlock(BlockBehaviour.Properties properties) {

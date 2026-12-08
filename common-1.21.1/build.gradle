@@ -25,3 +25,16 @@ dependencies {
     compileOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}")
     compileOnly("mezz.jei:jei-1.21.1-common-api:${jei_version}")
 }
+
+sourceSets {
+    main {
+        java {
+            srcDir "../common-shared/src/main/java"
+            srcDir "../common-1.x-shared/src/main/java"
+        }
+        resources {
+            srcDir "../common-shared/src/main/resources"
+            srcDir "../common-1.x-shared/src/main/resources"
+        }
+    }
+}

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -45,9 +46,9 @@ public class RpoLauncherItem extends ProjectileWeaponItem implements GeoItem {
     private static final String FIRE_CONTROLLER = "fire_controller";
     private static final String FIRE_ANIMATION = "rpo_launcher_recoil";
     private static final Predicate<ItemStack> NO_PROJECTILES = stack -> false;
-    private static final ResourceLocation MODEL_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "geo/rpo_launcher.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/models/item/rpo_launcher.png");
-    private static final ResourceLocation ANIMATION_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "animations/rpo_launcher.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/rpo_launcher.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/models/item/rpo_launcher.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/rpo_launcher.animation.json");
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public RpoLauncherItem(Properties properties) {

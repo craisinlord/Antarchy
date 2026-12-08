@@ -15,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class LumenSoakedLivingLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    public static final ResourceLocation SPOTS_TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/lumen_spots.png");
+    public static final ResourceLocation SPOTS_TEXTURE = Antarchy.id("textures/entity/lumen_spots.png");
 
     public LumenSoakedLivingLayer(RenderLayerParent<T, M> renderer) {
         super(renderer);

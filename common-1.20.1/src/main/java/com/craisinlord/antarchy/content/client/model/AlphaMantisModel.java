@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class AlphaMantisModel extends GeoModel<AlphaMantisEntity> {
     @Override
     public ResourceLocation getModelResource(AlphaMantisEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/mantis.geo.json");
+        return Antarchy.id("geo/mantis.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(AlphaMantisEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/mantis_alpha.png");
+        return Antarchy.id("textures/entity/mantis_alpha.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(AlphaMantisEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/mantis.animation.json");
+        return Antarchy.id("animations/mantis.animation.json");
     }
 }

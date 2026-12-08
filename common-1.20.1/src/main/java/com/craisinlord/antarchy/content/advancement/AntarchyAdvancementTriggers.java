@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.advancement;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.mixins.CriteriaTriggersAccessor;
 import com.google.gson.JsonObject;
 import java.util.Optional;
@@ -15,9 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.GsonHelper;
 
 public final class AntarchyAdvancementTriggers {
-    private static final CrossedGravityThroat CROSSING = new CrossedGravityThroat(new ResourceLocation("antarchy", "crossed_gravity_throat"));
-    private static final HordePhaseChanged HORDE_PHASE = new HordePhaseChanged(new ResourceLocation("antarchy", "horde_phase_changed"));
-    private static final TamedGlimmer TAMED_GLIMMER = new TamedGlimmer(new ResourceLocation("antarchy", "tamed_glimmer"));
+    private static final CrossedGravityThroat CROSSING = new CrossedGravityThroat(Antarchy.id("crossed_gravity_throat"));
+    private static final HordePhaseChanged HORDE_PHASE = new HordePhaseChanged(Antarchy.id("horde_phase_changed"));
+    private static final TamedGlimmer TAMED_GLIMMER = new TamedGlimmer(Antarchy.id("tamed_glimmer"));
 
     private AntarchyAdvancementTriggers() {
     }

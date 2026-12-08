@@ -12,9 +12,9 @@ public final class BloodglassHudRenderer {
     private static final ResourceLocation HEART_CONTAINER =
             ResourceLocation.withDefaultNamespace("textures/gui/sprites/hud/heart/container.png");
     private static final ResourceLocation HEART_FULL =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/gui/sprites/hud/bloodglass_heart.png");
+            Antarchy.id("textures/gui/sprites/hud/bloodglass_heart.png");
     private static final ResourceLocation HEART_CRACKED =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/gui/sprites/hud/bloodglass_heart_cracked.png");
+            Antarchy.id("textures/gui/sprites/hud/bloodglass_heart_cracked.png");
     private static final int HEART_SIZE = 9;
     private static final int HEART_PITCH = 8;
 

@@ -27,56 +27,56 @@ public record GlimmerSigilTarget(
             "toreterror",
             () -> AntarchyObjects.TORETERROR.get(),
             biomeSite("toreterror"),
-            id("kill_toreterror"),
+            Antarchy.id("kill_toreterror"),
             SpawnMode.GROUND);
 
     public static final GlimmerSigilTarget ALPHA_MANTIS = new GlimmerSigilTarget(
             "alpha_mantis",
             () -> registeredMob("alpha_mantis"),
             biomeSite("alpha_mantis"),
-            id("bugged_out"),
+            Antarchy.id("bugged_out"),
             SpawnMode.GROUND);
 
     public static final GlimmerSigilTarget EMPEROR_SCORPION = new GlimmerSigilTarget(
             "emperor_scorpion",
             () -> registeredMob("emperor_scorpion"),
             GlimmerSite.thoraxisSurface(),
-            id("sting_operation"),
+            Antarchy.id("sting_operation"),
             SpawnMode.GROUND);
 
     public static final GlimmerSigilTarget BRUTALFLY = new GlimmerSigilTarget(
             "brutalfly",
             () -> AntarchyObjects.BRUTALFLY.get(),
             biomeSite("brutalfly"),
-            id("kill_brutalfly"),
+            Antarchy.id("kill_brutalfly"),
             SpawnMode.AIR);
 
     public static final GlimmerSigilTarget HERCULES_BEETLE = new GlimmerSigilTarget(
             "hercules_beetle",
             () -> AntarchyObjects.HERCULES_BEETLE.get(),
             biomeSite("hercules_beetle"),
-            id("herculean_task"),
+            Antarchy.id("herculean_task"),
             SpawnMode.GROUND);
 
     public static final GlimmerSigilTarget KRAKEN = new GlimmerSigilTarget(
             "kraken",
             () -> AntarchyObjects.KRAKEN.get(),
             biomeSite("kraken"),
-            id("davy_jones_locker"),
+            Antarchy.id("davy_jones_locker"),
             SpawnMode.AIR);
 
     public static final GlimmerSigilTarget KING = new GlimmerSigilTarget(
             "king",
             () -> AntarchyObjects.KING.get(),
             GlimmerSite.anyOf(GlimmerSite.kingsTree(), biomeSite("king")),
-            id("down_with_the_king"),
+            Antarchy.id("down_with_the_king"),
             SpawnMode.AIR);
 
     public static final GlimmerSigilTarget QUEEN = new GlimmerSigilTarget(
             "queen",
             () -> AntarchyObjects.QUEEN.get(),
             GlimmerSite.anyOf(structureSite("queen"), GlimmerSite.underside(), GlimmerSite.thoraxisSurface()),
-            id("down_with_the_queen"),
+            Antarchy.id("down_with_the_queen"),
             SpawnMode.AIR);
 
     private static final List<GlimmerSigilTarget> ALL = List.of(
@@ -93,18 +93,15 @@ public record GlimmerSigilTarget(
 
     @SuppressWarnings("unchecked")
     private static EntityType<? extends Mob> registeredMob(String path) {
-        return (EntityType<? extends Mob>) BuiltInRegistries.ENTITY_TYPE.get(id(path));
+        return (EntityType<? extends Mob>) BuiltInRegistries.ENTITY_TYPE.get(Antarchy.id(path));
     }
 
     private static GlimmerSite structureSite(String bossKey) {
-        return GlimmerSite.structure(TagKey.create(Registries.STRUCTURE, id("glimmer_sigil_sites/" + bossKey)));
+        return GlimmerSite.structure(TagKey.create(Registries.STRUCTURE, Antarchy.id("glimmer_sigil_sites/" + bossKey)));
     }
 
     private static GlimmerSite biomeSite(String bossKey) {
-        return GlimmerSite.biome(TagKey.create(Registries.BIOME, id("glimmer_sigil_sites/" + bossKey)));
+        return GlimmerSite.biome(TagKey.create(Registries.BIOME, Antarchy.id("glimmer_sigil_sites/" + bossKey)));
     }
 
-    private static ResourceLocation id(String path) {
-        return new ResourceLocation(Antarchy.MODID, path);
-    }
 }

@@ -28,7 +28,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
@@ -84,11 +83,11 @@ import org.jetbrains.annotations.Nullable;
 public class ButterflyEntity extends Animal implements GeoEntity, GlimmerEcho {
     private static final ResourceKey<Level> ELYTHIA_DIMENSION = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     private static final TagKey<Biome> CAN_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "butterfly_can_spawn_biomes")
+            Antarchy.id("butterfly_can_spawn_biomes")
     );
 
     private static final EntityDataAccessor<Integer> ACTIVITY_STATE =

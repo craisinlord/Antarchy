@@ -24,7 +24,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class DiamondMinecartRenderer extends EntityRenderer<DiamondMinecartEntity, MinecartRenderState> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/diamond_minecart.png");
+    private static final Identifier TEXTURE = Antarchy.id("textures/entity/diamond_minecart.png");
     private final MinecartModel model;
     private final BlockModelResolver blockModelResolver;
 

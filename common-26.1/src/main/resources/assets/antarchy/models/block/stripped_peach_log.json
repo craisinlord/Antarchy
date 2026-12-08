@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/stripped_jungle_log",
-  "textures": {
-    "end": "antarchy:block/peach/stripped_peach_log_top",
-    "side": "antarchy:block/peach/stripped_peach_log"
-  }
-}
-

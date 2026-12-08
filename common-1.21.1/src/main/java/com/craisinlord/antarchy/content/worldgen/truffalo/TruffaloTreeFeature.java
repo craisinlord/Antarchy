@@ -5,7 +5,6 @@ import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.level.WorldGenLevel;
@@ -72,7 +71,7 @@ public class TruffaloTreeFeature extends Feature<TruffaloTreeConfiguration> {
             setBlock(level, pos, config.trunkProvider().getState(random, pos));
         }
 
-        Block tuft = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, color.getName() + "_truffalo_tuft"));
+        Block tuft = BuiltInRegistries.BLOCK.get(Antarchy.id(color.getName() + "_truffalo_tuft"));
         BlockState tuftState = tuft.defaultBlockState();
         for (int dy = 0; dy < config.tuftHeight(); dy++) {
             for (int dx = -config.tuftRadius(); dx <= config.tuftRadius(); dx++) {

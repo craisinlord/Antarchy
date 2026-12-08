@@ -1,10 +1,10 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.effect.SaucedMeals;
 import com.craisinlord.antarchy.mixins.LivingEntityJumpingAccessor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -180,7 +180,7 @@ public class JelliedCranberryBlock extends Block {
         ItemStack stack = player.getItemInHand(hand);
         if (stack.is(Items.GLASS_BOTTLE)) {
             if (!level.isClientSide) {
-                ItemStack sauce = new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation("antarchy", "cranberry_sauce")));
+                ItemStack sauce = new ItemStack(BuiltInRegistries.ITEM.get(Antarchy.id("cranberry_sauce")));
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, sauce));
                 player.awardStat(Stats.ITEM_USED.get(Items.GLASS_BOTTLE));
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 1.0F, 1.0F);

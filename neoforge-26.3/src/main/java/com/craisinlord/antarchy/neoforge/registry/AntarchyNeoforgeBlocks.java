@@ -3,7 +3,9 @@ package com.craisinlord.antarchy.neoforge.registry;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.*;
+import com.craisinlord.antarchy.content.block.StatueBlock;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.StatueBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.BluestoneComparatorBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DimensionalTearMarkerBlockEntity;
@@ -127,8 +129,8 @@ public final class AntarchyNeoforgeBlocks {
             id -> new LucidAnchorBlock(copyOf(id, Blocks.BEACON).strength(3.0F)));
     public static final DeferredBlock<FossilBlock> MYRMITE_FOSSIL = BLOCKS.register("myrmite_fossil", id -> new FossilBlock(nyxiteProperties(id)));
     public static final DeferredBlock<FossilBlock> BROODSTONE_FOSSIL = BLOCKS.register("broodstone_fossil", id -> new FossilBlock(broodstoneProperties(id)));
-    public static final DeferredBlock<com.craisinlord.antarchy.content.block.StatueBlock> STATUE = BLOCKS.register("statue",
-            id -> new com.craisinlord.antarchy.content.block.StatueBlock(propertiesOf(id).mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
+    public static final DeferredBlock<StatueBlock> STATUE = BLOCKS.register("statue",
+            id -> new StatueBlock(propertiesOf(id).mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
     public static final DeferredBlock<CritterCageBlock> CRITTER_CAGE_BLOCK = BLOCKS.register("critter_cage_block",
             id -> new CritterCageBlock(propertiesOf(id).strength(5.0F, 6.0F).sound(SoundType.METAL).noOcclusion()));
     public static final DeferredBlock<PortalGunPortalMasterBlock> PORTAL_GUN_PORTAL_MASTER = BLOCKS.register("portal_gun_portal_master",
@@ -1113,9 +1115,9 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     LUCID_ANCHOR.get()
             ));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FossilBlockEntity>> FOSSIL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("fossil", () -> new BlockEntityType<>(FossilBlockEntity::new, MYRMITE_FOSSIL.get(), BROODSTONE_FOSSIL.get()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.StatueBlockEntity>> STATUE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("statue",
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StatueBlockEntity>> STATUE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("statue",
             () -> new BlockEntityType<>(
-                    com.craisinlord.antarchy.content.block.entity.StatueBlockEntity::new,
+                    StatueBlockEntity::new,
                     STATUE.get()
             ));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CritterCageBlockEntity>> CRITTER_CAGE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("critter_cage_block",

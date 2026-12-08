@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 
 public final class PeachTreeGrowers {
@@ -14,6 +13,6 @@ public final class PeachTreeGrowers {
     }
 
     private static ResourceKey<ConfiguredFeature<?, ?>> featureKey(String path) {
-        return ResourceKey.create(Registries.CONFIGURED_FEATURE, new ResourceLocation(Antarchy.MODID, path));
+        return ResourceKey.create(Registries.CONFIGURED_FEATURE, Antarchy.id(path));
     }
 }

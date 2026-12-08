@@ -10,7 +10,6 @@ import java.util.Objects;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
@@ -100,7 +99,7 @@ public enum PermanentPortalType {
     }
 
     public ResourceKey<PoiType> poiKey() {
-        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, new ResourceLocation(Antarchy.MODID, this.id + "_portal"));
+        return ResourceKey.create(Registries.POINT_OF_INTEREST_TYPE, Antarchy.id(this.id + "_portal"));
     }
 
     public TagKey<Block> frameTag() {

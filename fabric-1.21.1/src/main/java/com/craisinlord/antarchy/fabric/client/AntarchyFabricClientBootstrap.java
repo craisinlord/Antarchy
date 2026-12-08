@@ -5,24 +5,62 @@ import com.craisinlord.antarchy.content.block.BluestoneWireBlock;
 import com.craisinlord.antarchy.content.block.RockiteTint;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import com.craisinlord.antarchy.content.client.AntarchyArchivePreviews;
+import com.craisinlord.antarchy.content.client.BigBerthaClientHandler;
+import com.craisinlord.antarchy.content.client.BloodCrystalKatanaTrailHandler;
+import com.craisinlord.antarchy.content.client.BrutalflyElytraClientHandler;
+import com.craisinlord.antarchy.content.client.BrutalflyElytraHudRenderer;
+import com.craisinlord.antarchy.content.client.DiamondMinecartClientHandler;
+import com.craisinlord.antarchy.content.client.DorrieJumpClientHandler;
+import com.craisinlord.antarchy.content.client.DorrieJumpHudRenderer;
+import com.craisinlord.antarchy.content.client.DreadClientHandler;
+import com.craisinlord.antarchy.content.client.DreadHudRenderer;
 import com.craisinlord.antarchy.content.client.ElythiaEchoes;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
+import com.craisinlord.antarchy.content.client.ElythiaFireflyManager;
+import com.craisinlord.antarchy.content.client.EyeOfStormClientHandler;
+import com.craisinlord.antarchy.content.client.FlytrapGooHudRenderer;
+import com.craisinlord.antarchy.content.client.FossilItemProperties;
+import com.craisinlord.antarchy.content.client.GiantFryingPanClientHandler;
 import com.craisinlord.antarchy.content.client.GlimmeringHudRenderer;
 import com.craisinlord.antarchy.content.client.GoopedHudRenderer;
+import com.craisinlord.antarchy.content.client.GravityGunClientHandler;
+import com.craisinlord.antarchy.content.client.HerculesBeetleChargeHudRenderer;
+import com.craisinlord.antarchy.content.client.HerculesBeetleClientHandler;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
 import com.craisinlord.antarchy.content.client.HordeHudRenderer;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashHudRenderer;
+import com.craisinlord.antarchy.content.client.LucidSoundHandler;
+import com.craisinlord.antarchy.content.client.MogglesClientRenderer;
+import com.craisinlord.antarchy.content.client.ParalyzedClientHandler;
+import com.craisinlord.antarchy.content.client.ParalyzedHudRenderer;
 import com.craisinlord.antarchy.content.client.PortalGunCrosshairRenderer;
+import com.craisinlord.antarchy.content.client.ReverieTrailHandler;
+import com.craisinlord.antarchy.content.client.RoyalBoundaryClientHandler;
+import com.craisinlord.antarchy.content.client.RoyalInversionClientHandler;
+import com.craisinlord.antarchy.content.client.RoyalMountClientHandler;
+import com.craisinlord.antarchy.content.client.ScorpionWhipTetherRenderHandler;
 import com.craisinlord.antarchy.content.client.SizeRaySoundHandler;
 import com.craisinlord.antarchy.content.client.SnoutCompassAngle;
+import com.craisinlord.antarchy.content.client.SpringyBootsClientHandler;
+import com.craisinlord.antarchy.content.client.SpringyBootsHudRenderer;
+import com.craisinlord.antarchy.content.client.StinkySoundHandler;
+import com.craisinlord.antarchy.content.client.TearIdleSoundHandler;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
+import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientHandler;
 import com.craisinlord.antarchy.content.client.TigerEyeClientHooks;
+import com.craisinlord.antarchy.content.client.WormHookTetherRenderHandler;
 import com.craisinlord.antarchy.content.client.particle.*;
 import com.craisinlord.antarchy.content.client.renderer.*;
+import com.craisinlord.antarchy.content.client.renderer.AntennaeRenderer;
 import com.craisinlord.antarchy.content.client.renderer.AntiwaterFluidRenderer;
+import com.craisinlord.antarchy.content.client.renderer.BroodWombRenderer;
+import com.craisinlord.antarchy.content.client.renderer.CrystallizedAmberRenderer;
+import com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses;
+import com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer;
+import com.craisinlord.antarchy.content.client.renderer.StatueRenderer;
 import com.craisinlord.antarchy.content.client.renderer.UnderVaultRenderer;
 import com.craisinlord.antarchy.content.client.renderer.glimmer.GlimmerRenderer;
 import com.craisinlord.antarchy.content.client.screen.DorrieInventoryScreen;
@@ -40,12 +78,14 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.FluidRenderHandlerRegistry;
 import net.fabricmc.fabric.api.client.render.fluid.v1.SimpleFluidRenderHandler;
 import net.fabricmc.fabric.api.client.rendering.v1.BlockEntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityModelLayerRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.MenuScreens;
 import net.minecraft.client.model.BoatModel;
 import net.minecraft.client.model.ChestBoatModel;
@@ -57,7 +97,6 @@ import net.minecraft.client.renderer.entity.ArmorStandRenderer;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.entity.player.PlayerRenderer;
-import com.craisinlord.antarchy.content.client.FossilItemProperties;
 import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
@@ -74,6 +113,7 @@ import net.minecraft.world.level.GrassColor;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FluidState;
+import org.joml.Matrix4f;
 import software.bernie.geckolib.animatable.GeoAnimatable;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
@@ -116,24 +156,24 @@ public final class AntarchyFabricClientBootstrap {
         );
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.CRYSTALLIZED_AMBER_BLOCK_ENTITY.get(),
-                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.CrystallizedAmberRenderer::new
+                (BlockEntityRendererProvider) CrystallizedAmberRenderer::new
         );
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.BROOD_WOMB_BLOCK_ENTITY.get(),
-                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.BroodWombRenderer::new
+                (BlockEntityRendererProvider) BroodWombRenderer::new
         );
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.ANTENNAE_BLOCK_ENTITY.get(),
-                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.AntennaeRenderer::new
+                (BlockEntityRendererProvider) AntennaeRenderer::new
         );
-        com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses.bind();
+        StatueGeckoPoses.bind();
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.STATUE_BLOCK_ENTITY.get(),
-                (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.StatueRenderer::new
+                (BlockEntityRendererProvider) StatueRenderer::new
         );
-        net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(
+        BuiltinItemRendererRegistry.INSTANCE.register(
                 AntarchyFabricItems.STATUE.get(),
-                com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer::render
+                StatueItemRenderer::render
         );
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get(),
@@ -159,21 +199,21 @@ public final class AntarchyFabricClientBootstrap {
         EntityRendererRegistry.register(AntarchyFabricEntities.ALPHA_MANTIS.get(), context -> withTemporalGeoLayer(new AlphaMantisRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.MOLEVORE.get(), context -> withTemporalGeoLayer(new MolevoreRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.FLYTRAP.get(), context -> withTemporalGeoLayer(new FlytrapRenderer(context)));
-        EntityRendererRegistry.register(AntarchyFabricEntities.OURANWOOD_BOAT_ENTITY.get(), context -> new OuranwoodBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/ouranwood.png"), false));
-        EntityRendererRegistry.register(AntarchyFabricEntities.OURANWOOD_CHEST_BOAT_ENTITY.get(), context -> new OuranwoodBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/ouranwood.png"), true));
-        EntityRendererRegistry.register(AntarchyFabricEntities.PEACH_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/peach.png"), false));
-        EntityRendererRegistry.register(AntarchyFabricEntities.PEACH_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/peach.png"), true));
-        EntityRendererRegistry.register(AntarchyFabricEntities.NADIR_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/nadir.png"), false));
-        EntityRendererRegistry.register(AntarchyFabricEntities.NADIR_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/nadir.png"), true));
-        EntityRendererRegistry.register(AntarchyFabricEntities.ROYAL_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/royal.png"), false));
-        EntityRendererRegistry.register(AntarchyFabricEntities.ROYAL_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/royal.png"), true));
-        EntityRendererRegistry.register(AntarchyFabricEntities.TRUFFALO_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/truffalo.png"), false));
-        EntityRendererRegistry.register(AntarchyFabricEntities.TRUFFALO_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/truffalo.png"), true));
+        EntityRendererRegistry.register(AntarchyFabricEntities.OURANWOOD_BOAT_ENTITY.get(), context -> new OuranwoodBoatRenderer<>(context, Antarchy.id("textures/entity/boat/ouranwood.png"), false));
+        EntityRendererRegistry.register(AntarchyFabricEntities.OURANWOOD_CHEST_BOAT_ENTITY.get(), context -> new OuranwoodBoatRenderer<>(context, Antarchy.id("textures/entity/chest_boat/ouranwood.png"), true));
+        EntityRendererRegistry.register(AntarchyFabricEntities.PEACH_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/boat/peach.png"), false));
+        EntityRendererRegistry.register(AntarchyFabricEntities.PEACH_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/chest_boat/peach.png"), true));
+        EntityRendererRegistry.register(AntarchyFabricEntities.NADIR_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/boat/nadir.png"), false));
+        EntityRendererRegistry.register(AntarchyFabricEntities.NADIR_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/chest_boat/nadir.png"), true));
+        EntityRendererRegistry.register(AntarchyFabricEntities.ROYAL_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/boat/royal.png"), false));
+        EntityRendererRegistry.register(AntarchyFabricEntities.ROYAL_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/chest_boat/royal.png"), true));
+        EntityRendererRegistry.register(AntarchyFabricEntities.TRUFFALO_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/boat/truffalo.png"), false));
+        EntityRendererRegistry.register(AntarchyFabricEntities.TRUFFALO_CHEST_BOAT_ENTITY.get(), context -> new PeachBoatRenderer<>(context, Antarchy.id("textures/entity/chest_boat/truffalo.png"), true));
         EntityRendererRegistry.register(AntarchyFabricEntities.APPLE_COW.get(), context -> withTemporalGeoLayer(new AppleCowRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.GOLDEN_APPLE_COW.get(), context -> withTemporalGeoLayer(new AppleCowRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.ENCHANTED_GOLDEN_APPLE_COW.get(), context -> withTemporalGeoLayer(new AppleCowRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.DIAMOND_MINECART.get(), DiamondMinecartRenderer::new);
-        EntityRendererRegistry.register(AntarchyFabricEntities.DR_TRAYAURUS.get(), context -> new DrTrayaurusRenderer(context, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/dr_trayaurus.png")));
+        EntityRendererRegistry.register(AntarchyFabricEntities.DR_TRAYAURUS.get(), context -> new DrTrayaurusRenderer(context, Antarchy.id("textures/entity/dr_trayaurus.png")));
         EntityRendererRegistry.register(AntarchyFabricEntities.STRATOSHARK.get(), context -> withTemporalGeoLayer(new StratosharkRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.KRAKEN.get(), context -> withTemporalGeoLayer(new KrakenRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.TENTACLE.get(), TentacleRenderer::new);
@@ -308,8 +348,8 @@ public final class AntarchyFabricClientBootstrap {
                 AntarchyFabricMisc.BILE.get(),
                 AntarchyFabricMisc.FLOWING_BILE.get(),
                 new SimpleFluidRenderHandler(
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "block/bile/bile_still"),
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "block/bile/bile_flowing"),
+                        Antarchy.id("block/bile/bile_still"),
+                        Antarchy.id("block/bile/bile_flowing"),
                         ResourceLocation.withDefaultNamespace("block/water_overlay"),
                         0xFFFFFFFF
                 )
@@ -319,8 +359,8 @@ public final class AntarchyFabricClientBootstrap {
                 AntarchyFabricMisc.ICHOR.get(),
                 AntarchyFabricMisc.FLOWING_ICHOR.get(),
                 new SimpleFluidRenderHandler(
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "block/ichor/ichor_still"),
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "block/ichor/ichor_flowing"),
+                        Antarchy.id("block/ichor/ichor_still"),
+                        Antarchy.id("block/ichor/ichor_flowing"),
                         ResourceLocation.withDefaultNamespace("block/water_overlay"),
                         0xFFFFFFFF
                 )
@@ -357,8 +397,8 @@ public final class AntarchyFabricClientBootstrap {
                 AntarchyFabricMisc.LUMEN.get(),
                 AntarchyFabricMisc.FLOWING_LUMEN.get(),
                 new SimpleFluidRenderHandler(
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "block/lumen_still"),
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "block/lumen_flow"),
+                        Antarchy.id("block/lumen_still"),
+                        Antarchy.id("block/lumen_flow"),
                         ResourceLocation.withDefaultNamespace("block/water_overlay"),
                         0xFFFFFFFF
                 )
@@ -537,7 +577,7 @@ public final class AntarchyFabricClientBootstrap {
     private static void registerItemProperties() {
         FossilItemProperties.register();
         ItemProperties.register(AntarchyFabricItems.SNOUT_COMPASS.get(),
-                ResourceLocation.fromNamespaceAndPath("antarchy", "angle"),
+                Antarchy.id("angle"),
                 SnoutCompassAngle::angle);
         ItemProperties.register(
                 AntarchyFabricItems.ULTIMATE_BOW.get(),
@@ -579,7 +619,7 @@ public final class AntarchyFabricClientBootstrap {
         );
         ItemProperties.register(
                 AntarchyFabricItems.CRITTER_CAGE.get(),
-                ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "critter_cage_state"),
+                Antarchy.id("critter_cage_state"),
                 (stack, level, entity, seed) -> {
                     if (!(stack.getItem() instanceof CritterCageItem cage)) {
                         return 0.0F;
@@ -639,7 +679,7 @@ public final class AntarchyFabricClientBootstrap {
             ElythiaEchoes.tick();
             AntTransitClientState.tick();
             if (client.player != null) {
-                ParalyzedClientHandler.clampPlayerInput(client.player);
+                ParalyzedClientHandler.clampInput(client.player, client.player.input);
             }
             BrutalflyElytraClientHandler.tick();
             SpringyBootsClientHandler.tick();
@@ -660,17 +700,18 @@ public final class AntarchyFabricClientBootstrap {
             PrimordialGrassRenderer.tick(client);
         });
 
-        BigBerthaClientHandler.register();
-        GravityGunClientHandler.register();
+        ClientTickEvents.END_CLIENT_TICK.register(BigBerthaClientHandler::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(GravityGunClientHandler::tick);
         PortalGunClientHandler.register();
-        EyeOfStormClientHandler.register();
+        ClientTickEvents.END_CLIENT_TICK.register(EyeOfStormClientHandler::tick);
 
-        ElythiaFireflyManager.register();
-        LucidSoundHandler.register();
-        TearIdleSoundHandler.register();
-        MogglesClientRenderer.register();
-        StinkySoundHandler.register();
-        ReverieTrailHandler.register();
+        ClientTickEvents.END_CLIENT_TICK.register(ElythiaFireflyManager::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(LucidSoundHandler::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(TearIdleSoundHandler::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(MogglesClientRenderer::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(StinkySoundHandler::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(ReverieTrailHandler::tick);
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> ReverieTrailHandler.render(context.camera(), context.matrixStack().last().pose()));
         HoverboardTrailHandler.register();
         HudRenderCallback.EVENT.register((guiGraphics, partialTick) -> {
             DreadHudRenderer.render(guiGraphics);
@@ -678,7 +719,9 @@ public final class AntarchyFabricClientBootstrap {
             GoopedHudRenderer.render(guiGraphics);
             GlimmeringHudRenderer.render(guiGraphics);
             ParalyzedHudRenderer.render(guiGraphics);
-            BrutalflyElytraHudRenderer.render(guiGraphics);
+            if (!Minecraft.getInstance().options.hideGui) {
+                BrutalflyElytraHudRenderer.render(guiGraphics);
+            }
             SpringyBootsHudRenderer.render(guiGraphics);
             FlytrapGooHudRenderer.render(guiGraphics);
             DorrieJumpHudRenderer.render(guiGraphics);
@@ -688,9 +731,13 @@ public final class AntarchyFabricClientBootstrap {
         });
 
         WorldRenderEvents.LAST.register(context -> {
-            BloodCrystalKatanaTrailHandler.render(context);
-            ScorpionWhipTetherRenderHandler.render(context);
-            WormHookTetherRenderHandler.render(context);
+            if (context.world() == null || context.matrixStack() == null) {
+                return;
+            }
+            Matrix4f pose = context.matrixStack().last().pose();
+            BloodCrystalKatanaTrailHandler.render(context.camera(), pose);
+            ScorpionWhipTetherRenderHandler.render(context.camera(), pose, context.tickCounter());
+            WormHookTetherRenderHandler.render(context.camera(), pose, context.tickCounter());
         });
     }
 

@@ -7,13 +7,13 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class WaspModel extends GeoModel<WaspEntity> {
     private static final ResourceLocation DEFAULT_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/wasp.png");
+            Antarchy.id("textures/entity/wasp.png");
     private static final ResourceLocation PANDA_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/wasp_panda.png");
+            Antarchy.id("textures/entity/wasp_panda.png");
 
     @Override
     public ResourceLocation getModelResource(WaspEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/wasp.geo.json");
+        return Antarchy.id("geo/wasp.geo.json");
     }
 
     @Override
@@ -23,6 +23,6 @@ public class WaspModel extends GeoModel<WaspEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(WaspEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/wasp.animation.json");
+        return Antarchy.id("animations/wasp.animation.json");
     }
 }

@@ -5,11 +5,10 @@ import com.craisinlord.anthology.network.ByteBufCodecs;
 import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record BrutalflyElytraAnimationPayload(int entityId, int durationTicks, float strength) implements CustomPacketPayload {
     public static final Type<BrutalflyElytraAnimationPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "brutalfly_elytra_animation"));
+            new Type<>(Antarchy.id("brutalfly_elytra_animation"));
     public static final StreamCodec<ByteBuf, BrutalflyElytraAnimationPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, BrutalflyElytraAnimationPayload::entityId,
             ByteBufCodecs.VAR_INT, BrutalflyElytraAnimationPayload::durationTicks,

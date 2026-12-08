@@ -1,10 +1,10 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.entity.ant.BaseAntEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -24,7 +24,7 @@ import net.minecraft.world.phys.Vec3;
 
 public final class BugSprayItem extends Item {
     private static final TagKey<EntityType<?>> ANARCHY_ARTHROPODS = TagKey.create(
-            Registries.ENTITY_TYPE, new ResourceLocation("antarchy", "arthropods"));
+            Registries.ENTITY_TYPE, Antarchy.id("arthropods"));
 
     public BugSprayItem(Properties properties) {
         super(properties);

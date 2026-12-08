@@ -46,7 +46,7 @@ public final class AlexsCavesPack {
         }
         for (String ore : ORES) {
             BiomeModifications.addFeature(context -> CAVES.contains(context.getBiomeKey()), GenerationStep.Decoration.UNDERGROUND_DECORATION,
-                    ResourceKey.create(Registries.PLACED_FEATURE, Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia_" + ore)));
+                    ResourceKey.create(Registries.PLACED_FEATURE, Antarchy.id("elythia_" + ore)));
         }
     }
 

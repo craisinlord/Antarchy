@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.content.util.SplitMix;
 import com.craisinlord.antarchy.content.worldgen.OptionalBiomeOverlay;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
@@ -221,7 +222,7 @@ public final class ElythiaBiomeSource extends BiomeSource {
         long salt = 0L;
         for (int i = 0; i < SALT_POINTS.length; i += 2) {
             long value = Climate.quantizeCoord((float) sampler.temperature().sampleValue(SALT_POINTS[i], 0, SALT_POINTS[i + 1]));
-            salt = ElythiaRegionNoise.mix(salt * 31L + value + 0x9E3779B97F4A7C15L);
+            salt = SplitMix.mix(salt * 31L + value + 0x9E3779B97F4A7C15L);
         }
         return salt;
     }

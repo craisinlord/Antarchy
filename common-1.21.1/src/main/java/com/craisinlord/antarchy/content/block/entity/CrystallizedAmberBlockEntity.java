@@ -18,7 +18,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -45,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class CrystallizedAmberBlockEntity extends BlockEntity {
-    public static final ResourceKey<LootTable> CONTENTS_TABLE = ResourceKey.create(Registries.LOOT_TABLE, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "amber/contents"));
+    public static final ResourceKey<LootTable> CONTENTS_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Antarchy.id("amber/contents"));
     private static final int BRUSHES_TO_FREE = 10;
     private static final int ITEM_ATTENTION = 2;
     private static final int CREATURE_ATTENTION = 5;

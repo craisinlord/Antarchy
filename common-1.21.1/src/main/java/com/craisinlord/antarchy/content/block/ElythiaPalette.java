@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 
 public final class ElythiaPalette {
@@ -18,6 +18,6 @@ public final class ElythiaPalette {
     }
 
     public static Block block(String path) {
-        return BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("antarchy", path));
+        return BuiltInRegistries.BLOCK.get(Antarchy.id(path));
     }
 }

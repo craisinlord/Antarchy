@@ -28,10 +28,10 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TruffaloSaplingBlock extends BushBlock implements BonemealableBlock {
-    private static final ResourceLocation LET_IT_GROW_ADVANCEMENT = new ResourceLocation(Antarchy.MODID, "let_it_grow");
+    private static final ResourceLocation LET_IT_GROW_ADVANCEMENT = Antarchy.id("let_it_grow");
     private static final TagKey<Block> SUPPORTS = TagKey.create(
             Registries.BLOCK,
-            new ResourceLocation(Antarchy.MODID, "truffalo_sapling_supports")
+            Antarchy.id("truffalo_sapling_supports")
     );
     private static final VoxelShape SHAPE = Block.box(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
 

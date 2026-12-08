@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.mixins.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.AlexsCavesFog;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.mojang.blaze3d.shaders.FogShape;
@@ -24,7 +25,7 @@ public abstract class ThoraxisFogMixin {
     @Shadow private static float fogBlue;
 
     private static final ResourceLocation THORAXIS_DIMENSION =
-            ResourceLocation.fromNamespaceAndPath("antarchy", "thoraxis");
+            Antarchy.id("thoraxis");
     private static final float FOG_RED = 0.18F;
     private static final float FOG_GREEN = 0.02F;
     private static final float FOG_BLUE = 0.02F;

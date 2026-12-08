@@ -10,19 +10,16 @@ public class ButterflyModel extends GeoModel<ButterflyEntity> {
 
     @Override
     public ResourceLocation getModelResource(ButterflyEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/butterfly.geo.json");
+        return Antarchy.id("geo/butterfly.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(ButterflyEntity animatable) {
-        return new ResourceLocation(
-                Antarchy.MODID,
-                TEXTURE_PATH_PREFIX + animatable.getTextureVariantName() + ".png"
-        );
+        return Antarchy.id(TEXTURE_PATH_PREFIX + animatable.getTextureVariantName() + ".png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(ButterflyEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/butterfly.animation.json");
+        return Antarchy.id("animations/butterfly.animation.json");
     }
 }

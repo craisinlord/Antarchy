@@ -11,15 +11,15 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 
 public final class AntarchyFluidChecks {
-    private static final ResourceLocation ANTIWATER_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "antiwater");
-    private static final ResourceLocation FLOWING_ANTIWATER_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flowing_antiwater");
-    private static final ResourceLocation ICHOR_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "ichor");
-    private static final ResourceLocation FLOWING_ICHOR_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flowing_ichor");
-    private static final ResourceLocation LUMEN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "lumen");
-    private static final ResourceLocation FLOWING_LUMEN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flowing_lumen");
-    private static final ResourceLocation BILE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile");
-    private static final ResourceLocation FLOWING_BILE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "flowing_bile");
-    private static final ResourceLocation BILE_VEIN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile_vein");
+    private static final ResourceLocation ANTIWATER_ID = Antarchy.id("antiwater");
+    private static final ResourceLocation FLOWING_ANTIWATER_ID = Antarchy.id("flowing_antiwater");
+    private static final ResourceLocation ICHOR_ID = Antarchy.id("ichor");
+    private static final ResourceLocation FLOWING_ICHOR_ID = Antarchy.id("flowing_ichor");
+    private static final ResourceLocation LUMEN_ID = Antarchy.id("lumen");
+    private static final ResourceLocation FLOWING_LUMEN_ID = Antarchy.id("flowing_lumen");
+    private static final ResourceLocation BILE_ID = Antarchy.id("bile");
+    private static final ResourceLocation FLOWING_BILE_ID = Antarchy.id("flowing_bile");
+    private static final ResourceLocation BILE_VEIN_ID = Antarchy.id("bile_vein");
     private static final FluidRef ANTIWATER = new FluidRef(ANTIWATER_ID);
     private static final FluidRef FLOWING_ANTIWATER = new FluidRef(FLOWING_ANTIWATER_ID);
     private static final FluidRef ICHOR = new FluidRef(ICHOR_ID);

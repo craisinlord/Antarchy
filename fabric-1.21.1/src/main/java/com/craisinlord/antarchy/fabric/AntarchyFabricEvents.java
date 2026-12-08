@@ -18,27 +18,29 @@ import com.craisinlord.antarchy.content.dispenser.RpoLauncherDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.SizeRayDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.SquidzookaDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
-import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
-import com.craisinlord.antarchy.content.entity.ReverieEntity;
+import com.craisinlord.antarchy.content.entity.ReverieInversionSync;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
-import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenRitualManager;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenSquidSummons;
 import com.craisinlord.antarchy.content.entity.stratoshark.SharknadoManager;
 import com.craisinlord.antarchy.content.entity.stratoshark.StratosharkSkySpawner;
 import com.craisinlord.antarchy.content.entity.trades.ComputerScientistTradeManager;
 import com.craisinlord.antarchy.content.entity.trades.PestControlTradeManager;
 import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
+import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.craisinlord.antarchy.content.item.AttitudeAdjusterItem;
 import com.craisinlord.antarchy.content.item.AttitudeAdjusterSlamManager;
+import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
 import com.craisinlord.antarchy.content.item.GiantFryingPanItem;
 import com.craisinlord.antarchy.content.item.PortalGunItem;
 import com.craisinlord.antarchy.content.item.WormHookTetherManager;
 import com.craisinlord.antarchy.content.migration.DimensionResetManager;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
+import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.portalgun.PortalGunMoonAimSync;
 import com.craisinlord.antarchy.content.portalgun.PortalGunProjectileEntity;
 import com.craisinlord.antarchy.content.portalgun.PortalGunResetManager;
@@ -61,26 +63,26 @@ import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
 import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents;
 import net.fabricmc.fabric.api.event.player.UseBlockCallback;
+import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.fabricmc.fabric.api.object.builder.v1.trade.TradeOfferHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.tags.FluidTags;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -105,6 +107,7 @@ public final class AntarchyFabricEvents {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> SharknadoManager.clearAll());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> KingsTreeGridFeature.clearTileCache());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> PortalGunMoonAimSync.clear());
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> FossilPools.clearCache());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
             PortalGunSavedData.clearMissingGuns(handler.player);
             DimensionResetManager.onPlayerJoin(handler.player);
@@ -163,40 +166,11 @@ public final class AntarchyFabricEvents {
             if (entity.getKillCredit() instanceof ServerPlayer killer) {
                 CavarynHordeManager.recordMobKill(killer, entity);
             }
-            if (entity instanceof MissileSquidEntity missileSquid) {
-                if (missileSquid.isSpawnedByKraken()) {
-                    return;
-                }
-            } else if (entity.getType() != EntityType.SQUID) {
-                return;
-            }
-            if (!(entity.level() instanceof ServerLevel serverLevel)) {
-                return;
-            }
-            if (!(entity.getKillCredit() instanceof Player killer)) {
-                return;
-            }
-
-            boolean requireBadOmen = AntarchySettings.krakenRequireBadOmenToSummon();
-            int badOmenLevel = badOmenLevel(killer);
-            if (requireBadOmen && badOmenLevel <= 0) {
-                return;
-            }
-
-            BlockPos deathPos = entity.blockPosition();
-            if (AntarchySettings.krakenSquidSpawnEnabled()) {
-                int chanceDenominator = requireBadOmen ? Math.max(1, 100 / badOmenLevel) : 100;
-                if (serverLevel.random.nextInt(chanceDenominator) == 0) {
-                    spawnKrakens(serverLevel, deathPos, 1);
-                }
-            }
-            if (AntarchySettings.krakenMassSpawnEnabled() && serverLevel.random.nextInt(500) == 0) {
-                spawnKrakens(serverLevel, deathPos, 10);
-            }
+            KrakenSquidSummons.onSquidDeath(entity);
         });
 
-        net.fabricmc.fabric.api.event.player.UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
-                com.craisinlord.antarchy.content.item.BasiliskChiselItem.tryPetrify(player, hand, entity));
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
+                BasiliskChiselItem.tryPetrify(player, hand, entity));
         UseBlockCallback.EVENT.register((player, world, hand, hitResult) ->
                 KrakenRitualManager.tryStart(player, world, hand, hitResult.getBlockPos()));
         UseItemCallback.EVENT.register((player, world, hand) -> {
@@ -254,7 +228,7 @@ public final class AntarchyFabricEvents {
                 }
             }
             AntArrivalScheduler.tick(server);
-            com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader.tick(server);
+            PortalGunChunkLoader.tick(server);
             AntTransit.tick(server);
             invertedPlayers.retainAll(activeThisTick);
         });
@@ -305,39 +279,6 @@ public final class AntarchyFabricEvents {
                 )));
     }
 
-    private static int badOmenLevel(Player player) {
-        MobEffectInstance effect = player.getEffect(MobEffects.BAD_OMEN);
-        return effect != null ? effect.getAmplifier() + 1 : 0;
-    }
-
-    private static void spawnKrakens(ServerLevel level, BlockPos origin, int count) {
-        for (int i = 0; i < count; i++) {
-            BlockPos spawnPos = findKrakenSpawnPos(level, origin);
-            KrakenEntity kraken = AntarchyObjects.KRAKEN.get().create(level);
-            if (kraken == null) {
-                continue;
-            }
-            kraken.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY() + 1.0D, spawnPos.getZ() + 0.5D,
-                    level.random.nextFloat() * 360.0F, 0.0F);
-            kraken.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null);
-            level.addFreshEntity(kraken);
-        }
-    }
-
-    private static BlockPos findKrakenSpawnPos(ServerLevel level, BlockPos origin) {
-        for (int attempt = 0; attempt < 20; attempt++) {
-            BlockPos candidate = origin.offset(
-                    level.random.nextInt(33) - 16,
-                    level.random.nextInt(9) - 4,
-                    level.random.nextInt(33) - 16
-            );
-            if (level.getFluidState(candidate).is(FluidTags.WATER)) {
-                return candidate;
-            }
-        }
-        return origin.above(3);
-    }
-
     private static void tickInvertedPlayers(ServerLevel level, Set<UUID> activeThisTick) {
         for (Player player : level.players()) {
             LivingEntity livingEntity = player;
@@ -356,16 +297,7 @@ public final class AntarchyFabricEvents {
                     || GravityApi.isGravityForced(player)) {
                 GravityApi.setGravityDirection(player, GravityDirection.DOWN, INVERTED_CLEAR_TRANSITION);
             }
-            notifyNearbyReveriesOfInversionChange(player);
-        }
-    }
-
-    private static void notifyNearbyReveriesOfInversionChange(Player player) {
-        for (ReverieEntity reverie : player.level().getEntitiesOfClass(
-                ReverieEntity.class,
-                player.getBoundingBox().inflate(48.0D)
-        )) {
-            reverie.syncFocusInversionState();
+            ReverieInversionSync.notifyNearby(player);
         }
     }
 

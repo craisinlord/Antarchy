@@ -21,8 +21,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class HangingPeachBlock extends BushBlock {
     public static final MapCodec<HangingPeachBlock> CODEC = Block.simpleCodec(HangingPeachBlock::new);
-    private static final ResourceLocation PEACH_LEAVES_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "peach_leaves");
-    private static final ResourceLocation PEACH_ITEM_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "peach");
+    private static final ResourceLocation PEACH_LEAVES_ID = Antarchy.id("peach_leaves");
+    private static final ResourceLocation PEACH_ITEM_ID = Antarchy.id("peach");
     private static final VoxelShape SHAPE = Block.box(4.0D, 2.0D, 4.0D, 12.0D, 16.0D, 12.0D);
 
     public HangingPeachBlock(BlockBehaviour.Properties properties) {

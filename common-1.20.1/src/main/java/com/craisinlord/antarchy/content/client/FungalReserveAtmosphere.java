@@ -4,7 +4,6 @@ import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.biome.Biome;
@@ -14,7 +13,7 @@ import java.lang.ref.WeakReference;
 public final class FungalReserveAtmosphere {
     public static final ResourceKey<Biome> FUNGAL_RESERVE = ResourceKey.create(
             Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "fungal_reserve")
+            Antarchy.id("fungal_reserve")
     );
     private static final float BLEND_PER_TICK = 0.025F;
     private static final float FOG_END = 32.0F;

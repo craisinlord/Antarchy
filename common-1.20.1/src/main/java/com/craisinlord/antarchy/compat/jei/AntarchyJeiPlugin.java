@@ -30,7 +30,7 @@ import net.minecraft.world.item.crafting.Ingredient;
 
 @JeiPlugin
 public class AntarchyJeiPlugin implements IModPlugin {
-    private static final ResourceLocation UID = new ResourceLocation(Antarchy.MODID, "jei_plugin");
+    private static final ResourceLocation UID = Antarchy.id("jei_plugin");
 
     @Override
     public ResourceLocation getPluginUid() {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.game;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antos.api.client.game.ComputerGame;
 import com.craisinlord.antos.api.client.game.ComputerGameRegistry;
 import java.util.function.IntPredicate;
@@ -23,8 +24,8 @@ public final class AntarchyComputerGames {
     }
 
     private static ComputerGame game(String path, String title, ProgramFactory factory) {
-        ResourceLocation id = new ResourceLocation("antarchy", path);
-        ResourceLocation disk = new ResourceLocation("antarchy", path + "_game");
+        ResourceLocation id = Antarchy.id(path);
+        ResourceLocation disk = Antarchy.id(path + "_game");
         return new ComputerGame() {
             @Override public ResourceLocation id() {
                 return id;

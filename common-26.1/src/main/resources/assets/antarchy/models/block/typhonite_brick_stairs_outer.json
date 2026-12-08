@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "antarchy:block/typhonite/typhonite_bricks",
-    "side": "antarchy:block/typhonite/typhonite_bricks",
-    "top": "antarchy:block/typhonite/typhonite_bricks"
-  }
-}

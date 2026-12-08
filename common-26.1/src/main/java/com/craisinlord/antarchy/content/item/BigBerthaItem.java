@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -58,9 +59,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class BigBerthaItem extends Item implements GeoItem {
-    private static final Identifier MODEL_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "big_bertha");
-    private static final Identifier DEFAULT_TEXTURE_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "textures/item/big_bertha/big_bertha.png");
-    private static final Identifier ANIMATION_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "static_item");
+    private static final Identifier MODEL_LOCATION = Antarchy.id("big_bertha");
+    private static final Identifier DEFAULT_TEXTURE_LOCATION = Antarchy.id("textures/item/big_bertha/big_bertha.png");
+    private static final Identifier ANIMATION_LOCATION = Antarchy.id("static_item");
     private static final String MODE_TAG = "antarchy.big_bertha_mode";
     public static final int MODE_TREMORSAURUS = 8;
     public static final int MODE_FORSAKEN = 9;
@@ -74,7 +75,7 @@ public class BigBerthaItem extends Item implements GeoItem {
     private static final int TORETERROR_SHAKE_TICKS = 25;
 
     public static int clientShakeTicks = 0;
-    private static final Identifier ATTACK_RANGE_MODIFIER_ID = Identifier.fromNamespaceAndPath("antarchy", "big_bertha_attack_range");
+    private static final Identifier ATTACK_RANGE_MODIFIER_ID = Antarchy.id("big_bertha_attack_range");
     private final Identifier textureLocation;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

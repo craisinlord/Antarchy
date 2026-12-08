@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
 @Mixin(ScreenEffectRenderer.class)
 public abstract class ScreenEffectRendererFireVisualMixin {
     private static final ResourceLocation SOUL_FIRE_1 = new ResourceLocation("block/soul_fire_1");
-    private static final ResourceLocation DREAM_FIRE_1 = new ResourceLocation(Antarchy.MODID, "block/dream_fire_1");
+    private static final ResourceLocation DREAM_FIRE_1 = Antarchy.id("block/dream_fire_1");
 
     @ModifyVariable(method = "renderFire", at = @At("STORE"), ordinal = 0)
     private static TextureAtlasSprite antarchy$swapPlayerFireOverlay(

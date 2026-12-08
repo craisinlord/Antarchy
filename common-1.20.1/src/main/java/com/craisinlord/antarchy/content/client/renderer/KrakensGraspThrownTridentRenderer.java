@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.kraken.KrakensGraspThrownTrident;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
@@ -13,7 +14,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
 
 public class KrakensGraspThrownTridentRenderer extends EntityRenderer<KrakensGraspThrownTrident> {
-    private static final ResourceLocation TEXTURE = new ResourceLocation("antarchy", "textures/item/krakens_grasp/krakens_grasp.png");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/item/krakens_grasp/krakens_grasp.png");
 
     public KrakensGraspThrownTridentRenderer(EntityRendererProvider.Context context) {
         super(context);

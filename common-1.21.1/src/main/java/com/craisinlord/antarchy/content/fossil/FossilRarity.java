@@ -8,7 +8,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
@@ -27,7 +26,7 @@ public enum FossilRarity implements StringRepresentable {
     private final ChatFormatting color;
     private final int[] mobOdds;
     private final int amberWeight;
-    private final TagKey<EntityType<?>> mobTag = TagKey.create(Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "fossil_rarity/" + this.name));
+    private final TagKey<EntityType<?>> mobTag = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("fossil_rarity/" + this.name));
 
     FossilRarity(ChatFormatting color, int common, int uncommon, int rare, int amberWeight) {
         this.color = color;

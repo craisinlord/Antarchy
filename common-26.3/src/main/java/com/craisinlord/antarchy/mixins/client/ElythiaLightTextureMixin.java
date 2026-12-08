@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.mixins.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.FungalReserveAtmosphere;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZones;
@@ -18,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.state.LightmapRenderState;
-import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -72,8 +72,8 @@ public abstract class ElythiaLightTextureMixin {
         }
         if (antarchy$dreamPipeline == null || antarchy$dreamSource != original) {
             RenderPipeline.Builder builder = RenderPipeline.builder()
-                    .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/elythia_dream_lightmap"))
-                    .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/elythia_lightmap"))
+                    .withLocation(Antarchy.id("pipeline/elythia_dream_lightmap"))
+                    .withFragmentShader(Antarchy.id("core/elythia_lightmap"))
                     .withCull(original.isCull())
                     .withPolygonMode(original.getPolygonMode())
                     .withDepthStencilState(Optional.ofNullable(original.getDepthStencilState()));

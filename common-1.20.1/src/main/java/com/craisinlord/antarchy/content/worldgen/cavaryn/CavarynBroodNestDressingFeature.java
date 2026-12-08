@@ -24,19 +24,19 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynBroodNestDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> NEST_NOISE = ResourceKey.create(
             Registries.NOISE,
-            new ResourceLocation(Antarchy.MODID, "cavaryn_brood_nest")
+            Antarchy.id("cavaryn_brood_nest")
     );
     public static final ResourceKey<NormalNoise.NoiseParameters> GALLERY_NOISE = ResourceKey.create(
             Registries.NOISE,
-            new ResourceLocation(Antarchy.MODID, "cavaryn_brood_gallery")
+            Antarchy.id("cavaryn_brood_gallery")
     );
-    private static final ResourceLocation BROODSTONE_ID = new ResourceLocation(Antarchy.MODID, "broodstone");
-    private static final ResourceLocation SPIT_BUG_EGG_ID = new ResourceLocation(Antarchy.MODID, "spit_bug_egg");
+    private static final ResourceLocation BROODSTONE_ID = Antarchy.id("broodstone");
+    private static final ResourceLocation SPIT_BUG_EGG_ID = Antarchy.id("spit_bug_egg");
     private static final Set<ResourceLocation> LINEABLE = Set.of(
-            new ResourceLocation(Antarchy.MODID, "myrmite"),
-            new ResourceLocation(Antarchy.MODID, "biomite"),
-            new ResourceLocation(Antarchy.MODID, "biomite_turf"),
-            new ResourceLocation(Antarchy.MODID, "loam"),
+            Antarchy.id("myrmite"),
+            Antarchy.id("biomite"),
+            Antarchy.id("biomite_turf"),
+            Antarchy.id("loam"),
             new ResourceLocation("mud"),
             new ResourceLocation("dirt"),
             new ResourceLocation("coarse_dirt"),

@@ -4,7 +4,6 @@ import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -20,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 public class AmberMossBlock extends Block implements BonemealableBlock {
     private static final ResourceKey<Feature> AMBER_MOSS_PATCH_BONEMEAL = ResourceKey.create(
             Registries.FEATURE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_moss_patch_bonemeal")
+            Antarchy.id("amber_moss_patch_bonemeal")
     );
 
     public AmberMossBlock(BlockBehaviour.Properties properties) {

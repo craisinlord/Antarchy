@@ -919,7 +919,7 @@ public final class CreativeTabContents {
     }
 
     private static Item item(String path) {
-        return BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path));
+        return BuiltInRegistries.ITEM.get(Antarchy.id(path));
     }
 
     private static Item vanillaItem(String path) {
@@ -927,7 +927,7 @@ public final class CreativeTabContents {
     }
 
     private static Holder<Potion> potion(String path) {
-        Potion potion = BuiltInRegistries.POTION.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path));
+        Potion potion = BuiltInRegistries.POTION.get(Antarchy.id(path));
         return potion == null ? null : BuiltInRegistries.POTION.wrapAsHolder(potion);
     }
 }

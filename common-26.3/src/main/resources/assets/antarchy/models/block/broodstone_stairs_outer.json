@@ -1,8 +1,0 @@
-{
-  "parent": "minecraft:block/outer_stairs",
-  "textures": {
-    "bottom": "antarchy:block/broodstone/broodstone",
-    "side": "antarchy:block/broodstone/broodstone",
-    "top": "antarchy:block/broodstone/broodstone"
-  }
-}

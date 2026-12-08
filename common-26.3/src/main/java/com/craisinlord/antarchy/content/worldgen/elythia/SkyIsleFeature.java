@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -151,6 +150,6 @@ public final class SkyIsleFeature implements Feature {
     }
 
     private static ResourceKey<Feature> key(String path) {
-        return ResourceKey.create(Registries.FEATURE, Identifier.fromNamespaceAndPath(Antarchy.MODID, path));
+        return ResourceKey.create(Registries.FEATURE, Antarchy.id(path));
     }
 }

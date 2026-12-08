@@ -24,10 +24,10 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class AmberSpecimenFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation AMBER_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "crystallized_amber");
+    private static final ResourceLocation AMBER_ID = Antarchy.id("crystallized_amber");
     private static final CavarynBlockSet HOST = new CavarynBlockSet(Set.of(
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "broodstone")
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone")
     ));
     private static final List<Specimen> SPECIMENS = List.of(
             new Specimen("crawling_blight", 4),
@@ -103,7 +103,7 @@ public final class AmberSpecimenFeature extends Feature<NoneFeatureConfiguration
         for (Specimen specimen : SPECIMENS) {
             roll -= specimen.weight();
             if (roll < 0) {
-                return BuiltInRegistries.ENTITY_TYPE.getOptional(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, specimen.id())).orElse(null);
+                return BuiltInRegistries.ENTITY_TYPE.getOptional(Antarchy.id(specimen.id())).orElse(null);
             }
         }
         return null;

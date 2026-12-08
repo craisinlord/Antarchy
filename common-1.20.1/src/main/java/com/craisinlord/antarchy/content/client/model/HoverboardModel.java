@@ -7,9 +7,9 @@ import net.minecraft.world.item.DyeColor;
 import software.bernie.geckolib.model.GeoModel;
 
 public class HoverboardModel extends GeoModel<HoverboardEntity> {
-    private static final ResourceLocation MODEL = new ResourceLocation(Antarchy.MODID, "geo/hoverboard.geo.json");
-    private static final ResourceLocation ANIMATION = new ResourceLocation(Antarchy.MODID, "animations/hoverboard.animation.json");
-    private static final ResourceLocation BASE_TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/hoverboard/hoverboard.png");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/hoverboard.geo.json");
+    private static final ResourceLocation ANIMATION = Antarchy.id("animations/hoverboard.animation.json");
+    private static final ResourceLocation BASE_TEXTURE = Antarchy.id("textures/entity/hoverboard/hoverboard.png");
 
     @Override
     public ResourceLocation getModelResource(HoverboardEntity animatable) {
@@ -22,7 +22,7 @@ public class HoverboardModel extends GeoModel<HoverboardEntity> {
         if (color == null) {
             return BASE_TEXTURE;
         }
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/hoverboard/hoverboard_" + color.getName() + ".png");
+        return Antarchy.id("textures/entity/hoverboard/hoverboard_" + color.getName() + ".png");
     }
 
     @Override

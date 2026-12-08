@@ -7,7 +7,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
@@ -28,7 +27,7 @@ public class GlowcapMushroomBlock extends BushBlock implements BonemealableBlock
     private static final VoxelShape SHAPE = Block.box(3.9D, 0.0D, 3.9D, 12.1D, 12.0D, 12.1D);
     private static final ResourceKey<ConfiguredFeature<?, ?>> HUGE_GLOWCAP_MUSHROOM = ResourceKey.create(
             Registries.CONFIGURED_FEATURE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "huge_glowcap_mushroom")
+            Antarchy.id("huge_glowcap_mushroom")
     );
     private static final int SPREAD_ATTEMPTS = 4;
     private static final int MAX_LIGHT_LEVEL = 13;

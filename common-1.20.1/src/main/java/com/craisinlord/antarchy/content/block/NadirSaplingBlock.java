@@ -6,7 +6,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -27,7 +26,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class NadirSaplingBlock extends BushBlock implements BonemealableBlock {
     private static final TagKey<Block> SUPPORTS = TagKey.create(
             Registries.BLOCK,
-            new ResourceLocation(Antarchy.MODID, "nadir_sapling_supports")
+            Antarchy.id("nadir_sapling_supports")
     );
     private static final VoxelShape SHAPE = Block.box(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
 

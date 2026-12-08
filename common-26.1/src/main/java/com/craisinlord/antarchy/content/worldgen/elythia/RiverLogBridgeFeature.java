@@ -10,7 +10,6 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -168,7 +167,7 @@ public class RiverLogBridgeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static ResourceKey<Biome> biome(String path) {
-        return ResourceKey.create(Registries.BIOME, Identifier.fromNamespaceAndPath(Antarchy.MODID, path));
+        return ResourceKey.create(Registries.BIOME, Antarchy.id(path));
     }
 
     private enum Forest {
@@ -195,7 +194,7 @@ public class RiverLogBridgeFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static Block lookup(String path, Block fallback) {
-        return BuiltInRegistries.BLOCK.getOptional(Identifier.fromNamespaceAndPath(Antarchy.MODID, path)).orElse(fallback);
+        return BuiltInRegistries.BLOCK.getOptional(Antarchy.id(path)).orElse(fallback);
     }
 
     private static boolean canReplace(BlockState state) {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.item.royal.RoyalGearHelper;
@@ -83,7 +84,7 @@ public class RoyalAssailantArmorItem extends ArmorItem {
         double doubleDamageChance = getDoubleDamageChance();
         if (doubleDamageChance > 0.0D) {
             builder.add(AntarchyObjects.DOUBLE_DAMAGE_CHANCE.get(),
-                    new AttributeModifier(ResourceLocation.fromNamespaceAndPath("antarchy", prefix + "_double_damage_chance"), doubleDamageChance, AttributeModifier.Operation.ADD_VALUE),
+                    new AttributeModifier(Antarchy.id(prefix + "_double_damage_chance"), doubleDamageChance, AttributeModifier.Operation.ADD_VALUE),
                     slot);
         }
         return builder.build();

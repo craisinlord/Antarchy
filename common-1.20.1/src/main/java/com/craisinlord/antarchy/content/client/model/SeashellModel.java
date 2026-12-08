@@ -6,9 +6,9 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public final class SeashellModel extends GeoModel<SeashellBlockEntity> {
-    private static final ResourceLocation MODEL = new ResourceLocation(Antarchy.MODID, "geo/seashell.geo.json");
-    private static final ResourceLocation TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/block/seashell.png");
-    private static final ResourceLocation ANIMATION = new ResourceLocation(Antarchy.MODID, "animations/seashell.animation.json");
+    private static final ResourceLocation MODEL = Antarchy.id("geo/seashell.geo.json");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/block/seashell.png");
+    private static final ResourceLocation ANIMATION = Antarchy.id("animations/seashell.animation.json");
 
     @Override
     public ResourceLocation getModelResource(SeashellBlockEntity animatable) {

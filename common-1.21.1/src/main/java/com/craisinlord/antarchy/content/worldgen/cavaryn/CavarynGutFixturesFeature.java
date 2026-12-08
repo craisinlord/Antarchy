@@ -21,10 +21,10 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.levelgen.synth.NormalNoise;
 
 public final class CavarynGutFixturesFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation VILLI_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "villi");
-    private static final ResourceLocation SPIRACLE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "spiracle");
-    private static final ResourceLocation BIOMITE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "biomite");
-    private static final ResourceLocation TURF_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "biomite_turf");
+    private static final ResourceLocation VILLI_ID = Antarchy.id("villi");
+    private static final ResourceLocation SPIRACLE_ID = Antarchy.id("spiracle");
+    private static final ResourceLocation BIOMITE_ID = Antarchy.id("biomite");
+    private static final ResourceLocation TURF_ID = Antarchy.id("biomite_turf");
     private static final int BILE_SEARCH = 10;
     private static final int SPIRACLE_ODDS = 160;
     private static final double VILLI_COVERAGE = 0.55D;

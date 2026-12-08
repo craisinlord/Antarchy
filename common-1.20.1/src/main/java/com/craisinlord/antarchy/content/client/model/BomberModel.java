@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class BomberModel extends GeoModel<BomberEntity> {
     @Override
     public ResourceLocation getModelResource(BomberEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/bomber.geo.json");
+        return Antarchy.id("geo/bomber.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(BomberEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/bomber.png");
+        return Antarchy.id("textures/entity/bomber.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(BomberEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/bomber.animation.json");
+        return Antarchy.id("animations/bomber.animation.json");
     }
 }

@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.Item;
@@ -19,6 +18,6 @@ public class AntarchyBoatEntity extends Boat {
 
     @Override
     public Item getDropItem() {
-        return BuiltInRegistries.ITEM.get(new ResourceLocation(Antarchy.MODID, this.dropItemPath));
+        return BuiltInRegistries.ITEM.get(Antarchy.id(this.dropItemPath));
     }
 }

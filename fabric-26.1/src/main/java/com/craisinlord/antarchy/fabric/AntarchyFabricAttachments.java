@@ -6,7 +6,6 @@ import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentSyncPredicate;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
 import net.minecraft.network.codec.ByteBufCodecs;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.Entity;
 
 public final class AntarchyFabricAttachments {
@@ -18,7 +17,7 @@ public final class AntarchyFabricAttachments {
 
     private static AttachmentType<Boolean> flag(String name) {
         return AttachmentRegistry.<Boolean>create(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, name),
+                Antarchy.id(name),
                 builder -> builder.initializer(() -> Boolean.FALSE).syncWith(ByteBufCodecs.BOOL, AttachmentSyncPredicate.all())
         );
     }

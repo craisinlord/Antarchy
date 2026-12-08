@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "antarchy:polished_tidestone",
-  "result": {
-    "id": "antarchy:polished_tidestone_wall",
-    "count": 1
-  }
-}

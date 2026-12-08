@@ -52,15 +52,15 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 public class PotentNyxiteBlockEntity extends BlockEntity {
     public static final long GEYSER_SALT = -904011478L;
 
-    private static final ResourceLocation HYPNOTIC_GAS_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "hypnotic_gas");
-    private static final ResourceLocation HYPNOTIC_GAS_DOWN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "hypnotic_gas_down");
-    private static final ResourceLocation HYPNOTIC_GAS_CLOUD_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "hypnotic_gas_cloud");
-    private static final ResourceLocation HYPNOTIC_GAS_CLOUD_DOWN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "hypnotic_gas_cloud_down");
-    private static final ResourceLocation INVERTED_GEYSER_ERUPTION_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "inverted_geyser_eruption");
-    private static final ResourceLocation GEYSER_ERUPTION_START_SOUND_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "potent_nyxite_geyser_eruption_start");
-    private static final ResourceLocation GEYSER_ERUPTION_ACTIVE_SOUND_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "potent_nyxite_geyser_eruption_active");
-    private static final ResourceLocation GEYSER_CONTINUOUS_START_SOUND_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "potent_nyxite_geyser_continuous_start");
-    private static final ResourceLocation GEYSER_CONTINUOUS_ACTIVE_SOUND_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "potent_nyxite_geyser_continuous_active");
+    private static final ResourceLocation HYPNOTIC_GAS_ID = Antarchy.id("hypnotic_gas");
+    private static final ResourceLocation HYPNOTIC_GAS_DOWN_ID = Antarchy.id("hypnotic_gas_down");
+    private static final ResourceLocation HYPNOTIC_GAS_CLOUD_ID = Antarchy.id("hypnotic_gas_cloud");
+    private static final ResourceLocation HYPNOTIC_GAS_CLOUD_DOWN_ID = Antarchy.id("hypnotic_gas_cloud_down");
+    private static final ResourceLocation INVERTED_GEYSER_ERUPTION_ID = Antarchy.id("inverted_geyser_eruption");
+    private static final ResourceLocation GEYSER_ERUPTION_START_SOUND_ID = Antarchy.id("potent_nyxite_geyser_eruption_start");
+    private static final ResourceLocation GEYSER_ERUPTION_ACTIVE_SOUND_ID = Antarchy.id("potent_nyxite_geyser_eruption_active");
+    private static final ResourceLocation GEYSER_CONTINUOUS_START_SOUND_ID = Antarchy.id("potent_nyxite_geyser_continuous_start");
+    private static final ResourceLocation GEYSER_CONTINUOUS_ACTIVE_SOUND_ID = Antarchy.id("potent_nyxite_geyser_continuous_active");
 
     private static final int MAX_FLUID_COLUMN_STEPS = 5;
     private static final Predicate<Entity> EFFECT_PREDICATE = EntitySelector.NO_SPECTATORS.and(EntitySelector.ENTITY_STILL_ALIVE);

@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "antarchy:tidestone",
-  "result": {
-    "id": "antarchy:tidestone_pillar",
-    "count": 1
-  }
-}

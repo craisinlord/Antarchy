@@ -5,7 +5,6 @@ import com.craisinlord.anthology.network.ByteBufCodecs;
 import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
-import net.minecraft.resources.ResourceLocation;
 
 public record RoyalMountActionPayload(int action) implements CustomPacketPayload {
     public static final int FLIGHT_TOGGLE = 0;
@@ -16,7 +15,7 @@ public record RoyalMountActionPayload(int action) implements CustomPacketPayload
     public static final int SIGNATURE = 5;
 
     public static final Type<RoyalMountActionPayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "royal_mount_action"));
+            new Type<>(Antarchy.id("royal_mount_action"));
     public static final StreamCodec<ByteBuf, RoyalMountActionPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, RoyalMountActionPayload::action,
             RoyalMountActionPayload::new

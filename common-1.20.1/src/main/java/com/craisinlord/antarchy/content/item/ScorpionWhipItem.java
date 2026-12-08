@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.entity.EntityReach;
 import com.craisinlord.antarchy.compat.item.WeaponAttributes;
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -31,7 +32,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
 
 public final class ScorpionWhipItem extends SwordItem {
-    private static final ResourceLocation ATTACK_RANGE_MODIFIER_ID = new ResourceLocation("antarchy", "scorpion_whip_attack_range");
+    private static final ResourceLocation ATTACK_RANGE_MODIFIER_ID = Antarchy.id("scorpion_whip_attack_range");
     private final Tier tier;
 
     public ScorpionWhipItem(Tier tier, Item.Properties properties) {

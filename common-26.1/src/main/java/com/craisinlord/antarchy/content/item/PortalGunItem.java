@@ -89,8 +89,8 @@ public class PortalGunItem extends Item implements GeoItem {
     public static final String PORTAL_HEIGHT_TAG = "height";
     private static final int MAX_PORTAL_WIDTH = 16;
     private static final int MAX_PORTAL_HEIGHT = 16;
-    private static final Identifier MODEL_LOCATION = Identifier.fromNamespaceAndPath(Antarchy.MODID, "portal_gun");
-    private static final Identifier ANIMATION_LOCATION = Identifier.fromNamespaceAndPath(Antarchy.MODID, "portal_gun");
+    private static final Identifier MODEL_LOCATION = Antarchy.id("portal_gun");
+    private static final Identifier ANIMATION_LOCATION = Antarchy.id("portal_gun");
     private static final DataTicket<PortalGunPortalEntity.PortalSide> LAST_SIDE = DataTicket.create("antarchy_portal_gun_last_side", PortalGunPortalEntity.PortalSide.class);
     private final Supplier<? extends EntityType<? extends PortalGunPortalEntity>> portalType;
     private final Supplier<? extends EntityType<? extends PortalGunProjectileEntity>> projectileType;

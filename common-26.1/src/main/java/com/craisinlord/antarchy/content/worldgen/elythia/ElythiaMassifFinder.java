@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 public final class ElythiaMassifFinder {
     public static final ResourceKey<Biome> PRIMORDIAL_MASSIF = ResourceKey.create(Registries.BIOME,
-            Identifier.fromNamespaceAndPath("antarchy", "primordial_massif"));
+            Antarchy.id("primordial_massif"));
     private static final int SEARCH_STEP = 64;
     private static final int SEARCH_RADIUS = 8192;
     private static final int SAMPLE_Y = 160;

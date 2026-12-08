@@ -19,7 +19,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.DamageTypeTags;
@@ -74,11 +73,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class MolevoreEntity extends Monster implements GeoEntity {
     private static final ResourceKey<Biome> MOLEWORM_CAVES = ResourceKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "moleworm_caves")
+            Antarchy.id("moleworm_caves")
     );
     private static final ResourceKey<Biome> CAVARYN_MOLEWORM_CAVES = ResourceKey.create(
             Registries.BIOME,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_moleworm_caves")
+            Antarchy.id("cavaryn_moleworm_caves")
     );
     private static final EntityDataAccessor<Integer> ACTION_STATE = SynchedEntityData.defineId(MolevoreEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SUBMERGED = SynchedEntityData.defineId(MolevoreEntity.class, EntityDataSerializers.BOOLEAN);

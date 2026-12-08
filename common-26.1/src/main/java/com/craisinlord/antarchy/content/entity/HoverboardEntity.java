@@ -23,7 +23,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -347,7 +346,7 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
 
     public ItemStack getDropStack() {
         String path = this.getColor() == null ? "hoverboard" : "hoverboard_" + this.getColor().getName();
-        Item item = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath(Antarchy.MODID, path));
+        Item item = BuiltInRegistries.ITEM.getValue(Antarchy.id(path));
         return new ItemStack(item);
     }
 

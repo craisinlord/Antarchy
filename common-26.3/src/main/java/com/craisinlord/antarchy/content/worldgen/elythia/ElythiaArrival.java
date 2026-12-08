@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.RandomState;
 
 public final class ElythiaArrival {
     public static final int MIN_ARRIVAL_Y = 101;
-    private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath("antarchy", "elythia"));
+    private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(Registries.DIMENSION, Antarchy.id("elythia"));
     private static final int SEARCH_RADIUS = 192;
     private static final int SEARCH_STEP = 16;
     private static final int DIRECTIONS = 8;

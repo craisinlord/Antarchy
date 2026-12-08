@@ -33,7 +33,7 @@ import org.joml.Vector4f;
 public final class ElythiaSkyRenderer {
     public static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     private static final Identifier SUN_TEXTURE = Identifier.withDefaultNamespace("textures/environment/celestial/sun.png");
     private static final Identifier[] MOON_PHASE_TEXTURES = {

@@ -32,7 +32,7 @@ import org.joml.Matrix4f;
 public final class ElythiaSkyRenderer {
     public static final ResourceKey<Level> ELYTHIA = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     private static final ResourceLocation SUN_TEXTURE = new ResourceLocation("textures/environment/sun.png");
     private static final ResourceLocation MOON_TEXTURE = new ResourceLocation("textures/environment/moon_phases.png");

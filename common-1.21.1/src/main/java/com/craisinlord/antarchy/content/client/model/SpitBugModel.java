@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class SpitBugModel extends GeoModel<SpitBugEntity> {
     @Override
     public ResourceLocation getModelResource(SpitBugEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/spit_bug.geo.json");
+        return Antarchy.id("geo/spit_bug.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(SpitBugEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/spit_bug.png");
+        return Antarchy.id("textures/entity/spit_bug.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(SpitBugEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/spit_bug.animation.json");
+        return Antarchy.id("animations/spit_bug.animation.json");
     }
 }

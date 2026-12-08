@@ -41,9 +41,6 @@ public final class AntarchyMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith("com.craisinlord.antarchy.mixins.compat.alexscaves.")) {
             return true;
         }
-        if (mixinClassName.endsWith(".VillagerTradesMixin")) {
-            return false;
-        }
         return true;
     }
 

@@ -13,6 +13,7 @@ import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
 import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientState;
 import com.craisinlord.antarchy.content.client.WormHookTetherClientState;
+import com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialClientEvents;
 import com.craisinlord.antarchy.content.effect.RoyalBoundaryManager;
 import com.craisinlord.antarchy.content.entity.royal.RoyalMountEntity;
 import com.craisinlord.antarchy.content.item.GiantFryingPanItem;
@@ -39,9 +40,12 @@ import com.craisinlord.antarchy.content.network.ThrowbackZonePayload;
 import com.craisinlord.antarchy.content.network.TigerEyeCamouflageStatePayload;
 import com.craisinlord.antarchy.content.network.ToggleRoyalInversionPayload;
 import com.craisinlord.antarchy.content.network.ToggleTigerEyeCamouflagePayload;
+import com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload;
+import com.craisinlord.antarchy.content.network.UltimateTrialEventPayload;
 import com.craisinlord.antarchy.content.network.WormHookTetherPayload;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageController;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageSync;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.UltimateDungeonZones;
 import com.craisinlord.antarchy.forge.network.AntarchyForgeNetworkCore;
 import com.craisinlord.antarchy.forge.network.AntarchyForgePayloadRegistrar;
 import com.craisinlord.antarchy.forge.network.AntarchyGravityNetworking;
@@ -118,16 +122,16 @@ public class AntarchyForgePayloadHandlers {
                         KingJudgmentFlashClientState.trigger(payload.durationTicks()))
         );
         registrar.playToClient(
-                com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.TYPE,
-                com.craisinlord.antarchy.content.network.UltimateDungeonZonesPayload.STREAM_CODEC,
+                UltimateDungeonZonesPayload.TYPE,
+                UltimateDungeonZonesPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() ->
-                        com.craisinlord.antarchy.content.worldgen.thoraxis.UltimateDungeonZones.receive(ctx.player().level(), payload.bounds()))
+                        UltimateDungeonZones.receive(ctx.player().level(), payload.bounds()))
         );
         registrar.playToClient(
-                com.craisinlord.antarchy.content.network.UltimateTrialEventPayload.TYPE,
-                com.craisinlord.antarchy.content.network.UltimateTrialEventPayload.STREAM_CODEC,
+                UltimateTrialEventPayload.TYPE,
+                UltimateTrialEventPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() ->
-                        com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialClientEvents.handle(payload))
+                        UltimateTrialClientEvents.handle(payload))
         );
         registrar.playToClient(
                 BloodglassStatePayload.TYPE,

@@ -98,7 +98,7 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
     private static final int DEFENSIVE_CURL_TICKS = 100;
     private static final int ROLL_SOUND_INTERVAL_TICKS = 25;
     private static final Identifier ROLLED_ARMOR_MODIFIER_ID =
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "rolly_polly_rolled_armor");
+            Antarchy.id("rolly_polly_rolled_armor");
 
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(RollyPollyEntity.class, EntityDataSerializers.INT);

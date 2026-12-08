@@ -9,16 +9,16 @@ public class ToreterrorModel extends GeoModel<ToreterrorEntity> {
 
     @Override
     public ResourceLocation getModelResource(ToreterrorEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/toreterror.geo.json");
+        return Antarchy.id("geo/toreterror.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(ToreterrorEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/toreterror.png");
+        return Antarchy.id("textures/entity/toreterror.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(ToreterrorEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/toreterror.animation.json");
+        return Antarchy.id("animations/toreterror.animation.json");
     }
 }

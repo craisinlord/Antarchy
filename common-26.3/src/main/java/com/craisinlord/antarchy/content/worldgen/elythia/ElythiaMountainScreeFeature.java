@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -23,7 +23,7 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 public final class ElythiaMountainScreeFeature implements Feature {
     public static final MapCodec<ElythiaMountainScreeFeature> CODEC = MapCodec.unit(ElythiaMountainScreeFeature::new);
 
-    private static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, id("mountain_scree_biomes"));
+    private static final TagKey<Biome> BIOMES = TagKey.create(Registries.BIOME, Antarchy.id("mountain_scree_biomes"));
     private static final int ROCK_ABOVE = 3;
 
     @Override
@@ -82,12 +82,8 @@ public final class ElythiaMountainScreeFeature implements Feature {
                 .orElse(false);
     }
 
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath("antarchy", path);
-    }
-
     private static BlockState state(String path) {
-        Block block = BuiltInRegistries.BLOCK.getOptional(id(path))
+        Block block = BuiltInRegistries.BLOCK.getOptional(Antarchy.id(path))
                 .orElseThrow(() -> new IllegalStateException("Missing mountain palette block: " + path));
         return block.defaultBlockState();
     }

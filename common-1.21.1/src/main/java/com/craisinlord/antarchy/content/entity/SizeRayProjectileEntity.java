@@ -25,17 +25,17 @@ import net.minecraft.world.phys.EntityHitResult;
 public class SizeRayProjectileEntity extends AbstractArrow {
 
     public static final ResourceLocation SIZE_RAY_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "size_ray_scale");
+            Antarchy.id("size_ray_scale");
     private static final ResourceLocation LEGACY_SHRINK_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "shrink_ray_scale");
+            Antarchy.id("shrink_ray_scale");
     private static final ResourceLocation LEGACY_GROW_MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "grow_ray_scale");
+            Antarchy.id("grow_ray_scale");
     private static final String STAGE_TAG_PREFIX = Antarchy.MODID + ":size_ray_stage_";
     private static final String CHARGE_LEVEL_KEY = "ChargeLevel";
     private static final int LEGACY_STAGE_RANGE = 3;
     private static final int MAX_LIFETIME_TICKS = 20;
     private static final ResourceLocation VERY_HUNGRY_CATERPILLAR_ADVANCEMENT =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "very_hungry_caterpillar");
+            Antarchy.id("very_hungry_caterpillar");
     private static final EntityDataAccessor<Integer> CHARGE_LEVEL =
             SynchedEntityData.defineId(SizeRayProjectileEntity.class, EntityDataSerializers.INT);
 

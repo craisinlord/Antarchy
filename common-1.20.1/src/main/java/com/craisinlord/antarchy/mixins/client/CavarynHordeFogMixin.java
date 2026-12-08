@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.mixins.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.HordeClientState;
 import com.mojang.blaze3d.shaders.FogShape;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -7,7 +8,6 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.renderer.FogRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.FogType;
@@ -20,7 +20,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CavarynHordeFogMixin {
     private static final ResourceKey<Level> CAVARYN = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation("antarchy", "cavaryn")
+            Antarchy.id("cavaryn")
     );
 
     @Inject(method = "setupFog", at = @At("TAIL"))

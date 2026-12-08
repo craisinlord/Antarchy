@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class ManticoreModel extends GeoModel<ManticoreEntity> {
     @Override
     public ResourceLocation getModelResource(ManticoreEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/manticore.geo.json");
+        return Antarchy.id("geo/manticore.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(ManticoreEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/manticore.png");
+        return Antarchy.id("textures/entity/manticore.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(ManticoreEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/manticore.animation.json");
+        return Antarchy.id("animations/manticore.animation.json");
     }
 }

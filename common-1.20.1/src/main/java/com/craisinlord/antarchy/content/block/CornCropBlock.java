@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -44,7 +45,7 @@ public class CornCropBlock extends CropBlock {
             Block.box(2.0D, 0.0D, 2.0D, 14.0D, 16.0D, 14.0D),
             Block.box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D)
     };
-    private static final ResourceLocation CORN_SEEDS_ID = new ResourceLocation("antarchy", "corn_seeds");
+    private static final ResourceLocation CORN_SEEDS_ID = Antarchy.id("corn_seeds");
 
     public CornCropBlock(BlockBehaviour.Properties properties) {
         super(properties);

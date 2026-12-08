@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:block/jungle_fence_gate_wall_open",
-  "textures": {
-    "texture": "antarchy:block/peach/peach_planks"
-  }
-}
-

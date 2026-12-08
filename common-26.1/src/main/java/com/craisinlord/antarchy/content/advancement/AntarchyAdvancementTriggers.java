@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.advancement;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.Optional;
@@ -31,9 +32,9 @@ public final class AntarchyAdvancementTriggers {
     }
 
     public static void register(BiConsumer<Identifier, CriterionTrigger<?>> registrar) {
-        registrar.accept(Identifier.fromNamespaceAndPath("antarchy", "crossed_gravity_throat"), CROSSING);
-        registrar.accept(Identifier.fromNamespaceAndPath("antarchy", "horde_phase_changed"), HORDE_PHASE);
-        registrar.accept(Identifier.fromNamespaceAndPath("antarchy", "tamed_glimmer"), TAMED_GLIMMER);
+        registrar.accept(Antarchy.id("crossed_gravity_throat"), CROSSING);
+        registrar.accept(Antarchy.id("horde_phase_changed"), HORDE_PHASE);
+        registrar.accept(Antarchy.id("tamed_glimmer"), TAMED_GLIMMER);
     }
 
     public static void crossedGravityThroat(ServerPlayer player, String direction) {

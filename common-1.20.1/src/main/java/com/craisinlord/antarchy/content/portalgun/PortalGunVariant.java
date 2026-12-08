@@ -27,10 +27,10 @@ public enum PortalGunVariant {
         this.blueColorName = blueColorName;
         this.orangeColorName = orangeColorName;
         String prefix = key.isEmpty() ? "" : key + "_";
-        this.crosshairTexture = new ResourceLocation(Antarchy.MODID, "textures/gui/portal_gun_" + prefix + "crosshair.png");
-        this.modelTexture = new ResourceLocation(Antarchy.MODID, "textures/models/item/portal_gun" + (key.isEmpty() ? "" : "_" + key) + ".png");
-        this.blueVortexTexture = new ResourceLocation(Antarchy.MODID, "textures/entity/portal_gun/portal_" + prefix + "blue_vortex.png");
-        this.orangeVortexTexture = new ResourceLocation(Antarchy.MODID, "textures/entity/portal_gun/portal_" + prefix + "orange_vortex.png");
+        this.crosshairTexture = Antarchy.id("textures/gui/portal_gun_" + prefix + "crosshair.png");
+        this.modelTexture = Antarchy.id("textures/models/item/portal_gun" + (key.isEmpty() ? "" : "_" + key) + ".png");
+        this.blueVortexTexture = Antarchy.id("textures/entity/portal_gun/portal_" + prefix + "blue_vortex.png");
+        this.orangeVortexTexture = Antarchy.id("textures/entity/portal_gun/portal_" + prefix + "orange_vortex.png");
     }
 
     public String key() {

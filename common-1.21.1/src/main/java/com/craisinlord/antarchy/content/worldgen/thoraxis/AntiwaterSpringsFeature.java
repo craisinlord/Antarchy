@@ -19,7 +19,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.material.FluidState;
 
 public final class AntiwaterSpringsFeature extends Feature<AntiwaterSpringsConfiguration> {
-    private static final ResourceLocation DREAM_DUNES_BIOME_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "dream_dunes");
+    private static final ResourceLocation DREAM_DUNES_BIOME_ID = Antarchy.id("dream_dunes");
 
     public AntiwaterSpringsFeature(Codec<AntiwaterSpringsConfiguration> codec) {
         super(codec);

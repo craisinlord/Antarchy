@@ -22,9 +22,9 @@ public final class ThrowbackDreamRenderer {
     private static final long TIME_WRAP_TICKS = 72000L;
     private static final int IRIS_RECHECK_FRAMES = 60;
 
-    private static final Chain TINT = new Chain(new ResourceLocation(Antarchy.MODID, "shaders/post/throwback_tint.json"));
-    private static final Chain DREAM = new Chain(new ResourceLocation(Antarchy.MODID, "shaders/post/throwback_dream.json"));
-    private static final Chain DREAM_NO_AFTERIMAGE = new Chain(new ResourceLocation(Antarchy.MODID, "shaders/post/throwback_dream_no_afterimage.json"));
+    private static final Chain TINT = new Chain(Antarchy.id("shaders/post/throwback_tint.json"));
+    private static final Chain DREAM = new Chain(Antarchy.id("shaders/post/throwback_dream.json"));
+    private static final Chain DREAM_NO_AFTERIMAGE = new Chain(Antarchy.id("shaders/post/throwback_dream_no_afterimage.json"));
 
     private static Boolean irisPresent;
     private static boolean shaderPackActive;

@@ -16,9 +16,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(BaseFireBlock.class)
 public abstract class DreamFireBlockMixin {
-    private static final ResourceLocation DREAM_FIRE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "dream_fire");
-    private static final ResourceLocation DREAM_CEILING_FIRE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "dream_fire_ceiling");
-    private static final ResourceLocation THORAXIS_DIMENSION_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "thoraxis");
+    private static final ResourceLocation DREAM_FIRE_ID = Antarchy.id("dream_fire");
+    private static final ResourceLocation DREAM_CEILING_FIRE_ID = Antarchy.id("dream_fire_ceiling");
+    private static final ResourceLocation THORAXIS_DIMENSION_ID = Antarchy.id("thoraxis");
 
     @Inject(method = "getState", at = @At("HEAD"), cancellable = true)
     private static void antarchy$useDreamFire(BlockGetter level, BlockPos pos, CallbackInfoReturnable<BlockState> cir) {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.client.model.ResourceBackedGeoItemModel;
@@ -40,9 +41,9 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class EyeOfTheStormItem extends Item implements GeoItem {
-    private static final ResourceLocation MODEL_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "geo/eye_of_the_storm.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/item/eye_of_the_storm/eye_of_the_storm.png");
-    private static final ResourceLocation ANIMATION_LOCATION = ResourceLocation.fromNamespaceAndPath("antarchy", "animations/eye_of_the_storm.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/eye_of_the_storm.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/item/eye_of_the_storm/eye_of_the_storm.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/eye_of_the_storm.animation.json");
     private static final String IDLE_CONTROLLER = "idle_controller";
     private static final String IDLE_ANIMATION = "spinning_idle";
     private static final float SURGE_PROJECTILE_SPEED = 0.65F;

@@ -36,10 +36,6 @@ public class GlimmerAppleCowBehavior implements GlimmerVariantBehavior {
     private static final int QUIRK_ANIM_TICKS = 35;
     private static final RawAnimation QUIRK_ANIM = RawAnimation.begin().thenPlay("quirk");
 
-    private static ResourceLocation rl(String path) {
-        return new ResourceLocation(Antarchy.MODID, path);
-    }
-
     @Override
     public void registerGoals(GlimmerEntity entity) {
         entity.addGoal(0, new FloatGoal(entity));
@@ -50,26 +46,26 @@ public class GlimmerAppleCowBehavior implements GlimmerVariantBehavior {
 
     @Override
     public ResourceLocation modelGeo() {
-        return rl("geo/apple_cow.geo.json");
+        return Antarchy.id("geo/apple_cow.geo.json");
     }
 
     @Override
     public ResourceLocation animationFile() {
-        return rl("animations/apple_cow.animation.json");
+        return Antarchy.id("animations/apple_cow.animation.json");
     }
 
     @Override
     public ResourceLocation texture(GlimmerEntity entity) {
         return entity.isShearCooldownActive()
-                ? rl("textures/entity/glimmer/apple_cow_glimmer_sheared.png")
-                : rl("textures/entity/glimmer/apple_cow_glimmer.png");
+                ? Antarchy.id("textures/entity/glimmer/apple_cow_glimmer_sheared.png")
+                : Antarchy.id("textures/entity/glimmer/apple_cow_glimmer.png");
     }
 
     @Override
     public ResourceLocation emissiveTexture(GlimmerEntity entity) {
         return entity.isShearCooldownActive()
-                ? rl("textures/entity/glimmer/apple_cow_glimmer_sheared_emissive.png")
-                : rl("textures/entity/glimmer/apple_cow_glimmer_emissive.png");
+                ? Antarchy.id("textures/entity/glimmer/apple_cow_glimmer_sheared_emissive.png")
+                : Antarchy.id("textures/entity/glimmer/apple_cow_glimmer_emissive.png");
     }
 
     @Override

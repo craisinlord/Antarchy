@@ -19,10 +19,10 @@ import java.util.List;
 
 public final class LumenSoakedHooks {
     public static final int DURATION_TICKS = 20 * 30;
-    public static final ResourceLocation DRIP_PARTICLE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "lumen_drip");
+    public static final ResourceLocation DRIP_PARTICLE_ID = Antarchy.id("lumen_drip");
     private static final ResourceKey<MobEffect> LUMEN_SOAKED_KEY = ResourceKey.create(
             Registries.MOB_EFFECT,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "lumen_soaked")
+            Antarchy.id("lumen_soaked")
     );
 
     private LumenSoakedHooks() {

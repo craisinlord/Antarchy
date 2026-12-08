@@ -20,13 +20,13 @@ import net.minecraft.world.level.levelgen.synth.NormalNoise;
 public final class CavarynMolewormWarrenDressingFeature extends Feature<NoneFeatureConfiguration> {
     public static final ResourceKey<NormalNoise.NoiseParameters> WARREN_NOISE = ResourceKey.create(
             Registries.NOISE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn_moleworm_warren")
+            Antarchy.id("cavaryn_moleworm_warren")
     );
     private static final Set<ResourceLocation> LINEABLE = Set.of(
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "myrmite"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "broodstone"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "biomite"),
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "loam")
+            Antarchy.id("myrmite"),
+            Antarchy.id("broodstone"),
+            Antarchy.id("biomite"),
+            Antarchy.id("loam")
     );
     private static final CavarynBlockSet LINEABLE_BLOCKS = new CavarynBlockSet(LINEABLE);
     private static final double LINING_DEPTH = 1.4D;

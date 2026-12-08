@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -54,7 +54,7 @@ public final class PrimordialWindSound {
         private int silentTicks;
 
         private WindLoop(ClientLevel level) {
-            super(SoundEvent.createVariableRangeEvent(new ResourceLocation("antarchy", "ambient.elythia.grass_wind")), SoundSource.AMBIENT, RandomSource.create());
+            super(SoundEvent.createVariableRangeEvent(Antarchy.id("ambient.elythia.grass_wind")), SoundSource.AMBIENT, RandomSource.create());
             this.level = level;
             looping = true;
             relative = true;

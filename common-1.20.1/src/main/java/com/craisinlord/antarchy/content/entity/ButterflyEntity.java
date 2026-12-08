@@ -84,11 +84,11 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class ButterflyEntity extends Animal implements FlyingAnimal, GeoEntity, GlimmerEcho {
     private static final ResourceKey<Level> ELYTHIA_DIMENSION = ResourceKey.create(
             Registries.DIMENSION,
-            new ResourceLocation(Antarchy.MODID, "elythia")
+            Antarchy.id("elythia")
     );
     private static final TagKey<Biome> CAN_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
-            new ResourceLocation(Antarchy.MODID, "butterfly_can_spawn_biomes")
+            Antarchy.id("butterfly_can_spawn_biomes")
     );
 
     private static final EntityDataAccessor<Integer> ACTIVITY_STATE =

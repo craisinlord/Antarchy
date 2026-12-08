@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.entity.EntityReach;
 import com.craisinlord.antarchy.compat.item.WeaponAttributes;
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -50,11 +51,11 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class GiantFryingPanItem extends SwordItem implements GeoItem, AntarchyGeoItem {
-    private static final ResourceLocation MODEL_LOCATION = new ResourceLocation("antarchy", "geo/giant_frying_pan.geo.json");
-    private static final ResourceLocation TEXTURE_LOCATION = new ResourceLocation("antarchy", "textures/item/giant_frying_pan/giant_frying_pan_model.png");
-    private static final ResourceLocation ANIMATION_LOCATION = new ResourceLocation("antarchy", "animations/static_item.animation.json");
-    private static final ResourceLocation REACH_MODIFIER_ID = new ResourceLocation("antarchy", "giant_frying_pan_reach");
-    private static final ResourceLocation KNOCKBACK_MODIFIER_ID = new ResourceLocation("antarchy", "giant_frying_pan_knockback");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/giant_frying_pan.geo.json");
+    private static final ResourceLocation TEXTURE_LOCATION = Antarchy.id("textures/item/giant_frying_pan/giant_frying_pan_model.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/static_item.animation.json");
+    private static final ResourceLocation REACH_MODIFIER_ID = Antarchy.id("giant_frying_pan_reach");
+    private static final ResourceLocation KNOCKBACK_MODIFIER_ID = Antarchy.id("giant_frying_pan_knockback");
     private final Tier tier;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 

@@ -13,14 +13,14 @@ public class NightmareModel extends GeoModel<NightmareEntity> {
     private static final float LOOK_YAW_LIMIT = 40.0F;
     private static final float LOOK_PITCH_LIMIT = 30.0F;
     private static final float NECK_SHARE = 0.4F;
-    private static final ResourceLocation PHASE_ONE_TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/nightmare/nightmare.png");
-    private static final ResourceLocation PHASE_TWO_TEXTURE = new ResourceLocation(Antarchy.MODID, "textures/entity/nightmare/nightmare_phase_2.png");
-    private static final ResourceLocation PHASE_ONE_EMISSIVE = new ResourceLocation(Antarchy.MODID, "textures/entity/nightmare/nightmare_emissive.png");
-    private static final ResourceLocation PHASE_TWO_EMISSIVE = new ResourceLocation(Antarchy.MODID, "textures/entity/nightmare/nightmare_phase_2_emissive.png");
+    private static final ResourceLocation PHASE_ONE_TEXTURE = Antarchy.id("textures/entity/nightmare/nightmare.png");
+    private static final ResourceLocation PHASE_TWO_TEXTURE = Antarchy.id("textures/entity/nightmare/nightmare_phase_2.png");
+    private static final ResourceLocation PHASE_ONE_EMISSIVE = Antarchy.id("textures/entity/nightmare/nightmare_emissive.png");
+    private static final ResourceLocation PHASE_TWO_EMISSIVE = Antarchy.id("textures/entity/nightmare/nightmare_phase_2_emissive.png");
 
     @Override
     public ResourceLocation getModelResource(NightmareEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/nightmare.geo.json");
+        return Antarchy.id("geo/nightmare.geo.json");
     }
 
     @Override
@@ -30,7 +30,7 @@ public class NightmareModel extends GeoModel<NightmareEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(NightmareEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/nightmare.animation.json");
+        return Antarchy.id("animations/nightmare.animation.json");
     }
 
     @Override

@@ -24,7 +24,7 @@ import org.joml.Vector3f;
 import org.lwjgl.opengl.GL11;
 
 public final class PortalGunMoonViewRenderer {
-    private static final ResourceLocation EARTH = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/environment/moon_view/earth.png");
+    private static final ResourceLocation EARTH = Antarchy.id("textures/environment/moon_view/earth.png");
     private static final double SKY_DISTANCE = 100.0D;
     private static final double EARTH_HALF_SIZE = 32.0D;
     private static final double EARTH_PLANET_FRACTION = 0.5D;

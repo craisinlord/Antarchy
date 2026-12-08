@@ -5,11 +5,10 @@ import io.netty.buffer.ByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
-import net.minecraft.resources.ResourceLocation;
 
 public record DiamondMinecartInputPayload(byte inputFlags) implements CustomPacketPayload {
     public static final Type<DiamondMinecartInputPayload> TYPE =
-            new Type<>(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "diamond_minecart_input"));
+            new Type<>(Antarchy.id("diamond_minecart_input"));
 
     public static final StreamCodec<ByteBuf, DiamondMinecartInputPayload> STREAM_CODEC =
             ByteBufCodecs.BYTE.map(DiamondMinecartInputPayload::new, DiamondMinecartInputPayload::inputFlags);

@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
@@ -21,7 +20,7 @@ public class UmbralMossBlock extends Block implements BonemealableBlock {
     public static final MapCodec<UmbralMossBlock> CODEC = Block.simpleCodec(UmbralMossBlock::new);
     private static final ResourceKey<ConfiguredFeature<?, ?>> UMBRAL_MOSS_PATCH_BONEMEAL = ResourceKey.create(
             Registries.CONFIGURED_FEATURE,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "umbral_moss_patch_bonemeal")
+            Antarchy.id("umbral_moss_patch_bonemeal")
     );
 
     public UmbralMossBlock(BlockBehaviour.Properties properties) {

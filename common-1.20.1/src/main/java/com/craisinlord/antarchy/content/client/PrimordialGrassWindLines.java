@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.renderer.PrimordialGrassRenderer;
 import net.minecraft.client.Minecraft;
@@ -13,7 +14,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
 
 public final class PrimordialGrassWindLines {
-    private static final ResourceLocation PARTICLE = new ResourceLocation("antarchy", "wind_line");
+    private static final ResourceLocation PARTICLE = Antarchy.id("wind_line");
     private static final double MIN_GUST = 0.25D;
     private static final double SEARCH_RADIUS = 24.0D;
     private static final int SAMPLES_PER_TICK = 4;

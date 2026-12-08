@@ -1,6 +1,0 @@
-{
-  "parent": "antarchy:block/tinted/wall_side",
-  "textures": {
-    "wall": "antarchy:block/rockite_bricks"
-  }
-}

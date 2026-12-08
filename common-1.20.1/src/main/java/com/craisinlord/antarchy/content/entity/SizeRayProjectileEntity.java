@@ -24,7 +24,7 @@ public class SizeRayProjectileEntity extends AbstractArrow {
     private static final String CHARGE_LEVEL_KEY = "ChargeLevel";
     private static final int MAX_LIFETIME_TICKS = 20;
     private static final ResourceLocation VERY_HUNGRY_CATERPILLAR_ADVANCEMENT =
-            new ResourceLocation(Antarchy.MODID, "very_hungry_caterpillar");
+            Antarchy.id("very_hungry_caterpillar");
     private static final EntityDataAccessor<Integer> CHARGE_LEVEL =
             SynchedEntityData.defineId(SizeRayProjectileEntity.class, EntityDataSerializers.INT);
 

@@ -7,7 +7,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -29,7 +28,7 @@ public class NadirSaplingBlock extends VegetationBlock implements BonemealableBl
     public static final MapCodec<NadirSaplingBlock> CODEC = Block.simpleCodec(NadirSaplingBlock::new);
     private static final TagKey<Block> SUPPORTS = TagKey.create(
             Registries.BLOCK,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "nadir_sapling_supports")
+            Antarchy.id("nadir_sapling_supports")
     );
     private static final VoxelShape SHAPE = Block.box(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
 

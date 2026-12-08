@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.block.PrimordialGrassBlock;
 import com.craisinlord.antarchy.content.client.PrimordialGrassTrample;
@@ -50,9 +51,9 @@ import org.lwjgl.BufferUtils;
 
 public final class PrimordialGrassRenderer {
     private static final ResourceLocation[] TEXTURES = {
-            new ResourceLocation("antarchy", "block/primordial_grass"),
-            new ResourceLocation("antarchy", "block/primordial_grass_short"),
-            new ResourceLocation("antarchy", "block/primordial_grass_tall")
+            Antarchy.id("block/primordial_grass"),
+            Antarchy.id("block/primordial_grass_short"),
+            Antarchy.id("block/primordial_grass_tall")
     };
     private static final int SECTION_BLOCKS = 4096;
     private static final int EXPOSED_BIT = 1 << 12;

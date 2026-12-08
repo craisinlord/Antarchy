@@ -7,22 +7,24 @@ import com.craisinlord.antarchy.content.glimmerecho.GlimmerSigilTarget;
 import com.craisinlord.antarchy.content.item.*;
 import com.craisinlord.antarchy.content.item.AntarchyBoatItem;
 import com.craisinlord.antarchy.content.item.AntarchyChestBoatItem;
+import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
+import com.craisinlord.antarchy.content.item.StatueItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateArmorItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateAxeItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateBowItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateCrossbowItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateHoeItem;
+import com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimatePickaxeItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateSwordItem;
 import com.craisinlord.antarchy.content.item.ultimate.UtlimateShovelItem;
 import com.craisinlord.antarchy.content.portalgun.PortalGunVariant;
 import com.craisinlord.antarchy.fabric.item.DeferredSpawnEggItem;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -33,12 +35,14 @@ import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.HangingSignItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.MobBucketItem;
 import net.minecraft.world.item.Rarity;
 import net.minecraft.world.item.SignItem;
 import net.minecraft.world.item.StandingAndWallBlockItem;
 import net.minecraft.world.item.ToolMaterial;
 import net.minecraft.world.item.component.Consumables;
+import net.minecraft.world.item.component.Weapon;
 import net.minecraft.world.item.consume_effects.ApplyStatusEffectsConsumeEffect;
 import net.minecraft.world.item.equipment.ArmorType;
 import net.minecraft.world.level.material.Fluids;
@@ -53,71 +57,33 @@ public final class AntarchyFabricItems {
     public static final TagKey<Item> ROYAL_GUARDIAN_REPAIR_MATERIALS = AntarchyRepairTags.ROYAL_GUARDIAN;
     public static final TagKey<Item> ROYAL_ASSAILANT_REPAIR_MATERIALS = AntarchyRepairTags.ROYAL_ASSAILANT;
 
-    private static final ToolMaterial ULTIMATE_TIER = SimpleToolTier.of(
-            3072,
-            10.5F,
-            0.0F,
-            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
-            AntarchySettings.ultimateToolEnchantability(),
-            ULTIMATE_REPAIR_MATERIALS
-    );
-
-    private static final ToolMaterial BLOOD_CRYSTAL_KATANA_TIER = SimpleToolTier.of(
-            1200,
-            8.0F,
-            0.0F,
-            BlockTags.INCORRECT_FOR_DIAMOND_TOOL,
-            18,
-            BLOOD_CRYSTAL_REPAIR_MATERIALS
-    );
-    private static final ToolMaterial ATTITUDE_ADJUSTER_TIER = SimpleToolTier.of(
-            3072,
-            7.0F,
-            0.0F,
-            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
-            18,
-            ATTITUDE_ADJUSTER_REPAIR_MATERIALS
-    );
-
-    private static final ToolMaterial ROYAL_GUARDIAN_TIER = SimpleToolTier.of(
-            AntarchySettings.royalWeaponDurability(),
-            12.0F,
-            0.0F,
-            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
-            AntarchySettings.royalWeaponEnchantability(),
-            ROYAL_GUARDIAN_REPAIR_MATERIALS
-    );
-
-    private static final ToolMaterial ROYAL_ASSAILANT_TIER = SimpleToolTier.of(
-            AntarchySettings.royalWeaponDurability(),
-            12.0F,
-            0.0F,
-            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
-            AntarchySettings.royalWeaponEnchantability(),
-            ROYAL_ASSAILANT_REPAIR_MATERIALS
-    );
+    private static final ToolMaterial ULTIMATE_TIER = AntarchyToolTiers.ULTIMATE;
+    private static final ToolMaterial BLOOD_CRYSTAL_KATANA_TIER = AntarchyToolTiers.BLOOD_CRYSTAL_KATANA;
+    private static final ToolMaterial ATTITUDE_ADJUSTER_TIER = AntarchyToolTiers.ATTITUDE_ADJUSTER;
+    private static final ToolMaterial ROYAL_GUARDIAN_TIER = AntarchyToolTiers.ROYAL_GUARDIAN;
+    private static final ToolMaterial ROYAL_ASSAILANT_TIER = AntarchyToolTiers.ROYAL_ASSAILANT;
 
     public static final DeferredItem<Item> NIGHTMARE_SCALE = ITEMS.registerSimpleItem("nightmare_scale", new Item.Properties().rarity(Rarity.RARE).fireResistant().trimMaterial(AntarchyTrimMaterials.NIGHTMARE_SCALE));
 
     public static final DeferredItem<Item> MUSIC_DISC_UNDERSIDE = ITEMS.registerSimpleItem("music_disc_underside",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
                     .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG,
-                            Identifier.fromNamespaceAndPath(Antarchy.MODID, "underside"))));
+                            Antarchy.id("underside"))));
 
     public static final DeferredItem<Item> MUSIC_DISC_THE_QUEEN = ITEMS.registerSimpleItem("music_disc_the_queen",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
                     .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG,
-                            Identifier.fromNamespaceAndPath(Antarchy.MODID, "the_queen"))));
+                            Antarchy.id("the_queen"))));
 
     public static final DeferredItem<Item> MUSIC_DISC_VERDANCE = ITEMS.registerSimpleItem("music_disc_verdance",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
                     .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG,
-                            Identifier.fromNamespaceAndPath(Antarchy.MODID, "verdance"))));
+                            Antarchy.id("verdance"))));
 
     public static final DeferredItem<Item> MUSIC_DISC_GROTESQUE = ITEMS.registerSimpleItem("music_disc_grotesque",
             new Item.Properties().stacksTo(1).rarity(Rarity.RARE)
                     .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG,
-                            Identifier.fromNamespaceAndPath(Antarchy.MODID, "grotesque"))));
+                            Antarchy.id("grotesque"))));
 
     public static final DeferredItem<Item> PRIMORDIAL_SCUTE = ITEMS.registerSimpleItem("primordial_scute",
             new Item.Properties().rarity(Rarity.UNCOMMON));
@@ -411,10 +377,10 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_RED_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TRUFFALO_TUFT_RED);
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_BLACK_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TRUFFALO_TUFT_BLACK);
 
-    public static final DeferredItem<com.craisinlord.antarchy.content.item.BasiliskChiselItem> BASILISK_CHISEL = ITEMS.register("basilisk_chisel",
-            () -> new com.craisinlord.antarchy.content.item.BasiliskChiselItem(DeferredRegister.itemProperties().durability(2).rarity(Rarity.RARE)));
-    public static final DeferredItem<com.craisinlord.antarchy.content.item.StatueItem> STATUE = ITEMS.register("statue",
-            () -> new com.craisinlord.antarchy.content.item.StatueItem(AntarchyFabricBlocks.STATUE.get(), DeferredRegister.blockItemProperties().stacksTo(16)));
+    public static final DeferredItem<BasiliskChiselItem> BASILISK_CHISEL = ITEMS.register("basilisk_chisel",
+            () -> new BasiliskChiselItem(DeferredRegister.itemProperties().durability(2).rarity(Rarity.RARE)));
+    public static final DeferredItem<StatueItem> STATUE = ITEMS.register("statue",
+            () -> new StatueItem(AntarchyFabricBlocks.STATUE.get(), DeferredRegister.blockItemProperties().stacksTo(16)));
     public static final DeferredItem<CritterCageItem> CRITTER_CAGE = ITEMS.register("critter_cage",
             () -> new CritterCageItem(DeferredRegister.itemProperties().stacksTo(16)));
 
@@ -502,13 +468,13 @@ public final class AntarchyFabricItems {
             () -> new Item(DeferredRegister.itemProperties().rarity(Rarity.RARE)));
     public static final DeferredItem<Item> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
             () -> new Item(DeferredRegister.itemProperties().stacksTo(1).rarity(Rarity.EPIC)
-                    .delayedComponent(net.minecraft.core.component.DataComponents.PROVIDES_BANNER_PATTERNS, context -> context
+                    .delayedComponent(DataComponents.PROVIDES_BANNER_PATTERNS, context -> context
                             .lookupOrThrow(Registries.BANNER_PATTERN)
-                            .getOrThrow(TagKey.create(Registries.BANNER_PATTERN, Identifier.fromNamespaceAndPath("antarchy", "pattern_item/ant"))))));
-    public static final DeferredItem<com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem> ULTIMATE_MACE = ITEMS.register("ultimate_mace",
-            () -> new com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem(DeferredRegister.itemProperties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().durability(2500)
-                    .component(net.minecraft.core.component.DataComponents.TOOL, net.minecraft.world.item.MaceItem.createToolProperties())
-                    .component(net.minecraft.core.component.DataComponents.WEAPON, new net.minecraft.world.item.component.Weapon(1))));
+                            .getOrThrow(TagKey.create(Registries.BANNER_PATTERN, Antarchy.id("pattern_item/ant"))))));
+    public static final DeferredItem<UltimateMaceItem> ULTIMATE_MACE = ITEMS.register("ultimate_mace",
+            () -> new UltimateMaceItem(DeferredRegister.itemProperties().stacksTo(1).rarity(Rarity.EPIC).fireResistant().durability(2500)
+                    .component(DataComponents.TOOL, MaceItem.createToolProperties())
+                    .component(DataComponents.WEAPON, new Weapon(1))));
 
     public static final DeferredItem<BlockItem> ANTIMETAL_ITEM = ITEMS.register("antimetal",
             () -> new AntimetalBlockItem(AntarchyFabricBlocks.ANTIMETAL.get(), DeferredRegister.blockItemProperties()));
@@ -1361,9 +1327,9 @@ public static final DeferredItem<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = ITE
                     DeferredRegister.itemProperties().stacksTo(1).durability(512).rarity(Rarity.RARE).fireResistant(),
                     AntarchyFabricEntities.SHRINK_RAY_PROJECTILE,
                     SizeRayProjectileEntity.SizeRayType.SHRINK,
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "shrink_ray"),
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/models/item/shrink_ray.png"),
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "shrink_ray"),
+                    Antarchy.id("shrink_ray"),
+                    Antarchy.id("textures/models/item/shrink_ray.png"),
+                    Antarchy.id("shrink_ray"),
                     "shrink_ray_active"
             ));
 
@@ -1372,9 +1338,9 @@ public static final DeferredItem<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = ITE
                     DeferredRegister.itemProperties().stacksTo(1).durability(512).rarity(Rarity.RARE).fireResistant(),
                     AntarchyFabricEntities.GROWTH_RAY_PROJECTILE,
                     SizeRayProjectileEntity.SizeRayType.GROWTH,
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "growth_ray"),
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/models/item/growth_ray.png"),
-                    Identifier.fromNamespaceAndPath(Antarchy.MODID, "growth_ray"),
+                    Antarchy.id("growth_ray"),
+                    Antarchy.id("textures/models/item/growth_ray.png"),
+                    Antarchy.id("growth_ray"),
                     "growth_ray_active"
             ));
 
@@ -1489,7 +1455,7 @@ public static final DeferredItem<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = ITE
                             .stacksTo(1)
                             .rarity(Rarity.EPIC)
                             .fireResistant(),
-                    Identifier.fromNamespaceAndPath("antarchy", "textures/item/big_bertha/big_betsy.png")
+                    Antarchy.id("textures/item/big_bertha/big_betsy.png")
             ));
 
     public static final DeferredItem<Item> KRAKEN_TENTACLE = ITEMS.registerSimpleItem(

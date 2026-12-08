@@ -1,8 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "#c:is_plains",
-    "#c:is_forest",
-    "#c:is_taiga"
-  ]
-}

@@ -1,9 +1,0 @@
-{
-  "parent": "minecraft:block/jungle_stairs_inner",
-  "textures": {
-    "bottom": "antarchy:block/nadir/nadir_planks",
-    "side": "antarchy:block/nadir/nadir_planks",
-    "top": "antarchy:block/nadir/nadir_planks"
-  }
-}
-

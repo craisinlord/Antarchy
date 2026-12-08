@@ -22,7 +22,6 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -45,9 +44,9 @@ import org.joml.Vector3f;
 
 public final class AntTransit {
     public static final ResourceKey<Level> THORAXIS = ResourceKey.create(Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "thoraxis"));
+            Antarchy.id("thoraxis"));
     public static final ResourceKey<Level> CAVARYN = ResourceKey.create(Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn"));
+            Antarchy.id("cavaryn"));
 
     private static final int TELEPORT_TICK = 45;
     private static final int SEARCH_TIMEOUT_TICKS = 450;

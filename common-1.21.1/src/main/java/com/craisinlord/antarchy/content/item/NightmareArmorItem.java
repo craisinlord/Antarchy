@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import java.util.List;
@@ -71,7 +72,7 @@ public class NightmareArmorItem extends ArmorItem {
             builder.add(
                     AntarchyObjects.DOUBLE_DAMAGE_CHANCE.get(),
                     new AttributeModifier(
-                            ResourceLocation.fromNamespaceAndPath("antarchy", prefix + "_double_damage_chance"),
+                            Antarchy.id(prefix + "_double_damage_chance"),
                             doubleDamageChance,
                             AttributeModifier.Operation.ADD_VALUE
                     ),

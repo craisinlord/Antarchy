@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "antarchy:cut_titanium",
-  "result": {
-    "count": 1,
-    "id": "antarchy:titanium_grate"
-  }
-}

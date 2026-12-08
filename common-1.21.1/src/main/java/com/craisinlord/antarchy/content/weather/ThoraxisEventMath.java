@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.weather;
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
@@ -11,7 +10,7 @@ import net.minecraft.world.level.Level;
 
 public final class ThoraxisEventMath {
     public static final ResourceKey<Level> THORAXIS = ResourceKey.create(
-            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "thoraxis"));
+            Registries.DIMENSION, Antarchy.id("thoraxis"));
     public static final float WEIGHTLESS_GRAVITY = 0.35F;
     public static final float RAIN_GRAVITY = 0.55F;
 

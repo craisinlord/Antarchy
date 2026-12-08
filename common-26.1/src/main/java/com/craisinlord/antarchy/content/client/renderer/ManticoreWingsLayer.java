@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.item.ManticoreWingsItem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
@@ -17,7 +18,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
 public final class ManticoreWingsLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
-    private static final Identifier TEXTURE = Identifier.fromNamespaceAndPath("antarchy", "textures/models/armor/manticore_wings.png");
+    private static final Identifier TEXTURE = Antarchy.id("textures/models/armor/manticore_wings.png");
     private static final RenderType RENDER_TYPE = RenderTypes.armorCutoutNoCull(TEXTURE);
     private final ElytraModel model;
 

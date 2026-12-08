@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import net.minecraft.client.model.EntityModel;
@@ -35,11 +36,11 @@ public class PeachBoatRenderer<T extends AbstractBoat> extends EntityRenderer<T,
     }
 
     public static ModelLayerLocation boatLayer() {
-        return new ModelLayerLocation(Identifier.fromNamespaceAndPath("antarchy", "boat/peach"), MAIN_LAYER);
+        return new ModelLayerLocation(Antarchy.id("boat/peach"), MAIN_LAYER);
     }
 
     public static ModelLayerLocation chestBoatLayer() {
-        return new ModelLayerLocation(Identifier.fromNamespaceAndPath("antarchy", "chest_boat/peach"), MAIN_LAYER);
+        return new ModelLayerLocation(Antarchy.id("chest_boat/peach"), MAIN_LAYER);
     }
 
     @Override

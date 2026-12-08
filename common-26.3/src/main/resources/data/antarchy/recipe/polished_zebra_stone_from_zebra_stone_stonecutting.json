@@ -1,8 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "antarchy:zebra_stone",
-  "result": {
-    "id": "antarchy:polished_zebra_stone",
-    "count": 1
-  }
-}

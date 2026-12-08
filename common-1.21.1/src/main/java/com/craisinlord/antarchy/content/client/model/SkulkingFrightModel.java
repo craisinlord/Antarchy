@@ -8,16 +8,16 @@ import software.bernie.geckolib.model.GeoModel;
 public class SkulkingFrightModel extends GeoModel<SkulkingFrightEntity> {
     @Override
     public ResourceLocation getModelResource(SkulkingFrightEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/skulking_fright.geo.json");
+        return Antarchy.id("geo/skulking_fright.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(SkulkingFrightEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/skulking_fright.png");
+        return Antarchy.id("textures/entity/skulking_fright.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(SkulkingFrightEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/skulking_fright.animation.json");
+        return Antarchy.id("animations/skulking_fright.animation.json");
     }
 }

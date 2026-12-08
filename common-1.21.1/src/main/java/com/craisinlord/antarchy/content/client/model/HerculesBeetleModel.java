@@ -9,16 +9,16 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class HerculesBeetleModel extends GeoModel<HerculesBeetleEntity> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/hercules_beetle/hercules_beetle.png");
+            Antarchy.id("textures/entity/hercules_beetle/hercules_beetle.png");
     private static final ResourceLocation TEXTURE_SADDLED =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/hercules_beetle/hercules_beetle_saddle.png");
+            Antarchy.id("textures/entity/hercules_beetle/hercules_beetle_saddle.png");
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("hercules_beetle");
     public static final ResourceLocation EMISSIVE_TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/hercules_beetle/hercules_beetle_emissive.png");
+            Antarchy.id("textures/entity/hercules_beetle/hercules_beetle_emissive.png");
 
     @Override
     public ResourceLocation getModelResource(HerculesBeetleEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/hercules_beetle.geo.json");
+        return Antarchy.id("geo/hercules_beetle.geo.json");
     }
 
     @Override
@@ -31,6 +31,6 @@ public class HerculesBeetleModel extends GeoModel<HerculesBeetleEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(HerculesBeetleEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/hercules_beetle.animation.json");
+        return Antarchy.id("animations/hercules_beetle.animation.json");
     }
 }

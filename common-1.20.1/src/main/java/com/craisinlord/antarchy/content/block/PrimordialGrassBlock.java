@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import it.unimi.dsi.fastutil.longs.LongSets;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -32,7 +32,7 @@ public class PrimordialGrassBlock extends BushBlock {
     public static void endMeshing() {
         MESHING_DYNAMIC.get()[0] = false;
     }
-    private static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, new ResourceLocation("antarchy", "primordial_ground"));
+    private static final TagKey<Block> GROUND = TagKey.create(Registries.BLOCK, Antarchy.id("primordial_ground"));
     private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 18, 14);
 
     public PrimordialGrassBlock(BlockBehaviour.Properties properties) {

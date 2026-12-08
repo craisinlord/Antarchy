@@ -27,7 +27,7 @@ public final class NaturalDirectionalVineFeature implements Feature {
     private final int maximumLength;
 
     private NaturalDirectionalVineFeature(String blockName, Direction direction, int minimumLength, int maximumLength) {
-        this.blockId = Identifier.fromNamespaceAndPath(Antarchy.MODID, blockName);
+        this.blockId = Antarchy.id(blockName);
         this.direction = direction;
         this.minimumLength = minimumLength;
         this.maximumLength = maximumLength;

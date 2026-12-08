@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.google.common.collect.ImmutableMultimap;
 import com.google.common.collect.Multimap;
 import java.nio.charset.StandardCharsets;
@@ -24,9 +25,9 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 public final class BrutalflyElytraItem extends ElytraItem {
-    private static final ResourceLocation REPAIR_MATERIAL_ID = new ResourceLocation("antarchy", "brutalfly_wing");
-    private static final ResourceLocation ARMOR_MODIFIER_ID = new ResourceLocation("antarchy", "brutalfly_elytra_armor");
-    private static final ResourceLocation TOUGHNESS_MODIFIER_ID = new ResourceLocation("antarchy", "brutalfly_elytra_toughness");
+    private static final ResourceLocation REPAIR_MATERIAL_ID = Antarchy.id("brutalfly_wing");
+    private static final ResourceLocation ARMOR_MODIFIER_ID = Antarchy.id("brutalfly_elytra_armor");
+    private static final ResourceLocation TOUGHNESS_MODIFIER_ID = Antarchy.id("brutalfly_elytra_toughness");
 
     public static Supplier<Component> FLAP_KEY_NAME = () -> Component.literal("Shift");
 

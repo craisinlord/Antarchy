@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class DreamWallTorchBlock extends WallTorchBlock {
-    private static final ResourceLocation DREAM_FIRE_FLAME_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "dream_fire_flame");
+    private static final ResourceLocation DREAM_FIRE_FLAME_ID = Antarchy.id("dream_fire_flame");
 
     public DreamWallTorchBlock(BlockBehaviour.Properties properties) {
         super(ParticleTypes.SOUL_FIRE_FLAME, properties);

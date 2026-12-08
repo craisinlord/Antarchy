@@ -33,7 +33,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class RoyalSaplingBlock extends VegetationBlock implements BonemealableBlock {
     public static final MapCodec<RoyalSaplingBlock> CODEC = Block.simpleCodec(RoyalSaplingBlock::new);
-    private static final Identifier LET_IT_GROW_ADVANCEMENT = Identifier.fromNamespaceAndPath(Antarchy.MODID, "let_it_grow");
+    private static final Identifier LET_IT_GROW_ADVANCEMENT = Antarchy.id("let_it_grow");
     private static final VoxelShape SHAPE = Block.box(2.0D, 0.0D, 2.0D, 14.0D, 12.0D, 14.0D);
 
     public RoyalSaplingBlock(BlockBehaviour.Properties properties) {

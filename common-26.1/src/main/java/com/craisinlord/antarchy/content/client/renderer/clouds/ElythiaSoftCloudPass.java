@@ -27,7 +27,6 @@ import java.util.Optional;
 import java.util.OptionalInt;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -49,9 +48,9 @@ final class ElythiaSoftCloudPass {
     private static final int FRAME_BYTES = (MAX_CLEARINGS + 2) * 16;
     private static final int COMPOSITE_BYTES = 4 * 16;
     private static final RenderPipeline COVERAGE_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_PROJECTION_SNIPPET)
-            .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/elythia_soft_cloud_coverage"))
-            .withVertexShader(Identifier.fromNamespaceAndPath("antarchy", "core/elythia_soft_cloud_coverage"))
-            .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/elythia_soft_cloud_coverage"))
+            .withLocation(Antarchy.id("pipeline/elythia_soft_cloud_coverage"))
+            .withVertexShader(Antarchy.id("core/elythia_soft_cloud_coverage"))
+            .withFragmentShader(Antarchy.id("core/elythia_soft_cloud_coverage"))
             .withSampler("InSampler")
             .withUniform("ElythiaSoftCloud", UniformType.UNIFORM_BUFFER)
             .withColorTargetState(new ColorTargetState(BlendFunction.ADDITIVE))
@@ -59,9 +58,9 @@ final class ElythiaSoftCloudPass {
             .withVertexFormat(DefaultVertexFormat.POSITION_TEX_COLOR_NORMAL, VertexFormat.Mode.QUADS)
             .build();
     private static final RenderPipeline COMPOSITE_PIPELINE = RenderPipeline.builder()
-            .withLocation(Identifier.fromNamespaceAndPath("antarchy", "pipeline/elythia_soft_cloud_composite"))
+            .withLocation(Antarchy.id("pipeline/elythia_soft_cloud_composite"))
             .withVertexShader("core/screenquad")
-            .withFragmentShader(Identifier.fromNamespaceAndPath("antarchy", "core/elythia_soft_cloud_composite"))
+            .withFragmentShader(Antarchy.id("core/elythia_soft_cloud_composite"))
             .withSampler("InSampler")
             .withSampler("Sampler0")
             .withUniform("ElythiaSoftComposite", UniformType.UNIFORM_BUFFER)

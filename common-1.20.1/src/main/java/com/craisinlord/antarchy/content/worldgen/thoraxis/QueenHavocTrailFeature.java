@@ -16,11 +16,11 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class QueenHavocTrailFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation DREAM_SAND = id("dream_sand");
-    private static final ResourceLocation DREAM_SANDSTONE = id("dream_sandstone");
-    private static final ResourceLocation CUT_DREAM_SANDSTONE = id("cut_dream_sandstone");
-    private static final ResourceLocation DREAM_FIRE = id("dream_fire_ceiling");
-    private static final ResourceLocation SPAWN_MARKER = id("queen_trail_spawn_marker");
+    private static final ResourceLocation DREAM_SAND = Antarchy.id("dream_sand");
+    private static final ResourceLocation DREAM_SANDSTONE = Antarchy.id("dream_sandstone");
+    private static final ResourceLocation CUT_DREAM_SANDSTONE = Antarchy.id("cut_dream_sandstone");
+    private static final ResourceLocation DREAM_FIRE = Antarchy.id("dream_fire_ceiling");
+    private static final ResourceLocation SPAWN_MARKER = Antarchy.id("queen_trail_spawn_marker");
     private static final int CHAMBER_RADIUS = 30;
     private static final int CHAMBER_DEPTH = 20;
     private static volatile Palette palette;
@@ -245,10 +245,6 @@ public final class QueenHavocTrailFeature extends Feature<NoneFeatureConfigurati
 
     private static Block block(ResourceLocation id, Block fallback) {
         return BuiltInRegistries.BLOCK.getOptional(id).orElse(fallback);
-    }
-
-    private static ResourceLocation id(String path) {
-        return new ResourceLocation(Antarchy.MODID, path);
     }
 
     private record Palette(Block dreamSand, Block dreamSandstone, Block cutDreamSandstone, Block fire, Block marker) {

@@ -23,7 +23,6 @@ import net.minecraft.nbt.Tag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
@@ -261,7 +260,7 @@ public class PortalGunPortalMasterBlockEntity extends BlockEntity implements Por
         if (record != null) {
             return restorePortalEntity(level, record);
         }
-        EntityType<?> rawType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(Antarchy.MODID, "portal_gun_portal"));
+        EntityType<?> rawType = BuiltInRegistries.ENTITY_TYPE.get(Antarchy.id("portal_gun_portal"));
         if (!(rawType instanceof EntityType<?>)) {
             return null;
         }
@@ -286,7 +285,7 @@ public class PortalGunPortalMasterBlockEntity extends BlockEntity implements Por
         if (level.getEntity(record.portalId()) instanceof PortalGunPortalEntity portal && !portal.isRemoved()) {
             return portal;
         }
-        EntityType<?> rawType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(Antarchy.MODID, "portal_gun_portal"));
+        EntityType<?> rawType = BuiltInRegistries.ENTITY_TYPE.get(Antarchy.id("portal_gun_portal"));
         if (rawType == null) {
             return null;
         }

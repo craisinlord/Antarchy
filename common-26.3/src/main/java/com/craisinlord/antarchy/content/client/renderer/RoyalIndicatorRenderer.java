@@ -23,8 +23,7 @@ public final class RoyalIndicatorRenderer {
             DataTicket.create("antarchy_royal_indicator_commanded", Boolean.class);
     public static final DataTicket<Boolean> JUDGED =
             DataTicket.create("antarchy_royal_indicator_judged", Boolean.class);
-    private static final Identifier COMMANDED_CROWN_TEXTURE = Identifier.fromNamespaceAndPath(
-            Antarchy.MODID, "textures/vfx/commanded_vfx_side.png");
+    private static final Identifier COMMANDED_CROWN_TEXTURE = Antarchy.id("textures/vfx/commanded_vfx_side.png");
     private static final RenderType CROWN_RENDER_TYPE = RenderTypes.entityTranslucentEmissive(COMMANDED_CROWN_TEXTURE);
 
     private RoyalIndicatorRenderer() {

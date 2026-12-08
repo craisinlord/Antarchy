@@ -3,11 +3,10 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.HangingCreeprootsBlock;
 import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -18,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class HangingCreeprootsFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation HANGING_CREEPROOTS_ID = new ResourceLocation(Antarchy.MODID, "hanging_creeproots");
+    private static final ResourceLocation HANGING_CREEPROOTS_ID = Antarchy.id("hanging_creeproots");
     private static final int SEARCH_RADIUS = 8;
     private static final int SEARCH_ATTEMPTS = 24;
     private static final int VERTICAL_SCAN = 12;
@@ -29,7 +28,7 @@ public final class HangingCreeprootsFeature extends Feature<NoneFeatureConfigura
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Block block = getBlock(HANGING_CREEPROOTS_ID);
+        Block block = BlockLookup.getBlock(HANGING_CREEPROOTS_ID);
         if (!(block instanceof HangingCreeprootsBlock rootsBlock)) {
             return false;
         }
@@ -106,10 +105,5 @@ public final class HangingCreeprootsFeature extends Feature<NoneFeatureConfigura
         }
 
         return placedAny;
-    }
-
-    private static Block getBlock(ResourceLocation id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

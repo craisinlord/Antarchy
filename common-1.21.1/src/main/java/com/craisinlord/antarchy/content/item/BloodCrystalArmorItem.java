@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.enchantment.AntarchyEnchantments;
@@ -78,7 +79,7 @@ public class BloodCrystalArmorItem extends ArmorItem {
                 .add(
                         AntarchyObjects.BLOODGLASS_MAX_HEARTS.get(),
                         new AttributeModifier(
-                                ResourceLocation.fromNamespaceAndPath("antarchy", prefix + "_bloodglass_max"),
+                                Antarchy.id(prefix + "_bloodglass_max"),
                                 1.0D,
                                 AttributeModifier.Operation.ADD_VALUE
                         ),

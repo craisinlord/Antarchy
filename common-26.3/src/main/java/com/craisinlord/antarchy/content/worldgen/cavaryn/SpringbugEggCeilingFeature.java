@@ -2,11 +2,10 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.SpringbugEggBlock;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.MapCodec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -16,7 +15,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 public record SpringbugEggCeilingFeature() implements Feature {
-    private static final Identifier SPRINGBUG_EGG_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "springbug_egg");
+    private static final Identifier SPRINGBUG_EGG_ID = Antarchy.id("springbug_egg");
     private static final int SEARCH_RADIUS = 8;
     private static final int VERTICAL_SCAN = 24;
     private static final int SEARCH_ATTEMPTS = 24;
@@ -31,7 +30,7 @@ public record SpringbugEggCeilingFeature() implements Feature {
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
-        Block eggBlock = getBlock(SPRINGBUG_EGG_ID);
+        Block eggBlock = BlockLookup.getBlock(SPRINGBUG_EGG_ID);
         if (eggBlock == null) {
             return false;
         }
@@ -78,10 +77,5 @@ public record SpringbugEggCeilingFeature() implements Feature {
         BlockPos abovePos = pos.above();
         BlockState aboveState = level.getBlockState(abovePos);
         return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN);
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

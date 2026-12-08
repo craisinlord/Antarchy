@@ -21,7 +21,7 @@ import org.jetbrains.annotations.Nullable;
 import org.lwjgl.opengl.GL11;
 
 public final class StatueStoneTextures {
-    public static final ResourceLocation STONE_OVERLAY = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/misc/statue_stone.png");
+    public static final ResourceLocation STONE_OVERLAY = Antarchy.id("textures/misc/statue_stone.png");
 
     private static final long MAX_DOWNLOAD_PIXELS = 4096L * 4096L;
     private static final float BASE_SHADE = 0.45F;
@@ -83,7 +83,7 @@ public final class StatueStoneTextures {
         }
         sourceImage.close();
 
-        ResourceLocation id = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "statue_stone/" + source.getNamespace() + "/" + source.getPath());
+        ResourceLocation id = Antarchy.id("statue_stone/" + source.getNamespace() + "/" + source.getPath());
         Minecraft.getInstance().getTextureManager().register(id, new PetrifiedTexture(result));
         return id;
     }

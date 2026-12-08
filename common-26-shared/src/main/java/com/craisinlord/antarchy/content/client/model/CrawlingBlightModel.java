@@ -1,0 +1,24 @@
+package com.craisinlord.antarchy.content.client.model;
+
+import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.entity.CrawlingBlightEntity;
+import com.geckolib.model.GeoModel;
+import com.geckolib.renderer.base.GeoRenderState;
+import net.minecraft.resources.Identifier;
+
+public class CrawlingBlightModel extends GeoModel<CrawlingBlightEntity> {
+    @Override
+    public Identifier getModelResource(GeoRenderState renderState) {
+        return Antarchy.id("crawling_blight");
+    }
+
+    @Override
+    public Identifier getTextureResource(GeoRenderState renderState) {
+        return Antarchy.id("textures/entity/crawling_blight.png");
+    }
+
+    @Override
+    public Identifier getAnimationResource(CrawlingBlightEntity animatable) {
+        return Antarchy.id("crawling_blight");
+    }
+}

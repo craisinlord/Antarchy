@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.effect.RoyalEffectHooks;
 import com.craisinlord.antarchy.content.entity.royal.RoyalAssailantBlackHoleEntity;
@@ -27,8 +28,8 @@ import net.minecraft.world.level.Level;
 public class RoyalAssailantBattleAxeItem extends AxeItem {
     private static final int BLACK_HOLE_COOLDOWN_TICKS = 20 * 20;
     private static final int DILATED_DURATION_TICKS = 100;
-    private static final ResourceLocation REACH_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_assailant_battleaxe_reach");
-    private static final ResourceLocation KNOCKBACK_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_assailant_battleaxe_knockback");
+    private static final ResourceLocation REACH_MODIFIER_ID = Antarchy.id("royal_assailant_battleaxe_reach");
+    private static final ResourceLocation KNOCKBACK_MODIFIER_ID = Antarchy.id("royal_assailant_battleaxe_knockback");
     private final Tier tier;
 
     public RoyalAssailantBattleAxeItem(Tier tier, Item.Properties properties) {

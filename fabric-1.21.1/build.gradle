@@ -18,6 +18,8 @@ java {
     withSourcesJar()
 }
 
+evaluationDependsOn(':common-1.21.1')
+
 sourceSets {
     main {
         java {

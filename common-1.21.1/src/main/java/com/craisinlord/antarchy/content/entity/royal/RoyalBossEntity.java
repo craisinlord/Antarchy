@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
@@ -30,7 +31,6 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -55,7 +55,6 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntitySelector;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -80,7 +79,6 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -88,7 +86,6 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -138,57 +135,27 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     private static final int CRUSH_MAX_BLOCKS = 24;
     private static final double CRUSH_MAX_RESISTANCE = 60.0D;
     private static final float CRUSH_DROP_CHANCE = 0.1F;
-    private static final int RECOVERY_AFTER_BEAM_TICKS = 30;
     public static final String BEAM_HIT_WINDOW = "beam";
     private static final String BITE_HIT_WINDOW = "bite";
     private static final int BITE_HIT_WINDOW_TICKS = 20;
     private static final int HIT_WINDOW_PRUNE_INTERVAL_TICKS = 200;
-    private static final ResourceLocation MULTIPLAYER_DAMAGE_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "royal_multiplayer_damage");
+    private static final ResourceLocation MULTIPLAYER_DAMAGE_ID = Antarchy.id("royal_multiplayer_damage");
     private static final int OBSTRUCTION_CLEAR_INTERVAL_TICKS = 5;
     private static final int RIVAL_OBSTRUCTION_CLEAR_INTERVAL_TICKS = 10;
     private static final int BODY_CRUSH_INTERVAL_TICKS = 10;
     private static final int RIVAL_BODY_CRUSH_INTERVAL_TICKS = 20;
-    private static final double OBSTRUCTION_CLEAR_RADIUS = 3.5D;
-    private static final int OBSTRUCTION_CLEAR_MAX_BLOCKS = 24;
-    private static final double OBSTRUCTION_CLEAR_MAX_RESISTANCE = 60.0D;
-    private static final float OBSTRUCTION_CLEAR_DROP_CHANCE = 0.1F;
+    static final double OBSTRUCTION_CLEAR_RADIUS = 3.5D;
+    static final int OBSTRUCTION_CLEAR_MAX_BLOCKS = 24;
+    static final double OBSTRUCTION_CLEAR_MAX_RESISTANCE = 60.0D;
+    static final float OBSTRUCTION_CLEAR_DROP_CHANCE = 0.1F;
     private static final double BEAM_MUZZLE_FORWARD = 27.375D;
     private static final double BEAM_MUZZLE_CENTER_Y = 11.5D;
     private static final double BEAM_MUZZLE_SIDE_Y = 10.25D;
     private static final double BEAM_MUZZLE_LATERAL = 2.625D;
     private static final int HEAVY_BLOCK_CHECK_INTERVAL_TICKS = 4;
-    private static final String WING_BUFFET_ID = "royal_wing_buffet";
-    private static final int WING_BUFFET_WINDUP_TICKS = 16;
-    private static final double WING_BUFFET_EXTRA_RADIUS = 5.0D;
-    private static final double WING_BUFFET_BELOW = 14.0D;
-    private static final double WING_BUFFET_ABOVE = 6.0D;
-    private static final double WING_BUFFET_DAMAGE_SCALE = 0.85D;
-    private static final double WING_BUFFET_PUSH = 2.6D;
-    private static final double WING_BUFFET_LIFT = 0.75D;
-    private static final String EXCAVATION_ID = "royal_excavation";
-    private static final int EXCAVATION_TRIGGER_TICKS = 100;
-    private static final int EXCAVATION_WINDUP_TICKS = 24;
-    private static final int EXCAVATION_COOLDOWN_TICKS = 200;
-    private static final double EXCAVATION_RANGE = 72.0D;
-    private static final double EXCAVATION_RADIUS = 2.5D;
-    private static final double EXCAVATION_DEPTH = 10.0D;
-    private static final int EXCAVATION_MAX_BLOCKS = 20;
-    private static final double EXCAVATION_CONCEALED_DAMAGE = 5.0D;
-    private static final int STUCK_SAMPLE_TICKS = 40;
-    private static final double STUCK_MIN_PROGRESS_SQR = 1.0D;
-    private static final double STUCK_MIN_WANTED_DISTANCE_SQR = 36.0D;
-    private static final int STUCK_TAKEOFF_STRIKES = 2;
-    private static final int STUCK_TELEPORT_STRIKES = 4;
-    private static final int STUCK_TELEPORT_COOLDOWN_TICKS = 600;
-    private static final int STUCK_TELEPORT_ATTEMPTS = 16;
     private static final double RETALIATION_TARGET_RANGE = 384.0D;
     private static final int RETALIATION_HOLD_TICKS = 600;
-    private static final double REPRISAL_TRIGGER_DISTANCE = 96.0D;
-    private static final int REPRISAL_RECENT_HIT_TICKS = 200;
-    private static final int REPRISAL_PRESSURE_TICKS = 60;
-    private static final int REPRISAL_TELEGRAPH_TICKS = 40;
-    private static final int REPRISAL_COOLDOWN_TICKS = 300;
-    private static final int REPRISAL_RETRY_TICKS = 40;
+    static final double REPRISAL_TRIGGER_DISTANCE = 96.0D;
     private static final int LANDING_FOR_COMBAT_TIMEOUT_TICKS = 120;
     private static final int GROUND_SCAN_DEPTH = 48;
     private static final int GROUND_SCAN_RISE = 24;
@@ -210,7 +177,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     protected static final double FLYING_MAX_HOVER_ABOVE_GROUND = 24.0D;
 
     @SuppressWarnings("unchecked")
-    private static final EntityDataAccessor<Boolean>[] BEAM_ACTIVE = new EntityDataAccessor[] {
+    static final EntityDataAccessor<Boolean>[] BEAM_ACTIVE = new EntityDataAccessor[] {
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.BOOLEAN),
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.BOOLEAN),
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.BOOLEAN)
@@ -222,7 +189,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.BOOLEAN);
     @SuppressWarnings("unchecked")
-    private static final EntityDataAccessor<Integer>[] BEAM_ELEMENT = new EntityDataAccessor[] {
+    static final EntityDataAccessor<Integer>[] BEAM_ELEMENT = new EntityDataAccessor[] {
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.INT),
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.INT),
             SynchedEntityData.defineId(RoyalBossEntity.class, EntityDataSerializers.INT)
@@ -255,16 +222,11 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     protected final BeamController[] beamControllers = new BeamController[3];
     protected final RoyalAttackScheduler attackScheduler = new RoyalAttackScheduler();
     private final ServerBossEvent bossEvent;
-    private final RoyalHead[] heads = {
+    final RoyalHead[] heads = {
             new RoyalHead(RoyalHead.Slot.LEFT),
             new RoyalHead(RoyalHead.Slot.CENTER),
             new RoyalHead(RoyalHead.Slot.RIGHT)
     };
-    private final int[] beamLoopSoundTicks = new int[3];
-    private int beamVolleyLimit;
-    private int nextBeamHeadIndex;
-    @Nullable
-    private Phase beamVolleyPhase;
     private final MoveControl groundMoveControl;
     private final FlyingMoveControl flyingMoveControl;
     private final PathNavigation groundNavigation;
@@ -274,8 +236,8 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     @Nullable
     private Vec3 aerialCombatAnchor;
     private int aerialCombatAnchorTicks;
-    private int recoveryWindowTicks;
-    private int beamVolleyGapTicks;
+    int recoveryWindowTicks;
+    int beamVolleyGapTicks;
     @Nullable
     private Phase trackedPhase;
     private int phaseTransitionTicks;
@@ -285,21 +247,18 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     private double royalDamageMultiplier = 1.0D;
     private final Map<String, Long> royalHitWindows = new HashMap<>();
     private int landingForCombatTicks;
-    private int royalDeadZoneTicks;
-    private int royalConcealedTicks;
+    int royalDeadZoneTicks;
+    int royalConcealedTicks;
     private int royalElevatedTargetTicks;
-    private int royalLastMoveRequestTick = Integer.MIN_VALUE;
+    int royalLastMoveRequestTick = Integer.MIN_VALUE;
     @Nullable
-    private Vec3 royalStuckSamplePosition;
-    private int royalStuckSampleTicks;
-    private int royalStuckStrikes;
-    private int royalTeleportCooldownTicks;
-    private int royalReprisalPressureTicks;
-    private int royalReprisalTelegraphTicks;
+    Vec3 royalStuckSamplePosition;
+    int royalStuckSampleTicks;
+    int royalStuckStrikes;
     @Nullable
     private UUID retaliationAttackerId;
     private long retaliationHitTime;
-    private boolean retaliationHitWasDistant;
+    boolean retaliationHitWasDistant;
     private int glimmerAbandonTicks;
     private boolean summonedEncounter;
     private int summonAbandonTicks;
@@ -310,6 +269,10 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
 
     @Nullable
     private Entity[] multipartParts;
+    private final RoyalWingBuffet wingBuffet = new RoyalWingBuffet(this);
+    private final RoyalExcavation excavation = new RoyalExcavation(this);
+    private final RoyalStuckRecovery stuckRecovery = new RoyalStuckRecovery(this);
+    private final RoyalBeamAttacks beamAttacks = new RoyalBeamAttacks(this);
 
     protected RoyalBossEntity(EntityType<? extends RoyalBossEntity> entityType, Level level) {
         super(entityType, level);
@@ -565,7 +528,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         return true;
     }
 
-    private long ticksSinceRetaliationHit(LivingEntity target) {
+    long ticksSinceRetaliationHit(LivingEntity target) {
         return target.getUUID().equals(this.retaliationAttackerId)
                 ? this.level().getGameTime() - this.retaliationHitTime
                 : Long.MAX_VALUE;
@@ -576,57 +539,6 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     }
 
     protected void onRoyalReprisalTeleport() {
-    }
-
-    private void tickRoyalDistantReprisal(LivingEntity target) {
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        boolean distantAttacker = target instanceof Player
-                && this.retaliationHitWasDistant
-                && target.distanceToSqr(this) > REPRISAL_TRIGGER_DISTANCE * REPRISAL_TRIGGER_DISTANCE
-                && this.ticksSinceRetaliationHit(target) <= REPRISAL_RECENT_HIT_TICKS;
-        if (this.royalReprisalTelegraphTicks <= 0) {
-            this.royalReprisalPressureTicks = distantAttacker ? this.royalReprisalPressureTicks + 1 : 0;
-            if (this.royalReprisalPressureTicks >= REPRISAL_PRESSURE_TICKS
-                    && this.royalTeleportCooldownTicks <= 0
-                    && this.canRoyalReprisalTeleport(target)) {
-                this.royalReprisalPressureTicks = 0;
-                this.royalReprisalTelegraphTicks = REPRISAL_TELEGRAPH_TICKS;
-                level.playSound(null, target.getX(), target.getY(), target.getZ(),
-                        this.royalBeamStartSound(), SoundSource.HOSTILE, 2.0F, 0.6F);
-                level.playSound(null, this.getX(), this.getY(), this.getZ(),
-                        this.royalBeamStartSound(), SoundSource.HOSTILE, 3.0F, 0.6F);
-            }
-            return;
-        }
-        if (this.royalReprisalTelegraphTicks % 4 == 0) {
-            double radius = 2.0D + this.royalReprisalTelegraphTicks * 0.1D;
-            double angle = this.royalReprisalTelegraphTicks * 0.8D;
-            level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL),
-                    target.getX() + Math.cos(angle) * radius, target.getY() + 1.0D, target.getZ() + Math.sin(angle) * radius,
-                    12, 0.2D, 0.8D, 0.2D, 0.02D);
-            level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL),
-                    target.getX() - Math.cos(angle) * radius, target.getY() + 1.0D, target.getZ() - Math.sin(angle) * radius,
-                    12, 0.2D, 0.8D, 0.2D, 0.02D);
-            this.sendRoyalRelocationBurst(level);
-        }
-        if (--this.royalReprisalTelegraphTicks > 0) {
-            return;
-        }
-        if (!distantAttacker) {
-            return;
-        }
-        if (this.isFiringRoyalBeam() || !this.canRoyalReprisalTeleport(target)) {
-            this.royalTeleportCooldownTicks = Math.max(this.royalTeleportCooldownTicks, REPRISAL_RETRY_TICKS);
-            return;
-        }
-        if (this.tryRoyalRecoveryTeleport(target)) {
-            this.onRoyalReprisalTeleport();
-            this.royalTeleportCooldownTicks = REPRISAL_COOLDOWN_TICKS;
-        } else {
-            this.royalTeleportCooldownTicks = Math.max(this.royalTeleportCooldownTicks, REPRISAL_RETRY_TICKS);
-        }
     }
 
     protected SoundEvent royalWingBuffetSound() {
@@ -722,7 +634,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
             return super.getDefaultLootTable();
         }
         return ResourceKey.create(Registries.LOOT_TABLE,
-                ResourceLocation.fromNamespaceAndPath("antarchy", "entities/" + this.geoName() + "_glimmer"));
+                Antarchy.id("entities/" + this.geoName() + "_glimmer"));
     }
 
     @Override
@@ -768,7 +680,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         }
         for (RoyalHead head : this.heads) {
             if (head.beamActive() || head.shooting()) {
-                this.stopRoyalBeam(head);
+                this.beamAttacks.stopRoyalBeam(head);
             }
             head.reset();
         }
@@ -1012,8 +924,8 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         this.tickRoyalTargetElevation(primaryTarget);
 
         this.tickCombatLocomotionMode(primaryTarget);
-        this.tickRoyalStuckRecovery(primaryTarget);
-        this.tickRoyalDistantReprisal(primaryTarget);
+        this.stuckRecovery.tickRoyalStuckRecovery(primaryTarget);
+        this.stuckRecovery.tickRoyalDistantReprisal(primaryTarget);
         boolean movementBlocksAttacks = this.blocksRoyalAttacksForMovement();
         if (!movementBlocksAttacks) {
             boolean aeriallyStabilized = this.steerTowardTarget(primaryTarget);
@@ -1021,14 +933,14 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
                 this.getLookControl().setLookAt(primaryTarget, 30.0F, 30.0F);
             }
         }
-        this.tickRoyalBeam(primaryTarget,
+        this.beamAttacks.tickRoyalBeam(primaryTarget,
                 !movementBlocksAttacks && !this.blocksRoyalBeamScheduling());
         if (movementBlocksAttacks) {
             return;
         }
         this.tickBodyCrush();
-        this.tickRoyalCloseRangeAnswer(primaryTarget);
-        this.tickRoyalConcealedTarget(primaryTarget);
+        this.wingBuffet.tickRoyalCloseRangeAnswer(primaryTarget);
+        this.excavation.tickRoyalConcealedTarget(primaryTarget);
 
         Phase phase = this.phase();
         int activeHeadAttacks = 0;
@@ -1068,246 +980,6 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
     public boolean isInvulnerableTo(DamageSource source) {
         return source.is(DamageTypes.IN_WALL)
                 || super.isInvulnerableTo(source);
-    }
-
-    private void tickRoyalBeam(LivingEntity primaryTarget, boolean allowScheduling) {
-        Phase phase = this.phase();
-        int activeBeams = 0;
-        for (RoyalHead head : this.heads) {
-            if (head.beamActive()) {
-                activeBeams++;
-            }
-        }
-        if (activeBeams == 0 || this.beamVolleyPhase != phase) {
-            this.beamVolleyPhase = phase;
-            this.beamVolleyLimit = Math.max(1, this.selectBeamVolleyLimit(phase));
-        }
-        for (RoyalHead head : this.heads) {
-            int index = head.slot().ordinal();
-            BeamController controller = this.beamControllers[index];
-            if (controller.isFiring()) {
-                LivingEntity beamTarget = head.target(this.level());
-                if (!head.shooting() || beamTarget == null || !beamTarget.isAlive()
-                        || this.distanceTo(beamTarget) < this.royalBeamMinimumRange()) {
-                    this.stopRoyalBeam(head);
-                    continue;
-                }
-                if (this.beamLoopSoundTicks[index]-- <= 0) {
-                    this.beamLoopSoundTicks[index] = 20;
-                    this.playRoyalSound(this.royalBeamLoopSound(), 1.0F);
-                }
-                boolean glimmerPierce = this.isGlimmerEcho();
-                Vec3 anchor = this.beamAnchor(head);
-                BeamSettings settings = this.royalBeamSettings();
-                controller.tick(
-                        anchor,
-                        this.beamDirection(head),
-                        beamTarget,
-                        withoutBeamDamage(settings),
-                        glimmerPierce ? BeamTerrainMode.NONE : this.royalBeamTerrainMode(head),
-                        end -> this.setRoyalBeamEndPosition(head.slot(), end),
-                        this.royalBeamUsesTrackedAim());
-                Vec3 beamEnd = controller.beamEndPosition();
-                if (beamEnd != null) {
-                    this.hurtAlongRoyalBeam(anchor, beamEnd, settings);
-                }
-                if (glimmerPierce && beamEnd != null) {
-                    Vec3 piercedEnd = this.glimmerPiercedBeamEnd(controller, anchor, beamEnd, beamTarget, settings);
-                    if (piercedEnd != beamEnd) {
-                        this.hurtAlongGlimmerPierce(anchor, beamEnd, piercedEnd, settings);
-                        this.setRoyalBeamEndPosition(head.slot(), piercedEnd);
-                        beamEnd = piercedEnd;
-                    }
-                }
-                if (beamEnd != null) {
-                    this.tickRoyalBeamEffects(head, this.beamAnchor(head), beamEnd);
-                }
-                if (!controller.isFiring()) {
-                    this.stopRoyalBeam(head);
-                }
-                continue;
-            }
-        }
-        if (!allowScheduling || this.recoveryWindowTicks > 0 || this.beamVolleyGapTicks > 0) {
-            return;
-        }
-        boolean volleyStarted = false;
-        int firstHead = this.nextBeamHeadIndex;
-        for (int offset = 0; offset < this.heads.length; offset++) {
-            RoyalHead head = this.heads[(firstHead + offset) % this.heads.length];
-            int index = head.slot().ordinal();
-            if (activeBeams >= this.beamVolleyLimit) {
-                continue;
-            }
-            LivingEntity target = head.target(this.level());
-            if (!head.readyToAttack() || this.attackScheduler.laneBusy(this.headLane(head))
-                    || target == null || !this.canAttack(target)
-                    || this.distanceTo(target) < this.royalBeamMinimumRange()
-                    || this.headWithinBiteReach(head, target)
-                    || !this.targetInBeamLine(head, target)) {
-                continue;
-            }
-            BeamSettings beamSettings = this.royalBeamSettings();
-            int duration = Math.max(1, beamSettings.durationTicks());
-            int cooldown = Math.max(1, Mth.floor(beamSettings.cooldownTicks() * phase.cooldownScale()));
-            int windup = Math.max(0, AntarchySettings.queenBeamWindupTicks());
-            if (this instanceof KingEntity) {
-                windup = Math.max(0, AntarchySettings.kingBeamWindupTicks());
-            }
-            LivingEntity committedTarget = target;
-            if (!this.beginRoyalAttack("beam_" + head.slot().name(), this.headLane(head), cooldown,
-                    windup, duration, 8, new RoyalAttackScheduler.Action() {
-                        @Override
-                        public void onStart() {
-                            head.startShoot();
-                            RoyalBossEntity.this.triggerAnim(head.slot().controllerName(), "shoot");
-                        }
-
-                        @Override
-                        public void onActive(int elapsedTicks) {
-                            if (elapsedTicks != 0 || RoyalBossEntity.this.beamControllers[index].isFiring()) {
-                                return;
-                            }
-                            RoyalBossEntity.this.beamControllers[index].start(
-                                    RoyalBossEntity.this.beamAnchor(head), committedTarget.getEyePosition(), duration);
-                            RoyalBossEntity.this.entityData.set(BEAM_ELEMENT[index], RoyalBossEntity.this.royalBeamElement(head).ordinal());
-                            RoyalBossEntity.this.entityData.set(BEAM_ACTIVE[index], true);
-                            RoyalBossEntity.this.beamLoopSoundTicks[index] = 20;
-                            RoyalBossEntity.this.playRoyalSound(RoyalBossEntity.this.royalBeamStartSound(head),
-                                    RoyalBossEntity.this.royalBeamStartSoundVolume(head), 1.0F);
-                            RoyalBossEntity.this.playRoyalSound(RoyalBossEntity.this.royalBeamShootSound(), 1.0F);
-                        }
-
-                        @Override
-                        public void onComplete() {
-                            RoyalBossEntity.this.stopRoyalBeam(head);
-                            RoyalBossEntity.this.startRoyalRecovery(RECOVERY_AFTER_BEAM_TICKS);
-                        }
-                    })) {
-                continue;
-            }
-            head.setBeamActive(true);
-            activeBeams++;
-            this.nextBeamHeadIndex = (index + 1) % this.heads.length;
-            if (!volleyStarted) {
-                volleyStarted = true;
-                int gap = this.royalBeamVolleyGapTicks();
-                if (gap > 0) {
-                    // Shared across heads: the gap only starts counting once this volley has fired.
-                    this.beamVolleyGapTicks = windup + duration + RECOVERY_AFTER_BEAM_TICKS
-                            + Math.max(1, Mth.floor(gap * phase.cooldownScale()));
-                }
-            }
-        }
-    }
-
-    private Vec3 glimmerPiercedBeamEnd(BeamController controller, Vec3 anchor, Vec3 clipEnd,
-                                       LivingEntity target, BeamSettings settings) {
-        Vec3 toEnd = clipEnd.subtract(anchor);
-        double clipLength = toEnd.length();
-        if (clipLength < 1.0E-4D) {
-            return clipEnd;
-        }
-        Vec3 direction = toEnd.scale(1.0D / clipLength);
-        BlockPos blockedPos = BlockPos.containing(clipEnd.add(direction.scale(0.05D)));
-        if (this.level().getBlockState(blockedPos).getCollisionShape(this.level(), blockedPos).isEmpty()) {
-            return clipEnd;
-        }
-        double committed = Math.min(settings.range(), Math.max(settings.pathStep(),
-                target.getEyePosition().subtract(anchor).dot(direction)));
-        int age = settings.durationTicks() - controller.beamTicks();
-        double progress = Mth.clamp(age / (double) settings.travelTicks(), 0.0D, 1.0D);
-        double piercedLength = Math.max(settings.pathStep(), committed * progress);
-        if (piercedLength <= clipLength + 0.05D) {
-            return clipEnd;
-        }
-        return anchor.add(direction.scale(piercedLength));
-    }
-
-    private static BeamSettings withoutBeamDamage(BeamSettings settings) {
-        return new BeamSettings(settings.range(), settings.targetTracking(), settings.pathStep(), settings.durationTicks(),
-                settings.travelTicks(), settings.cooldownTicks(), settings.pathDamageRadius(), settings.impactDamageRadius(),
-                0.0F, settings.knockback(), settings.terrainIntervalTicks(), settings.maxTerrainDistance(),
-                settings.pathTerrainRadius(), settings.impactTerrainRadius(), settings.maxTerrainMutationsPerTick(),
-                settings.terrainMutationChance(), settings.terrainDropChance(), settings.maxTerrainResistance(),
-                settings.terrainEnabled(), settings.requireLineOfSightForDamage());
-    }
-
-    private void hurtAlongRoyalBeam(Vec3 anchor, Vec3 end, BeamSettings settings) {
-        if (this.level().isClientSide) {
-            return;
-        }
-        float damage = this.scaleBeamDamage(settings.damage());
-        DamageSource source = this.damageSources().mobAttack(this);
-        Set<Integer> damaged = new HashSet<>();
-        boolean lineOfSight = settings.requireLineOfSightForDamage();
-        Vec3 delta = end.subtract(anchor);
-        double distance = delta.length();
-        if (distance > 1.0E-4D) {
-            Vec3 direction = delta.scale(1.0D / distance);
-            double reach = Math.min(distance, settings.range());
-            for (double walked = settings.pathStep(); walked < reach; walked += settings.pathStep()) {
-                this.hurtRoyalBeamAround(anchor.add(direction.scale(walked)), settings.pathDamageRadius(),
-                        damage, settings.knockback(), source, damaged, lineOfSight, settings.durationTicks());
-            }
-        }
-        this.hurtRoyalBeamAround(end, settings.impactDamageRadius(), damage, settings.knockback(), source, damaged,
-                lineOfSight, settings.durationTicks());
-    }
-
-    private void hurtAlongGlimmerPierce(Vec3 anchor, Vec3 clipEnd, Vec3 piercedEnd, BeamSettings settings) {
-        Vec3 direction = piercedEnd.subtract(anchor).normalize();
-        double start = anchor.distanceTo(clipEnd);
-        double length = anchor.distanceTo(piercedEnd);
-        float damage = this.scaleBeamDamage(settings.damage());
-        DamageSource source = this.damageSources().mobAttack(this);
-        Set<Integer> damaged = new HashSet<>();
-        for (double walked = start; walked < length; walked += settings.pathStep()) {
-            this.hurtRoyalBeamAround(anchor.add(direction.scale(walked)), settings.pathDamageRadius(),
-                    damage, settings.knockback(), source, damaged, false, settings.durationTicks());
-        }
-        this.hurtRoyalBeamAround(piercedEnd, settings.impactDamageRadius(), damage, settings.knockback(), source, damaged,
-                false, settings.durationTicks());
-    }
-
-    private void hurtRoyalBeamAround(Vec3 center, float radius, float damage, float knockback,
-                                     DamageSource source, Set<Integer> damaged, boolean requireLineOfSight,
-                                     int hitWindowTicks) {
-        if (radius <= 0.0F || damage <= 0.0F) {
-            return;
-        }
-        for (LivingEntity living : this.level().getEntitiesOfClass(LivingEntity.class,
-                new AABB(center, center).inflate(radius), EntitySelector.NO_CREATIVE_OR_SPECTATOR)) {
-            if (damaged.contains(living.getId()) || living == this || this.isAlliedTo(living)
-                    || living.getType() == this.getType() || !this.canBeamDamage(living)
-                    || !this.royalHitWindowOpen(BEAM_HIT_WINDOW, living)) {
-                continue;
-            }
-            AABB box = living.getBoundingBox();
-            Vec3 nearest = new Vec3(Mth.clamp(center.x, box.minX, box.maxX), Mth.clamp(center.y, box.minY, box.maxY),
-                    Mth.clamp(center.z, box.minZ, box.maxZ));
-            if (nearest.distanceToSqr(center) > radius * radius) {
-                continue;
-            }
-            if (requireLineOfSight && nearest.distanceToSqr(center) >= 1.0E-6D
-                    && this.level().clip(new ClipContext(center, nearest.lerp(box.getCenter(), 0.05D),
-                    ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() != HitResult.Type.MISS) {
-                continue;
-            }
-            if (!living.hurt(source, damage)) {
-                continue;
-            }
-            damaged.add(living.getId());
-            this.claimRoyalHitWindow(BEAM_HIT_WINDOW, living, hitWindowTicks);
-            double strength = knockback * Math.max(0.0D, 1.0D - living.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE));
-            if (strength > 0.0D) {
-                Vec3 push = living.position().subtract(this.position()).multiply(1.0D, 0.0D, 1.0D).normalize().scale(strength);
-                Vec3 movement = living.getDeltaMovement();
-                living.setDeltaMovement(movement.x * 0.5D + push.x, Math.min(0.4D, movement.y * 0.5D + strength),
-                        movement.z * 0.5D + push.z);
-                living.hasImpulse = true;
-            }
-        }
     }
 
     /** Quiet ticks shared by every head after a beam volley. 0 keeps per-head cooldowns only. */
@@ -1359,7 +1031,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         }
         for (RoyalHead head : this.heads) {
             if (head.beamActive() || head.shooting()) {
-                this.stopRoyalBeam(head);
+                this.beamAttacks.stopRoyalBeam(head);
             }
         }
         this.getNavigation().stop();
@@ -1413,22 +1085,11 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         this.applyRoyalDamageModifier();
     }
 
-    private void stopRoyalBeam(RoyalHead head) {
-        int index = head.slot().ordinal();
-        head.setBeamActive(false);
-        head.stopShoot();
-        this.beamControllers[index].stop();
-        this.entityData.set(BEAM_ACTIVE[index], false);
-        this.entityData.set(BEAM_ELEMENT[index], RoyalBeamElement.GENERIC.ordinal());
-        this.playRoyalSound(this.royalBeamEndSound(), 1.0F);
-        this.setRoyalBeamEndPosition(head.slot(), null);
-    }
-
     protected final void stopRoyalBeamsForDirectedAttack() {
         for (RoyalHead head : this.heads) {
             if (head.beamActive() || head.shooting()) {
                 this.attackScheduler.cancel(this.headLane(head));
-                this.stopRoyalBeam(head);
+                this.beamAttacks.stopRoyalBeam(head);
             }
         }
     }
@@ -1569,92 +1230,6 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         this.royalLastMoveRequestTick = this.tickCount;
     }
 
-    private void tickRoyalStuckRecovery(LivingEntity target) {
-        if (this.royalTeleportCooldownTicks > 0) {
-            this.royalTeleportCooldownTicks--;
-        }
-        MoveControl control = this.getMoveControl();
-        boolean requested = (long) this.tickCount - (long) this.royalLastMoveRequestTick <= 2L
-                && this.distanceToSqr(control.getWantedX(), control.getWantedY(), control.getWantedZ())
-                > STUCK_MIN_WANTED_DISTANCE_SQR;
-        if (!requested) {
-            this.royalStuckSamplePosition = null;
-            this.royalStuckSampleTicks = 0;
-            this.royalStuckStrikes = 0;
-            return;
-        }
-        if (this.royalStuckSamplePosition == null) {
-            this.royalStuckSamplePosition = this.position();
-            this.royalStuckSampleTicks = 0;
-            return;
-        }
-        if (++this.royalStuckSampleTicks < STUCK_SAMPLE_TICKS) {
-            return;
-        }
-        boolean progressed = this.position().distanceToSqr(this.royalStuckSamplePosition) >= STUCK_MIN_PROGRESS_SQR;
-        this.royalStuckSamplePosition = this.position();
-        this.royalStuckSampleTicks = 0;
-        if (progressed) {
-            this.royalStuckStrikes = 0;
-            return;
-        }
-        this.royalStuckStrikes++;
-        this.onRoyalMovementObstructed(target);
-    }
-
-    private void onRoyalMovementObstructed(LivingEntity target) {
-        if (!this.isGlimmerEcho() && this.level() instanceof ServerLevel serverLevel) {
-            this.clearRoyalPathTowardWanted(serverLevel);
-        }
-        if (this.royalStuckStrikes >= STUCK_TAKEOFF_STRIKES) {
-            this.onRoyalStuck(target);
-            if (this.isFlyingBoss()) {
-                this.addGravityAwareImpulse(this, GravityRotationUtil.vecPlayerToWorld(
-                        0.0D, 0.6D, 0.0D, GravityApi.getGravityDirection(this)));
-                this.hasImpulse = true;
-            }
-        }
-        if (this.royalStuckStrikes >= STUCK_TELEPORT_STRIKES && this.royalTeleportCooldownTicks <= 0
-                && this.tryRoyalRecoveryTeleport(target)) {
-            this.royalStuckStrikes = 0;
-            this.royalStuckSamplePosition = null;
-            this.royalTeleportCooldownTicks = STUCK_TELEPORT_COOLDOWN_TICKS;
-        }
-    }
-
-    private void clearRoyalPathTowardWanted(ServerLevel level) {
-        MoveControl control = this.getMoveControl();
-        Vec3 toWanted = new Vec3(control.getWantedX() - this.getX(), control.getWantedY() - this.getY(),
-                control.getWantedZ() - this.getZ());
-        Vec3 horizontal = toWanted.multiply(1.0D, 0.0D, 1.0D);
-        Vec3 direction;
-        if (horizontal.lengthSqr() > 1.0E-4D) {
-            direction = horizontal.normalize();
-        } else {
-            double yaw = this.yBodyRot * Mth.DEG_TO_RAD;
-            direction = new Vec3(-Math.sin(yaw), 0.0D, Math.cos(yaw));
-        }
-        Vec3 side = new Vec3(-direction.z, 0.0D, direction.x);
-        var gravity = GravityApi.getGravityDirection(this);
-        double reach = this.getBbWidth() * 0.5D + 1.0D;
-        double[] heights = {1.5D, this.getBbHeight() * 0.4D, this.getBbHeight() * 0.75D};
-        double[] laterals = {-this.getBbWidth() * 0.3D, 0.0D, this.getBbWidth() * 0.3D};
-        for (double height : heights) {
-            for (double lateral : laterals) {
-                Vec3 center = this.position().add(direction.scale(reach)).add(side.scale(lateral))
-                        .add(GravityRotationUtil.vecPlayerToWorld(0.0D, height, 0.0D, gravity));
-                RoyalBlockDestruction.destroySphere(level, this, center, OBSTRUCTION_CLEAR_RADIUS,
-                        OBSTRUCTION_CLEAR_MAX_BLOCKS, OBSTRUCTION_CLEAR_MAX_RESISTANCE, OBSTRUCTION_CLEAR_DROP_CHANCE);
-            }
-        }
-        if (toWanted.y > 3.0D) {
-            RoyalBlockDestruction.destroySphere(level, this,
-                    this.position().add(GravityRotationUtil.vecPlayerToWorld(0.0D, this.getBbHeight() + 1.0D, 0.0D, gravity)),
-                    OBSTRUCTION_CLEAR_RADIUS, OBSTRUCTION_CLEAR_MAX_BLOCKS, OBSTRUCTION_CLEAR_MAX_RESISTANCE,
-                    OBSTRUCTION_CLEAR_DROP_CHANCE);
-        }
-    }
-
     protected final boolean royalBoxClear(AABB box) {
         Level level = this.level();
         if (!RoyalSectionScan.chunksPresent(level, box.inflate(1.0D))) {
@@ -1663,289 +1238,6 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         return RoyalSectionScan.isAllAir(level, box)
                 ? RoyalSectionScan.noEntityOrBorderCollision(level, this, box)
                 : level.noCollision(this, box);
-    }
-
-    private boolean tryRoyalRecoveryTeleport(LivingEntity target) {
-        if (!(this.level() instanceof ServerLevel level) || !this.allowsRoyalTeleport()) {
-            return false;
-        }
-        boolean inverted = GravityApi.isGravityInverted(this);
-        for (int attempt = 0; attempt < STUCK_TELEPORT_ATTEMPTS; attempt++) {
-            double angle = this.random.nextDouble() * Mth.TWO_PI;
-            double radius = 22.0D + this.random.nextDouble() * 14.0D;
-            double x = target.getX() + Math.cos(angle) * radius;
-            double z = target.getZ() + Math.sin(angle) * radius;
-            if (!this.isRoyalTeleportDestinationValid(x, z)) {
-                continue;
-            }
-            double y = inverted
-                    ? target.getY() + target.getBbHeight() - this.getBbHeight()
-                    : this.groundYBelow(x, z, target.getY() + 1.0D)
-                    + (this.isRoyalFlying() ? FLYING_PREFERRED_HOVER : 0.1D);
-            AABB box = this.getBoundingBox().move(x - this.getX(), y - this.getY(), z - this.getZ());
-            if (!this.royalBoxClear(box) || level.containsAnyLiquid(box)) {
-                continue;
-            }
-            this.sendRoyalRelocationBurst(level);
-            this.getNavigation().stop();
-            this.teleportTo(x, y, z);
-            this.setDeltaMovement(Vec3.ZERO);
-            this.sendRoyalRelocationBurst(level);
-            level.playSound(null, x, y, z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.HOSTILE, 3.0F, 0.55F);
-            return true;
-        }
-        return false;
-    }
-
-    private void sendRoyalRelocationBurst(ServerLevel level) {
-        level.sendParticles(this.royalParticle(ParticleTypes.REVERSE_PORTAL),
-                this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(),
-                80, this.getBbWidth() * 0.3D, this.getBbHeight() * 0.3D, this.getBbWidth() * 0.3D, 0.2D);
-    }
-
-    private double royalDeadZoneRadius() {
-        return this.getBbWidth() * 0.5D + WING_BUFFET_EXTRA_RADIUS;
-    }
-
-    private boolean isInRoyalDeadZone(LivingEntity living) {
-        Vec3 local = GravityRotationUtil.vecWorldToPlayer(living.position().subtract(this.position()),
-                GravityApi.getGravityDirection(this));
-        double radius = this.royalDeadZoneRadius();
-        if (local.x * local.x + local.z * local.z > radius * radius
-                || local.y < -WING_BUFFET_BELOW
-                || local.y > this.getBbHeight() + WING_BUFFET_ABOVE) {
-            return false;
-        }
-        for (RoyalHead head : this.heads) {
-            if (this.headWithinBiteReach(head, living)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean hasRoyalDeadZoneIntruder(ServerLevel level, LivingEntity primaryTarget) {
-        if (!(primaryTarget instanceof Player) && this.isInRoyalDeadZone(primaryTarget)) {
-            return true;
-        }
-        AABB area = this.getBoundingBox().inflate(WING_BUFFET_EXTRA_RADIUS + 1.0D, WING_BUFFET_BELOW,
-                WING_BUFFET_EXTRA_RADIUS + 1.0D);
-        for (Player player : level.getEntitiesOfClass(Player.class, area,
-                candidate -> candidate.isAlive() && !candidate.isSpectator() && !candidate.isCreative())) {
-            if (this.canDamageWithRoyalAttack(player) && this.isInRoyalDeadZone(player)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private void tickRoyalCloseRangeAnswer(LivingEntity primaryTarget) {
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        boolean intruder = this.hasRoyalDeadZoneIntruder(level, primaryTarget);
-        this.royalDeadZoneTicks = intruder ? this.royalDeadZoneTicks + 1 : Math.max(0, this.royalDeadZoneTicks - 2);
-        Phase phase = this.phase();
-        if (this.royalDeadZoneTicks < this.royalDeadZoneTriggerTicks(phase)
-                || this.recoveryWindowTicks > 0
-                || !this.attackScheduler.ready(WING_BUFFET_ID, RoyalAttackLane.BODY)) {
-            return;
-        }
-        if (this.beginRoyalAttack(WING_BUFFET_ID, RoyalAttackLane.BODY, this.royalWingBuffetCooldownTicks(phase),
-                WING_BUFFET_WINDUP_TICKS, 1, this.animationRecovery(55, WING_BUFFET_WINDUP_TICKS, 1, 12),
-                new RoyalAttackScheduler.Action() {
-                    @Override
-                    public void onStart() {
-                        RoyalBossEntity.this.triggerAnim("wing_action", "wing_gust");
-                        RoyalBossEntity.this.playRoyalSound(RoyalBossEntity.this.royalWingBuffetSound(), 0.75F);
-                    }
-
-                    @Override
-                    public void onWindup(int elapsedTicks, int remainingTicks) {
-                        RoyalBossEntity.this.sendRoyalWingBuffetTelegraph(level, elapsedTicks);
-                    }
-
-                    @Override
-                    public void onActive(int elapsedTicks) {
-                        RoyalBossEntity.this.performRoyalWingBuffet(level);
-                    }
-                })) {
-            this.royalDeadZoneTicks = 0;
-        }
-    }
-
-    private void sendRoyalWingBuffetTelegraph(ServerLevel level, int elapsedTicks) {
-        if (elapsedTicks % 2 != 0) {
-            return;
-        }
-        double progress = Math.min(1.0D, elapsedTicks / (double) WING_BUFFET_WINDUP_TICKS);
-        double radius = Mth.lerp(progress, this.getBbWidth() * 0.3D, this.royalDeadZoneRadius());
-        var gravity = GravityApi.getGravityDirection(this);
-        for (int index = 0; index < 40; index++) {
-            double angle = Mth.TWO_PI * index / 40.0D;
-            Vec3 point = this.position().add(GravityRotationUtil.vecPlayerToWorld(
-                    Math.cos(angle) * radius, 0.3D, Math.sin(angle) * radius, gravity));
-            level.sendParticles(this.royalParticle(ParticleTypes.CLOUD), point.x, point.y, point.z, 1, 0.0D, 0.02D, 0.0D, 0.0D);
-        }
-    }
-
-    private void performRoyalWingBuffet(ServerLevel level) {
-        float damage = (float) (this.royalAttackDamage() * WING_BUFFET_DAMAGE_SCALE);
-        DamageSource source = this.damageSources().mobAttack(this);
-        var gravity = GravityApi.getGravityDirection(this);
-        double radius = this.royalDeadZoneRadius() + 2.0D;
-        AABB area = this.getBoundingBox().inflate(WING_BUFFET_EXTRA_RADIUS + 3.0D, WING_BUFFET_BELOW + 2.0D,
-                WING_BUFFET_EXTRA_RADIUS + 3.0D);
-        for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, area,
-                entity -> entity.isAlive() && entity != this && this.canDamageWithRoyalAttack(entity))) {
-            if (living instanceof Player player && (player.isCreative() || player.isSpectator())) {
-                continue;
-            }
-            Vec3 local = GravityRotationUtil.vecWorldToPlayer(living.position().subtract(this.position()), gravity);
-            double horizontalSqr = local.x * local.x + local.z * local.z;
-            if (horizontalSqr > radius * radius
-                    || local.y < -WING_BUFFET_BELOW - 2.0D
-                    || local.y > this.getBbHeight() + WING_BUFFET_ABOVE + 2.0D) {
-                continue;
-            }
-            living.hurt(source, damage);
-            if (living instanceof RoyalBossEntity) {
-                continue;
-            }
-            Vec3 outwardLocal = horizontalSqr > 1.0E-4D
-                    ? new Vec3(local.x, 0.0D, local.z).normalize()
-                    : new Vec3(1.0D, 0.0D, 0.0D);
-            Vec3 outward = GravityRotationUtil.vecPlayerToWorld(outwardLocal, gravity);
-            Vec3 lift = GravityRotationUtil.vecPlayerToWorld(0.0D, WING_BUFFET_LIFT, 0.0D,
-                    GravityApi.getGravityDirection(living));
-            this.addGravityAwareImpulse(living, outward.scale(WING_BUFFET_PUSH).add(lift));
-            living.hasImpulse = true;
-            living.hurtMarked = true;
-            this.onRoyalKnockedBack(living);
-        }
-        for (int ring = 1; ring <= 3; ring++) {
-            double ringRadius = this.getBbWidth() * 0.22D * ring;
-            int samples = 16 + ring * 8;
-            for (int sample = 0; sample < samples; sample++) {
-                double angle = Mth.TWO_PI * sample / samples;
-                Vec3 point = this.position().add(GravityRotationUtil.vecPlayerToWorld(
-                        Math.cos(angle) * ringRadius, 1.0D, Math.sin(angle) * ringRadius, gravity));
-                Vec3 velocity = GravityRotationUtil.vecPlayerToWorld(
-                        Math.cos(angle) * 0.45D, 0.04D, Math.sin(angle) * 0.45D, gravity);
-                level.sendParticles(this.royalParticle(ParticleTypes.CLOUD), point.x, point.y, point.z,
-                        0, velocity.x, velocity.y, velocity.z, 1.0D);
-            }
-        }
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, this.getX(), this.getY() + 2.0D, this.getZ(),
-                16, this.getBbWidth() * 0.3D, 1.0D, this.getBbWidth() * 0.3D, 0.0D);
-        this.playRoyalSound(this.royalWingBuffetSound(), 0.6F);
-    }
-
-    private void tickRoyalConcealedTarget(LivingEntity target) {
-        if (!(this.level() instanceof ServerLevel level) || this.tickCount % 10 != 0) {
-            return;
-        }
-        if (this.distanceToSqr(target) > EXCAVATION_RANGE * EXCAVATION_RANGE || this.royalCanSeeTarget(target)) {
-            this.royalConcealedTicks = 0;
-            return;
-        }
-        this.royalConcealedTicks += 10;
-        if (this.royalConcealedTicks < EXCAVATION_TRIGGER_TICKS
-                || this.recoveryWindowTicks > 0
-                || !this.attackScheduler.ready(EXCAVATION_ID, RoyalAttackLane.SUMMON)) {
-            return;
-        }
-        RoyalHead head = this.heads[RoyalHead.Slot.CENTER.ordinal()];
-        LivingEntity committedTarget = target;
-        if (this.beginRoyalAttack(EXCAVATION_ID, RoyalAttackLane.SUMMON, EXCAVATION_COOLDOWN_TICKS,
-                EXCAVATION_WINDUP_TICKS, 1, 10, new RoyalAttackScheduler.Action() {
-                    @Override
-                    public void onStart() {
-                        if (head.readyToAttack()) {
-                            RoyalBossEntity.this.triggerAnim(head.slot().controllerName(), "shoot");
-                        }
-                        RoyalBossEntity.this.playRoyalSound(RoyalBossEntity.this.royalBeamStartSound(head), 0.8F);
-                    }
-
-                    @Override
-                    public void onWindup(int elapsedTicks, int remainingTicks) {
-                        if (committedTarget.isAlive() && committedTarget.level() == level && elapsedTicks % 2 == 0) {
-                            RoyalBossEntity.this.sendRoyalExcavationTelegraph(level, committedTarget);
-                        }
-                    }
-
-                    @Override
-                    public void onActive(int elapsedTicks) {
-                        RoyalBossEntity.this.performRoyalExcavation(level, committedTarget);
-                    }
-                })) {
-            this.royalConcealedTicks = 0;
-        }
-    }
-
-    private boolean royalCanSeeTarget(LivingEntity target) {
-        Vec3 targetEye = target.getEyePosition();
-        if (this.clearRoyalSightLine(this.getEyePosition(), targetEye)) {
-            return true;
-        }
-        for (RoyalHead head : this.heads) {
-            if (this.clearRoyalSightLine(this.headAnchor(head), targetEye)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean clearRoyalSightLine(Vec3 from, Vec3 to) {
-        return this.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this))
-                .getType() == HitResult.Type.MISS;
-    }
-
-    private void sendRoyalExcavationTelegraph(ServerLevel level, LivingEntity target) {
-        Vec3 origin = this.headAnchor(this.heads[RoyalHead.Slot.CENTER.ordinal()]);
-        Vec3 targetCenter = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-        Vec3 line = targetCenter.subtract(origin);
-        double length = line.length();
-        if (length > 1.0E-3D) {
-            Vec3 direction = line.scale(1.0D / length);
-            for (double walked = 0.0D; walked <= length; walked += 2.0D) {
-                Vec3 point = origin.add(direction.scale(walked));
-                level.sendParticles(this.royalParticle(ParticleTypes.ELECTRIC_SPARK), point.x, point.y, point.z, 1, 0.05D, 0.05D, 0.05D, 0.0D);
-            }
-        }
-        for (int index = 0; index < 20; index++) {
-            double angle = Mth.TWO_PI * index / 20.0D;
-            level.sendParticles(this.royalParticle(ParticleTypes.END_ROD),
-                    targetCenter.x + Math.cos(angle) * EXCAVATION_RADIUS, targetCenter.y,
-                    targetCenter.z + Math.sin(angle) * EXCAVATION_RADIUS,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    private void performRoyalExcavation(ServerLevel level, LivingEntity target) {
-        if (!target.isAlive() || target.level() != level) {
-            return;
-        }
-        Vec3 targetCenter = target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D);
-        Vec3 origin = this.headAnchor(this.heads[RoyalHead.Slot.CENTER.ordinal()]);
-        Vec3 toward = origin.subtract(targetCenter);
-        double length = toward.length();
-        Vec3 direction = length > 1.0E-4D ? toward.scale(1.0D / length) : Vec3.ZERO;
-        double depth = Math.min(length, EXCAVATION_DEPTH);
-        for (double step = 1.5D; step <= depth; step += EXCAVATION_RADIUS) {
-            Vec3 center = targetCenter.add(direction.scale(step));
-            if (!this.isGlimmerEcho()) {
-                RoyalBlockDestruction.destroySphere(level, this, center, EXCAVATION_RADIUS, EXCAVATION_MAX_BLOCKS,
-                        OBSTRUCTION_CLEAR_MAX_RESISTANCE, OBSTRUCTION_CLEAR_DROP_CHANCE);
-            }
-            level.sendParticles(this.royalParticle(ParticleTypes.EXPLOSION), center.x, center.y, center.z, 1, 0.4D, 0.4D, 0.4D, 0.0D);
-        }
-        level.playSound(null, targetCenter.x, targetCenter.y, targetCenter.z,
-                SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.0F, 0.7F);
-        if (!this.royalCanSeeTarget(target)) {
-            target.hurt(this.damageSources().indirectMagic(this, this),
-                    this.scaleRoyalDamage(EXCAVATION_CONCEALED_DAMAGE));
-        }
     }
 
     @Nullable
@@ -2349,7 +1641,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         }
     }
 
-    private boolean headWithinBiteReach(RoyalHead head, LivingEntity target) {
+    boolean headWithinBiteReach(RoyalHead head, LivingEntity target) {
         Vec3 anchor = this.headAnchor(head);
         double reach = this.biteReach() + target.getBbWidth();
         return target.position().distanceToSqr(anchor) <= reach * reach;
@@ -2422,7 +1714,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
         return perpendicular.lengthSqr() <= tolerance * tolerance;
     }
 
-    private Vec3 beamAnchor(RoyalHead.Slot slot, double x, double y, double z, float yaw) {
+    Vec3 beamAnchor(RoyalHead.Slot slot, double x, double y, double z, float yaw) {
         double yawRadians = yaw * Mth.DEG_TO_RAD;
         Vec3 forward = new Vec3(-Math.sin(yawRadians), 0.0D, Math.cos(yawRadians));
         Vec3 right = new Vec3(forward.z, 0.0D, -forward.x);
@@ -2467,7 +1759,7 @@ public abstract class RoyalBossEntity extends Monster implements GeoEntity, Mult
             }
             this.setFiringRoyalBeam(false);
             for (RoyalHead head : this.heads) {
-                this.stopRoyalBeam(head);
+                this.beamAttacks.stopRoyalBeam(head);
             }
             this.setRoyalFlying(false);
             this.getNavigation().stop();

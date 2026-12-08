@@ -17,7 +17,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlac
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
 
 public class TiledTemplatePiece extends TemplateStructurePiece {
-    public static final ResourceLocation TYPE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "tiled_template_piece");
+    public static final ResourceLocation TYPE_ID = Antarchy.id("tiled_template_piece");
 
     public TiledTemplatePiece(StructureTemplateManager templates, ResourceLocation template, BlockPos pos, Rotation rotation) {
         super(type(), 0, templates, template, template.toString(), settings(rotation), pos);

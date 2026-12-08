@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.Codec;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -23,9 +23,9 @@ import net.minecraft.world.level.levelgen.synth.PerlinSimplexNoise;
 
 public final class PrimordialBorderBlendFeature extends Feature<NoneFeatureConfiguration> {
     private static final TagKey<Biome> PRIMORDIAL_SURFACE_BIOMES = TagKey.create(Registries.BIOME,
-            new ResourceLocation("antarchy", "primordial_surface_biomes"));
+            Antarchy.id("primordial_surface_biomes"));
     private static final TagKey<Block> PRIMORDIAL_GROUND = TagKey.create(Registries.BLOCK,
-            new ResourceLocation("antarchy", "primordial_ground"));
+            Antarchy.id("primordial_ground"));
     private static final PerlinSimplexNoise CLUMP_NOISE = new PerlinSimplexNoise(
             new WorldgenRandom(new LegacyRandomSource(7041L)), List.of(0));
     private static final int[] SEARCH_RADII = {2, 4, 6, 8};
@@ -45,7 +45,7 @@ public final class PrimordialBorderBlendFeature extends Feature<NoneFeatureConfi
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
         BlockState loam = BuiltInRegistries.BLOCK
-                .get(new ResourceLocation("antarchy", "primordial_loam"))
+                .get(Antarchy.id("primordial_loam"))
                 .defaultBlockState();
         int minX = context.origin().getX() & ~15;
         int minZ = context.origin().getZ() & ~15;

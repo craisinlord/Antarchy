@@ -48,10 +48,6 @@ public class GlimmerOuranwoodDeerBehavior implements GlimmerVariantBehavior {
     private static final double CHARGE_KNOCKBACK = 1.6D;
     private static final int CHARGE_ANIM_TICKS = 33;
 
-    private static Identifier rl(String path) {
-        return Identifier.fromNamespaceAndPath(Antarchy.MODID, path);
-    }
-
     @Override
     public void registerGoals(GlimmerEntity entity) {
         entity.addGoal(0, new FloatGoal(entity));
@@ -62,22 +58,22 @@ public class GlimmerOuranwoodDeerBehavior implements GlimmerVariantBehavior {
 
     @Override
     public Identifier modelGeo() {
-        return rl("ouranwood_deer");
+        return Antarchy.id("ouranwood_deer");
     }
 
     @Override
     public Identifier animationFile() {
-        return rl("ouranwood_deer");
+        return Antarchy.id("ouranwood_deer");
     }
 
     @Override
     public Identifier texture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/deer_glimmer.png");
+        return Antarchy.id("textures/entity/glimmer/deer_glimmer.png");
     }
 
     @Override
     public Identifier emissiveTexture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/deer_glimmer_emissive.png");
+        return Antarchy.id("textures/entity/glimmer/deer_glimmer_emissive.png");
     }
 
     @Override

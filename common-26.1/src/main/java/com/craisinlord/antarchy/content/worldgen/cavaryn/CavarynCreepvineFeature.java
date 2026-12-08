@@ -2,11 +2,10 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -18,7 +17,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class CavarynCreepvineFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Identifier CREEPVINE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "creepvine");
+    private static final Identifier CREEPVINE_ID = Antarchy.id("creepvine");
     private static final int SEARCH_RADIUS = 8;
     private static final int SEARCH_ATTEMPTS = 24;
     private static final int VERTICAL_SCAN = 12;
@@ -29,7 +28,7 @@ public final class CavarynCreepvineFeature extends Feature<NoneFeatureConfigurat
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Block creepvineBlock = getBlock(CREEPVINE_ID);
+        Block creepvineBlock = BlockLookup.getBlock(CREEPVINE_ID);
         if (!(creepvineBlock instanceof VineBlock vineBlock)) {
             return false;
         }
@@ -113,11 +112,6 @@ public final class CavarynCreepvineFeature extends Feature<NoneFeatureConfigurat
             case WEST -> state.setValue(VineBlock.WEST, Boolean.TRUE);
             default -> null;
         };
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 
     private record Anchor(BlockPos pos, Direction supportDirection) {

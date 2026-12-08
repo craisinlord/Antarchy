@@ -12,7 +12,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -41,7 +40,7 @@ public final class PermanentPortalTeleporter {
     private static final int EXISTING_PORTAL_SEARCH_RADIUS = 128;
     private static final int BORDER_MARGIN = SEARCH_RADIUS + 8;
     private static final int ELYTHIA_MIN_ARRIVAL_Y = ElythiaArrival.MIN_ARRIVAL_Y;
-    private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(Registries.DIMENSION, Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia"));
+    private static final ResourceKey<Level> ELYTHIA = ResourceKey.create(Registries.DIMENSION, Antarchy.id("elythia"));
 
     private PermanentPortalTeleporter() {
     }

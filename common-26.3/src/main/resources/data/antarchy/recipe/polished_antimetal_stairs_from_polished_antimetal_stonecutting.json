@@ -1,7 +1,0 @@
-{
-  "type": "minecraft:stonecutting",
-  "ingredient": "antarchy:polished_antimetal",
-  "result": {
-    "id": "antarchy:polished_antimetal_stairs"
-  }
-}

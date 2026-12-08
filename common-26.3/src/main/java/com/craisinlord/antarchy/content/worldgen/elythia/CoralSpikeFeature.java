@@ -247,7 +247,7 @@ public class CoralSpikeFeature implements Feature {
     }
 
     private static Block lookupBlock(String path, Block fallback) {
-        Identifier id = Identifier.fromNamespaceAndPath(Antarchy.MODID, path);
+        Identifier id = Antarchy.id(path);
         return BuiltInRegistries.BLOCK.getOptional(id).orElse(fallback);
     }
 }

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.block.CorneaStalkBlock;
@@ -9,7 +10,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionResult;
@@ -47,7 +47,7 @@ public final class CorneaEarItem extends Item {
             return InteractionResult.PASS;
         }
 
-        BlockState stalkState = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation("antarchy", "cornea_stalk"))
+        BlockState stalkState = BuiltInRegistries.BLOCK.getOptional(Antarchy.id("cornea_stalk"))
                 .map(block -> block.defaultBlockState().setValue(CorneaStalkBlock.HANGING, hanging))
                 .orElse(Blocks.AIR.defaultBlockState());
         if (stalkState.isAir() || !level.getBlockState(plantPos).isAir() || !stalkState.canSurvive(level, plantPos)) {

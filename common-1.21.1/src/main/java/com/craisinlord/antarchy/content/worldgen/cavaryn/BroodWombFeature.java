@@ -30,11 +30,11 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation WOMB_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "brood_womb");
-    private static final ResourceLocation CHITIN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "chitin_block");
-    private static final ResourceLocation VILLI_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "villi");
-    private static final ResourceLocation ANTENNAE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "antennae");
-    private static final ResourceLocation TALL_ANTENNAE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "tall_antennae");
+    private static final ResourceLocation WOMB_ID = Antarchy.id("brood_womb");
+    private static final ResourceLocation CHITIN_ID = Antarchy.id("chitin_block");
+    private static final ResourceLocation VILLI_ID = Antarchy.id("villi");
+    private static final ResourceLocation ANTENNAE_ID = Antarchy.id("antennae");
+    private static final ResourceLocation TALL_ANTENNAE_ID = Antarchy.id("tall_antennae");
     private static final int ATTEMPTS = 32;
     private static final int PAD_RADIUS = 3;
     private static final float PREGROWN_CHANCE = 0.5F;

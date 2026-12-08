@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.model;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -8,9 +9,9 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 
 public class FlyingSquirrelModel extends GeoModel<FlyingSquirrelEntity> {
-    private static final ResourceLocation REGULAR_TEXTURE = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/flying_squirrel/flying_squirrel.png");
-    private static final ResourceLocation BROWN_TEXTURE = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/flying_squirrel/flying_squirrel_brown.png");
-    private static final ResourceLocation ALBINO_TEXTURE = ResourceLocation.fromNamespaceAndPath("antarchy", "textures/entity/flying_squirrel/flying_squirrel_albino.png");
+    private static final ResourceLocation REGULAR_TEXTURE = Antarchy.id("textures/entity/flying_squirrel/flying_squirrel.png");
+    private static final ResourceLocation BROWN_TEXTURE = Antarchy.id("textures/entity/flying_squirrel/flying_squirrel_brown.png");
+    private static final ResourceLocation ALBINO_TEXTURE = Antarchy.id("textures/entity/flying_squirrel/flying_squirrel_albino.png");
     private static final float SHOULDER_BODY_ROT_X = 65.0F * Mth.DEG_TO_RAD;
     private static final float SHOULDER_LEFT_ARM_ROT_Z = 0.0F;
     private static final float SHOULDER_RIGHT_ARM_ROT_Z = 0.0F;
@@ -19,7 +20,7 @@ public class FlyingSquirrelModel extends GeoModel<FlyingSquirrelEntity> {
 
     @Override
     public ResourceLocation getModelResource(FlyingSquirrelEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath("antarchy", "geo/flying_squirrel.geo.json");
+        return Antarchy.id("geo/flying_squirrel.geo.json");
     }
 
     @Override
@@ -33,7 +34,7 @@ public class FlyingSquirrelModel extends GeoModel<FlyingSquirrelEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(FlyingSquirrelEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath("antarchy", "animations/flying_squirrel.animation.json");
+        return Antarchy.id("animations/flying_squirrel.animation.json");
     }
 
     @Override

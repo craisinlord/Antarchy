@@ -32,7 +32,6 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -77,33 +76,33 @@ import org.jetbrains.annotations.Nullable;
 public class GlimmerEntity extends TamableAnimal implements GeoEntity {
     private static final ResourceKey<Biome> GLIMMERING_POOLS = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "glimmering_pools")
+            Antarchy.id("glimmering_pools")
     );
     private static final ResourceKey<Biome> OURANWOOD_FOREST = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "ouranwood_forest")
+            Antarchy.id("ouranwood_forest")
     );
     private static final ResourceKey<Biome> SPARSE_OURANWOOD_FOREST = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "sparse_ouranwood_forest")
+            Antarchy.id("sparse_ouranwood_forest")
     );
     private static final ResourceKey<Biome> FUNGAL_OURANWOOD_FOREST = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "fungal_ouranwood_forest")
+            Antarchy.id("fungal_ouranwood_forest")
     );
     private static final ResourceKey<Biome> ELYTHIA_MEADOW = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "primordial_plains")
+            Antarchy.id("primordial_plains")
     );
     private static final ResourceKey<Biome> ELYTHIA_RIVER = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "elythia_river")
+            Antarchy.id("elythia_river")
     );
     private static final int LUMEN_SPAWN_RADIUS = 4;
     private static final GlimmerVariant[] GLIMMER_VARIANTS = GlimmerVariant.values();
     private static final ResourceKey<Biome> PEACH_FOREST = ResourceKey.create(
             Registries.BIOME,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "peach_forest")
+            Antarchy.id("peach_forest")
     );
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");

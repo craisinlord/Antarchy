@@ -12,9 +12,9 @@ public final class BloodglassHudRenderer {
     private static final ResourceLocation HEART_CONTAINER =
             new ResourceLocation("textures/gui/icons.png");
     private static final ResourceLocation HEART_FULL =
-            new ResourceLocation(Antarchy.MODID, "textures/gui/sprites/hud/bloodglass_heart.png");
+            Antarchy.id("textures/gui/sprites/hud/bloodglass_heart.png");
     private static final ResourceLocation HEART_CRACKED =
-            new ResourceLocation(Antarchy.MODID, "textures/gui/sprites/hud/bloodglass_heart_cracked.png");
+            Antarchy.id("textures/gui/sprites/hud/bloodglass_heart_cracked.png");
     private static final int HEART_SIZE = 9;
     private static final int HEART_PITCH = 8;
 

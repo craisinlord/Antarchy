@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.entity.kraken.KrakensGraspThrownTrident;
@@ -33,8 +34,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
 public class KrakensGraspItem extends TridentItem {
-    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "krakens_grasp_attack_damage");
-    private static final ResourceLocation ATTACK_SPEED_MODIFIER_ID = ResourceLocation.fromNamespaceAndPath("antarchy", "krakens_grasp_attack_speed");
+    private static final ResourceLocation ATTACK_DAMAGE_MODIFIER_ID = Antarchy.id("krakens_grasp_attack_damage");
+    private static final ResourceLocation ATTACK_SPEED_MODIFIER_ID = Antarchy.id("krakens_grasp_attack_speed");
 
     public KrakensGraspItem(Item.Properties properties) {
         super(properties);

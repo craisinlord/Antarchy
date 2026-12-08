@@ -1,13 +1,12 @@
 package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -21,8 +20,8 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 import net.minecraft.world.level.material.FluidState;
 
 public final class CavarynBileCystFeature extends Feature<NoneFeatureConfiguration> {
-    private static final ResourceLocation BILE_VEIN_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile_vein");
-    private static final ResourceLocation BILE_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "bile");
+    private static final ResourceLocation BILE_VEIN_ID = Antarchy.id("bile_vein");
+    private static final ResourceLocation BILE_ID = Antarchy.id("bile");
     private static final int SEARCH_RADIUS = 8;
     private static final int SEARCH_ATTEMPTS = 20;
     private static final int VERTICAL_SCAN = 10;
@@ -34,8 +33,8 @@ public final class CavarynBileCystFeature extends Feature<NoneFeatureConfigurati
 
     @Override
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
-        Block bileVeinBlock = getBlock(BILE_VEIN_ID);
-        Block bileBlock = getBlock(BILE_ID);
+        Block bileVeinBlock = BlockLookup.getBlock(BILE_VEIN_ID);
+        Block bileBlock = BlockLookup.getBlock(BILE_ID);
         if (bileVeinBlock == null || bileBlock == null) {
             return false;
         }
@@ -174,10 +173,5 @@ public final class CavarynBileCystFeature extends Feature<NoneFeatureConfigurati
         if (!fluidState.isEmpty()) {
             level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
         }
-    }
-
-    private static Block getBlock(ResourceLocation id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 }

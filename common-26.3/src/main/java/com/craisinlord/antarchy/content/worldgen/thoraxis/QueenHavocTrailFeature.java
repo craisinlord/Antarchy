@@ -18,11 +18,11 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 
 public record QueenHavocTrailFeature() implements Feature {
     public static final MapCodec<QueenHavocTrailFeature> CODEC = MapCodec.unit(QueenHavocTrailFeature::new);
-    private static final Identifier DREAM_SAND = id("dream_sand");
-    private static final Identifier DREAM_SANDSTONE = id("dream_sandstone");
-    private static final Identifier CUT_DREAM_SANDSTONE = id("cut_dream_sandstone");
-    private static final Identifier DREAM_FIRE = id("dream_fire_ceiling");
-    private static final Identifier SPAWN_MARKER = id("queen_trail_spawn_marker");
+    private static final Identifier DREAM_SAND = Antarchy.id("dream_sand");
+    private static final Identifier DREAM_SANDSTONE = Antarchy.id("dream_sandstone");
+    private static final Identifier CUT_DREAM_SANDSTONE = Antarchy.id("cut_dream_sandstone");
+    private static final Identifier DREAM_FIRE = Antarchy.id("dream_fire_ceiling");
+    private static final Identifier SPAWN_MARKER = Antarchy.id("queen_trail_spawn_marker");
     private static final int CHAMBER_RADIUS = 30;
     private static final int CHAMBER_DEPTH = 20;
     private static volatile Palette palette;
@@ -247,10 +247,6 @@ public record QueenHavocTrailFeature() implements Feature {
 
     private static Block block(Identifier id, Block fallback) {
         return BuiltInRegistries.BLOCK.getOptional(id).orElse(fallback);
-    }
-
-    private static Identifier id(String path) {
-        return Identifier.fromNamespaceAndPath(Antarchy.MODID, path);
     }
 
     private record Palette(Block dreamSand, Block dreamSandstone, Block cutDreamSandstone, Block fire, Block marker) {

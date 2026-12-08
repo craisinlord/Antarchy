@@ -100,8 +100,7 @@ public final class UndertrialSpawnerBlockEntity extends BlockEntity implements T
                         pos.getZ() + 0.5D + (level.random.nextDouble() - 0.5D) * 0.7D, 0.0D, 0.01D, 0.0D);
             }
         } else if (currentState == TrialSpawnerState.WAITING_FOR_PLAYERS && blockEntity.previousClientState != currentState) {
-            ResourceLocation detectionSound = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID,
-                    level.random.nextBoolean() ? "undertrial_detect_player1" : "undertrial_detect_player2");
+            ResourceLocation detectionSound = Antarchy.id(level.random.nextBoolean() ? "undertrial_detect_player1" : "undertrial_detect_player2");
             level.playSound(null, pos, BuiltInRegistries.SOUND_EVENT.get(detectionSound),
                     SoundSource.BLOCKS, 1.0F, 1.0F);
             for (int i = 0; i < 12; i++) {
@@ -114,7 +113,7 @@ public final class UndertrialSpawnerBlockEntity extends BlockEntity implements T
     }
 
     private SimpleParticleType particle(String id) {
-        return (SimpleParticleType) BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, id));
+        return (SimpleParticleType) BuiltInRegistries.PARTICLE_TYPE.get(Antarchy.id(id));
     }
 
     private void applyUndertrialEffects(Mob mob) {
@@ -131,7 +130,7 @@ public final class UndertrialSpawnerBlockEntity extends BlockEntity implements T
 
     private static Holder<MobEffect> effect(String path) {
         return BuiltInRegistries.MOB_EFFECT.getHolderOrThrow(ResourceKey.create(Registries.MOB_EFFECT,
-                ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path)));
+                Antarchy.id(path)));
     }
 
     @Override

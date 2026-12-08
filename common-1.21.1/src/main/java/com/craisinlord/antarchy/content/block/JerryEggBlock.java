@@ -31,7 +31,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class JerryEggBlock extends Block {
     public static final MapCodec<JerryEggBlock> CODEC = Block.simpleCodec(JerryEggBlock::new);
     public static final BooleanProperty ROTATED = BooleanProperty.create("rotated");
-    private static final ResourceLocation JERRY_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "jerry");
+    private static final ResourceLocation JERRY_ID = Antarchy.id("jerry");
     private static final int HATCH_CHECK_INTERVAL = 1200;
     private static final double HORDE_ACCELERATION_RADIUS = 5.0D;
     private static final VoxelShape SHAPE = Block.box(1.5D, 0.0D, 1.5D, 14.5D, 16.0D, 14.5D);

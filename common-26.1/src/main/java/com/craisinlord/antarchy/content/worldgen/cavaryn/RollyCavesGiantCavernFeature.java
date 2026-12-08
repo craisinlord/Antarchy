@@ -2,13 +2,12 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
@@ -28,12 +27,12 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 public final class RollyCavesGiantCavernFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceKey<Biome> ROLLY_CAVES = ResourceKey.create(
-            Registries.BIOME, Identifier.fromNamespaceAndPath(Antarchy.MODID, "rolly_caves"));
-    private static final Identifier GLOWCAP_MUSHROOM_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "glowcap_mushroom");
-    private static final Identifier AMBER_MOSS_BLOCK_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_moss_block");
-    private static final Identifier OURANWOOD_WOOD_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "ouranwood_wood");
-    private static final Identifier MOSSY_OURANWOOD_WOOD_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "mossy_ouranwood_wood");
-    private static final Identifier MOSSY_OURANWOOD_LOG_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "mossy_ouranwood_log");
+            Registries.BIOME, Antarchy.id("rolly_caves"));
+    private static final Identifier GLOWCAP_MUSHROOM_ID = Antarchy.id("glowcap_mushroom");
+    private static final Identifier AMBER_MOSS_BLOCK_ID = Antarchy.id("amber_moss_block");
+    private static final Identifier OURANWOOD_WOOD_ID = Antarchy.id("ouranwood_wood");
+    private static final Identifier MOSSY_OURANWOOD_WOOD_ID = Antarchy.id("mossy_ouranwood_wood");
+    private static final Identifier MOSSY_OURANWOOD_LOG_ID = Antarchy.id("mossy_ouranwood_log");
 
     private static final int TRUNK_RADIUS = 2;
     private static final int MOSSY_PATCH_CHANCE = 4;
@@ -99,9 +98,9 @@ public final class RollyCavesGiantCavernFeature extends Feature<NoneFeatureConfi
     }
 
     private static void placeTrunk(WorldGenLevel level, RandomSource random, List<Blob> blobs) {
-        Block woodBlock = getBlock(OURANWOOD_WOOD_ID);
-        Block mossyWoodBlock = getBlock(MOSSY_OURANWOOD_WOOD_ID);
-        Block mossyLogBlock = getBlock(MOSSY_OURANWOOD_LOG_ID);
+        Block woodBlock = BlockLookup.getBlock(OURANWOOD_WOOD_ID);
+        Block mossyWoodBlock = BlockLookup.getBlock(MOSSY_OURANWOOD_WOOD_ID);
+        Block mossyLogBlock = BlockLookup.getBlock(MOSSY_OURANWOOD_LOG_ID);
         if (woodBlock == null || mossyWoodBlock == null || mossyLogBlock == null) {
             return;
         }
@@ -330,8 +329,8 @@ public final class RollyCavesGiantCavernFeature extends Feature<NoneFeatureConfi
 
     private static void decorateFloor(WorldGenLevel level, RandomSource random, List<Blob> blobs) {
         Blob widest = widestBlob(blobs);
-        Block glowcap = getBlock(GLOWCAP_MUSHROOM_ID);
-        Block amberMoss = getBlock(AMBER_MOSS_BLOCK_ID);
+        Block glowcap = BlockLookup.getBlock(GLOWCAP_MUSHROOM_ID);
+        Block amberMoss = BlockLookup.getBlock(AMBER_MOSS_BLOCK_ID);
 
         for (int attempt = 0; attempt < FLOOR_DECORATION_ATTEMPTS; attempt++) {
             double angle = random.nextDouble() * Math.PI * 2;
@@ -471,11 +470,6 @@ public final class RollyCavesGiantCavernFeature extends Feature<NoneFeatureConfi
             }
         }
         return widest;
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 
     private record NaturalPocket(BlockPos center) {

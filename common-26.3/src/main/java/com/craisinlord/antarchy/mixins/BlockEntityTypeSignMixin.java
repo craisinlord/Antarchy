@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.mixins;
 
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.BlockEntityTypes;
@@ -240,6 +239,6 @@ public abstract class BlockEntityTypeSignMixin {
 
     @Unique
     private static Block antarchy$resolve(String path) {
-        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(Antarchy.MODID, path));
+        return BuiltInRegistries.BLOCK.getValue(Antarchy.id(path));
     }
 }

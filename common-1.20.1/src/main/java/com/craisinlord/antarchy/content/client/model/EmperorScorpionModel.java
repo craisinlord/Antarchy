@@ -7,16 +7,16 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class EmperorScorpionModel extends GeoModel<EmperorScorpionEntity> {
     public static final ResourceLocation NORMAL_TEXTURE =
-            new ResourceLocation(Antarchy.MODID, "textures/entity/emperor_scorpion/emperor_scorpion.png");
+            Antarchy.id("textures/entity/emperor_scorpion/emperor_scorpion.png");
     public static final ResourceLocation HARDEN_TEXTURE =
-            new ResourceLocation(Antarchy.MODID, "textures/entity/emperor_scorpion/emperor_scorpion_harden.png");
+            Antarchy.id("textures/entity/emperor_scorpion/emperor_scorpion_harden.png");
 
     public static final ResourceLocation EMISSIVE_TEXTURE =
-            new ResourceLocation(Antarchy.MODID, "textures/entity/emperor_scorpion/emperor_scorpion_emissive.png");
+            Antarchy.id("textures/entity/emperor_scorpion/emperor_scorpion_emissive.png");
 
     @Override
     public ResourceLocation getModelResource(EmperorScorpionEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/emperor_scorpion.geo.json");
+        return Antarchy.id("geo/emperor_scorpion.geo.json");
     }
 
     @Override
@@ -26,6 +26,6 @@ public class EmperorScorpionModel extends GeoModel<EmperorScorpionEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(EmperorScorpionEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/emperor_scorpion.animation.json");
+        return Antarchy.id("animations/emperor_scorpion.animation.json");
     }
 }

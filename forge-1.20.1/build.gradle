@@ -81,9 +81,13 @@ sourceSets {
     main {
         java {
             srcDirs += file('../common-1.20.1/src/main/java')
+            srcDirs += file('../common-shared/src/main/java')
+            srcDirs += file('../common-1.x-shared/src/main/java')
         }
         resources {
             srcDirs += file('../common-1.20.1/src/main/resources')
+            srcDirs += file('../common-shared/src/main/resources')
+            srcDirs += file('../common-1.x-shared/src/main/resources')
         }
     }
 }

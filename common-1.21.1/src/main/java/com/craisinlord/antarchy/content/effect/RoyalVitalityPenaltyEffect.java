@@ -11,7 +11,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 
 public final class RoyalVitalityPenaltyEffect extends MobEffect {
     public static final ResourceLocation MODIFIER_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "royal_vitality_penalty");
+            Antarchy.id("royal_vitality_penalty");
 
     public RoyalVitalityPenaltyEffect() {
         super(MobEffectCategory.HARMFUL, 0xD8A52B);

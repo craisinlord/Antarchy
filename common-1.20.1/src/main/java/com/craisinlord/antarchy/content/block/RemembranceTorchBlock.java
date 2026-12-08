@@ -21,8 +21,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 public class RemembranceTorchBlock extends TorchBlock implements EntityBlock {
-    private static final ResourceLocation FLAME_ID = new ResourceLocation(Antarchy.MODID, "remembrance_flame");
-    private static final ResourceLocation MOTE_ID = new ResourceLocation(Antarchy.MODID, "remembrance_mote");
+    private static final ResourceLocation FLAME_ID = Antarchy.id("remembrance_flame");
+    private static final ResourceLocation MOTE_ID = Antarchy.id("remembrance_mote");
 
     public RemembranceTorchBlock(BlockBehaviour.Properties properties) {
         super(properties, ParticleTypes.FLAME);

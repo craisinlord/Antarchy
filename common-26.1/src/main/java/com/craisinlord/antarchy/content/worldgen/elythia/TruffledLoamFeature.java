@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -7,7 +8,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.ChunkPos;
@@ -24,7 +24,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConf
 
 public final class TruffledLoamFeature extends Feature<NoneFeatureConfiguration> {
     private static final TagKey<Biome> TRUFFLE_BIOMES = TagKey.create(Registries.BIOME,
-            Identifier.fromNamespaceAndPath("antarchy", "truffle_biomes"));
+            Antarchy.id("truffle_biomes"));
 
     public TruffledLoamFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -36,8 +36,8 @@ public final class TruffledLoamFeature extends Feature<NoneFeatureConfiguration>
         ChunkGenerator chunkGenerator = context.chunkGenerator();
         RandomSource random = context.random();
         BlockPos origin = context.origin();
-        Block loam = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("antarchy", "primordial_loam"));
-        Block truffled = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("antarchy", "truffled_loam"));
+        Block loam = BuiltInRegistries.BLOCK.getValue(Antarchy.id("primordial_loam"));
+        Block truffled = BuiltInRegistries.BLOCK.getValue(Antarchy.id("truffled_loam"));
         ChunkPos chunkPos = ChunkPos.containing(origin);
         int minX = chunkPos.getMinBlockX();
         int minZ = chunkPos.getMinBlockZ();
@@ -86,7 +86,7 @@ public final class TruffledLoamFeature extends Feature<NoneFeatureConfiguration>
 
     private static boolean soil(BlockState state, Block loam) {
         return state.is(loam)
-                || state.is(BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("antarchy", "loam")))
+                || state.is(BuiltInRegistries.BLOCK.getValue(Antarchy.id("loam")))
                 || state.is(Blocks.DIRT) || state.is(Blocks.ROOTED_DIRT)
                 || state.is(Blocks.COARSE_DIRT) || state.is(Blocks.MOSS_BLOCK);
     }

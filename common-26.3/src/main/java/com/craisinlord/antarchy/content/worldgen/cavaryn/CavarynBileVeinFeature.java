@@ -1,15 +1,14 @@
 package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -23,8 +22,8 @@ import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.FluidState;
 
 public record CavarynBileVeinFeature() implements Feature {
-    private static final Identifier BILE_VEIN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "bile_vein");
-    private static final Identifier BILE_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "bile");
+    private static final Identifier BILE_VEIN_ID = Antarchy.id("bile_vein");
+    private static final Identifier BILE_ID = Antarchy.id("bile");
     private static final int SEARCH_RADIUS = 10;
     private static final int SEARCH_ATTEMPTS = 24;
     private static final int VERTICAL_SCAN = 12;
@@ -43,8 +42,8 @@ public record CavarynBileVeinFeature() implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
         try {
-            Block bileVeinBlock = getBlock(BILE_VEIN_ID);
-            Block bileBlock = getBlock(BILE_ID);
+            Block bileVeinBlock = BlockLookup.getBlock(BILE_VEIN_ID);
+            Block bileBlock = BlockLookup.getBlock(BILE_ID);
             if (bileVeinBlock == null || !(bileBlock instanceof LiquidBlock)) {
                 return false;
             }
@@ -236,11 +235,6 @@ public record CavarynBileVeinFeature() implements Feature {
         if (!fluidState.isEmpty()) {
             level.scheduleTick(pos, fluidState.getType(), fluidState.getType().getTickDelay(level));
         }
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 
     private record BranchStart(BlockPos pos, Direction dir) {}

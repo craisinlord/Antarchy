@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.mixins.client.PostChainAccessor;
 import com.craisinlord.antarchy.mixins.client.PostPassUniformAccessor;
@@ -17,9 +18,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 public final class ThrowbackDreamRenderer {
-    private static final Identifier DREAM_EFFECT = Identifier.fromNamespaceAndPath("antarchy", "throwback_dream");
-    private static final Identifier DREAM_NO_AFTERIMAGE_EFFECT = Identifier.fromNamespaceAndPath("antarchy", "throwback_dream_no_afterimage");
-    private static final Identifier TINT_EFFECT = Identifier.fromNamespaceAndPath("antarchy", "throwback_tint");
+    private static final Identifier DREAM_EFFECT = Antarchy.id("throwback_dream");
+    private static final Identifier DREAM_NO_AFTERIMAGE_EFFECT = Antarchy.id("throwback_dream_no_afterimage");
+    private static final Identifier TINT_EFFECT = Antarchy.id("throwback_tint");
     private static final float ACTIVE_THRESHOLD = 0.01F;
     private static final float BASELINE_SATURATION = 0.12F;
     private static final float ZONE_SATURATION = 0.4F;

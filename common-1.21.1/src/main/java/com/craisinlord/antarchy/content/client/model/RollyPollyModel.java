@@ -7,11 +7,11 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class RollyPollyModel extends GeoModel<RollyPollyEntity> {
     private static final ResourceLocation TEXTURE =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/rolly_polly/rolly_polly.png");
+            Antarchy.id("textures/entity/rolly_polly/rolly_polly.png");
 
     @Override
     public ResourceLocation getModelResource(RollyPollyEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/rolly_polly.geo.json");
+        return Antarchy.id("geo/rolly_polly.geo.json");
     }
 
     @Override
@@ -21,6 +21,6 @@ public class RollyPollyModel extends GeoModel<RollyPollyEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(RollyPollyEntity animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/rolly_polly.animation.json");
+        return Antarchy.id("animations/rolly_polly.animation.json");
     }
 }

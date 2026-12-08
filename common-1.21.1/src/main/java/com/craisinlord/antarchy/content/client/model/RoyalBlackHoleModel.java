@@ -7,12 +7,12 @@ import net.minecraft.resources.ResourceLocation;
 import software.bernie.geckolib.model.GeoModel;
 
 public class RoyalBlackHoleModel<T extends RoyalBlackHoleEntity> extends GeoModel<T> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/queen/black_hole.png");
+    private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/queen/black_hole.png");
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("queen_black_hole");
 
     @Override
     public ResourceLocation getModelResource(T animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "geo/black_hole.geo.json");
+        return Antarchy.id("geo/black_hole.geo.json");
     }
 
     @Override
@@ -22,6 +22,6 @@ public class RoyalBlackHoleModel<T extends RoyalBlackHoleEntity> extends GeoMode
 
     @Override
     public ResourceLocation getAnimationResource(T animatable) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "animations/black_hole.animation.json");
+        return Antarchy.id("animations/black_hole.animation.json");
     }
 }

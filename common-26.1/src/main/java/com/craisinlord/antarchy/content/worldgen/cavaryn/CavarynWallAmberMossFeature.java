@@ -1,13 +1,12 @@
 package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -19,7 +18,7 @@ import net.minecraft.world.level.levelgen.feature.FeaturePlaceContext;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
 
 public final class CavarynWallAmberMossFeature extends Feature<NoneFeatureConfiguration> {
-    private static final Identifier AMBER_LICHEN_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_lichen");
+    private static final Identifier AMBER_LICHEN_ID = Antarchy.id("amber_lichen");
     private static final int SEARCH_RADIUS = 8;
     private static final int SEARCH_ATTEMPTS = 28;
     private static final int VERTICAL_SCAN = 10;
@@ -32,7 +31,7 @@ public final class CavarynWallAmberMossFeature extends Feature<NoneFeatureConfig
     public boolean place(FeaturePlaceContext<NoneFeatureConfiguration> context) {
         WorldGenLevel level = context.level();
         RandomSource random = context.random();
-        Block amberLichenBlock = getBlock(AMBER_LICHEN_ID);
+        Block amberLichenBlock = BlockLookup.getBlock(AMBER_LICHEN_ID);
         if (amberLichenBlock == null) {
             return false;
         }
@@ -150,11 +149,6 @@ public final class CavarynWallAmberMossFeature extends Feature<NoneFeatureConfig
 
     private static BlockState createLichenState(Block lichenBlock, Direction supportDirection) {
         return lichenBlock.defaultBlockState().setValue(MultifaceBlock.getFaceProperty(supportDirection), true);
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 
     private record Anchor(BlockPos pos, Direction supportDirection) {

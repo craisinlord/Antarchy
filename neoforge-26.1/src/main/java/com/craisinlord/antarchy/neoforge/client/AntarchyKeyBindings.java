@@ -1,9 +1,10 @@
 package com.craisinlord.antarchy.neoforge.client;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.client.AntarchyClientKeys;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
-import net.minecraft.resources.Identifier;
+import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -12,7 +13,7 @@ import net.neoforged.neoforge.client.settings.KeyConflictContext;
 
 @EventBusSubscriber(modid = Antarchy.MODID, value = Dist.CLIENT)
 public final class AntarchyKeyBindings {
-    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Identifier.fromNamespaceAndPath(Antarchy.MODID, "antarchy"));
+    public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(Antarchy.id("antarchy"));
 
     public static final KeyMapping BRUTALFLY_FLAP = new KeyMapping(
             "key.antarchy.brutalfly_flap",
@@ -104,6 +105,62 @@ public final class AntarchyKeyBindings {
         event.register(ROYAL_BOUNDARY);
         event.register(PORTAL_GUN_ZOOM);
         event.register(PORTAL_GUN_RESET);
+        AntarchyClientKeys.bind(new AntarchyClientKeys.Source() {
+            @Override
+            public boolean brutalflyFlapDown() {
+                return BRUTALFLY_FLAP.isDown();
+            }
+
+            @Override
+            public Component brutalflyFlapName() {
+                return BRUTALFLY_FLAP.getTranslatedKeyMessage();
+            }
+
+            @Override
+            public boolean mountSpecialDown() {
+                return isMountSpecialPressed();
+            }
+
+            @Override
+            public boolean mountFlightToggleDown() {
+                return isMountFlightTogglePressed();
+            }
+
+            @Override
+            public boolean mountBeamDown() {
+                return isMountBeamPressed();
+            }
+
+            @Override
+            public boolean mountSignatureDown() {
+                return isMountSignaturePressed();
+            }
+
+            @Override
+            public boolean consumeTigerEyeCamouflage() {
+                return consumeTigerEyeCamouflagePressed();
+            }
+
+            @Override
+            public boolean consumeRoyalInversionToggle() {
+                return consumeRoyalInversionTogglePressed();
+            }
+
+            @Override
+            public boolean consumeRoyalBoundary() {
+                return consumeRoyalBoundaryPressed();
+            }
+
+            @Override
+            public boolean consumePortalGunZoom() {
+                return consumePortalGunZoomPressed();
+            }
+
+            @Override
+            public boolean portalGunResetDown() {
+                return isPortalGunResetDown();
+            }
+        });
     }
 
     public static boolean isMountFlightTogglePressed() {

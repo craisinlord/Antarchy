@@ -1,9 +1,0 @@
-{
-  "replace": false,
-  "values": [
-    "antarchy:primordial_loam",
-    "antarchy:blush_moss_block",
-    "minecraft:moss_block",
-    "antarchy:primordial_moss_block"
-  ]
-}

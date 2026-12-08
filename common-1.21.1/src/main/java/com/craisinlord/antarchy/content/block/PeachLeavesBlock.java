@@ -27,7 +27,7 @@ import net.minecraft.world.level.material.Fluids;
 
 public class PeachLeavesBlock extends LeavesBlock implements BonemealableBlock {
     public static final MapCodec<PeachLeavesBlock> CODEC = Block.simpleCodec(PeachLeavesBlock::new);
-    private static final ResourceLocation HANGING_PEACH_ID = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "hanging_peach");
+    private static final ResourceLocation HANGING_PEACH_ID = Antarchy.id("hanging_peach");
     public static final IntegerProperty PEACH_DISTANCE = IntegerProperty.create("peach_distance", 1, 13);
     public static final BooleanProperty PERSISTENT = LeavesBlock.PERSISTENT;
     public static final BooleanProperty WATERLOGGED = LeavesBlock.WATERLOGGED;

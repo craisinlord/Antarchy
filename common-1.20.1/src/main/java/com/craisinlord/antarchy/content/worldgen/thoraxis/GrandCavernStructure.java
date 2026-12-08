@@ -25,7 +25,7 @@ import java.util.Optional;
 import java.util.OptionalInt;
 
 public class GrandCavernStructure extends Structure {
-    public static final ResourceLocation TYPE_ID = new ResourceLocation(Antarchy.MODID, "grand_cavern");
+    public static final ResourceLocation TYPE_ID = Antarchy.id("grand_cavern");
     public static final Codec<GrandCavernStructure> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             settingsCodec(instance),
             StructureTemplatePool.CODEC.fieldOf("start_pool").forGetter(s -> s.startPool),

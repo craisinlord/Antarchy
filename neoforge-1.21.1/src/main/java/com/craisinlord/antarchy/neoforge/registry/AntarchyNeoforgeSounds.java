@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.neoforge.registry;
 
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -292,6 +291,6 @@ public final class AntarchyNeoforgeSounds {
 
     private static DeferredHolder<SoundEvent, SoundEvent> registerSoundEvent(String path) {
         return SOUND_EVENTS.register(path,
-                () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path)));
+                () -> SoundEvent.createVariableRangeEvent(Antarchy.id(path)));
     }
 }

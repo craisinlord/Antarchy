@@ -60,10 +60,6 @@ public class GlimmerElkaBehavior implements GlimmerVariantBehavior {
     private static final RawAnimation ELKA_QUIRK_2_ANIM = RawAnimation.begin().thenPlay("quirk_2");
     private static final RawAnimation ELKA_QUIRK_3_ANIM = RawAnimation.begin().thenPlay("quirk_3");
 
-    private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path);
-    }
-
     @Override
     public void registerGoals(GlimmerEntity entity) {
         entity.addGoal(0, new FloatGoal(entity));
@@ -84,22 +80,22 @@ public class GlimmerElkaBehavior implements GlimmerVariantBehavior {
 
     @Override
     public ResourceLocation modelGeo() {
-        return rl("geo/elka.geo.json");
+        return Antarchy.id("geo/elka.geo.json");
     }
 
     @Override
     public ResourceLocation animationFile() {
-        return rl("animations/elka.animation.json");
+        return Antarchy.id("animations/elka.animation.json");
     }
 
     @Override
     public ResourceLocation texture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/elka_glimmer.png");
+        return Antarchy.id("textures/entity/glimmer/elka_glimmer.png");
     }
 
     @Override
     public ResourceLocation emissiveTexture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/elka_glimmer_emissive.png");
+        return Antarchy.id("textures/entity/glimmer/elka_glimmer_emissive.png");
     }
 
     @Override

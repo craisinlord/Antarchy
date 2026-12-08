@@ -7,20 +7,20 @@ import software.bernie.geckolib.model.GeoModel;
 
 public class BrutalflyModel extends GeoModel<BrutalflyEntity> {
     public static final ResourceLocation EMISSIVE_TEXTURE =
-            new ResourceLocation(Antarchy.MODID, "textures/entity/brutalfly_emissive.png");
+            Antarchy.id("textures/entity/brutalfly_emissive.png");
 
     @Override
     public ResourceLocation getModelResource(BrutalflyEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "geo/brutalfly.geo.json");
+        return Antarchy.id("geo/brutalfly.geo.json");
     }
 
     @Override
     public ResourceLocation getTextureResource(BrutalflyEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "textures/entity/brutalfly.png");
+        return Antarchy.id("textures/entity/brutalfly.png");
     }
 
     @Override
     public ResourceLocation getAnimationResource(BrutalflyEntity animatable) {
-        return new ResourceLocation(Antarchy.MODID, "animations/brutalfly.animation.json");
+        return Antarchy.id("animations/brutalfly.animation.json");
     }
 }

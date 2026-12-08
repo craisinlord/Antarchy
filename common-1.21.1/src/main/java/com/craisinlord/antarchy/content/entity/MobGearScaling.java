@@ -35,7 +35,7 @@ public final class MobGearScaling {
     public static final int ULTIMATE = 4;
 
     private static final TagKey<EntityType<?>> NO_SCALED_GEAR = TagKey.create(Registries.ENTITY_TYPE,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "no_scaled_gear"));
+            Antarchy.id("no_scaled_gear"));
     private static final EquipmentSlot[] SLOTS = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
 
     private MobGearScaling() {
@@ -168,7 +168,7 @@ public final class MobGearScaling {
 
     private static ItemStack armor(int tier, EquipmentSlot slot, ServerLevel level) {
         if (tier == ULTIMATE) {
-            Item item = BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "ultimate_" + piece(slot)));
+            Item item = BuiltInRegistries.ITEM.get(Antarchy.id("ultimate_" + piece(slot)));
             return AntarchySettings.mobGearUltimateEnchanted()
                     ? UltimateGearHelper.createUltimateArmorStack(item, level.registryAccess())
                     : new ItemStack(item);

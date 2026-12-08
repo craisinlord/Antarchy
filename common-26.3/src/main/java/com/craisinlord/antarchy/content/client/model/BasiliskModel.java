@@ -10,9 +10,9 @@ import net.minecraft.resources.Identifier;
 public class BasiliskModel extends GeoModel<BasiliskEntity> {
     public static final DataTicket<Boolean> GLIMMER_ECHO = DataTicket.create("antarchy_basilisk_glimmer_echo", Boolean.class);
     public static final Identifier EMISSIVE_TEXTURE =
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/basilisk_emissive.png");
-    private static final Identifier NORMAL_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/basilisk.png");
-    private static final Identifier GLIMMER_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/glimmer/basilisk_glimmer.png");
+            Antarchy.id("textures/entity/basilisk_emissive.png");
+    private static final Identifier NORMAL_TEXTURE = Antarchy.id("textures/entity/basilisk.png");
+    private static final Identifier GLIMMER_TEXTURE = Antarchy.id("textures/entity/glimmer/basilisk_glimmer.png");
 
     @Override
     public void addAdditionalStateData(BasiliskEntity animatable, Object relatedObject, GeoRenderState renderState) {
@@ -22,7 +22,7 @@ public class BasiliskModel extends GeoModel<BasiliskEntity> {
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return Identifier.fromNamespaceAndPath(Antarchy.MODID, "basilisk");
+        return Antarchy.id("basilisk");
     }
 
     @Override
@@ -32,6 +32,6 @@ public class BasiliskModel extends GeoModel<BasiliskEntity> {
 
     @Override
     public Identifier getAnimationResource(BasiliskEntity animatable) {
-        return Identifier.fromNamespaceAndPath(Antarchy.MODID, "basilisk");
+        return Antarchy.id("basilisk");
     }
 }

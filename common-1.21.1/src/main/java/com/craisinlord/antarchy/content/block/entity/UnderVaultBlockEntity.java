@@ -15,7 +15,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -42,8 +41,8 @@ public final class UnderVaultBlockEntity extends BlockEntity {
 
     private static VaultConfig createConfig() {
         return new VaultConfig(ResourceKey.create(Registries.LOOT_TABLE,
-                        ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "chests/undertrial_vault")), 4.0D, 4.0D,
-                new ItemStack(BuiltInRegistries.ITEM.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "undertrial_key"))),
+                        Antarchy.id("chests/undertrial_vault")), 4.0D, 4.0D,
+                new ItemStack(BuiltInRegistries.ITEM.get(Antarchy.id("undertrial_key"))),
                 Optional.empty());
     }
 
@@ -69,7 +68,7 @@ public final class UnderVaultBlockEntity extends BlockEntity {
                 Vec3 end = player.position().add(0.0D, player.getBbHeight() * 0.5D, 0.0D);
                 double progress = 0.15D + clientLevel.random.nextDouble() * 0.7D;
                 Vec3 point = start.lerp(end, progress);
-                clientLevel.addParticle((SimpleParticleType) BuiltInRegistries.PARTICLE_TYPE.get(ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "undervault_connection")), point.x, point.y, point.z, 0.0D, 0.0D, 0.0D);
+                clientLevel.addParticle((SimpleParticleType) BuiltInRegistries.PARTICLE_TYPE.get(Antarchy.id("undervault_connection")), point.x, point.y, point.z, 0.0D, 0.0D, 0.0D);
             }
         }
     }

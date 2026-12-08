@@ -77,7 +77,7 @@ public final class ThoraxisBubbleRenderer {
     }
 
     private static Identifier texture(String name) {
-        return Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/temporal_bubble/" + name + ".png");
+        return Antarchy.id("textures/entity/temporal_bubble/" + name + ".png");
     }
 
     private static Vector3f[][] unitShell() {

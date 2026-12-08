@@ -7,11 +7,10 @@ import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
 import java.util.ArrayList;
 import java.util.List;
-import net.minecraft.resources.ResourceLocation;
 
 public record ThoraxisBubbleUpdatePayload(long seed, List<ThoraxisBubble> bubbles) implements CustomPacketPayload {
     public static final Type<ThoraxisBubbleUpdatePayload> TYPE =
-            new Type<>(new ResourceLocation(Antarchy.MODID, "thoraxis_bubble_update"));
+            new Type<>(Antarchy.id("thoraxis_bubble_update"));
     public static final StreamCodec<ByteBuf, ThoraxisBubbleUpdatePayload> STREAM_CODEC = StreamCodec.of(
             (buf, payload) -> {
                 buf.writeLong(payload.seed);

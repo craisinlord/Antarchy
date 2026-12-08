@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.google.common.collect.ImmutableMap;
 import com.mojang.serialization.MapCodec;
@@ -7,7 +8,6 @@ import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
@@ -206,7 +206,7 @@ public class BluestoneWireBlock extends Block implements BluestoneSignalSource {
 
     @Override
     public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
-        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("antarchy", "bluestone")));
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(Antarchy.id("bluestone")));
     }
 
     @Override

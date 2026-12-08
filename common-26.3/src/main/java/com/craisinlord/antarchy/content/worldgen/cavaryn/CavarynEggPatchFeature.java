@@ -4,13 +4,12 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.CrawlingBlightEggBlock;
 import com.craisinlord.antarchy.content.block.SkulkingFrightEggBlock;
+import com.craisinlord.antarchy.content.util.BlockLookup;
 import com.mojang.serialization.MapCodec;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -22,7 +21,7 @@ import net.minecraft.world.level.chunk.ChunkGenerator;
 import net.minecraft.world.level.levelgen.feature.Feature;
 
 public record CavarynEggPatchFeature() implements Feature {
-    private static final Identifier AMBER_MOSS_BLOCK_ID = Identifier.fromNamespaceAndPath(Antarchy.MODID, "amber_moss_block");
+    private static final Identifier AMBER_MOSS_BLOCK_ID = Antarchy.id("amber_moss_block");
     private static final int SEARCH_RADIUS = 8;
     private static final int SEARCH_ATTEMPTS = 24;
     private static final int VERTICAL_SCAN = 12;
@@ -38,7 +37,7 @@ public record CavarynEggPatchFeature() implements Feature {
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator chunkGenerator, RandomSource random, BlockPos origin) {
 
-        Block amberMossBlock = getBlock(AMBER_MOSS_BLOCK_ID);
+        Block amberMossBlock = BlockLookup.getBlock(AMBER_MOSS_BLOCK_ID);
         BlockPos center = findCavityCenter(level, origin, random);
         if (center == null) {
             return false;
@@ -154,11 +153,6 @@ public record CavarynEggPatchFeature() implements Feature {
         }
 
         return placedAny;
-    }
-
-    private static Block getBlock(Identifier id) {
-        Optional<Block> block = BuiltInRegistries.BLOCK.getOptional(id);
-        return block.orElse(null);
     }
 
     private enum EggType {

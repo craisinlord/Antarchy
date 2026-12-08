@@ -8,19 +8,32 @@ import com.craisinlord.antarchy.content.block.RockiteTint;
 import com.craisinlord.antarchy.content.block.entity.FossilBlockEntity;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import com.craisinlord.antarchy.content.client.AntarchyArchivePreviews;
+import com.craisinlord.antarchy.content.client.BrutalflyElytraHudRenderer;
+import com.craisinlord.antarchy.content.client.DorrieJumpHudRenderer;
+import com.craisinlord.antarchy.content.client.DreadHudRenderer;
 import com.craisinlord.antarchy.content.client.ElythiaEchoes;
+import com.craisinlord.antarchy.content.client.FlytrapGooHudRenderer;
+import com.craisinlord.antarchy.content.client.FossilTintSource;
 import com.craisinlord.antarchy.content.client.GlimmeringHudRenderer;
 import com.craisinlord.antarchy.content.client.GoopedHudRenderer;
+import com.craisinlord.antarchy.content.client.HerculesBeetleChargeHudRenderer;
 import com.craisinlord.antarchy.content.client.HordeHudRenderer;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashHudRenderer;
+import com.craisinlord.antarchy.content.client.ParalyzedHudRenderer;
 import com.craisinlord.antarchy.content.client.PortalGunCrosshairRenderer;
+import com.craisinlord.antarchy.content.client.SpringyBootsHudRenderer;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
+import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientHandler;
 import com.craisinlord.antarchy.content.client.TigerEyeClientHooks;
 import com.craisinlord.antarchy.content.client.game.AntarchyComputerGames;
 import com.craisinlord.antarchy.content.client.hud.BloodglassHudRenderer;
 import com.craisinlord.antarchy.content.client.particle.*;
+import com.craisinlord.antarchy.content.client.particle.InvertedGeyserEruptionParticle;
 import com.craisinlord.antarchy.content.client.renderer.*;
+import com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses;
+import com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer;
+import com.craisinlord.antarchy.content.client.renderer.StatueRenderer;
 import com.craisinlord.antarchy.content.client.renderer.UnderVaultRenderer;
 import com.craisinlord.antarchy.content.client.renderer.glimmer.GlimmerRenderer;
 import com.craisinlord.antarchy.content.client.screen.DorrieInventoryScreen;
@@ -84,6 +97,7 @@ import net.neoforged.neoforge.client.event.RegisterGuiLayersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.neoforge.client.event.RegisterRangeSelectItemModelPropertyEvent;
+import net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -118,29 +132,29 @@ public final class AntarchyNeoForgeClient {
         ThoraxisBubbleRenderer.render(event.getPoseStack(), minecraft.renderBuffers().bufferSource(),
                 event.getLevelRenderState().cameraRenderState.pos, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false));
     }
-    private static final Identifier DR_TRAYAURUS_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/dr_trayaurus.png");
-    private static final Identifier OURANWOOD_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/ouranwood.png");
-    private static final Identifier OURANWOOD_CHEST_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/ouranwood.png");
-    private static final Identifier PEACH_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/peach.png");
-    private static final Identifier PEACH_CHEST_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/peach.png");
-    private static final Identifier NADIR_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/nadir.png");
-    private static final Identifier NADIR_CHEST_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/nadir.png");
-    private static final Identifier ROYAL_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/royal.png");
-    private static final Identifier ROYAL_CHEST_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/royal.png");
-    private static final Identifier TRUFFALO_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/boat/truffalo.png");
-    private static final Identifier TRUFFALO_CHEST_BOAT_TEXTURE = Identifier.fromNamespaceAndPath(Antarchy.MODID, "textures/entity/chest_boat/truffalo.png");
+    private static final Identifier DR_TRAYAURUS_TEXTURE = Antarchy.id("textures/entity/dr_trayaurus.png");
+    private static final Identifier OURANWOOD_BOAT_TEXTURE = Antarchy.id("textures/entity/boat/ouranwood.png");
+    private static final Identifier OURANWOOD_CHEST_BOAT_TEXTURE = Antarchy.id("textures/entity/chest_boat/ouranwood.png");
+    private static final Identifier PEACH_BOAT_TEXTURE = Antarchy.id("textures/entity/boat/peach.png");
+    private static final Identifier PEACH_CHEST_BOAT_TEXTURE = Antarchy.id("textures/entity/chest_boat/peach.png");
+    private static final Identifier NADIR_BOAT_TEXTURE = Antarchy.id("textures/entity/boat/nadir.png");
+    private static final Identifier NADIR_CHEST_BOAT_TEXTURE = Antarchy.id("textures/entity/chest_boat/nadir.png");
+    private static final Identifier ROYAL_BOAT_TEXTURE = Antarchy.id("textures/entity/boat/royal.png");
+    private static final Identifier ROYAL_CHEST_BOAT_TEXTURE = Antarchy.id("textures/entity/chest_boat/royal.png");
+    private static final Identifier TRUFFALO_BOAT_TEXTURE = Antarchy.id("textures/entity/boat/truffalo.png");
+    private static final Identifier TRUFFALO_CHEST_BOAT_TEXTURE = Antarchy.id("textures/entity/chest_boat/truffalo.png");
     private static final Identifier WATER_STILL = Identifier.withDefaultNamespace("block/water_still");
     private static final Identifier WATER_FLOW = Identifier.withDefaultNamespace("block/water_flow");
     private static final Identifier WATER_OVERLAY = Identifier.withDefaultNamespace("block/water_overlay");
     private static final Identifier UNDERWATER_OVERLAY = Identifier.withDefaultNamespace("textures/misc/underwater.png");
-    private static final Identifier LUMEN_STILL = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/lumen_still");
-    private static final Identifier LUMEN_FLOW = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/lumen_flow");
-    private static final Identifier ANTIWATER_STILL = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/antiwater_still");
-    private static final Identifier ANTIWATER_FLOW = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/antiwater_flow");
-    private static final Identifier BILE_STILL = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/bile/bile_still");
-    private static final Identifier BILE_FLOW = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/bile/bile_flowing");
-    private static final Identifier ICHOR_STILL = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/ichor/ichor_still");
-    private static final Identifier ICHOR_FLOW = Identifier.fromNamespaceAndPath(Antarchy.MODID, "block/ichor/ichor_flowing");
+    private static final Identifier LUMEN_STILL = Antarchy.id("block/lumen_still");
+    private static final Identifier LUMEN_FLOW = Antarchy.id("block/lumen_flow");
+    private static final Identifier ANTIWATER_STILL = Antarchy.id("block/antiwater_still");
+    private static final Identifier ANTIWATER_FLOW = Antarchy.id("block/antiwater_flow");
+    private static final Identifier BILE_STILL = Antarchy.id("block/bile/bile_still");
+    private static final Identifier BILE_FLOW = Antarchy.id("block/bile/bile_flowing");
+    private static final Identifier ICHOR_STILL = Antarchy.id("block/ichor/ichor_still");
+    private static final Identifier ICHOR_FLOW = Antarchy.id("block/ichor/ichor_flowing");
     private AntarchyNeoForgeClient() {
     }
 
@@ -160,8 +174,8 @@ public final class AntarchyNeoForgeClient {
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.DREAM_CAMPFIRE_BLOCK_ENTITY.get(), CampfireRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.SEASHELL_BLOCK_ENTITY.get(), SeashellRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.LUCID_ANCHOR_BLOCK_ENTITY.get(), LucidAnchorBlockEntityRenderer::new);
-        com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses.bind();
-        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.STATUE_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.StatueRenderer::new);
+        StatueGeckoPoses.bind();
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.STATUE_BLOCK_ENTITY.get(), StatueRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.CRITTER_CAGE_BLOCK_ENTITY.get(), CritterCageRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.UNDERTRIAL_SPAWNER_BLOCK_ENTITY.get(), UndertrialSpawnerRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.UNDERVAULT_BLOCK_ENTITY.get(), UnderVaultRenderer::new);
@@ -391,20 +405,20 @@ public final class AntarchyNeoForgeClient {
     }
 
     @SubscribeEvent
-    public static void registerSpecialModelRenderers(net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent event) {
-        event.register(com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer.Unbaked.ID, com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer.Unbaked.MAP_CODEC);
+    public static void registerSpecialModelRenderers(RegisterSpecialModelRendererEvent event) {
+        event.register(StatueItemRenderer.Unbaked.ID, StatueItemRenderer.Unbaked.MAP_CODEC);
     }
 
     @SubscribeEvent
     public static void registerItemTintSources(RegisterColorHandlersEvent.ItemTintSources event) {
-        event.register(Identifier.fromNamespaceAndPath(Antarchy.MODID, "critter_cage"), CritterCageTintSource.MAP_CODEC);
-        event.register(Identifier.fromNamespaceAndPath(Antarchy.MODID, "fossil"), FossilTintSource.MAP_CODEC);
+        event.register(Antarchy.id("critter_cage"), CritterCageTintSource.MAP_CODEC);
+        event.register(Antarchy.id("fossil"), FossilTintSource.MAP_CODEC);
     }
 
     @SubscribeEvent
     public static void registerRangeSelectItemModelProperties(RegisterRangeSelectItemModelPropertyEvent event) {
-        event.register(Identifier.fromNamespaceAndPath(Antarchy.MODID, "critter_cage_state"), CritterCageStateProperty.MAP_CODEC);
-        event.register(Identifier.fromNamespaceAndPath(Antarchy.MODID, "snout_compass_angle"), SnoutCompassAngleProperty.MAP_CODEC);
+        event.register(Antarchy.id("critter_cage_state"), CritterCageStateProperty.MAP_CODEC);
+        event.register(Antarchy.id("snout_compass_angle"), SnoutCompassAngleProperty.MAP_CODEC);
     }
 
     @SubscribeEvent
@@ -450,56 +464,56 @@ public final class AntarchyNeoForgeClient {
     public static void registerGuiLayers(RegisterGuiLayersEvent event) {
         event.registerAbove(
                 VanillaGuiLayers.CROSSHAIR,
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "portal_gun_crosshair"),
+                Antarchy.id("portal_gun_crosshair"),
                 (guiGraphics, partialTick) -> PortalGunCrosshairRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "dread_darkness"),
+                Antarchy.id("dread_darkness"),
                 (guiGraphics, partialTick) -> DreadHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "horde_intensity"),
+                Antarchy.id("horde_intensity"),
                 (guiGraphics, partialTick) -> HordeHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "paralyzed_stone"),
+                Antarchy.id("paralyzed_stone"),
                 (guiGraphics, partialTick) -> ParalyzedHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "gooped_tint"),
+                Antarchy.id("gooped_tint"),
                 (guiGraphics, partialTick) -> GoopedHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "glimmering_tint"),
+                Antarchy.id("glimmering_tint"),
                 (guiGraphics, partialTick) -> GlimmeringHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "brutalfly_elytra"),
+                Antarchy.id("brutalfly_elytra"),
                 (guiGraphics, partialTick) -> BrutalflyElytraHudRenderer.render(guiGraphics)
         );
         event.registerBelow(
                 VanillaGuiLayers.CHAT,
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "bloodglass_hearts"),
+                Antarchy.id("bloodglass_hearts"),
                 (guiGraphics, partialTick) -> BloodglassHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "flytrap_goo"),
+                Antarchy.id("flytrap_goo"),
                 (guiGraphics, partialTick) -> FlytrapGooHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "springy_boots"),
+                Antarchy.id("springy_boots"),
                 (guiGraphics, partialTick) -> SpringyBootsHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "dorrie_jump"),
+                Antarchy.id("dorrie_jump"),
                 (guiGraphics, partialTick) -> DorrieJumpHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "hercules_beetle_charge"),
+                Antarchy.id("hercules_beetle_charge"),
                 (guiGraphics, partialTick) -> HerculesBeetleChargeHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, "king_judgment_flash"),
+                Antarchy.id("king_judgment_flash"),
                 (guiGraphics, partialTick) -> KingJudgmentFlashHudRenderer.render(guiGraphics)
         );
     }
@@ -652,7 +666,7 @@ public final class AntarchyNeoForgeClient {
 
     @SubscribeEvent
     public static void registerClientReloadListeners(AddClientReloadListenersEvent event) {
-        event.addListener(Identifier.fromNamespaceAndPath(Antarchy.MODID, "tiger_eye_camouflage_caches"), new SimplePreparableReloadListener<Void>() {
+        event.addListener(Antarchy.id("tiger_eye_camouflage_caches"), new SimplePreparableReloadListener<Void>() {
             @Override
             protected Void prepare(ResourceManager resourceManager, ProfilerFiller profiler) {
                 return null;

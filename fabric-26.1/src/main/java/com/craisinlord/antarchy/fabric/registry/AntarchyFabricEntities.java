@@ -85,7 +85,6 @@ import com.craisinlord.antarchy.content.entity.vortex.WindVortexEntity;
 import com.craisinlord.antarchy.content.portalgun.PortalGunPortalEntity;
 import com.craisinlord.antarchy.content.portalgun.PortalGunProjectileEntity;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
@@ -669,7 +668,7 @@ public final class AntarchyFabricEntities {
     }
 
     private static ResourceKey<EntityType<?>> entityKey(String name) {
-        return ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(Antarchy.MODID, name));
+        return ResourceKey.create(Registries.ENTITY_TYPE, Antarchy.id(name));
     }
 
 }

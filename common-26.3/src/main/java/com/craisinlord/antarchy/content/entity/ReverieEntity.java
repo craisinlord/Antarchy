@@ -91,7 +91,7 @@ public class ReverieEntity extends PathfinderMob implements GeoEntity {
             SynchedEntityData.defineId(ReverieEntity.class, EntityDataSerializers.INT);
     private static final ResourceKey<Level> THORAXIS_DIMENSION = ResourceKey.create(
             Registries.DIMENSION,
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "thoraxis")
+            Antarchy.id("thoraxis")
     );
 
     private static final String FOCUS_PLAYER_KEY = "FocusPlayer";
@@ -103,7 +103,7 @@ public class ReverieEntity extends PathfinderMob implements GeoEntity {
     private static final String DUPLICATION_COOLDOWN_KEY = "DuplicationCooldownTicks";
     private static final String REBIND_COOLDOWN_TICKS_KEY = "RebindCooldownTicks";
     private static final Identifier HEY_LISTEN_ADVANCEMENT =
-            Identifier.fromNamespaceAndPath(Antarchy.MODID, "hey_listen");
+            Antarchy.id("hey_listen");
     private static final ResourceKey<DamageType> POISON_DAMAGE_TYPE = ResourceKey.create(
             Registries.DAMAGE_TYPE,
             Identifier.fromNamespaceAndPath("minecraft", "poison")

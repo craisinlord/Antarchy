@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 
 import com.craisinlord.antarchy.Antarchy;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.random.WeightedList;
 import net.minecraft.world.level.block.grower.TreeGrower;
@@ -26,7 +25,7 @@ public final class OuranwoodTreeGrowers {
     private static ResourceKey<Feature> featureKey(String path) {
         return ResourceKey.create(
                 Registries.FEATURE,
-                Identifier.fromNamespaceAndPath(Antarchy.MODID, path)
+                Antarchy.id(path)
         );
     }
 }

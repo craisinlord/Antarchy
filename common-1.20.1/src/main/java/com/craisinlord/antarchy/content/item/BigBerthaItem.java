@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.entity.EntityReach;
 import com.craisinlord.antarchy.compat.item.WeaponAttributes;
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -63,9 +64,9 @@ import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class BigBerthaItem extends SwordItem implements GeoItem, AntarchyGeoItem {
-    private static final ResourceLocation MODEL_LOCATION = new ResourceLocation("antarchy", "geo/big_bertha.geo.json");
-    private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = new ResourceLocation("antarchy", "textures/item/big_bertha/big_bertha.png");
-    private static final ResourceLocation ANIMATION_LOCATION = new ResourceLocation("antarchy", "animations/static_item.animation.json");
+    private static final ResourceLocation MODEL_LOCATION = Antarchy.id("geo/big_bertha.geo.json");
+    private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = Antarchy.id("textures/item/big_bertha/big_bertha.png");
+    private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/static_item.animation.json");
     private static final String MODE_TAG = "antarchy.big_bertha_mode";
     public static final int MODE_TREMORSAURUS = 8;
     public static final int MODE_FORSAKEN = 9;
@@ -79,7 +80,7 @@ public class BigBerthaItem extends SwordItem implements GeoItem, AntarchyGeoItem
     private static final int TORETERROR_SHAKE_TICKS = 25;
 
     public static int clientShakeTicks = 0;
-    private static final ResourceLocation ATTACK_RANGE_MODIFIER_ID = new ResourceLocation("antarchy", "big_bertha_attack_range");
+    private static final ResourceLocation ATTACK_RANGE_MODIFIER_ID = Antarchy.id("big_bertha_attack_range");
     private final Tier tier;
     private final ResourceLocation textureLocation;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);

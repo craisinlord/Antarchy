@@ -1,8 +1,0 @@
-{
-  "parent": "antarchy:block/tinted/inner_stairs",
-  "textures": {
-    "bottom": "antarchy:block/rockite",
-    "side": "antarchy:block/rockite",
-    "top": "antarchy:block/rockite"
-  }
-}

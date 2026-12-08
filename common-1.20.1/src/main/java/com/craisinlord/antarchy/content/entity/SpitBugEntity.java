@@ -12,7 +12,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
@@ -227,7 +226,7 @@ public class SpitBugEntity extends Monster implements GeoEntity {
         }
 
         EntityType<SpitBugProjectileEntity> projectileType = (EntityType<SpitBugProjectileEntity>) BuiltInRegistries.ENTITY_TYPE.getOptional(
-                new ResourceLocation(Antarchy.MODID, "spit_bug_projectile")
+                Antarchy.id("spit_bug_projectile")
         ).orElse(null);
         if (projectileType == null) {
             return;

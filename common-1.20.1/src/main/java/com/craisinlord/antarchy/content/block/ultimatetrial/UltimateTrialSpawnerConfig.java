@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block.ultimatetrial;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.resources.ResourceLocation;
@@ -16,8 +17,8 @@ public record UltimateTrialSpawnerConfig(
         SimpleWeightedRandomList<ResourceLocation> lootTablesToEject,
         ResourceLocation itemsToDropWhenOminous
 ) {
-    public static final ResourceLocation DEFAULT_REWARD = UltimateTrialRegistry.id("spawners/ultimate_dungeon/reward");
-    public static final ResourceLocation DEFAULT_ITEMS_TO_DROP_WHEN_OMINOUS = UltimateTrialRegistry.id("spawners/ultimate_dungeon/items_to_drop_when_ominous");
+    public static final ResourceLocation DEFAULT_REWARD = Antarchy.id("spawners/ultimate_dungeon/reward");
+    public static final ResourceLocation DEFAULT_ITEMS_TO_DROP_WHEN_OMINOUS = Antarchy.id("spawners/ultimate_dungeon/items_to_drop_when_ominous");
     public static final UltimateTrialSpawnerConfig DEFAULT = new UltimateTrialSpawnerConfig(
             4,
             6.0F,

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.model.ResourceBackedGeoItemModel;
 import com.craisinlord.antarchy.content.client.renderer.AnimatedHeldItemRenderer;
@@ -27,9 +28,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class BattleAxeItem extends Item implements GeoItem {
-    private static final Identifier MODEL_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "battle_axe");
-    private static final Identifier TEXTURE_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "textures/item/battle_axe/battle_axe.png");
-    private static final Identifier ANIMATION_LOCATION = Identifier.fromNamespaceAndPath("antarchy", "static_item");
+    private static final Identifier MODEL_LOCATION = Antarchy.id("battle_axe");
+    private static final Identifier TEXTURE_LOCATION = Antarchy.id("textures/item/battle_axe/battle_axe.png");
+    private static final Identifier ANIMATION_LOCATION = Antarchy.id("static_item");
     private final ToolMaterial material;
     private final DoubleSupplier attackDamage;
     private final float attackSpeed;

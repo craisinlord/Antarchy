@@ -113,9 +113,9 @@ public final class CustomBossBarRenderer {
 
     private static Textures textures(String barKey, String overlayKey, int overlayWidth, int overlayHeight, int barYOffset) {
         return new Textures(
-                ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/gui/boss_bars/healthbars/" + barKey + "_background.png"),
-                ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/gui/boss_bars/healthbars/" + barKey + "_progress.png"),
-                ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "textures/gui/boss_bars/" + overlayKey + ".png"),
+                Antarchy.id("textures/gui/boss_bars/healthbars/" + barKey + "_background.png"),
+                Antarchy.id("textures/gui/boss_bars/healthbars/" + barKey + "_progress.png"),
+                Antarchy.id("textures/gui/boss_bars/" + overlayKey + ".png"),
                 overlayWidth,
                 overlayHeight,
                 barYOffset

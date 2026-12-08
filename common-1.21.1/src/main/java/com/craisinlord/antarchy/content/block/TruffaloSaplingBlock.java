@@ -30,10 +30,10 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class TruffaloSaplingBlock extends BushBlock implements BonemealableBlock {
     public static final MapCodec<TruffaloSaplingBlock> CODEC = Block.simpleCodec(TruffaloSaplingBlock::new);
-    private static final ResourceLocation LET_IT_GROW_ADVANCEMENT = ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "let_it_grow");
+    private static final ResourceLocation LET_IT_GROW_ADVANCEMENT = Antarchy.id("let_it_grow");
     private static final TagKey<Block> SUPPORTS = TagKey.create(
             Registries.BLOCK,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "truffalo_sapling_supports")
+            Antarchy.id("truffalo_sapling_supports")
     );
     private static final VoxelShape SHAPE = Block.box(2.0D, 4.0D, 2.0D, 14.0D, 16.0D, 14.0D);
 

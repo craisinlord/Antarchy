@@ -25,17 +25,13 @@ import software.bernie.geckolib.animation.RawAnimation;
 
 public class GlimmerAntBehavior implements GlimmerVariantBehavior {
     private static final ResourceLocation REACH_BOOST_ID =
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "glimmer_ant_reach_boost");
+            Antarchy.id("glimmer_ant_reach_boost");
     private static final double REACH_BOOST_AMOUNT = 1.5D;
     private static final float LARGE_ENEMY_MIN_HEALTH = 40.0F;
     private static final int ABILITY_COOLDOWN_TICKS = 20 * 60;
     private static final int STRENGTH_BURST_DURATION = 20 * 12;
     private static final int ATTACK_ANIM_TICKS = 20;
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
-
-    private static ResourceLocation rl(String path) {
-        return ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, path);
-    }
 
     public static void clearReach(Player owner) {
         AttributeInstance instance = owner.getAttribute(Attributes.ENTITY_INTERACTION_RANGE);
@@ -54,22 +50,22 @@ public class GlimmerAntBehavior implements GlimmerVariantBehavior {
 
     @Override
     public ResourceLocation modelGeo() {
-        return rl("geo/ant.geo.json");
+        return Antarchy.id("geo/ant.geo.json");
     }
 
     @Override
     public ResourceLocation animationFile() {
-        return rl("animations/ant.animation.json");
+        return Antarchy.id("animations/ant.animation.json");
     }
 
     @Override
     public ResourceLocation texture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/glimmer_ant.png");
+        return Antarchy.id("textures/entity/glimmer/glimmer_ant.png");
     }
 
     @Override
     public ResourceLocation emissiveTexture(GlimmerEntity entity) {
-        return rl("textures/entity/glimmer/glimmer_ant_emissive.png");
+        return Antarchy.id("textures/entity/glimmer/glimmer_ant_emissive.png");
     }
 
     @Override

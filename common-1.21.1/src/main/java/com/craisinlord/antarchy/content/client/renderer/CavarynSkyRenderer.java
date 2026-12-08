@@ -17,7 +17,6 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -25,7 +24,7 @@ import org.joml.Matrix4f;
 public final class CavarynSkyRenderer {
     public static final ResourceKey<Level> CAVARYN = ResourceKey.create(
             Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn")
+            Antarchy.id("cavaryn")
     );
 
     @Nullable

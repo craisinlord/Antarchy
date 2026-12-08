@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
+import com.craisinlord.antarchy.content.util.SplitMix;
+
 public final class ElythiaStrata {
     public static final int SHELL_DEPTH = 8;
     public static final int EXPOSURE_RADIUS = 4;
@@ -119,7 +121,7 @@ public final class ElythiaStrata {
         int baseThickness = profile.minZebra() + (int) (unit(key) * (profile.maxZebra() - profile.minZebra() + 1));
         int thickness = baseThickness + (int) Math.round(summit * (spacing - 2 - baseThickness));
         int slack = Math.min(spacing - 1 - thickness, MAX_BAND_JITTER);
-        int start = band * spacing + 1 + (int) (unit(mix(key + 1)) * (slack + 1));
+        int start = band * spacing + 1 + (int) (unit(SplitMix.mix(key + 1)) * (slack + 1));
         if (bed >= start && bed < start + thickness) {
             return Layer.ZEBRA;
         }
@@ -152,7 +154,7 @@ public final class ElythiaStrata {
     private static double warp(long seed, ElythiaStrataProfile profile, int x, int z) {
         double wavelength = profile.warpWavelength();
         double broad = valueNoise(seed ^ WARP_SALT, x / wavelength, z / wavelength);
-        double fine = valueNoise(mix(seed ^ WARP_SALT), x * 3.0D / wavelength, z * 3.0D / wavelength);
+        double fine = valueNoise(SplitMix.mix(seed ^ WARP_SALT), x * 3.0D / wavelength, z * 3.0D / wavelength);
         return profile.warpAmplitude() * (0.7D * broad + 0.3D * fine);
     }
 
@@ -189,13 +191,7 @@ public final class ElythiaStrata {
     }
 
     private static long hash(long seed, int x, int z) {
-        return mix(seed ^ x * 0x632BE59BD9B4E019L ^ z * 0x85157AF5D66D3EABL);
-    }
-
-    private static long mix(long value) {
-        value = (value ^ (value >>> 30)) * 0xBF58476D1CE4E5B9L;
-        value = (value ^ (value >>> 27)) * 0x94D049BB133111EBL;
-        return value ^ (value >>> 31);
+        return SplitMix.mix(seed ^ x * 0x632BE59BD9B4E019L ^ z * 0x85157AF5D66D3EABL);
     }
 
     private static double unit(long value) {

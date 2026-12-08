@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.ant;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.portal.PermanentPortalType;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZones;
@@ -139,16 +140,16 @@ public final class AntTeleportHelper {
             return InteractionResult.PASS;
         }
 
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "brown_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("brown_ant"))) {
             return teleportToOrFromConfiguredDimension(player, AntarchySettings.brownAntDestinationDimension(), AntTransit.Kind.ELYTHIA);
         }
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "red_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("red_ant"))) {
             return teleportToOrFromConfiguredDimension(player, AntarchySettings.redAntDestinationDimension(), AntTransit.Kind.THORAXIS);
         }
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "termite"))) {
+        if (entityTypeId.equals(Antarchy.id("termite"))) {
             return teleportToOrFromConfiguredDimension(player, AntarchySettings.termiteDestinationDimension(), AntTransit.Kind.CAVARYN);
         }
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "rainbow_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("rainbow_ant"))) {
             return RainbowAntEntity.teleportPlayerFromStoredData(player, entityData);
         }
 
@@ -229,16 +230,16 @@ public final class AntTeleportHelper {
     }
 
     static boolean isRightClickDimensionEnabled(ResourceLocation entityTypeId) {
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "brown_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("brown_ant"))) {
             return AntarchySettings.brownAntRightClickDimension();
         }
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "red_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("red_ant"))) {
             return AntarchySettings.redAntRightClickDimension();
         }
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "rainbow_ant"))) {
+        if (entityTypeId.equals(Antarchy.id("rainbow_ant"))) {
             return AntarchySettings.rainbowAntRightClickDimension();
         }
-        if (entityTypeId.equals(ResourceLocation.fromNamespaceAndPath("antarchy", "termite"))) {
+        if (entityTypeId.equals(Antarchy.id("termite"))) {
             return AntarchySettings.termiteRightClickDimension();
         }
         return true;

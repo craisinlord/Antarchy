@@ -394,10 +394,7 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
     }
 
     private static ResourceLocation tileLocation(int tileX, int tileZ) {
-        return ResourceLocation.fromNamespaceAndPath(
-                Antarchy.MODID,
-                "kings_tree_tiles/" + coordinateName(tileX) + "_" + coordinateName(tileZ)
-        );
+        return Antarchy.id("kings_tree_tiles/" + coordinateName(tileX) + "_" + coordinateName(tileZ));
     }
 
     private static String coordinateName(int coordinate) {

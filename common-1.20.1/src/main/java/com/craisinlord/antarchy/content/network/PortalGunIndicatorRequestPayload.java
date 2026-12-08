@@ -5,10 +5,9 @@ import com.craisinlord.anthology.network.CustomPacketPayload;
 import com.craisinlord.anthology.network.StreamCodec;
 import io.netty.buffer.ByteBuf;
 import java.util.UUID;
-import net.minecraft.resources.ResourceLocation;
 
 public record PortalGunIndicatorRequestPayload(UUID gunId) implements CustomPacketPayload {
-    public static final Type<PortalGunIndicatorRequestPayload> TYPE = new Type<>(new ResourceLocation(Antarchy.MODID, "portal_gun_indicator_request"));
+    public static final Type<PortalGunIndicatorRequestPayload> TYPE = new Type<>(Antarchy.id("portal_gun_indicator_request"));
     public static final StreamCodec<ByteBuf, PortalGunIndicatorRequestPayload> STREAM_CODEC = StreamCodec.of(
             (buffer, payload) -> {
                 buffer.writeLong(payload.gunId().getMostSignificantBits());

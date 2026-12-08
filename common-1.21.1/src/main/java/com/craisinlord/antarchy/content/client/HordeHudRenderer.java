@@ -6,14 +6,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 
 public final class HordeHudRenderer {
     private static final ResourceKey<Level> CAVARYN = ResourceKey.create(
             Registries.DIMENSION,
-            ResourceLocation.fromNamespaceAndPath(Antarchy.MODID, "cavaryn")
+            Antarchy.id("cavaryn")
     );
 
     private HordeHudRenderer() {
