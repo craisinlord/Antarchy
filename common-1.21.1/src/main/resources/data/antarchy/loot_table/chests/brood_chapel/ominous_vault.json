@@ -339,21 +339,6 @@
           "weight": 1
         }
       ]
-    },
-    {
-      "rolls": 1,
-      "bonus_rolls": 0,
-      "entries": [
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:ultimate_brush",
-          "weight": 1
-        },
-        {
-          "type": "minecraft:empty",
-          "weight": 5
-        }
-      ]
     }
   ],
   "random_sequence": "antarchy:chests/brood_chapel/ominous_vault"

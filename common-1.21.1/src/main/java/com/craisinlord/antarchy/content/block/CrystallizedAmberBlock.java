@@ -79,6 +79,11 @@ public class CrystallizedAmberBlock extends BaseEntityBlock {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof CrystallizedAmberBlockEntity amber) {
+            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && !player.isCreative()
+                    && !player.isSpectator() && player.getMainHandItem().is(net.minecraft.tags.ItemTags.PICKAXES)) {
+                com.craisinlord.antarchy.content.advancement.AntarchyAdvancements.award(serverPlayer,
+                        com.craisinlord.antarchy.Antarchy.id("heavy_hand"));
+            }
             amber.shatter(serverLevel, player);
         }
         return super.playerWillDestroy(level, pos, state, player);

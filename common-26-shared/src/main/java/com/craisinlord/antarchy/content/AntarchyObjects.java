@@ -285,6 +285,13 @@ public final class AntarchyObjects {
     public static final Supplier<Block> PRIMORDIAL_LOAM = lookup(Registries.BLOCK, "primordial_loam");
     public static final Supplier<Block> PRIMORDIAL_GRASS = lookup(Registries.BLOCK, "primordial_grass");
     public static final Supplier<Block> LUCID_ANCHOR = lookup(Registries.BLOCK, "lucid_anchor");
+    public static final Supplier<Block> BROOD_WOMB = lookup(Registries.BLOCK, "brood_womb");
+    public static final Supplier<Block> WAKING_WOMB = lookup(Registries.BLOCK, "waking_womb");
+    public static final Supplier<Block> ELDER_BROOD_WOMB = lookup(Registries.BLOCK, "elder_brood_womb");
+    public static final Supplier<Block> ANTENNAE = lookup(Registries.BLOCK, "antennae");
+    public static final Supplier<Block> TALL_ANTENNAE = lookup(Registries.BLOCK, "tall_antennae");
+    public static final Supplier<BlockEntityType<com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "brood_womb");
+    public static final Supplier<BlockEntityType<com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity>> ANTENNAE_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "antennae");
     public static final Supplier<Block> MYRMITE_FOSSIL = lookup(Registries.BLOCK, "myrmite_fossil");
     public static final Supplier<Block> BROODSTONE_FOSSIL = lookup(Registries.BLOCK, "broodstone_fossil");
     public static final Supplier<BlockEntityType<AntNestBlockEntity>> ANT_NEST_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "ant_nest");
@@ -311,6 +318,7 @@ public final class AntarchyObjects {
     public static final Supplier<SimpleParticleType> TEMPORAL_GLINT_SLOW = lookup(Registries.PARTICLE_TYPE, "temporal_glint_slow");
     public static final Supplier<SimpleParticleType> TEMPORAL_GLINT_FAST = lookup(Registries.PARTICLE_TYPE, "temporal_glint_fast");
     public static final Supplier<DataComponentType<Unit>> AMERICAN_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "american");
+    public static final Supplier<DataComponentType<com.craisinlord.antarchy.content.fossil.FossilRarity>> FOSSIL_RARITY_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "fossil_rarity");
     public static final Supplier<DataComponentType<Identifier>> FOSSIL_ENTITY_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "fossil_entity");
     public static final Supplier<EntityType<CritterCageProjectileEntity>> CRITTER_CAGE_PROJECTILE = lookup(Registries.ENTITY_TYPE, "critter_cage_projectile");
     public static final Supplier<EntityType<LaunchedAnvilEntity>> LAUNCHED_ANVIL = lookup(Registries.ENTITY_TYPE, "launched_anvil");

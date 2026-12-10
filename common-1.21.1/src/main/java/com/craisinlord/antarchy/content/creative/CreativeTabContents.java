@@ -400,6 +400,8 @@ public final class CreativeTabContents {
             entry("villi", "building_blocks"),
             entry("antennae", "building_blocks"),
             entry("tall_antennae", "building_blocks"),
+            entry("waking_womb", "building_blocks"),
+            entry("elder_brood_womb", "building_blocks"),
             entry("brood_womb", "functional_blocks"),
             entry("bile_vein", "building_blocks"),
             entry("chitin_block", "building_blocks"),

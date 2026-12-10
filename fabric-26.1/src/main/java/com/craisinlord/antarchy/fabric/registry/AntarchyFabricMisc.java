@@ -36,6 +36,8 @@ import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBileCystFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBileVeinFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBiomeSource;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBiowartGutDressingFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.BroodWombFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynAntennaeFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBroodNestDressingFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynCarapaceRiftDressingFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynCavityFunction;
@@ -351,6 +353,7 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AmericanizeRecipe>> AMERICANIZE_SERIALIZER =
             RECIPE_SERIALIZERS.register("americanize", () -> AmericanizeRecipe.SERIALIZER);
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<com.craisinlord.antarchy.content.fossil.FossilRarity>> FOSSIL_RARITY = DATA_COMPONENT_TYPES.register("fossil_rarity", () -> DataComponentType.<com.craisinlord.antarchy.content.fossil.FossilRarity>builder().persistent(com.craisinlord.antarchy.content.fossil.FossilRarity.CODEC).networkSynchronized(com.craisinlord.antarchy.content.fossil.FossilRarity.STREAM_CODEC).build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Identifier>> FOSSIL_ENTITY_COMPONENT = DATA_COMPONENT_TYPES.register("fossil_entity", () -> DataComponentType.<Identifier>builder().persistent(Identifier.CODEC).networkSynchronized(Identifier.STREAM_CODEC).build());
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FossilCookingRecipes.Smelting>> FOSSIL_SMELTING_SERIALIZER = RECIPE_SERIALIZERS.register("fossil_smelting", () -> FossilCookingRecipes.SMELTING_SERIALIZER);
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FossilCookingRecipes.Blasting>> FOSSIL_BLASTING_SERIALIZER = RECIPE_SERIALIZERS.register("fossil_blasting", () -> FossilCookingRecipes.BLASTING_SERIALIZER);
@@ -1094,6 +1097,11 @@ public final class AntarchyFabricMisc {
             () -> new CavarynSpireDressingFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, CavarynRibcageDressingFeature> CAVARYN_RIBCAGE_DRESSING = FEATURES.register("cavaryn_ribcage_dressing",
             () -> new CavarynRibcageDressingFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, BroodWombFeature> BROOD_WOMB = FEATURES.register("brood_womb",
+            () -> new BroodWombFeature(NoneFeatureConfiguration.CODEC));
+    public static final DeferredHolder<Feature<?>, CavarynAntennaeFeature> CAVARYN_ANTENNAE = FEATURES.register("cavaryn_antennae",
+            () -> new CavarynAntennaeFeature(NoneFeatureConfiguration.CODEC));
+
     public static final DeferredHolder<Feature<?>, CavarynBiowartGutDressingFeature> CAVARYN_BIOWART_GUT_DRESSING = FEATURES.register("cavaryn_biowart_gut_dressing",
             () -> new CavarynBiowartGutDressingFeature(NoneFeatureConfiguration.CODEC));
 

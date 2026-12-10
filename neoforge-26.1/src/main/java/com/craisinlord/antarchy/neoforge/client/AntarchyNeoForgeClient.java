@@ -172,6 +172,8 @@ public final class AntarchyNeoForgeClient {
     @SubscribeEvent
     public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.DREAM_CAMPFIRE_BLOCK_ENTITY.get(), CampfireRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.BROOD_WOMB_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.BroodWombRenderer::new);
+        event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.ANTENNAE_BLOCK_ENTITY.get(), com.craisinlord.antarchy.content.client.renderer.AntennaeRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.SEASHELL_BLOCK_ENTITY.get(), SeashellRenderer::new);
         event.registerBlockEntityRenderer(AntarchyNeoforgeBlocks.LUCID_ANCHOR_BLOCK_ENTITY.get(), LucidAnchorBlockEntityRenderer::new);
         StatueGeckoPoses.bind();

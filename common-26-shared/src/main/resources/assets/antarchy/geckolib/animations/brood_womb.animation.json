@@ -1,0 +1,126 @@
+{
+  "format_version": "1.8.0",
+  "animations": {
+    "brood_womb_ready": {
+      "loop": true,
+      "animation_length": 0.5,
+      "bones": {
+        "outside": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.25": {
+              "vector": [
+                1.05,
+                1.025,
+                1.05
+              ],
+              "easing": "easeInElastic"
+            },
+            "0.2917": {
+              "vector": [
+                1.035,
+                1.025,
+                1.035
+              ],
+              "easing": "easeInBounce"
+            },
+            "0.5": {
+              "vector": [
+                1,
+                1,
+                1
+              ],
+              "easing": "easeInCirc"
+            }
+          }
+        }
+      }
+    },
+    "brood_womb_growing": {
+      "loop": true,
+      "animation_length": 2,
+      "bones": {
+        "outside": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "0.2083": {
+              "vector": [
+                1.05,
+                1.025,
+                1.05
+              ],
+              "easing": "easeInElastic"
+            },
+            "0.25": {
+              "vector": [
+                1.035,
+                1.025,
+                1.035
+              ],
+              "easing": "easeInBounce"
+            },
+            "0.75": {
+              "vector": [
+                1,
+                1,
+                1
+              ],
+              "easing": "easeInOutQuad"
+            },
+            "2.0": {
+              "vector": [
+                1,
+                1,
+                1
+              ],
+              "easing": "linear"
+            }
+          }
+        }
+      }
+    },
+    "brood_womb_dormant": {
+      "loop": true,
+      "animation_length": 4,
+      "bones": {
+        "outside": {
+          "scale": {
+            "0.0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            },
+            "2.0": {
+              "vector": [
+                1.015,
+                1.01,
+                1.015
+              ]
+            },
+            "4.0": {
+              "vector": [
+                1,
+                1,
+                1
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

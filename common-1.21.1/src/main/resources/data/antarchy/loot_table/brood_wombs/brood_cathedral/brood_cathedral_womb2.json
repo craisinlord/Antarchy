@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:loot_table",
+          "value": "antarchy:brood_wombs/brood_cathedral/base_reward"
+        }
+      ]
+    }
+  ]
+}

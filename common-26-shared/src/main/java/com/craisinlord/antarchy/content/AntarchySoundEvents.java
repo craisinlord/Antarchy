@@ -230,6 +230,13 @@ public final class AntarchySoundEvents {
     public static Supplier<SoundEvent> CAVARYN_HIVE_RETREAT = sound("cavaryn_hive_retreat");
     public static Supplier<SoundEvent> THROWBACK_MUSIC = sound("music.throwback");
 
+    public static Supplier<SoundEvent> BROOD_WOMB_WAKE = sound("brood_womb_wake");
+    public static Supplier<SoundEvent> BROOD_WOMB_THRESHOLD = sound("brood_womb_threshold");
+    public static Supplier<SoundEvent> BROOD_WOMB_RUPTURE = sound("brood_womb_rupture");
+    public static Supplier<SoundEvent> BROOD_WOMB_CLEARED = sound("brood_womb_cleared");
+    public static Supplier<SoundEvent> BROOD_WOMB_GULP = sound("brood_womb_gulp");
+    public static Supplier<SoundEvent> BROOD_WOMB_WARNING = sound("brood_womb_warning");
+
     private AntarchySoundEvents() {
     }
 

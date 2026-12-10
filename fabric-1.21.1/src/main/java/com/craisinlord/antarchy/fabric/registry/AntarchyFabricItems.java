@@ -720,6 +720,12 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> CRYSTALLIZED_AMBER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.CRYSTALLIZED_AMBER);
     public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.register("brood_womb",
             () -> new BlockItem(AntarchyFabricBlocks.BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.register("elder_brood_womb",
+            () -> new BlockItem(AntarchyFabricBlocks.ELDER_BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> LEGACY_ARMORED_WOMB_ITEM = ITEMS.register("armored_womb",
+            () -> new BlockItem(AntarchyFabricBlocks.LEGACY_ARMORED_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.register("waking_womb",
+            () -> new BlockItem(AntarchyFabricBlocks.WAKING_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.SPIRACLE);
     public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.VILLI);
     public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.ANTENNAE);

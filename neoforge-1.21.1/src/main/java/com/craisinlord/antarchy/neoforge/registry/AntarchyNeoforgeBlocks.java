@@ -800,6 +800,27 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     .sound(SoundType.HONEY_BLOCK)
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
+    public static final DeferredBlock<BroodWombBlock> ELDER_BROOD_WOMB = BLOCKS.register("elder_brood_womb",
+            () -> new BroodWombBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.0F)
+                    .sound(SoundType.HONEY_BLOCK)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
+    public static final DeferredBlock<BroodWombBlock> LEGACY_ARMORED_WOMB = BLOCKS.register("armored_womb",
+            () -> new BroodWombBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.0F)
+                    .sound(SoundType.HONEY_BLOCK)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
+    public static final DeferredBlock<BroodWombBlock> WAKING_WOMB = BLOCKS.register("waking_womb",
+            () -> new BroodWombBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(2.0F)
+                    .sound(SoundType.HONEY_BLOCK)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<SpiracleBlock> SPIRACLE = BLOCKS.register("spiracle",
             () -> new SpiracleBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
     public static final DeferredBlock<VilliBlock> VILLI = BLOCKS.register("villi",
@@ -1239,7 +1260,7 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrystallizedAmberBlockEntity>> CRYSTALLIZED_AMBER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("crystallized_amber",
             () -> BlockEntityType.Builder.of(CrystallizedAmberBlockEntity::new, CRYSTALLIZED_AMBER.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("brood_womb",
-            () -> BlockEntityType.Builder.of(BroodWombBlockEntity::new, BROOD_WOMB.get()).build(null));
+            () -> BlockEntityType.Builder.of(BroodWombBlockEntity::new, BROOD_WOMB.get(), WAKING_WOMB.get(), ELDER_BROOD_WOMB.get(), LEGACY_ARMORED_WOMB.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpiracleBlockEntity>> SPIRACLE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("spiracle",
             () -> BlockEntityType.Builder.of(SpiracleBlockEntity::new, SPIRACLE.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AntennaeBlockEntity>> ANTENNAE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("antennae",

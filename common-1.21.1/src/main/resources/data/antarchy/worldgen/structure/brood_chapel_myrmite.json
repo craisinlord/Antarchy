@@ -1,6 +1,6 @@
 {
   "type": "integrated_api:generic_structure",
-  "start_pool": "antarchy:brood_chapel/myrmite",
+  "start_pool": "antarchy:brood_chapel/brood_chapel2",
   "size": 1,
   "valid_biome_radius_check": 1,
   "biomes": "#antarchy:has_structure/brood_chapel_myrmite_biomes",

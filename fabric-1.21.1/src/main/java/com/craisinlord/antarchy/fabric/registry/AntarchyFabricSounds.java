@@ -393,6 +393,12 @@ public final class AntarchyFabricSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_BREAK = registerSoundEvent("amber_break");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_STEP = registerSoundEvent("amber_step");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_CRACK = registerSoundEvent("amber_crack");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_WAKE = registerSoundEvent("brood_womb_wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_THRESHOLD = registerSoundEvent("brood_womb_threshold");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_RUPTURE = registerSoundEvent("brood_womb_rupture");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_CLEARED = registerSoundEvent("brood_womb_cleared");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_GULP = registerSoundEvent("brood_womb_gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_WARNING = registerSoundEvent("brood_womb_warning");
     public static final DeferredHolder<SoundEvent, SoundEvent> AMBER_SHATTER = registerSoundEvent("amber_shatter");
     public static final DeferredHolder<SoundEvent, SoundEvent> UNDERTRIAL_DETECT_PLAYER1 = registerSoundEvent("undertrial_detect_player1");
     public static final DeferredHolder<SoundEvent, SoundEvent> UNDERTRIAL_DETECT_PLAYER2 = registerSoundEvent("undertrial_detect_player2");

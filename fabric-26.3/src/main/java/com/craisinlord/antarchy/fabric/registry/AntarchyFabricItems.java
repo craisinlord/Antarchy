@@ -62,6 +62,16 @@ public final class AntarchyFabricItems {
     private static final ToolMaterial ROYAL_GUARDIAN_TIER = AntarchyToolTiers.ROYAL_GUARDIAN;
     private static final ToolMaterial ROYAL_ASSAILANT_TIER = AntarchyToolTiers.ROYAL_ASSAILANT;
 
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> SKULL_FOSSIL = ITEMS.register("skull_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> CLAW_FOSSIL = ITEMS.register("claw_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> FEATHER_FOSSIL = ITEMS.register("feather_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> TENTACLE_FOSSIL = ITEMS.register("tentacle_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> SHELL_FOSSIL = ITEMS.register("shell_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> LIMB_FOSSIL = ITEMS.register("limb_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> FIN_FOSSIL = ITEMS.register("fin_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> HORN_FOSSIL = ITEMS.register("horn_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> SCALE_FOSSIL = ITEMS.register("scale_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> EGG_FOSSIL = ITEMS.register("egg_fossil", () -> new com.craisinlord.antarchy.content.item.FossilItem(DeferredRegister.itemProperties().rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> NIGHTMARE_SCALE = ITEMS.registerSimpleItem("nightmare_scale", new Item.Properties().rarity(Rarity.RARE).fireResistant().trimMaterial(AntarchyTrimMaterials.NIGHTMARE_SCALE));
 
     public static final DeferredItem<Item> MUSIC_DISC_UNDERSIDE = ITEMS.registerSimpleItem("music_disc_underside",
@@ -87,6 +97,13 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<Item> PRIMORDIAL_SCUTE = ITEMS.registerSimpleItem("primordial_scute",
             new Item.Properties().rarity(Rarity.UNCOMMON));
 
+    public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BROOD_WOMB);
+    public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.WAKING_WOMB);
+    public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.ELDER_BROOD_WOMB);
+    public static final DeferredItem<BlockItem> LEGACY_ARMORED_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.LEGACY_ARMORED_WOMB);
+    public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.ANTENNAE);
+    public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TALL_ANTENNAE);
+    public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.VILLI);
     public static final DeferredItem<BlockItem> DUPLICATOR_LOG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.DUPLICATOR_LOG, new Item.Properties().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS));
 
     public static final DeferredItem<BlockItem> OURANWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.OURANWOOD_LOG, new Item.Properties().cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS));

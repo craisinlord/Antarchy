@@ -1,0 +1,15 @@
+{
+  "name": "antarchy:brood_chapel/brood_chapel2",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "element_type": "integrated_api:integrated_api_single_pool_element",
+        "location": "antarchy:brood_chapel/brood_chapel2",
+        "processors": "antarchy:generic_processor",
+        "projection": "rigid"
+      }
+    }
+  ]
+}

@@ -124,6 +124,7 @@ public final class CavarynHordeManager {
     }
 
     public static void tick(ServerLevel level) {
+        com.craisinlord.antarchy.content.brood.BroodEncounterManager.tick(level);
         if (!level.dimension().equals(CAVARYN)) {
             return;
         }
@@ -140,6 +141,20 @@ public final class CavarynHordeManager {
         tickEncounters(level, data, gameTime);
         if (gameTime % 100L == 0L) {
             data.prune(level, gameTime);
+        }
+    }
+
+    public static void changeBroodAttention(ServerPlayer player, int amount) {
+        if (!(player.level() instanceof ServerLevel level) || !isCavaryn(level) || !hordesEnabled(level)
+                || !isValidHordeTarget(player) || !isHordeBiome(level, player.blockPosition())) {
+            return;
+        }
+        if (amount > 0) {
+            addAttention(level, player, amount);
+        } else {
+            HordeData data = get(level);
+            data.players.computeIfAbsent(player.getUUID(), ignored -> new PlayerAttention()).fade(-amount);
+            data.setDirty();
         }
     }
 
@@ -360,11 +375,12 @@ public final class CavarynHordeManager {
             }
 
             Encounter encounter = findNearbyEncounter(data, player.blockPosition());
-            if (encounter == null && attention.attention >= ATTENTION_THRESHOLD) {
+            boolean broodSuppressed = com.craisinlord.antarchy.content.brood.BroodEncounterManager.get(level).suppresses(level, player);
+            if (!broodSuppressed && encounter == null && attention.attention >= ATTENTION_THRESHOLD) {
                 startEncounter(level, data, player);
                 encounter = findNearbyEncounter(data, player.blockPosition());
             }
-            if (encounter == null) {
+            if (!broodSuppressed && encounter == null) {
                 tickDormantPressure(level, data, player, attention, currentArea, gameTime);
                 updateStage(player, attention);
             }
@@ -876,7 +892,7 @@ public final class CavarynHordeManager {
         }
     }
 
-    private static boolean isPlayerInActiveEncounter(ServerLevel level, ServerPlayer player) {
+    public static boolean isPlayerInActiveEncounter(ServerLevel level, ServerPlayer player) {
         HordeData data = get(level);
         Encounter encounter = findNearbyEncounter(data, player.blockPosition());
         return encounter != null && encounter.phase != Phase.RECOVERY;

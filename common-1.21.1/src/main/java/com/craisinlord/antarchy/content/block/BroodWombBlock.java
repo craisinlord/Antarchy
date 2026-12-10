@@ -38,13 +38,14 @@ import org.jetbrains.annotations.Nullable;
 
 public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerHolder {
     public static final MapCodec<BroodWombBlock> CODEC = simpleCodec(BroodWombBlock::new);
+    public static final net.minecraft.world.level.block.state.properties.DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
     private static final VoxelShape LOWER_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 32.0D, 15.0D);
     private static final VoxelShape UPPER_SHAPE = Block.box(1.0D, -16.0D, 1.0D, 15.0D, 16.0D, 15.0D);
 
     public BroodWombBlock(Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER));
+        this.registerDefaultState(this.stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(FACING, Direction.NORTH));
     }
 
     @Override
@@ -54,7 +55,17 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(HALF);
+        builder.add(HALF, FACING);
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
     @Override
@@ -90,7 +101,7 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
         BlockPos pos = context.getClickedPos();
         Level level = context.getLevel();
         if (pos.getY() < level.getMaxBuildHeight() - 1 && level.getBlockState(pos.above()).canBeReplaced(context)) {
-            return this.defaultBlockState();
+            return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
         return null;
     }
@@ -121,7 +132,25 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     }
 
     @Override
+    protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+        if (level instanceof ServerLevel serverLevel && !player.isCreative()) {
+            BroodWombBlockEntity womb = wombAt(level, pos, state);
+            if (womb != null && womb.encounter() != null) {
+                womb.encounter().wake(serverLevel);
+                womb.warnEncounter(serverLevel);
+            }
+        }
+        super.attack(state, level, pos, player);
+    }
+
+    @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel serverLevel) {
+            BroodWombBlockEntity womb = wombAt(level, pos, state);
+            if (womb != null) {
+                womb.extractEncounter(serverLevel, player.isCreative());
+            }
+        }
         if (!level.isClientSide && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
             BlockPos below = pos.below();
             BlockState lower = level.getBlockState(below);
@@ -134,8 +163,25 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     }
 
     @Override
+    protected void onExplosionHit(BlockState state, Level level, BlockPos pos, net.minecraft.world.level.Explosion explosion,
+            java.util.function.BiConsumer<ItemStack, BlockPos> drops) {
+        if (level instanceof ServerLevel serverLevel
+                && (explosion.getBlockInteraction() == net.minecraft.world.level.Explosion.BlockInteraction.DESTROY
+                || explosion.getBlockInteraction() == net.minecraft.world.level.Explosion.BlockInteraction.DESTROY_WITH_DECAY)) {
+            BroodWombBlockEntity womb = wombAt(level, pos, state);
+            if (womb != null) {
+                womb.extractEncounter(serverLevel, false);
+            }
+        }
+        super.onExplosionHit(state, level, pos, explosion, drops);
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof BroodWombBlockEntity womb) {
+            if (level instanceof ServerLevel serverLevel) {
+                womb.cancelEncounter(serverLevel);
+            }
             womb.dropContents(level, pos);
         }
         super.onRemove(state, level, pos, newState, movedByPiston);
@@ -158,7 +204,11 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
             return InteractionResult.PASS;
         }
         if (!level.isClientSide) {
-            player.displayClientMessage(womb.statusMessage(), true);
+            if (womb.encounter() != null && level instanceof ServerLevel serverLevel) {
+                womb.encounter().wake(serverLevel);
+            } else {
+                player.displayClientMessage(womb.statusMessage(), true);
+            }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
@@ -181,15 +231,6 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
             return womb;
         }
         return null;
-    }
-
-    public static boolean dispenserShear(ServerLevel level, BlockPos pos) {
-        BlockState state = level.getBlockState(pos);
-        if (!(state.getBlock() instanceof BroodWombBlock)) {
-            return false;
-        }
-        BroodWombBlockEntity womb = wombAt(level, pos, state);
-        return womb != null && womb.shearReady();
     }
 
     @Nullable

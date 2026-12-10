@@ -782,6 +782,13 @@ public final class AntarchyFabricBlocks {
     public static final DeferredBlock<Block> BROODSTONE_EMERALD_ORE = BLOCKS.register("broodstone_emerald_ore",
             () -> createOre(Blocks.DEEPSLATE_EMERALD_ORE, 3, 7, MapColor.EMERALD));
 
+    public static final DeferredBlock<BroodWombBlock> BROOD_WOMB = BLOCKS.register("brood_womb", () -> new BroodWombBlock(DeferredRegister.blockProperties().strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<BroodWombBlock> WAKING_WOMB = BLOCKS.register("waking_womb", () -> new BroodWombBlock(DeferredRegister.blockProperties().strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<BroodWombBlock> ELDER_BROOD_WOMB = BLOCKS.register("elder_brood_womb", () -> new BroodWombBlock(DeferredRegister.blockProperties().strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<BroodWombBlock> LEGACY_ARMORED_WOMB = BLOCKS.register("armored_womb", () -> new BroodWombBlock(DeferredRegister.blockProperties().strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<AntennaeBlock> ANTENNAE = BLOCKS.register("antennae", () -> new AntennaeBlock(DeferredRegister.blockProperties().strength(0.2F).noCollision().noOcclusion().sound(SoundType.WEEPING_VINES)));
+    public static final DeferredBlock<TallAntennaeBlock> TALL_ANTENNAE = BLOCKS.register("tall_antennae", () -> new TallAntennaeBlock(DeferredRegister.blockProperties().strength(0.2F).noCollision().noOcclusion().sound(SoundType.WEEPING_VINES)));
+    public static final DeferredBlock<VilliBlock> VILLI = BLOCKS.register("villi", () -> new VilliBlock(DeferredRegister.blockProperties().strength(0.4F).sound(SoundType.SLIME_BLOCK).noOcclusion()));
     public static final DeferredBlock<RotatedPillarBlock> CHITIN_BLOCK = BLOCKS.register("chitin_block",
             () -> new RotatedPillarBlock(DeferredRegister.copyBlockProperties(Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
 
@@ -1423,6 +1430,8 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     (pos, state) -> new PotentNyxiteBlockEntity(pos, state, AntarchyFabricBlocks::potentNyxiteBlockEntityType),
                     POTENT_NYXITE.get()
             ).build());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("brood_womb", () -> FabricBlockEntityTypeBuilder.create(com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity::new, BROOD_WOMB.get(), WAKING_WOMB.get(), ELDER_BROOD_WOMB.get(), LEGACY_ARMORED_WOMB.get()).build());
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity>> ANTENNAE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("antennae", () -> FabricBlockEntityTypeBuilder.create(com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity::new, ANTENNAE.get(), TALL_ANTENNAE.get()).build());
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeashellBlockEntity>> SEASHELL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("seashell",
             () -> FabricBlockEntityTypeBuilder.create(
                     SeashellBlockEntity::new,

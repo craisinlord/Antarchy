@@ -50,7 +50,9 @@
     [
       "antarchy:cavaryn_wall_amber_moss",
       "antarchy:cavaryn_creepvine",
-      "antarchy:cavaryn_hanging_creeproots"
+      "antarchy:cavaryn_hanging_creeproots",
+      "antarchy:brood_womb",
+      "antarchy:cavaryn_antennae_dense"
     ]
   ],
   "creature_spawn_probability": 0.98,

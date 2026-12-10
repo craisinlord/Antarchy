@@ -170,6 +170,7 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
             this.brushCount++;
             if (this.brushCount >= BRUSHES_TO_FREE) {
                 this.breakSpecimenMember(serverLevel, player);
+                awardBrushing(player);
                 return true;
             }
             this.crackFromBrush(serverLevel);
@@ -181,10 +182,18 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
         this.brushCount++;
         if (this.brushCount >= BRUSHES_TO_FREE) {
             this.release(serverLevel, player, direction);
+            awardBrushing(player);
             return true;
         }
         this.crackFromBrush(serverLevel);
         return false;
+    }
+
+    private static void awardBrushing(Player player) {
+        if (player instanceof ServerPlayer serverPlayer && !player.isCreative() && !player.isSpectator()) {
+            com.craisinlord.antarchy.content.advancement.AntarchyAdvancements.award(serverPlayer,
+                    com.craisinlord.antarchy.Antarchy.id("delicate_touch"));
+        }
     }
 
     private void crackFromBrush(ServerLevel serverLevel) {

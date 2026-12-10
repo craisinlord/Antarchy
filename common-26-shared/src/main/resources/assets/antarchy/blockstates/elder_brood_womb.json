@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "half=lower": {
+      "model": "antarchy:block/brood_womb"
+    },
+    "half=upper": {
+      "model": "antarchy:block/brood_womb"
+    }
+  }
+}

@@ -575,6 +575,13 @@ public final class AntarchyNeoforgeBlocks {
             id -> createOre(id, Blocks.DEEPSLATE_DIAMOND_ORE, 3, 7, MapColor.DIAMOND));
     public static final DeferredBlock<Block> BROODSTONE_EMERALD_ORE = BLOCKS.register("broodstone_emerald_ore",
             id -> createOre(id, Blocks.DEEPSLATE_EMERALD_ORE, 3, 7, MapColor.EMERALD));
+    public static final DeferredBlock<BroodWombBlock> BROOD_WOMB = BLOCKS.register("brood_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<BroodWombBlock> WAKING_WOMB = BLOCKS.register("waking_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<BroodWombBlock> ELDER_BROOD_WOMB = BLOCKS.register("elder_brood_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<BroodWombBlock> LEGACY_ARMORED_WOMB = BLOCKS.register("armored_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.IMMOVEABLE)));
+    public static final DeferredBlock<AntennaeBlock> ANTENNAE = BLOCKS.register("antennae", id -> new AntennaeBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(0.2F).noCollision().noOcclusion().sound(SoundType.WEEPING_VINES)));
+    public static final DeferredBlock<TallAntennaeBlock> TALL_ANTENNAE = BLOCKS.register("tall_antennae", id -> new TallAntennaeBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(0.2F).noCollision().noOcclusion().sound(SoundType.WEEPING_VINES)));
+    public static final DeferredBlock<VilliBlock> VILLI = BLOCKS.register("villi", id -> new VilliBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(0.4F).sound(SoundType.SLIME_BLOCK).noOcclusion()));
     public static final DeferredBlock<RotatedPillarBlock> CHITIN_BLOCK = BLOCKS.register("chitin_block",
             id -> new RotatedPillarBlock(copyOf(id, Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
     public static final DeferredBlock<UmbralMossBlock> UMBRAL_MOSS_BLOCK = BLOCKS.register("umbral_moss_block",
@@ -1104,6 +1111,8 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     (pos, state) -> new PotentNyxiteBlockEntity(pos, state, AntarchyNeoforgeItems::potentNyxiteBlockEntityType),
                     POTENT_NYXITE.get()
             ));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("brood_womb", () -> new BlockEntityType<>(com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity::new, BROOD_WOMB.get(), WAKING_WOMB.get(), ELDER_BROOD_WOMB.get(), LEGACY_ARMORED_WOMB.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity>> ANTENNAE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("antennae", () -> new BlockEntityType<>(com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity::new, ANTENNAE.get(), TALL_ANTENNAE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeashellBlockEntity>> SEASHELL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("seashell",
             () -> new BlockEntityType<>(
                     SeashellBlockEntity::new,

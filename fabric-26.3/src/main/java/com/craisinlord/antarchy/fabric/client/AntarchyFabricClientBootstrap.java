@@ -144,6 +144,8 @@ public final class AntarchyFabricClientBootstrap {
     }
 
     private static void registerRenderers() {
+        BlockEntityRendererRegistry.register((BlockEntityType) AntarchyFabricBlocks.BROOD_WOMB_BLOCK_ENTITY.get(), (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.BroodWombRenderer::new);
+        BlockEntityRendererRegistry.register((BlockEntityType) AntarchyFabricBlocks.ANTENNAE_BLOCK_ENTITY.get(), (BlockEntityRendererProvider) com.craisinlord.antarchy.content.client.renderer.AntennaeRenderer::new);
         BlockEntityRendererRegistry.register(
                 (BlockEntityType) AntarchyFabricBlocks.DREAM_CAMPFIRE_BLOCK_ENTITY.get(),
                 (BlockEntityRendererProvider) CampfireRenderer::new

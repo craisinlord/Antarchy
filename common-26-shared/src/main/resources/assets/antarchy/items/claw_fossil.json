@@ -1,0 +1,27 @@
+{
+  "model": {
+    "type": "minecraft:select",
+    "property": "minecraft:component",
+    "component": "antarchy:fossil_rarity",
+    "fallback": {
+      "type": "minecraft:model",
+      "model": "antarchy:item/claw_fossil"
+    },
+    "cases": [
+      {
+        "when": "uncommon",
+        "model": {
+          "type": "minecraft:model",
+          "model": "antarchy:item/claw_fossil_uncommon"
+        }
+      },
+      {
+        "when": "rare",
+        "model": {
+          "type": "minecraft:model",
+          "model": "antarchy:item/claw_fossil_rare"
+        }
+      }
+    ]
+  }
+}

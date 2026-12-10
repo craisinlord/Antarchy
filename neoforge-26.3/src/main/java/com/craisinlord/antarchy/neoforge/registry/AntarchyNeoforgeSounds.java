@@ -172,6 +172,12 @@ public final class AntarchyNeoforgeSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_STIR = registerSoundEvent("cavaryn_hive_stir");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_HUNT = registerSoundEvent("cavaryn_hive_hunt");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_SWARM = registerSoundEvent("cavaryn_hive_swarm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_WAKE = registerSoundEvent("brood_womb_wake");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_THRESHOLD = registerSoundEvent("brood_womb_threshold");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_RUPTURE = registerSoundEvent("brood_womb_rupture");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_CLEARED = registerSoundEvent("brood_womb_cleared");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_GULP = registerSoundEvent("brood_womb_gulp");
+    public static final DeferredHolder<SoundEvent, SoundEvent> BROOD_WOMB_WARNING = registerSoundEvent("brood_womb_warning");
     public static final DeferredHolder<SoundEvent, SoundEvent> CAVARYN_HIVE_RETREAT = registerSoundEvent("cavaryn_hive_retreat");
     public static final DeferredHolder<SoundEvent, SoundEvent> VENENATUS = registerSoundEvent("venenatus");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROLLY_POLLY_IDLE = registerSoundEvent("rolly_polly_idle");

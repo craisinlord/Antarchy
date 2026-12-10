@@ -9,8 +9,6 @@ public final class BroodWombModel extends GeoModel<BroodWombBlockEntity> {
     private static final ResourceLocation MODEL = Antarchy.id("geo/brood_womb.geo.json");
     private static final ResourceLocation ANIMATION = Antarchy.id("animations/brood_womb.animation.json");
     private static final ResourceLocation EMPTY = Antarchy.id("textures/block/brood_womb_empty.png");
-    private static final ResourceLocation GROWING = Antarchy.id("textures/block/brood_womb_growing.png");
-    private static final ResourceLocation READY = Antarchy.id("textures/block/brood_womb_ready.png");
 
     @Override
     public ResourceLocation getModelResource(BroodWombBlockEntity animatable) {
@@ -19,11 +17,8 @@ public final class BroodWombModel extends GeoModel<BroodWombBlockEntity> {
 
     @Override
     public ResourceLocation getTextureResource(BroodWombBlockEntity animatable) {
-        return switch (animatable.phase()) {
-            case EMPTY -> EMPTY;
-            case GROWING -> GROWING;
-            case READY -> READY;
-        };
+        return com.craisinlord.antarchy.content.client.renderer.BroodWombTextures.elder(animatable)
+                ? com.craisinlord.antarchy.content.client.renderer.BroodWombTextures.texture(false) : EMPTY;
     }
 
     @Override

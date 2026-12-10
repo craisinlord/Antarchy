@@ -43,7 +43,9 @@
       "antarchy:molting_vines",
       "antarchy:ground_molting_vines",
       "antarchy:springbug_egg_ceiling",
-      "antarchy:spit_bug_egg_patch"
+      "antarchy:spit_bug_egg_patch",
+      "antarchy:brood_womb_nursery",
+      "antarchy:cavaryn_antennae"
     ]
   ],
   "creature_spawn_probability": 0.98,

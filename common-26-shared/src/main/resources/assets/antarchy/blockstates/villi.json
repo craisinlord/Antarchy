@@ -1,0 +1,49 @@
+{
+  "variants": {
+    "facing=north,slope=flat": {
+      "model": "antarchy:block/villi"
+    },
+    "facing=north,slope=up": {
+      "model": "antarchy:block/villi_up"
+    },
+    "facing=north,slope=down": {
+      "model": "antarchy:block/villi_down"
+    },
+    "facing=east,slope=flat": {
+      "model": "antarchy:block/villi",
+      "y": 90
+    },
+    "facing=east,slope=up": {
+      "model": "antarchy:block/villi_up",
+      "y": 90
+    },
+    "facing=east,slope=down": {
+      "model": "antarchy:block/villi_down",
+      "y": 90
+    },
+    "facing=south,slope=flat": {
+      "model": "antarchy:block/villi",
+      "y": 180
+    },
+    "facing=south,slope=up": {
+      "model": "antarchy:block/villi_up",
+      "y": 180
+    },
+    "facing=south,slope=down": {
+      "model": "antarchy:block/villi_down",
+      "y": 180
+    },
+    "facing=west,slope=flat": {
+      "model": "antarchy:block/villi",
+      "y": 270
+    },
+    "facing=west,slope=up": {
+      "model": "antarchy:block/villi_up",
+      "y": 270
+    },
+    "facing=west,slope=down": {
+      "model": "antarchy:block/villi_down",
+      "y": 270
+    }
+  }
+}

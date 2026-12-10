@@ -4,6 +4,7 @@
   "plugin": "com.craisinlord.antarchy.mixins.AntarchyMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BroodEncounterDeathMixin",
     "AbstractHorseInventoryAccessor",
     "AquiferSubstanceGuardMixin",
     "NeighborShapeUpdateUnloadedMixin",
@@ -109,7 +110,7 @@
     "time.PlayerTemporalTunerMixin",
     "BrushableBlockEntityAccessor",
     "BrushItemAmberMixin",
-    "ShearsDispenseBroodWombMixin"
+    "VilliConveyorEntityMixin"
   ],
   "client": [
     "client.CompositeRenderTypeAccessor",

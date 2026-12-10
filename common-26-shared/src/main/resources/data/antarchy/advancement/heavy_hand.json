@@ -1,0 +1,28 @@
+{
+  "parent": "antarchy:visit_cavaryn",
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.antarchy.heavy_hand.description"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "minecraft:iron_pickaxe",
+      "count": 1
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.antarchy.heavy_hand.title"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ]
+}

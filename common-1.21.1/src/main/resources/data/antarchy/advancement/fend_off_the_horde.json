@@ -1,0 +1,28 @@
+{
+  "parent": "antarchy:visit_cavaryn",
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.antarchy.fend_off_the_horde.description"
+    },
+    "frame": "task",
+    "icon": {
+      "id": "antarchy:brood_womb",
+      "count": 1
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.antarchy.fend_off_the_horde.title"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ]
+}

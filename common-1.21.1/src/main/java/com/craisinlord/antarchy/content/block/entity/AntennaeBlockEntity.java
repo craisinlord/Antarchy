@@ -78,11 +78,11 @@ public class AntennaeBlockEntity extends BlockEntity {
         if (this.attentionCooldown > 0) {
             this.attentionCooldown--;
         }
-        if (level.getGameTime() % 4L == 0L) {
+        if (Math.floorMod(level.getGameTime() + pos.hashCode(), 4L) == 0L) {
             AABB area = new AABB(pos).inflate(SENSE_RANGE);
-            List<LivingEntity> moving = level.getEntitiesOfClass(LivingEntity.class, area, entity -> entity.isAlive() && !entity.isSpectator() && isMoving(entity));
+            Vec3 center = Vec3.atCenterOf(pos);
+            List<LivingEntity> moving = level.getEntitiesOfClass(LivingEntity.class, area, entity -> entity.isAlive() && !entity.isSpectator() && entity.distanceToSqr(center) <= SENSE_RANGE * SENSE_RANGE && isMoving(entity));
             if (!moving.isEmpty()) {
-                Vec3 center = Vec3.atCenterOf(pos);
                 double closest = SENSE_RANGE;
                 for (LivingEntity entity : moving) {
                     closest = Math.min(closest, Math.sqrt(entity.distanceToSqr(center)));
@@ -95,10 +95,18 @@ public class AntennaeBlockEntity extends BlockEntity {
             }
             if (this.attentionCooldown <= 0 && CavarynHordeManager.isCavaryn(level)) {
                 for (LivingEntity entity : moving) {
-                    if (entity instanceof ServerPlayer player && !player.isShiftKeyDown() && !player.isInvisible()
-                            && player.distanceToSqr(Vec3.atCenterOf(pos)) <= TRACK_RANGE * TRACK_RANGE) {
-                        CavarynHordeManager.addActionAttention(player, 1);
+                    if (entity instanceof ServerPlayer player && !player.isCreative() && !player.isShiftKeyDown() && !player.isInvisible()
+                            && player.distanceToSqr(Vec3.atCenterOf(pos)) <= SENSE_RANGE * SENSE_RANGE
+                            && level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), Vec3.atCenterOf(pos),
+                                    net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
+                                    .getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
+                        var manager = com.craisinlord.antarchy.content.brood.BroodEncounterManager.get(level);
+                        var report = manager.report(level, pos);
                         this.attentionCooldown = ATTENTION_COOLDOWN;
+                        if (report == com.craisinlord.antarchy.content.brood.BroodEncounterManager.Report.COOLDOWN) {
+                            break;
+                        }
+                        CavarynHordeManager.addActionAttention(player, 1);
                         level.blockEvent(pos, state.getBlock(), REPORT_EVENT, 0);
                         level.playSound(null, pos, SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 1.2F, 0.55F);
                         level.playSound(null, pos, SoundEvents.SILVERFISH_AMBIENT, SoundSource.BLOCKS, 0.7F, 0.6F);

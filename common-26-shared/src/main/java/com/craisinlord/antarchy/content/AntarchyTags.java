@@ -61,6 +61,8 @@ public final class AntarchyTags {
     }
 
     public static final class Entities {
+        public static final TagKey<EntityType<?>> FOSSIL_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("fossil_blacklist"));
+        public static final TagKey<EntityType<?>> BROOD_WOMB_NATIVES = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("brood_womb_natives"));
         public static final TagKey<EntityType<?>> BASILISK_PREY = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("basilisk_prey"));
         public static final TagKey<EntityType<?>> SPELL_RESISTANT_BOSS = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("spell_resistant_boss"));
         public static final TagKey<EntityType<?>> GLOWING_BOSS_DROPS = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("glowing_boss_drops"));
@@ -104,6 +106,7 @@ public final class AntarchyTags {
     }
 
     public static final class Items {
+        public static final TagKey<Item> BROOD_WOMB_FOOD = TagKey.create(Registries.ITEM, Antarchy.id("brood_womb_food"));
         public static final TagKey<Item> MOLE_TRUFFLES = TagKey.create(Registries.ITEM, Antarchy.id("mole_truffles"));
         public static final TagKey<Item> EASTER_BUNNY_SPAWN_EGG_BLACKLIST = TagKey.create(Registries.ITEM, Antarchy.id("easter_bunny_spawn_egg_blacklist"));
         public static final TagKey<Item> DUCT_TAPE_BLACKLIST = TagKey.create(Registries.ITEM, Antarchy.id("duct_tape_blacklist"));

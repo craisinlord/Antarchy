@@ -3588,5 +3588,11 @@
         "volume": 1.0
       }
     ]
-  }
+  },
+  "brood_womb_wake": {"subtitle": "subtitles.antarchy.brood_womb_wake", "sounds": [{"name": "antarchy:block/brood_womb/wake"}]},
+  "brood_womb_threshold": {"subtitle": "subtitles.antarchy.brood_womb_threshold", "sounds": [{"name": "antarchy:block/brood_womb/threshold"}]},
+  "brood_womb_rupture": {"subtitle": "subtitles.antarchy.brood_womb_rupture", "sounds": [{"name": "antarchy:block/brood_womb/rupture"}]},
+  "brood_womb_cleared": {"subtitle": "subtitles.antarchy.brood_womb_cleared", "sounds": [{"name": "antarchy:block/brood_womb/cleared"}]},
+  "brood_womb_gulp": {"subtitle": "subtitles.antarchy.brood_womb_gulp", "sounds": [{"name": "antarchy:block/brood_womb/gulp"}]},
+  "brood_womb_warning": {"subtitle": "subtitles.antarchy.brood_womb_warning", "sounds": [{"name": "antarchy:block/brood_womb/warning"}]}
 }

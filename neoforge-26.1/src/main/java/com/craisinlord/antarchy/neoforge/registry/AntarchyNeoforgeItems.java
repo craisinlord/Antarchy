@@ -64,6 +64,16 @@ public final class AntarchyNeoforgeItems {
     public static final ToolMaterial ROYAL_GUARDIAN_TIER = AntarchyToolTiers.ROYAL_GUARDIAN;
     public static final ToolMaterial ROYAL_ASSAILANT_TIER = AntarchyToolTiers.ROYAL_ASSAILANT;
 
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> SKULL_FOSSIL = ITEMS.register("skull_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> CLAW_FOSSIL = ITEMS.register("claw_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> FEATHER_FOSSIL = ITEMS.register("feather_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> TENTACLE_FOSSIL = ITEMS.register("tentacle_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> SHELL_FOSSIL = ITEMS.register("shell_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> LIMB_FOSSIL = ITEMS.register("limb_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> FIN_FOSSIL = ITEMS.register("fin_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> HORN_FOSSIL = ITEMS.register("horn_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> SCALE_FOSSIL = ITEMS.register("scale_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.COMMON)));
+    public static final DeferredItem<com.craisinlord.antarchy.content.item.FossilItem> EGG_FOSSIL = ITEMS.register("egg_fossil", id -> new com.craisinlord.antarchy.content.item.FossilItem(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id)).rarity(Rarity.EPIC)));
     public static final DeferredItem<Item> NIGHTMARE_SCALE = ITEMS.registerSimpleItem("nightmare_scale", props -> props.rarity(Rarity.RARE).fireResistant().trimMaterial(AntarchyTrimMaterials.NIGHTMARE_SCALE));
 
     public static final DeferredItem<Item> MUSIC_DISC_UNDERSIDE = ITEMS.registerSimpleItem("music_disc_underside",
@@ -189,6 +199,13 @@ public final class AntarchyNeoforgeItems {
             equipmentAsset("fallen_king_crown")
     ));
 
+    public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.BROOD_WOMB);
+    public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.WAKING_WOMB);
+    public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ELDER_BROOD_WOMB);
+    public static final DeferredItem<BlockItem> LEGACY_ARMORED_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.LEGACY_ARMORED_WOMB);
+    public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ANTENNAE);
+    public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TALL_ANTENNAE);
+    public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.VILLI);
     public static final DeferredItem<BlockItem> DUPLICATOR_LOG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.DUPLICATOR_LOG);
     public static final DeferredItem<BlockItem> OURANWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.OURANWOOD_LOG);
     public static final DeferredItem<BlockItem> OURANWOOD_WOOD_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.OURANWOOD_WOOD);

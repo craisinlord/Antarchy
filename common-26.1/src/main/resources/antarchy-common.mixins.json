@@ -4,6 +4,7 @@
   "plugin": "com.craisinlord.antarchy.mixins.AntarchyMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
+    "BroodEncounterDeathMixin",
     "AbstractHorseInventoryAccessor",
     "AquiferSubstanceGuardMixin",
     "NeighborShapeUpdateUnloadedMixin",
@@ -107,7 +108,8 @@
     "ElythiaSleepSkipMixin",
     "ThrowbackPlayerMixin",
     "ThrowbackFoodDataMixin",
-    "ThrowbackFoodPropertiesMixin"
+    "ThrowbackFoodPropertiesMixin",
+    "VilliConveyorEntityMixin"
   ],
   "client": [
     "client.RenderTypeAccessor",

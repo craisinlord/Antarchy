@@ -324,6 +324,8 @@ public final class AntarchyObjects {
     public static final Supplier<DataComponentType<Integer>> CRITTER_CAGE_PRIMARY_COLOR_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "critter_cage_primary_color");
     public static final Supplier<DataComponentType<Integer>> CRITTER_CAGE_SECONDARY_COLOR_COMPONENT = lookup(Registries.DATA_COMPONENT_TYPE, "critter_cage_secondary_color");
     public static final Supplier<Block> CRYSTALLIZED_AMBER = lookup(Registries.BLOCK, "crystallized_amber");
+    public static final Supplier<Block> WAKING_WOMB = lookup(Registries.BLOCK, "waking_womb");
+    public static final Supplier<Block> ELDER_BROOD_WOMB = lookup(Registries.BLOCK, "elder_brood_womb");
     public static final Supplier<Block> BROOD_WOMB = lookup(Registries.BLOCK, "brood_womb");
     public static final Supplier<Item> ULTIMATE_BRUSH = lookup(Registries.ITEM, "ultimate_brush");
     public static final Supplier<BlockEntityType<CrystallizedAmberBlockEntity>> CRYSTALLIZED_AMBER_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "crystallized_amber");
