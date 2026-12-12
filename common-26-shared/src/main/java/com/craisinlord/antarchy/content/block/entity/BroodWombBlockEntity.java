@@ -14,7 +14,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
@@ -93,6 +92,8 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
     private double lastRenderTime = -1;
     @Nullable
     private java.util.UUID incubator;
+    private long alarmedUntil;
+    private long huntUntil;
 
     public BroodWombBlockEntity(BlockPos pos, BlockState state) {
         super(AntarchyObjects.BROOD_WOMB_BLOCK_ENTITY.get(), pos, state);
@@ -101,9 +102,9 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
 
     private void createDefaultEncounter(BlockState state) {
         String path = BuiltInRegistries.BLOCK.getKey(state.getBlock()).getPath();
-        if (path.equals("waking_womb") || (path.equals("elder_brood_womb") || path.equals("armored_womb"))) {
+        if (path.equals("waking_womb") || path.equals("elder_brood_womb")) {
             this.encounter = new com.craisinlord.antarchy.content.brood.BroodEncounterController(this,
-                    com.craisinlord.antarchy.content.brood.BroodEncounterProfile.standard((path.equals("elder_brood_womb") || path.equals("armored_womb"))),
+                    com.craisinlord.antarchy.content.brood.BroodEncounterProfile.standard(path.equals("elder_brood_womb")),
                     new com.craisinlord.antarchy.content.brood.BroodEncounterState());
         }
     }
@@ -130,6 +131,13 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         var state = this.encounter.state();
         if (state.phase() == com.craisinlord.antarchy.content.brood.BroodEncounterState.Phase.EXTRACTED
                 || state.phase() == com.craisinlord.antarchy.content.brood.BroodEncounterState.Phase.CLEARED) {
+            return;
+        }
+        if (state.phase() == com.craisinlord.antarchy.content.brood.BroodEncounterState.Phase.COOLDOWN) {
+            state.phase(com.craisinlord.antarchy.content.brood.BroodEncounterState.Phase.EXTRACTED);
+            this.setChanged();
+            Containers.dropItemStack(level, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5,
+                    this.worldPosition.getZ() + 0.5, new ItemStack(AntarchyObjects.BROOD_WOMB.get()));
             return;
         }
         state.phase(com.craisinlord.antarchy.content.brood.BroodEncounterState.Phase.EXTRACTED);
@@ -171,24 +179,20 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         if (this.encounter == null || !this.encounter.state().claimReward()) {
             return;
         }
-        this.setChanged();
-        com.craisinlord.antarchy.content.brood.BroodEncounterManager.get(level).unregister(this.worldPosition);
         var key = net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.LOOT_TABLE,
                 this.encounter.profile().reward());
         var table = level.getServer().reloadableRegistries().getLootTable(key);
         var params = new net.minecraft.world.level.storage.loot.LootParams.Builder(level)
                 .create(net.minecraft.world.level.storage.loot.parameters.LootContextParamSets.EMPTY);
-        java.util.List<ItemStack> rewards = table.getRandomItems(params);
+        int rolls = Math.max(1, this.encounter.state().fighters().size());
+        java.util.List<ItemStack> rewards = new java.util.ArrayList<>();
+        for (int i = 0; i < rolls; i++) {
+            rewards.addAll(table.getRandomItems(params));
+        }
         this.encounter.finish(level, true);
         level.playSound(null, this.worldPosition, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_CLEARED.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
-        BlockState lower = AntarchyObjects.BROOD_WOMB.get().defaultBlockState()
-                .setValue(com.craisinlord.antarchy.content.block.BroodWombBlock.FACING,
-                        this.getBlockState().getValue(com.craisinlord.antarchy.content.block.BroodWombBlock.FACING));
-        this.cancelEncounter(level);
-        this.encounter = null;
-        level.setBlock(this.worldPosition, lower, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        level.setBlock(this.worldPosition.above(), lower.setValue(com.craisinlord.antarchy.content.block.BroodWombBlock.HALF,
-                net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), Block.UPDATE_ALL);
+        this.encounter.cooldown(level);
+        this.setChanged();
         for (ItemStack stack : rewards) {
             Containers.dropItemStack(level, this.worldPosition.getX() + 0.5, this.worldPosition.getY() + 0.5,
                     this.worldPosition.getZ() + 0.5, stack);
@@ -324,7 +328,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         if (this.tickCounter % HORDE_ATTENTION_INTERVAL == 0) {
             CavarynHordeManager.addAttentionNear(level, pos, HORDE_RADIUS, 1);
         }
-        if (this.tickCounter % 20 != 0 || CavarynHordeManager.pressureNear(level, pos, HORDE_RADIUS) < HORDE_HUNT_PRESSURE) {
+        if (this.tickCounter % 20 != 0 || level.getGameTime() >= this.huntUntil && CavarynHordeManager.pressureNear(level, pos, HORDE_RADIUS) < HORDE_HUNT_PRESSURE) {
             return;
         }
         Vec3 center = Vec3.atBottomCenterOf(pos);
@@ -435,7 +439,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         if (type != null) {
             if (this.phase() != Phase.EMPTY) {
                 if (!level.isClientSide()) {
-                    player.sendOverlayMessage(Component.translatable("block.antarchy.brood_womb.occupied"));
+                    this.reject();
                 }
                 return InteractionResult.CONSUME;
             }
@@ -451,7 +455,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         if (com.craisinlord.antarchy.content.brood.BroodFood.accepts(stack)) {
             if (this.food >= MAX_FOOD) {
                 if (!level.isClientSide()) {
-                    player.sendOverlayMessage(Component.translatable("block.antarchy.brood_womb.full"));
+                    this.reject();
                 }
                 return InteractionResult.CONSUME;
             }
@@ -522,22 +526,57 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         this.reset();
     }
 
-    public Component statusMessage() {
-        Component foodLine = Component.translatable("block.antarchy.brood_womb.food", this.food, MAX_FOOD);
-        return switch (this.phase()) {
-            case EMPTY -> Component.translatable("block.antarchy.brood_womb.status.empty", foodLine);
-            case READY -> Component.translatable("block.antarchy.brood_womb.status.ready");
+    public boolean listening() {
+        if (this.encounter != null) {
+            return this.encounter.state().phase() == com.craisinlord.antarchy.content.brood.BroodEncounterState.Phase.SEALED
+                    || this.encounter.active();
+        }
+        return this.phase() == Phase.GROWING;
+    }
+
+    public boolean hear(ServerLevel level, BlockPos antenna) {
+        long now = level.getGameTime();
+        if (this.encounter != null || this.phase() != Phase.GROWING || now < this.alarmedUntil) {
+            return false;
+        }
+        this.alarmedUntil = now + 200;
+        this.huntUntil = now + 600;
+        Vec3 from = Vec3.atCenterOf(antenna);
+        Vec3 to = Vec3.atCenterOf(this.worldPosition).add(0, 0.5, 0);
+        for (int i = 0; i <= 12; i++) {
+            Vec3 at = from.lerp(to, i / 12.0);
+            level.sendParticles(net.minecraft.core.particles.DustParticleOptions.REDSTONE, at.x, at.y, at.z, 1, 0, 0, 0, 0);
+        }
+        level.playSound(null, this.worldPosition, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_WARNING.get(), SoundSource.BLOCKS, 0.6F, 1.2F);
+        CavarynHordeManager.addAttentionNear(level, this.worldPosition, HORDE_RADIUS, 1);
+        return true;
+    }
+
+    public boolean hungry() {
+        return this.phase() == Phase.GROWING && this.fedProgress <= 0 && this.food <= 0;
+    }
+
+    public void poke() {
+        if (this.level == null) {
+            return;
+        }
+        switch (this.phase()) {
+            case EMPTY -> this.level.playSound(null, this.worldPosition, SoundEvents.HONEY_BLOCK_HIT, SoundSource.BLOCKS, 0.8F, 0.5F);
+            case READY -> this.level.playSound(null, this.worldPosition, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get(), SoundSource.BLOCKS, 0.6F, 1.2F);
             case GROWING -> {
-                int percent = (int) (this.progressFraction() * 100.0F);
-                int speed = this.level != null && CavarynHordeManager.isCavaryn(this.level) ? 2 : 1;
-                int fedTicks = (this.fedProgress + this.food * PROGRESS_PER_FOOD) / speed;
-                if (fedTicks <= 0) {
-                    yield Component.translatable("block.antarchy.brood_womb.status.hungry", percent);
+                if (this.hungry()) {
+                    this.level.playSound(null, this.worldPosition, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_GULP.get(), SoundSource.BLOCKS, 0.6F, 0.55F);
+                } else {
+                    this.level.playSound(null, this.worldPosition, SoundEvents.WARDEN_HEARTBEAT, SoundSource.BLOCKS, 0.7F, 1.4F);
                 }
-                int minutes = Math.max(1, (fedTicks + 1199) / 1200);
-                yield Component.translatable("block.antarchy.brood_womb.status.growing", percent, minutes);
             }
-        };
+        }
+    }
+
+    private void reject() {
+        if (this.level != null) {
+            this.level.playSound(null, this.worldPosition, SoundEvents.HONEY_BLOCK_SLIDE, SoundSource.BLOCKS, 0.8F, 0.5F);
+        }
     }
 
     private void sync() {
@@ -683,7 +722,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
                 };
             }
             return switch (this.phase()) {
-            case GROWING -> state.setAndContinue(GROWING_ANIM);
+            case GROWING -> state.setAndContinue(this.hungry() ? RawAnimation.begin().thenLoop("brood_womb_dormant") : GROWING_ANIM);
             case READY -> state.setAndContinue(READY_ANIM);
             case EMPTY -> PlayState.STOP;
             };
@@ -717,6 +756,8 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         this.food = tag.getIntOr("Food", 0);
         this.fedProgress = tag.getIntOr("FedProgress", 0);
         this.ready = tag.getBooleanOr("Ready", false);
+        this.alarmedUntil = tag.getLongOr("AlarmedUntil", 0L);
+        this.huntUntil = tag.getLongOr("HuntUntil", 0L);
     }
 
     @Override
@@ -739,6 +780,8 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         tag.putInt("Food", this.food);
         tag.putInt("FedProgress", this.fedProgress);
         tag.putBoolean("Ready", this.ready);
+        tag.putLong("AlarmedUntil", this.alarmedUntil);
+        tag.putLong("HuntUntil", this.huntUntil);
         output.store("BroodData", CompoundTag.CODEC, tag);
     }
 

@@ -54,7 +54,7 @@ public enum FossilType {
     }
 
     public boolean hasRarity() {
-        return this != EGG;
+        return false;
     }
 
     @Nullable

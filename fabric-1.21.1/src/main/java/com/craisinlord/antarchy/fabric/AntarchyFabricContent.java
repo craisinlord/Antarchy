@@ -114,6 +114,8 @@ public final class AntarchyFabricContent {
         AntarchyObjects.setBleedingEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.BLEEDING));
         AntarchyObjects.setBloodMoonEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.BLOOD_MOON));
         AntarchyObjects.setSaucedEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.SAUCED));
+        AntarchyObjects.setEmperorVenomEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.EMPEROR_VENOM));
+        AntarchyObjects.setIrradiatedEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.IRRADIATED));
         AntarchyObjects.setDread(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.DREAD));
         AntarchyObjects.setParalyzedEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.PARALYZED));
         AntarchyObjects.setInvertedEffect(AnthologyEffects::inverted);

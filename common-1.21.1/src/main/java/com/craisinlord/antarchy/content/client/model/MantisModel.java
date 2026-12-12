@@ -18,6 +18,6 @@ public class MantisModel extends GeoModel<MantisEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(MantisEntity animatable) {
-        return Antarchy.id("animations/mantis.animation.json");
+        return Antarchy.id("animations/alpha_mantis.animation.json");
     }
 }

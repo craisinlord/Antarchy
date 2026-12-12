@@ -142,6 +142,15 @@ public final class AntarchySoundEvents {
     public static Supplier<SoundEvent> WATER_CANNON_FIRE = sound("water_cannon_fire");
     public static Supplier<SoundEvent> TORETERROR_JUMP_UP = sound("toreterror_jump_up");
     public static Supplier<SoundEvent> TORETERROR_JUMP_LAND = sound("toreterror_jump_land");
+    public static Supplier<SoundEvent> TORETERROR_WINDUP = sound("toreterror_windup");
+    public static Supplier<SoundEvent> TORETERROR_SKID = sound("toreterror_skid");
+    public static Supplier<SoundEvent> TORETERROR_LOAD = sound("toreterror_load");
+    public static Supplier<SoundEvent> TORETERROR_SPLASH = sound("toreterror_splash");
+    public static Supplier<SoundEvent> TORETERROR_FALL = sound("toreterror_fall");
+    public static Supplier<SoundEvent> TORETERROR_CRASH = sound("toreterror_crash");
+    public static Supplier<SoundEvent> TORETERROR_CLANK = sound("toreterror_clank");
+    public static Supplier<SoundEvent> TORETERROR_SPUTTER = sound("toreterror_sputter");
+    public static Supplier<SoundEvent> TORETERROR_RUMBLE = sound("toreterror_rumble");
     public static Supplier<SoundEvent> STINKY_FLY = sound("stinky_fly");
     public static Supplier<SoundEvent> STINK_BUG_FART = sound("stink_bug_fart");
     public static Supplier<SoundEvent> STINK_BUG_IDLE = sound("stink_bug_idle");

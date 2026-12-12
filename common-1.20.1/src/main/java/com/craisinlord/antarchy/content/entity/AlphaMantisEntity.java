@@ -345,9 +345,12 @@ public class AlphaMantisEntity extends MantisEntity {
 
     public static boolean checkAlphaMantisSpawnRules(EntityType<AlphaMantisEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnReason, BlockPos pos, RandomSource random) {
         if (spawnReason == MobSpawnType.SPAWN_EGG
-                || spawnReason == MobSpawnType.SPAWNER
                 || spawnReason == MobSpawnType.COMMAND) {
             return true;
+        }
+
+        if (spawnReason == MobSpawnType.SPAWNER) {
+            return level.getLevel().getEntitiesOfClass(AlphaMantisEntity.class, new AABB(pos).inflate(128.0D), Entity::isAlive).isEmpty();
         }
 
         if (level.getDifficulty() == Difficulty.PEACEFUL) {
@@ -377,10 +380,6 @@ public class AlphaMantisEntity extends MantisEntity {
         }
 
         boolean ignoreLightLevel = AntarchySettings.mantisIgnoreLightLevel();
-
-        if (level.getLevel().isDay() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_OVERWORLD_SPAWN_BIOMES)) {
-            return level.canSeeSky(pos);
-        }
 
         if (level.getLevel().isNight() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_SPAWN_BIOMES)) {
             return ignoreLightLevel || Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random);

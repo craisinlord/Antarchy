@@ -5,9 +5,11 @@ import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenHeadEntity;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
+import com.craisinlord.anthology.gravity.GravityApi;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -274,6 +276,7 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
             return;
         }
         LivingEntity target = queen.getTarget();
+        double up = queen.upsideDown() ? -1.0D : 1.0D;
         for (int i = 0; i < this.queenManticoreCount; i++) {
             if (ManticoreEntity.countSummonedBy(level, queen.getUUID()) >= queen.manticoreCap()) {
                 break;
@@ -282,9 +285,14 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
             if (manticore == null) {
                 break;
             }
-            Vec3 exit = this.exitPosition().add(0.0D, 0.8D + i * 0.35D, 0.0D);
+            Vec3 exit = this.exitPosition().add(0.0D, (0.8D + i * 0.35D) * up, 0.0D);
             manticore.moveTo(exit.x, exit.y, exit.z, this.getYRot(), 0.0F);
-            if (!level.noCollision(manticore)) {
+            queen.shareGravity(manticore);
+            AABB body = manticore.getType().getDimensions().makeBoundingBox(exit);
+            if (up < 0.0D) {
+                body = body.move(0.0D, -body.getYsize(), 0.0D);
+            }
+            if (!level.noCollision(manticore, body)) {
                 manticore.discard();
                 continue;
             }
@@ -294,7 +302,7 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
             if (target != null && target.isAlive()) {
                 manticore.setTarget(target);
             }
-            manticore.setDeltaMovement(this.getViewVector(1.0F).scale(0.7D).add(0.0D, 0.18D, 0.0D));
+            GravityApi.setWorldVelocity(manticore, this.getViewVector(1.0F).scale(0.7D).add(0.0D, 0.18D * up, 0.0D));
             manticore.setNoGravity(false);
             level.addFreshEntity(manticore);
         }
@@ -365,6 +373,9 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
 
     private boolean canTeleportEntity(Entity entity) {
         if (!entity.isAlive() || entity instanceof DimensionalTearEntity || entity.isPassenger() || entity.isVehicle()) {
+            return false;
+        }
+        if (this.queenOwnerId != null && (entity instanceof QueenEntity || entity instanceof QueenHeadEntity)) {
             return false;
         }
         UUID uuid = entity.getUUID();

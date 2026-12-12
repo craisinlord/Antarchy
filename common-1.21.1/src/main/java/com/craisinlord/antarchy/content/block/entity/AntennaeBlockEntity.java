@@ -107,7 +107,7 @@ public class AntennaeBlockEntity extends BlockEntity {
                             break;
                         }
                         CavarynHordeManager.addActionAttention(player, 1);
-                        level.blockEvent(pos, state.getBlock(), REPORT_EVENT, 0);
+                        level.blockEvent(pos, state.getBlock(), REPORT_EVENT, report == com.craisinlord.antarchy.content.brood.BroodEncounterManager.Report.UNLINKED ? 1 : 0);
                         level.playSound(null, pos, SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 1.2F, 0.55F);
                         level.playSound(null, pos, SoundEvents.SILVERFISH_AMBIENT, SoundSource.BLOCKS, 0.7F, 0.6F);
                         break;
@@ -201,6 +201,11 @@ public class AntennaeBlockEntity extends BlockEntity {
                         tip.y + (this.level.random.nextDouble() - 0.5D) * 0.6D,
                         tip.z + (this.level.random.nextDouble() - 0.5D) * 0.6D,
                         0.0D, 0.0D, 0.0D);
+            }
+            if (param == 1) {
+                for (int i = 1; i <= 10; i++) {
+                    this.level.addParticle(REPORT_DUST, tip.x, tip.y + i * 0.4D, tip.z, 0.0D, 0.0D, 0.0D);
+                }
             }
         }
         return true;

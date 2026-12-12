@@ -70,16 +70,49 @@ public final class BroodEncounterManager extends SavedData {
 
     public enum Report { UNLINKED, COOLDOWN, ACCEPTED }
 
+    private static final int HEARING_RANGE = 8;
+
     public Report report(ServerLevel level, BlockPos antenna) {
         var controller = antennaLinks.get(antenna);
-        if (controller == null) {
+        if (controller != null && !valid(level, controller)) {
+            unregister(controller.position());
+            controller = null;
+        }
+        if (controller != null) {
+            return controller.report(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
+        }
+        var womb = nearestListeningWomb(level, antenna);
+        if (womb == null) {
             return Report.UNLINKED;
         }
-        if (!valid(level, controller)) {
-            unregister(controller.position());
-            return Report.COOLDOWN;
+        if (womb.encounter() != null) {
+            return womb.encounter().report(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
         }
-        return controller.report(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
+        return womb.hear(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
+    }
+
+    private static com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity nearestListeningWomb(ServerLevel level, BlockPos antenna) {
+        com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity best = null;
+        double bestDistance = HEARING_RANGE * HEARING_RANGE + 1;
+        for (int chunkX = (antenna.getX() - HEARING_RANGE) >> 4; chunkX <= (antenna.getX() + HEARING_RANGE) >> 4; chunkX++) {
+            for (int chunkZ = (antenna.getZ() - HEARING_RANGE) >> 4; chunkZ <= (antenna.getZ() + HEARING_RANGE) >> 4; chunkZ++) {
+                var chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) {
+                    continue;
+                }
+                for (var entity : chunk.getBlockEntities().values()) {
+                    if (!(entity instanceof com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity womb) || !womb.listening()) {
+                        continue;
+                    }
+                    double distance = womb.getBlockPos().distSqr(antenna);
+                    if (distance < bestDistance) {
+                        bestDistance = distance;
+                        best = womb;
+                    }
+                }
+            }
+        }
+        return best;
     }
 
     private final Map<UUID, Burst> bursts = new HashMap<>();

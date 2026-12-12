@@ -207,7 +207,7 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
             if (womb.encounter() != null && level instanceof ServerLevel serverLevel) {
                 womb.encounter().wake(serverLevel);
             } else {
-                player.displayClientMessage(womb.statusMessage(), true);
+                womb.poke();
             }
         }
         return InteractionResult.sidedSuccess(level.isClientSide);

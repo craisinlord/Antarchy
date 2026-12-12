@@ -222,7 +222,6 @@ public final class AntarchyFabricEvents {
                 StratosharkSkySpawner.tick(level);
                 ThoraxisUndersideManager.tick(level);
                 KingsTreeGridFeature.tickPendingSpawns(level);
-                KrakenRitualManager.tick(level);
                 tickInvertedPlayers(level, activeThisTick);
                 tickIchorPlayers(level);
                 tickBloodglassRecharge(level);

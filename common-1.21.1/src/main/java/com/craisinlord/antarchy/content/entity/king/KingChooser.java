@@ -1,0 +1,364 @@
+package com.craisinlord.antarchy.content.entity.king;
+
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Random;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+public final class KingChooser {
+    private static final int FIRST_DECREE_TICKS = 20 * 10;
+    private static final int DECREE_CHANCE = 3;
+    private static final int UNFIT_RETRY_TICKS = 10;
+    private static final double TOO_FAR = 30.0D;
+    private static final double TOO_CLOSE = 7.0D;
+    private static final int HEAD_REST_TICKS = 14;
+    private static final int MOST_HEADS = 2;
+
+    private final KingFight fight;
+    private final Map<String, Long> ready = new HashMap<>();
+    private final long[] headFree = new long[KingHead.values().length];
+    private long restUntil;
+    private long engagedAt = -1L;
+
+    KingChooser(KingFight fight) {
+        this.fight = fight;
+    }
+
+    private KingEntity boss() {
+        return this.fight.boss();
+    }
+
+    public void reset() {
+        this.ready.clear();
+        this.restUntil = 0L;
+        this.engagedAt = -1L;
+        Arrays.fill(this.headFree, 0L);
+    }
+
+    void rest(int ticks) {
+        this.restUntil = Math.max(this.restUntil, this.fight.now() + ticks);
+    }
+
+    void finished(KingAttack attack) {
+        long now = this.fight.now();
+        for (KingHead head : KingHead.values()) {
+            if (attack.uses(KingTrack.of(head))) {
+                this.headFree[head.ordinal()] = now + HEAD_REST_TICKS + this.fight.random().nextInt(10);
+            }
+        }
+    }
+
+    private boolean cooled(String key, long now) {
+        return now >= this.ready.getOrDefault(key, 0L);
+    }
+
+    private boolean fitsNow(Option option, long now) {
+        if (option.attack().fits()) {
+            return true;
+        }
+        this.ready.merge(option.key(), now + UNFIT_RETRY_TICKS, Math::max);
+        return false;
+    }
+
+    private void cool(String key, double seconds) {
+        this.ready.put(key, this.fight.now() + Math.round(seconds * KingFight.TICKS / this.fight.speed()));
+    }
+
+    void tick(long now) {
+        KingEntity boss = this.boss();
+        LivingEntity target = this.fight.target();
+        if (target == null || boss.isDeadOrDying()) {
+            return;
+        }
+        if (this.engagedAt < 0L) {
+            this.engagedAt = now;
+            this.fight.law().delay(now + FIRST_DECREE_TICKS);
+        }
+        if (now < this.restUntil || this.fight.tree().climbing()) {
+            return;
+        }
+        if (this.locked()) {
+            return;
+        }
+        KingDecree decree = this.fight.law().active();
+        if (!this.fight.busy(KingTrack.BODY)) {
+            if (this.tryBody(target, decree, now)) {
+                return;
+            }
+        }
+        if (decree == null && !this.fight.busy(KingTrack.CROWN) && !boss.broken(KingHead.CROWN) && this.fight.random().nextInt(DECREE_CHANCE) == 0) {
+            KingDecree next = this.fight.law().choose(now);
+            if (next != null && this.start(new BodyAttacks.Speak(this.fight, target, next))) {
+                this.fight.law().delay(now + 20 * 30);
+                return;
+            }
+        }
+        if (this.fight.headsActing() >= MOST_HEADS) {
+            return;
+        }
+        List<KingHead> heads = new ArrayList<>(List.of(KingHead.values()));
+        Collections.shuffle(heads, new Random(this.fight.random().nextLong()));
+        for (KingHead head : heads) {
+            if (boss.broken(head) || this.fight.busy(KingTrack.of(head)) || now < this.headFree[head.ordinal()]) {
+                continue;
+            }
+            KingAttack attack = this.headAttack(head, this.victim(head, target), decree, now);
+            if (attack != null && this.start(attack)) {
+                return;
+            }
+        }
+    }
+
+    private boolean locked() {
+        for (KingAttack attack : this.fight.running()) {
+            if (attack instanceof BodyAttacks.Gloat || attack instanceof BodyAttacks.StruckDown || attack instanceof BodyAttacks.Rise) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private LivingEntity victim(KingHead head, LivingEntity target) {
+        List<Player> players = this.fight.players();
+        if (players.size() < 2) {
+            return target;
+        }
+        if (head == KingHead.FIRE) {
+            for (Player player : players) {
+                if (HeadAttacks.Burn.hiding(this.fight.level(), player)) {
+                    return player;
+                }
+            }
+        }
+        if (head == KingHead.CROWN) {
+            for (Player player : players) {
+                if (this.fight.law().cracked(player)) {
+                    return player;
+                }
+            }
+        }
+        if (head == KingHead.ICE) {
+            Player furthest = null;
+            for (Player player : players) {
+                if (furthest == null || player.distanceTo(this.boss()) > furthest.distanceTo(this.boss())) {
+                    furthest = player;
+                }
+            }
+            if (furthest != null && this.fight.random().nextBoolean()) {
+                return furthest;
+            }
+        }
+        return target;
+    }
+
+    private boolean tryBody(LivingEntity target, @Nullable KingDecree decree, long now) {
+        KingEntity boss = this.boss();
+        double distance = boss.position().distanceTo(target.position());
+        boolean perched = !boss.isFlying() && !boss.hasPath();
+        if (decree == KingDecree.APPROACH || decree == KingDecree.COME_NO_CLOSER || decree == KingDecree.KNEEL) {
+            if (decree == KingDecree.APPROACH && perched && this.cooled("stomp", now)) {
+                return this.tryStart(new BodyAttacks.Stomp(this.fight, target), "stomp", 6.0D);
+            }
+            if (!perched && this.fight.running().stream().noneMatch(a -> a instanceof BodyAttacks.Perch)) {
+                return this.start(new BodyAttacks.Perch(this.fight, target));
+            }
+            return false;
+        }
+        if (decree == KingDecree.THE_LINE) {
+            return this.cooled("charge", now) && this.tryStart(new BodyAttacks.Charge(this.fight, target), "charge", 10.0D);
+        }
+        if (decree == KingDecree.HOLD_YOUR_GROUND) {
+            return false;
+        }
+        if (!perched || distance > TOO_FAR || boss.distanceTo(target) > TOO_FAR || Math.abs(target.getY() - boss.getY()) > 8.0D) {
+            return this.cooled("perch", now) && this.tryStart(new BodyAttacks.Perch(this.fight, target), "perch", 1.0D);
+        }
+        RandomSource random = this.fight.random();
+        if (distance < TOO_CLOSE + 5.0D && this.cooled("stomp", now) && random.nextInt(3) == 0) {
+            return this.tryStart(new BodyAttacks.Stomp(this.fight, target), "stomp", 7.0D);
+        }
+        int stage = boss.stage();
+        if (stage >= 3 && this.cooled("grid", now) && random.nextInt(4) == 0) {
+            return this.tryStart(new BodyAttacks.Grid(this.fight, target), "grid", 16.0D);
+        }
+        if (stage >= 2 && this.cooled("dive", now) && random.nextInt(5) == 0) {
+            return this.tryStart(new BodyAttacks.Dive(this.fight, target), "dive", 15.0D);
+        }
+        if (this.cooled("charge", now) && random.nextInt(6) == 0) {
+            return this.tryStart(new BodyAttacks.Charge(this.fight, target), "charge", 12.0D);
+        }
+        if (this.cooled("edict", now) && !boss.broken(KingHead.FIRE) && !this.fight.busy(KingTrack.FIRE) && random.nextInt(6) == 0) {
+            return this.tryStart(new BodyAttacks.Edict(this.fight, target), "edict", 12.0D);
+        }
+        if (distance < TOO_CLOSE && this.cooled("perch", now)) {
+            return this.tryStart(new BodyAttacks.Perch(this.fight, target), "perch", 3.0D);
+        }
+        if (this.cooled("perch", now) && random.nextInt(40) == 0) {
+            return this.tryStart(new BodyAttacks.Perch(this.fight, target), "perch", 6.0D);
+        }
+        return false;
+    }
+
+    @Nullable
+    private KingAttack headAttack(KingHead head, LivingEntity target, @Nullable KingDecree decree, long now) {
+        List<Option> options = new ArrayList<>();
+        double distance = this.boss().distanceTo(target);
+        if (decree != null) {
+            switch (decree) {
+                case COME_NO_CLOSER -> {
+                    if (head == KingHead.CROWN) {
+                        options.add(new Option("thunder", 4.0D, 3, new HeadAttacks.ChainThunder(this.fight, target)));
+                    }
+                    options.add(new Option("barrage", 8.0D, 2, new HeadAttacks.Barrage(this.fight, target)));
+                    options.add(new Option("shot_" + head, 3.0D, 2, new HeadAttacks.Shot(this.fight, target, head)));
+                }
+                case APPROACH -> options.add(new Option("bite_" + head, 1.6D, 3, new HeadAttacks.Bite(this.fight, target, head)));
+                case HOLD_YOUR_GROUND -> {
+                    if (head == KingHead.ICE) {
+                        options.add(new Option("frost", 3.0D, 3, new HeadAttacks.FrostWrit(this.fight, target)));
+                    }
+                    if (head == KingHead.CROWN) {
+                        options.add(new Option("thunder", 3.0D, 3, new HeadAttacks.ChainThunder(this.fight, target)));
+                    }
+                }
+                case KNEEL, THE_LINE -> {
+                }
+            }
+            return this.pick(options, now);
+        }
+        boolean near = distance < 30.0D;
+        switch (head) {
+            case FIRE -> {
+                if (HeadAttacks.Burn.hiding(this.fight.level(), target)) {
+                    options.add(new Option("burn", 8.0D, 6, new HeadAttacks.Burn(this.fight, target)));
+                }
+                if (near) {
+                    options.add(new Option("bite_" + head, 2.5D, 2, new HeadAttacks.Bite(this.fight, target, head)));
+                }
+                options.add(new Option("shot_" + head, 4.0D, 2, new HeadAttacks.Shot(this.fight, target, head)));
+            }
+            case ICE -> {
+                if (distance > 14.0D) {
+                    options.add(new Option("wall", 9.0D, 3, new HeadAttacks.IceWall(this.fight, target)));
+                }
+                options.add(new Option("frost", 5.0D, 3, new HeadAttacks.FrostWrit(this.fight, target)));
+                if (near) {
+                    options.add(new Option("bite_" + head, 2.5D, 2, new HeadAttacks.Bite(this.fight, target, head)));
+                }
+                options.add(new Option("shot_" + head, 4.0D, 1, new HeadAttacks.Shot(this.fight, target, head)));
+            }
+            case CROWN -> {
+                int stage = this.boss().stage();
+                options.add(new Option("cloud", stage >= 3 ? 4.0D : 6.0D, stage >= 2 ? 4 : 0, new HeadAttacks.CloudStrike(this.fight, target)));
+                options.add(new Option("thunder", 5.0D, 3, new HeadAttacks.ChainThunder(this.fight, target)));
+                if (near) {
+                    options.add(new Option("bite_" + head, 2.5D, 2, new HeadAttacks.Bite(this.fight, target, head)));
+                }
+                if (this.boss().broken(KingHead.FIRE)) {
+                    for (Player player : this.fight.players()) {
+                        if (HeadAttacks.Burn.hiding(this.fight.level(), player)) {
+                            options.add(new Option("cloud", 3.0D, 6, new HeadAttacks.CloudStrike(this.fight, player)));
+                        }
+                    }
+                }
+            }
+        }
+        if (this.fight.headsActing() == 0 && distance > 12.0D) {
+            options.add(new Option("barrage", 10.0D, 2, new HeadAttacks.Barrage(this.fight, target)));
+        }
+        return this.pick(options, now);
+    }
+
+    @Nullable
+    private KingAttack pick(List<Option> options, long now) {
+        options.removeIf(option -> option.weight() <= 0 || !this.cooled(option.key(), now) || !this.fitsNow(option, now));
+        int total = 0;
+        for (Option option : options) {
+            total += option.weight();
+        }
+        if (total <= 0) {
+            return null;
+        }
+        int roll = this.fight.random().nextInt(total);
+        for (Option option : options) {
+            roll -= option.weight();
+            if (roll < 0) {
+                if (!this.fight.canWarnAt(option.attack().firstWarning(now))) {
+                    return null;
+                }
+                this.cool(option.key(), option.cooldown());
+                return option.attack();
+            }
+        }
+        return null;
+    }
+
+    private boolean tryStart(KingAttack attack, String key, double cooldown) {
+        if (!attack.fits()) {
+            this.ready.merge(key, this.fight.now() + UNFIT_RETRY_TICKS, Math::max);
+            return false;
+        }
+        if (attack.dangerous() && !this.fight.canWarnAt(attack.firstWarning(this.fight.now()))) {
+            return false;
+        }
+        this.cool(key, cooldown);
+        this.fight.start(attack);
+        return true;
+    }
+
+    private boolean start(KingAttack attack) {
+        if (!attack.fits()) {
+            return false;
+        }
+        this.fight.start(attack);
+        return true;
+    }
+
+    public boolean speak(KingDecree decree, LivingEntity target) {
+        if (this.fight.law().active() != null || this.fight.busy(KingTrack.CROWN)) {
+            return false;
+        }
+        return this.start(new BodyAttacks.Speak(this.fight, target, decree));
+    }
+
+    void answer(Player breaker) {
+        this.start(new HeadAttacks.Answer(this.fight, breaker));
+    }
+
+    void gust(long downAt) {
+        this.fight.cancel(attack -> attack.uses(KingTrack.BODY) && attack.interruptible());
+        this.start(new BodyAttacks.Gust(this.fight, downAt));
+    }
+
+    void gloat(Player over) {
+        this.fight.cancel(attack -> attack.uses(KingTrack.BODY) && attack.interruptible() && !(attack instanceof BodyAttacks.Perch));
+        if (!this.fight.busy(KingTrack.BODY)) {
+            this.start(new BodyAttacks.Gloat(this.fight, over));
+        }
+    }
+
+    void struckDown() {
+        this.fight.cancel(attack -> attack instanceof BodyAttacks.Charge);
+        this.fight.dropStrikes(strike -> strike.hit == KingHit.CHARGE);
+        this.fight.law().voidDecree();
+        this.fight.cancel(KingAttack::interruptible);
+        this.start(new BodyAttacks.StruckDown(this.fight));
+    }
+
+    void rise(Vec3 spot) {
+        this.fight.cancel(attack -> true);
+        this.start(new BodyAttacks.Rise(this.fight, spot));
+    }
+
+    private record Option(String key, double cooldown, int weight, KingAttack attack) {
+    }
+}

@@ -13,6 +13,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.Level;
 
 public final class AntarchySettings {
+    private static double shippedToreterrorSpinDamage = TORETERROR_SPIN_DAMAGE.defaultValue();
     private static List<String> fossilEntityBlacklistEntries = parseEntryList(FOSSIL_ENTITY_BLACKLIST.get());
     private static ResourceKey<Level> brownAntDestinationDimension = dimensionKey(BROWN_ANT_DESTINATION_DIMENSION.get());
     private static ResourceKey<Level> redAntDestinationDimension = dimensionKey(RED_ANT_DESTINATION_DIMENSION.get());
@@ -310,6 +311,10 @@ public final class AntarchySettings {
 
     public static double bigBerthaAttackDamage() {
         return BIG_BERTHA_ATTACK_DAMAGE.get();
+    }
+
+    public static double bigAntoniaAttackDamage() {
+        return BIG_ANTONIA_ATTACK_DAMAGE.get();
     }
 
     public static double bigBerthaReachBonus() {
@@ -662,6 +667,10 @@ public final class AntarchySettings {
 
     public static int krakenRitualInkCost() {
         return KRAKEN_RITUAL_INK_COST.get();
+    }
+
+    public static boolean krakenWhirlpoolEnabled() {
+        return KRAKEN_WHIRLPOOL_ENABLED.get();
     }
 
     public static double squidzookaCooldownSeconds() {
@@ -1701,8 +1710,6 @@ public final class AntarchySettings {
 
     public static double queenAttackDamage() { return QUEEN_ATTACK_DAMAGE.get(); }
     public static void setQueenAttackDamage(double v) { QUEEN_ATTACK_DAMAGE.set(v); }
-    public static double royalBossSoundVolume() { return ROYAL_BOSS_SOUND_VOLUME.get(); }
-    public static void setRoyalBossSoundVolume(double v) { ROYAL_BOSS_SOUND_VOLUME.set(v); }
     public static double queenBlackHoleRadius() { return QUEEN_BLACK_HOLE_RADIUS.get(); }
     public static void setQueenBlackHoleRadius(double v) { QUEEN_BLACK_HOLE_RADIUS.set(v); }
     public static int queenBlackHoleActiveTicks() { return QUEEN_BLACK_HOLE_ACTIVE_TICKS.get(); }
@@ -1754,29 +1761,6 @@ public final class AntarchySettings {
 
     public static double royalBossStepHeight() { return ROYAL_BOSS_STEP_HEIGHT.get(); }
     public static void setRoyalBossStepHeight(double v) { ROYAL_BOSS_STEP_HEIGHT.set(v); }
-
-    public static double royalBossMaxSingleHitDamage() { return ROYAL_BOSS_MAX_SINGLE_HIT_DAMAGE.get(); }
-    public static void setRoyalBossMaxSingleHitDamage(double v) { ROYAL_BOSS_MAX_SINGLE_HIT_DAMAGE.set(v); }
-
-    public static double royalBossHitOverflowRate() { return ROYAL_BOSS_HIT_OVERFLOW_RATE.get(); }
-    public static void setRoyalBossHitOverflowRate(double v) { ROYAL_BOSS_HIT_OVERFLOW_RATE.set(v); }
-
-    public static double royalBossBiteReach() { return ROYAL_BOSS_BITE_REACH.get(); }
-    public static void setRoyalBossBiteReach(double v) { ROYAL_BOSS_BITE_REACH.set(v); }
-
-    public static double royalBossBiteDamageMultiplier() { return ROYAL_BOSS_BITE_DAMAGE_MULTIPLIER.get(); }
-    public static void setRoyalBossBiteDamageMultiplier(double v) { ROYAL_BOSS_BITE_DAMAGE_MULTIPLIER.set(v); }
-
-    public static int royalBossBiteCooldownTicks() { return ROYAL_BOSS_BITE_COOLDOWN_TICKS.get(); }
-    public static void setRoyalBossBiteCooldownTicks(int v) { ROYAL_BOSS_BITE_COOLDOWN_TICKS.set(v); }
-    public static boolean royalBossMultiplayerScalingEnabled() { return ROYAL_BOSS_MULTIPLAYER_SCALING_ENABLED.get(); }
-    public static void setRoyalBossMultiplayerScalingEnabled(boolean v) { ROYAL_BOSS_MULTIPLAYER_SCALING_ENABLED.set(v); }
-    public static int royalBossScalingMaxPlayers() { return ROYAL_BOSS_SCALING_MAX_PLAYERS.get(); }
-    public static void setRoyalBossScalingMaxPlayers(int v) { ROYAL_BOSS_SCALING_MAX_PLAYERS.set(v); }
-    public static double royalBossHealthPerAdditionalPlayer() { return ROYAL_BOSS_HEALTH_PER_ADDITIONAL_PLAYER.get(); }
-    public static void setRoyalBossHealthPerAdditionalPlayer(double v) { ROYAL_BOSS_HEALTH_PER_ADDITIONAL_PLAYER.set(v); }
-    public static double royalBossDamagePerAdditionalPlayer() { return ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER.get(); }
-    public static void setRoyalBossDamagePerAdditionalPlayer(double v) { ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER.set(v); }
     public static double royalBoundaryRadius() { return ROYAL_BOUNDARY_RADIUS.get(); }
     public static void setRoyalBoundaryRadius(double v) { ROYAL_BOUNDARY_RADIUS.set(v); }
     public static double royalBoundaryWarningRadius() { return ROYAL_BOUNDARY_WARNING_RADIUS.get(); }
@@ -2659,6 +2643,8 @@ public final class AntarchySettings {
     public static void setToreterrorJumpAttackKnockback(double v) { TORETERROR_JUMP_ATTACK_KNOCKBACK.set(v); }
     public static double toreterrorSpinDamage() { return TORETERROR_SPIN_DAMAGE.get(); }
     public static void setToreterrorSpinDamage(double v) { TORETERROR_SPIN_DAMAGE.set(v); }
+    public static double toreterrorSpinDamageRatio() { return TORETERROR_SPIN_DAMAGE.get() / shippedToreterrorSpinDamage; }
+    public static void useTomlToreterrorSpinDefault() { shippedToreterrorSpinDamage = TORETERROR_SPIN_DAMAGE.tomlDefault(); }
     public static double toreterrorSpinKnockback() { return TORETERROR_SPIN_KNOCKBACK.get(); }
     public static void setToreterrorSpinKnockback(double v) { TORETERROR_SPIN_KNOCKBACK.set(v); }
     public static double toreterrorProjectileDamageMultiplier() { return TORETERROR_PROJECTILE_DAMAGE_MULTIPLIER.get(); }
@@ -2681,6 +2667,22 @@ public final class AntarchySettings {
     public static void setGlimmerEmperorScorpionDamageMultiplier(double v) { GLIMMER_EMPEROR_SCORPION_DAMAGE_MULTIPLIER.set(v); }
     public static double glimmerEmperorScorpionCooldownMultiplier() { return GLIMMER_EMPEROR_SCORPION_COOLDOWN_MULTIPLIER.get(); }
     public static void setGlimmerEmperorScorpionCooldownMultiplier(double v) { GLIMMER_EMPEROR_SCORPION_COOLDOWN_MULTIPLIER.set(v); }
+
+    public static double antzillaHealth() { return ANTZILLA_HEALTH.get(); }
+    public static double antzillaAttackDamage() { return ANTZILLA_ATTACK_DAMAGE.get(); }
+    public static double antzillaArmor() { return ANTZILLA_ARMOR.get(); }
+    public static double antzillaFollowRange() { return ANTZILLA_FOLLOW_RANGE.get(); }
+    public static int antzillaXpReward() { return ANTZILLA_XP_REWARD.get(); }
+    public static double antzillaDamageRange() { return ANTZILLA_DAMAGE_RANGE.get(); }
+    public static boolean antzillaBreaksBlocks() { return ANTZILLA_BREAKS_BLOCKS.get(); }
+    public static double antzillaHordeChance() { return ANTZILLA_HORDE_CHANCE.get(); }
+    public static int antzillaHordeTimeoutTicks() { return ANTZILLA_HORDE_TIMEOUT_TICKS.get(); }
+    public static double antzillaShakeScale() { return ANTZILLA_SHAKE_SCALE.get(); }
+    public static double antzillaParticleScale() { return ANTZILLA_PARTICLE_SCALE.get(); }
+    public static int antzillaArmorAntsPerPiece() { return ANTZILLA_ARMOR_ANTS_PER_PIECE.get(); }
+    public static double antzillaArmorRideSpeed() { return ANTZILLA_ARMOR_RIDE_SPEED.get(); }
+    public static double antzillaArmorBiteDamage() { return ANTZILLA_ARMOR_BITE_DAMAGE.get(); }
+    public static int antzillaArmorBridgeTicks() { return ANTZILLA_ARMOR_BRIDGE_TICKS.get(); }
     public static double glimmerBrutalflyHealthMultiplier() { return GLIMMER_BRUTALFLY_HEALTH_MULTIPLIER.get(); }
     public static void setGlimmerBrutalflyHealthMultiplier(double v) { GLIMMER_BRUTALFLY_HEALTH_MULTIPLIER.set(v); }
     public static double glimmerBrutalflyDamageMultiplier() { return GLIMMER_BRUTALFLY_DAMAGE_MULTIPLIER.get(); }
@@ -2736,40 +2738,6 @@ public final class AntarchySettings {
     public static void setManticoreStingPoisonTicks(int v) { MANTICORE_STING_POISON_TICKS.set(v); }
     public static int queenManticoreCap() { return QUEEN_MANTICORE_CAP.get(); }
     public static void setQueenManticoreCap(int v) { QUEEN_MANTICORE_CAP.set(v); }
-    public static int queenManticoreSummonCooldownTicks() { return QUEEN_MANTICORE_SUMMON_COOLDOWN_TICKS.get(); }
-    public static void setQueenManticoreSummonCooldownTicks(int v) { QUEEN_MANTICORE_SUMMON_COOLDOWN_TICKS.set(v); }
-    public static int queenManticoreSummonCount() { return QUEEN_MANTICORE_SUMMON_COUNT.get(); }
-    public static void setQueenManticoreSummonCount(int v) { QUEEN_MANTICORE_SUMMON_COUNT.set(v); }
-    public static double queenManticoreSummonRange() { return QUEEN_MANTICORE_SUMMON_RANGE.get(); }
-    public static void setQueenManticoreSummonRange(double v) { QUEEN_MANTICORE_SUMMON_RANGE.set(v); }
-    public static double queenBeamDamage() { return QUEEN_BEAM_DAMAGE.get(); }
-    public static void setQueenBeamDamage(double v) { QUEEN_BEAM_DAMAGE.set(v); }
-    public static double queenBeamRange() { return QUEEN_BEAM_RANGE.get(); }
-    public static void setQueenBeamRange(double v) { QUEEN_BEAM_RANGE.set(v); }
-    public static double queenBeamMinimumRange() { return QUEEN_BEAM_MINIMUM_RANGE.get(); }
-    public static void setQueenBeamMinimumRange(double v) { QUEEN_BEAM_MINIMUM_RANGE.set(v); }
-    public static int queenBeamDurationTicks() { return QUEEN_BEAM_DURATION_TICKS.get(); }
-    public static void setQueenBeamDurationTicks(int v) { QUEEN_BEAM_DURATION_TICKS.set(v); }
-    public static int queenBeamWindupTicks() { return QUEEN_BEAM_WINDUP_TICKS.get(); }
-    public static void setQueenBeamWindupTicks(int v) { QUEEN_BEAM_WINDUP_TICKS.set(v); }
-    public static int queenBeamTravelTicks() { return QUEEN_BEAM_TRAVEL_TICKS.get(); }
-    public static void setQueenBeamTravelTicks(int v) { QUEEN_BEAM_TRAVEL_TICKS.set(v); }
-    public static int queenBeamCooldownTicks() { return QUEEN_BEAM_COOLDOWN_TICKS.get(); }
-    public static void setQueenBeamCooldownTicks(int v) { QUEEN_BEAM_COOLDOWN_TICKS.set(v); }
-    public static double queenBeamTracking() { return QUEEN_BEAM_TRACKING.get(); }
-    public static void setQueenBeamTracking(double v) { QUEEN_BEAM_TRACKING.set(v); }
-    public static double queenBeamTerrainRadius() { return QUEEN_BEAM_TERRAIN_RADIUS.get(); }
-    public static void setQueenBeamTerrainRadius(double v) { QUEEN_BEAM_TERRAIN_RADIUS.set(v); }
-    public static int queenBeamTerrainCap() { return QUEEN_BEAM_TERRAIN_CAP.get(); }
-    public static void setQueenBeamTerrainCap(int v) { QUEEN_BEAM_TERRAIN_CAP.set(v); }
-    public static int queenBeamPhaseOneCap() { return QUEEN_BEAM_PHASE_ONE_CAP.get(); }
-    public static void setQueenBeamPhaseOneCap(int v) { QUEEN_BEAM_PHASE_ONE_CAP.set(v); }
-    public static int queenBeamPhaseTwoCap() { return QUEEN_BEAM_PHASE_TWO_CAP.get(); }
-    public static void setQueenBeamPhaseTwoCap(int v) { QUEEN_BEAM_PHASE_TWO_CAP.set(v); }
-    public static int queenBeamPhaseThreeCap() { return QUEEN_BEAM_PHASE_THREE_CAP.get(); }
-    public static void setQueenBeamPhaseThreeCap(int v) { QUEEN_BEAM_PHASE_THREE_CAP.set(v); }
-    public static double queenBeamPhaseThreeMaxVolleyChance() { return QUEEN_BEAM_PHASE_THREE_MAX_VOLLEY_CHANCE.get(); }
-    public static void setQueenBeamPhaseThreeMaxVolleyChance(double v) { QUEEN_BEAM_PHASE_THREE_MAX_VOLLEY_CHANCE.set(v); }
     public static double kingBeamDamage() { return KING_BEAM_DAMAGE.get(); }
     public static void setKingBeamDamage(double v) { KING_BEAM_DAMAGE.set(v); }
     public static double kingBeamRange() { return KING_BEAM_RANGE.get(); }
@@ -2778,16 +2746,12 @@ public final class AntarchySettings {
     public static void setKingBeamMinimumRange(double v) { KING_BEAM_MINIMUM_RANGE.set(v); }
     public static int kingBeamDurationTicks() { return KING_BEAM_DURATION_TICKS.get(); }
     public static void setKingBeamDurationTicks(int v) { KING_BEAM_DURATION_TICKS.set(v); }
-    public static int kingBeamWindupTicks() { return KING_BEAM_WINDUP_TICKS.get(); }
-    public static void setKingBeamWindupTicks(int v) { KING_BEAM_WINDUP_TICKS.set(v); }
     public static int kingBeamTravelTicks() { return KING_BEAM_TRAVEL_TICKS.get(); }
     public static void setKingBeamTravelTicks(int v) { KING_BEAM_TRAVEL_TICKS.set(v); }
     public static int kingBeamCooldownTicks() { return KING_BEAM_COOLDOWN_TICKS.get(); }
     public static void setKingBeamCooldownTicks(int v) { KING_BEAM_COOLDOWN_TICKS.set(v); }
     public static int kingBeamVolleyGapTicks() { return KING_BEAM_VOLLEY_GAP_TICKS.get(); }
     public static void setKingBeamVolleyGapTicks(int v) { KING_BEAM_VOLLEY_GAP_TICKS.set(v); }
-    public static int queenBeamVolleyGapTicks() { return QUEEN_BEAM_VOLLEY_GAP_TICKS.get(); }
-    public static void setQueenBeamVolleyGapTicks(int v) { QUEEN_BEAM_VOLLEY_GAP_TICKS.set(v); }
     public static double kingBeamTracking() { return KING_BEAM_TRACKING.get(); }
     public static void setKingBeamTracking(double v) { KING_BEAM_TRACKING.set(v); }
     public static double kingBeamTerrainRadius() { return KING_BEAM_TERRAIN_RADIUS.get(); }

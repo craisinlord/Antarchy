@@ -675,6 +675,93 @@
       }
     ]
   },
+  "toreterror_windup": {
+    "subtitle": "subtitles.antarchy.toreterror_spin",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/windup"
+      }
+    ]
+  },
+  "toreterror_skid": {
+    "subtitle": "subtitles.antarchy.toreterror_spin",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/skid"
+      }
+    ]
+  },
+  "toreterror_load": {
+    "subtitle": "subtitles.antarchy.water_cannon_fire",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/load1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/load2"
+      }
+    ]
+  },
+  "toreterror_splash": {
+    "subtitle": "subtitles.antarchy.water_cannon_fire",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/splash1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/splash2"
+      }
+    ]
+  },
+  "toreterror_fall": {
+    "subtitle": "subtitles.antarchy.toreterror_jump_up",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/fall"
+      }
+    ]
+  },
+  "toreterror_crash": {
+    "subtitle": "subtitles.antarchy.toreterror_jump_land",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/crash1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/crash2"
+      }
+    ]
+  },
+  "toreterror_clank": {
+    "subtitle": "subtitles.antarchy.toreterror_ricochet",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/clank1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/clank2"
+      },
+      {
+        "name": "antarchy:mob/toreterror/clank3"
+      }
+    ]
+  },
+  "toreterror_sputter": {
+    "subtitle": "subtitles.antarchy.toreterror_hurt",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/sputter"
+      }
+    ]
+  },
+  "toreterror_rumble": {
+    "subtitle": "subtitles.antarchy.water_cannon_fire",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/rumble"
+      }
+    ]
+  },
   "stinky_fly": {
     "subtitle": "subtitles.antarchy.stinky_fly",
     "sounds": [

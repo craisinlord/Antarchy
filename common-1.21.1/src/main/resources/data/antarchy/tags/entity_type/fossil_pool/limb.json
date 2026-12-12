@@ -1,4 +1,8 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "antarchy:molevore",
+    "antarchy:moleworm",
+    "antarchy:dr_trayaurus"
+  ]
 }

@@ -27,7 +27,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -411,15 +410,11 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
 
     private DamageSource holeDamageSource() {
         LivingEntity owner = this.ownerEntity();
-        if (owner instanceof RoyalBossEntity) {
-            return this.damageSources().source(DamageTypes.MOB_ATTACK, this, owner);
-        }
         return owner != null ? this.damageSources().mobAttack(owner) : this.damageSources().magic();
     }
 
     private float scaledHoleDamage(double damage) {
-        return this.ownerEntity() instanceof RoyalBossEntity royalBoss
-                ? royalBoss.scaleRoyalDamage(damage) : (float) damage;
+        return (float) damage;
     }
 
     private void tickColumnDanger(ServerLevel level) {
@@ -658,9 +653,6 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         LivingEntity owner = this.ownerEntity();
         if (owner instanceof QueenEntity) {
             return entity.getType().is(AntarchyTags.Entities.QUEEN_DOES_NOT_ATTACK);
-        }
-        if (entity instanceof RoyalBossEntity) {
-            return true;
         }
         return entity.getType().is(AntarchyTags.Entities.TIME_DILATION_IMMUNE);
     }

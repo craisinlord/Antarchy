@@ -1,4 +1,11 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "antarchy:nightmare",
+    "antarchy:basilisk",
+    "antarchy:king",
+    "antarchy:queen",
+    "antarchy:prince",
+    "antarchy:princess"
+  ]
 }

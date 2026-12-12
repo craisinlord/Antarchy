@@ -307,6 +307,15 @@ public final class AntarchyFabricSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_JUMP_UP = registerSoundEvent("toreterror_jump_up");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_JUMP_LAND = registerSoundEvent("toreterror_jump_land");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_WINDUP = registerSoundEvent("toreterror_windup");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_SKID = registerSoundEvent("toreterror_skid");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_LOAD = registerSoundEvent("toreterror_load");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_SPLASH = registerSoundEvent("toreterror_splash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_FALL = registerSoundEvent("toreterror_fall");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_CRASH = registerSoundEvent("toreterror_crash");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_CLANK = registerSoundEvent("toreterror_clank");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_SPUTTER = registerSoundEvent("toreterror_sputter");
+    public static final DeferredHolder<SoundEvent, SoundEvent> TORETERROR_RUMBLE = registerSoundEvent("toreterror_rumble");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> STINKY_FLY_SOUND = registerSoundEvent("stinky_fly");
 

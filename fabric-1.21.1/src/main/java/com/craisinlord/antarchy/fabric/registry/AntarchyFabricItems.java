@@ -12,6 +12,8 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.SizeRayProjectileEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerSigilTarget;
 import com.craisinlord.antarchy.content.item.*;
+import com.craisinlord.antarchy.content.item.antzilla.AntzillaArmorItem;
+import com.craisinlord.antarchy.content.item.antzilla.BigAntoniaItem;
 import com.craisinlord.antarchy.content.item.AntarchyBoatItem;
 import com.craisinlord.antarchy.content.item.AntarchyChestBoatItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateArmorItem;
@@ -96,6 +98,15 @@ public final class AntarchyFabricItems {
             Tiers.NETHERITE.getIncorrectBlocksForDrops(),
             AntarchySettings.royalWeaponEnchantability(),
             () -> Ingredient.of(AntarchyFabricItems.QUEEN_SCALE.get())
+    );
+
+    private static final Tier ANTZILLA_TIER = new SimpleToolTier(
+            AntarchySettings.royalWeaponDurability(),
+            12.0F,
+            0.0F,
+            Tiers.NETHERITE.getIncorrectBlocksForDrops(),
+            AntarchySettings.royalWeaponEnchantability(),
+            () -> Ingredient.of(AntarchyFabricItems.ANTZILLA_SCALE.get())
     );
 
     public static final DeferredItem<Item> NIGHTMARE_SCALE = ITEMS.registerSimpleItem("nightmare_scale", new Item.Properties().rarity(Rarity.RARE).fireResistant());
@@ -722,8 +733,6 @@ public final class AntarchyFabricItems {
             () -> new BlockItem(AntarchyFabricBlocks.BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.register("elder_brood_womb",
             () -> new BlockItem(AntarchyFabricBlocks.ELDER_BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<BlockItem> LEGACY_ARMORED_WOMB_ITEM = ITEMS.register("armored_womb",
-            () -> new BlockItem(AntarchyFabricBlocks.LEGACY_ARMORED_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.register("waking_womb",
             () -> new BlockItem(AntarchyFabricBlocks.WAKING_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.SPIRACLE);
@@ -1364,6 +1373,23 @@ public final class AntarchyFabricItems {
             () -> new RoyalAssailantArmorItem(Holder.direct(AntarchyFabricMisc.ROYAL_ASSAILANT_ARMOR_MATERIAL.get()), ArmorItem.Type.BOOTS,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
+    public static final DeferredItem<Item> FISSION_HEART = ITEMS.registerSimpleItem("fission_heart",
+            new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> ANTZILLA_SCALE = ITEMS.registerSimpleItem("antzilla_scale",
+            new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    public static final DeferredItem<Item> ANTZILLA_PINCER = ITEMS.registerSimpleItem("antzilla_pincer",
+            new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_HELMET = ITEMS.register("antzilla_helmet",
+            () -> new AntzillaArmorItem(Holder.direct(AntarchyFabricMisc.ANTZILLA_ARMOR_MATERIAL.get()), ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_CHESTPLATE = ITEMS.register("antzilla_chestplate",
+            () -> new AntzillaArmorItem(Holder.direct(AntarchyFabricMisc.ANTZILLA_ARMOR_MATERIAL.get()), ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_LEGGINGS = ITEMS.register("antzilla_leggings",
+            () -> new AntzillaArmorItem(Holder.direct(AntarchyFabricMisc.ANTZILLA_ARMOR_MATERIAL.get()), ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_BOOTS = ITEMS.register("antzilla_boots",
+            () -> new AntzillaArmorItem(Holder.direct(AntarchyFabricMisc.ANTZILLA_ARMOR_MATERIAL.get()), ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<BigAntoniaItem> BIG_ANTONIA = ITEMS.register("big_antonia",
+            () -> new BigAntoniaItem(ANTZILLA_TIER, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+
     public static final DeferredItem<RoyalGuardianSwordItem> ROYAL_GUARDIAN_SWORD = ITEMS.register("royal_guardian_sword",
             () -> new RoyalGuardianSwordItem(ROYAL_GUARDIAN_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
@@ -1657,6 +1683,9 @@ public final class AntarchyFabricItems {
 
     public static final DeferredItem<DeferredSpawnEggItem> EMPEROR_SCORPION_SPAWN_EGG = ITEMS.register("emperor_scorpion_spawn_egg",
             () -> new DeferredSpawnEggItem(AntarchyFabricEntities.EMPEROR_SCORPION, 0x3A3242, 0xD8CDB4, new Item.Properties()));
+
+    public static final DeferredItem<DeferredSpawnEggItem> ANTZILLA_SPAWN_EGG = ITEMS.register("antzilla_spawn_egg",
+            () -> new DeferredSpawnEggItem(AntarchyFabricEntities.ANTZILLA, 0x2F3A24, 0x9BE04A, new Item.Properties()));
 
     public static final DeferredItem<LucidEyeItem> LUCID_EYE = ITEMS.register("lucid_eye",
             () -> new LucidEyeItem(new Item.Properties().stacksTo(16).rarity(Rarity.UNCOMMON)));

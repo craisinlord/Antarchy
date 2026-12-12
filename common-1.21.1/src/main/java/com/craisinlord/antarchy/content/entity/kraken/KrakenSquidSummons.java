@@ -1,7 +1,6 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
@@ -10,10 +9,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.player.Player;
 
 public final class KrakenSquidSummons {
+    private static final double FIGHT_RANGE = 128.0D;
+    private static final int MASS_COUNT = 10;
+    private static final int AREA_CAP = 4;
+
     private KrakenSquidSummons() {
     }
 
@@ -38,16 +40,20 @@ public final class KrakenSquidSummons {
             return;
         }
 
-        BlockPos deathPos = entity.blockPosition();
+        int count = 0;
         if (AntarchySettings.krakenSquidSpawnEnabled()) {
             int chanceDenominator = requireBadOmen ? Math.max(1, 100 / badOmenLevel) : 100;
             if (serverLevel.random.nextInt(chanceDenominator) == 0) {
-                spawnKrakens(serverLevel, deathPos, 1);
+                count += 1;
             }
         }
         if (AntarchySettings.krakenMassSpawnEnabled() && serverLevel.random.nextInt(500) == 0) {
-            spawnKrakens(serverLevel, deathPos, 10);
+            count += MASS_COUNT;
         }
+        if (count == 0 || !serverLevel.getEntitiesOfClass(KrakenEntity.class, entity.getBoundingBox().inflate(FIGHT_RANGE), KrakenEntity::isAlive).isEmpty()) {
+            return;
+        }
+        spawnKrakens(serverLevel, entity.blockPosition(), Math.min(count, AREA_CAP));
     }
 
     private static int badOmenLevel(Player player) {
@@ -57,15 +63,7 @@ public final class KrakenSquidSummons {
 
     public static void spawnKrakens(ServerLevel level, BlockPos origin, int count) {
         for (int i = 0; i < count; i++) {
-            BlockPos spawnPos = findKrakenSpawnPos(level, origin);
-            KrakenEntity kraken = AntarchyObjects.KRAKEN.get().create(level);
-            if (kraken == null) {
-                continue;
-            }
-            kraken.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY() + 1.0D, spawnPos.getZ() + 0.5D,
-                    level.random.nextFloat() * 360.0F, 0.0F);
-            kraken.finalizeSpawn(level, level.getCurrentDifficultyAt(spawnPos), MobSpawnType.EVENT, null);
-            level.addFreshEntity(kraken);
+            KrakenEntity.summon(level, findKrakenSpawnPos(level, origin), 0, null, false);
         }
     }
 

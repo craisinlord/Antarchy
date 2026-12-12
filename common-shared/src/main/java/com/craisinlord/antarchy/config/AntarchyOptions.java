@@ -166,6 +166,38 @@ public final class AntarchyOptions {
     public static final DoubleOption GLIMMER_EMPEROR_SCORPION_COOLDOWN_MULTIPLIER = EMPEROR_SCORPION.defineInRange("glimmerEmperorScorpionCooldownMultiplier", "glimmerCooldownMultiplier", 0.65D, 0.05D, 10.0D,
             "Cooldown multiplier for the Glimmer Emperor Scorpion's claw, sting and venom cooldowns (lower = more often). Harden is exempt.");
 
+    private static final Group ANTZILLA = mobs("antzilla").when(AntarchyConfigVersion.ANTZILLA);
+    public static final DoubleOption ANTZILLA_HEALTH = ANTZILLA.defineInRange("antzillaHealth", "health", 3000.0D, 1.0D, 100000.0D,
+            "Base max health.");
+    public static final DoubleOption ANTZILLA_ATTACK_DAMAGE = ANTZILLA.defineInRange("antzillaAttackDamage", "attackDamage", 45.0D, 0.0D, 1024.0D,
+            "Base attack damage. Each attack deals a share of this, from a twentieth for acid to triple for the meltdown.");
+    public static final DoubleOption ANTZILLA_ARMOR = ANTZILLA.defineInRange("antzillaArmor", "armor", 10.0D, 0.0D, 1024.0D,
+            "Base armor value.");
+    public static final DoubleOption ANTZILLA_FOLLOW_RANGE = ANTZILLA.defineInRange("antzillaFollowRange", "followRange", 96.0D, 1.0D, 256.0D,
+            "Base follow range.");
+    public static final IntOption ANTZILLA_XP_REWARD = ANTZILLA.defineInRange("antzillaXpReward", "xpReward", 500, 0, 100000,
+            "Experience dropped when he dies.");
+    public static final DoubleOption ANTZILLA_DAMAGE_RANGE = ANTZILLA.defineInRange("antzillaDamageRange", "damageRange", 40.0D, 1.0D, 256.0D,
+            "Attacker distance in blocks at which Antzilla takes full damage. Damage falls off beyond this and reaches zero at 1.6 times this range.");
+    public static final BooleanOption ANTZILLA_BREAKS_BLOCKS = ANTZILLA.define("antzillaBreaksBlocks", "breaksBlocks", true,
+            "If true, Antzilla carves his arena out of the ground when he arrives, and his meltdown leaves a crater. Also needs the mobGriefing game rule. If false, summoning him needs an open space.");
+    public static final DoubleOption ANTZILLA_HORDE_CHANCE = ANTZILLA.defineInRange("antzillaHordeChance", "hordeChance", 0.02D, 0.0D, 1.0D,
+            "Chance that Antzilla answers the last Cavaryn horde in place of its Hercules Beetles.");
+    public static final IntOption ANTZILLA_HORDE_TIMEOUT_TICKS = ANTZILLA.defineInRange("antzillaHordeTimeoutTicks", "hordeTimeoutTicks", 12000, 200, 1000000,
+            "Ticks a horde Antzilla stays before going back underground. 12000 ticks = 10 minutes.");
+    public static final DoubleOption ANTZILLA_SHAKE_SCALE = ANTZILLA.defineInRange("antzillaShakeScale", "shakeScale", 1.0D, 0.0D, 2.0D,
+            "Multiplier for how hard his steps and slams shake the camera. 0 turns it off.");
+    public static final DoubleOption ANTZILLA_PARTICLE_SCALE = ANTZILLA.defineInRange("antzillaParticleScale", "particleScale", 1.0D, 0.0D, 2.0D,
+            "Multiplier for how many particles his attacks make.");
+    public static final IntOption ANTZILLA_ARMOR_ANTS_PER_PIECE = ANTZILLA.defineInRange("antzillaArmorAntsPerPiece", "armorAntsPerPiece", 6, 1, 16,
+            "How many ants each worn piece of Antzilla armor adds to the wearer's swarm.");
+    public static final DoubleOption ANTZILLA_ARMOR_RIDE_SPEED = ANTZILLA.defineInRange("antzillaArmorRideSpeed", "armorRideSpeed", 0.4D, 0.0D, 2.0D,
+            "Extra movement speed while riding a full swarm, as a fraction of normal speed. Smaller swarms give less.");
+    public static final DoubleOption ANTZILLA_ARMOR_BITE_DAMAGE = ANTZILLA.defineInRange("antzillaArmorBiteDamage", "armorBiteDamage", 2.0D, 0.0D, 100.0D,
+            "Damage the swarm deals every half second to a mob it was sent to attack.");
+    public static final IntOption ANTZILLA_ARMOR_BRIDGE_TICKS = ANTZILLA.defineInRange("antzillaArmorBridgeTicks", "armorBridgeTicks", 160, 20, 1200,
+            "How long an ant bridge holds, in ticks.");
+
     private static final Group SCORPION = mobs("scorpion");
     public static final DoubleOption SCORPION_HEALTH = SCORPION.defineInRange("scorpionHealth", "health", 30.0D, 0.1D, 32768.0D);
     public static final DoubleOption SCORPION_ATTACK_DAMAGE = SCORPION.defineInRange("scorpionAttackDamage", "attackDamage", 5.0D, 0.0D, 1024.0D);
@@ -174,8 +206,8 @@ public final class AntarchyOptions {
     public static final DoubleOption SCORPION_KNOCKBACK_RESISTANCE = SCORPION.defineInRange("scorpionKnockbackResistance", "knockbackResistance", 0.2D, 0.0D, 1.0D);
 
     private static final Group KRAKEN = mobs("kraken");
-    public static final DoubleOption KRAKEN_HEALTH = KRAKEN.defineInRange("krakenHealth", "health", 1800.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(1500.0D);
+    public static final DoubleOption KRAKEN_HEALTH = KRAKEN.defineInRange("krakenHealth", "health", 1500.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption KRAKEN_ATTACK_DAMAGE = KRAKEN.defineInRange("krakenAttackDamage", "attackDamage", AntarchyConfigVersion.KRAKEN_ATTACK_DAMAGE, 0.0D, 1024.0D,
             "Base attack damage.");
     public static final BooleanOption KRAKEN_SQUID_SPAWN_ENABLED = KRAKEN.define("krakenSquidSpawnEnabled", "squidSpawnEnabled", true,
@@ -188,6 +220,8 @@ public final class AntarchyOptions {
             "If true, using Ink Sacs on a Chiseled Tidestone touching water in an Elythia ocean biome begins the Kraken summoning ritual.");
     public static final IntOption KRAKEN_RITUAL_INK_COST = KRAKEN.defineInRange("krakenRitualInkCost", "ritualInkCost", 8, 1, 64,
             "Ink Sacs consumed from the held stack to begin the Kraken summoning ritual.");
+    public static final BooleanOption KRAKEN_WHIRLPOOL_ENABLED = KRAKEN.define("krakenWhirlpoolEnabled", "whirlpoolEnabled", true,
+            "If true, the summoning ritual makes the players ride out a three-lap whirlpool before the Kraken comes up. If false, it comes up after a short wait.");
     public static final DoubleOption KRAKEN_FOLLOW_RANGE = KRAKEN.defineInRange("krakenFollowRange", "followRange", 96.0D, 1.0D, 256.0D,
             "How far the Kraken can see/target players.");
     public static final DoubleOption KRAKEN_DAMAGE_RANGE = KRAKEN.defineInRange("krakenDamageRange", "damageRange", 35.0D, 1.0D, 256.0D,
@@ -246,29 +280,27 @@ public final class AntarchyOptions {
     public static final DoubleOption ROYAL_BOUNDARY_RADIUS = ROYAL_BOSSES.defineInRange("royalBoundaryRadius", "royalBoundaryRadius", 192.0D, 32.0D, 1024.0D);
     public static final DoubleOption ROYAL_BOUNDARY_WARNING_RADIUS = ROYAL_BOSSES.defineInRange("royalBoundaryWarningRadius", "royalBoundaryWarningRadius", 160.0D, 16.0D, 1024.0D);
     public static final IntOption ROYAL_BOUNDARY_GRACE_TICKS = ROYAL_BOSSES.defineInRange("royalBoundaryGraceTicks", "royalBoundaryGraceTicks", 60, 0, 2400);
-    public static final DoubleOption QUEEN_BEAM_DAMAGE = ROYAL_BOSSES.defineInRange("queenBeamDamage", "queenBeamDamage", AntarchyConfigVersion.QUEEN_BEAM_DAMAGE, 0.0D, 1024.0D);
-    public static final DoubleOption QUEEN_BEAM_RANGE = ROYAL_BOSSES.defineInRange("queenBeamRange", "queenBeamRange", 100.0D, 1.0D, 256.0D);
+    public static final DoubleOption QUEEN_BEAM_DAMAGE = ROYAL_BOSSES.defineInRange("queenBeamDamage", "queenBeamDamage", AntarchyConfigVersion.QUEEN_BEAM_DAMAGE, 0.0D, 1024.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final DoubleOption QUEEN_BEAM_RANGE = ROYAL_BOSSES.defineInRange("queenBeamRange", "queenBeamRange", 100.0D, 1.0D, 256.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final DoubleOption QUEEN_BEAM_MINIMUM_RANGE = ROYAL_BOSSES.defineInRange("queenBeamMinimumRange", "queenBeamMinimumRange", 22.0D, 0.0D, 256.0D,
-            "Minimum distance from the Queen before she may begin or maintain a beam.");
-    public static final IntOption QUEEN_BEAM_DURATION_TICKS = ROYAL_BOSSES.defineInRange("queenBeamDurationTicks", "queenBeamDurationTicks", 30, 1, 1200);
+            "Minimum distance from the Queen before she may begin or maintain a beam.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final IntOption QUEEN_BEAM_DURATION_TICKS = ROYAL_BOSSES.defineInRange("queenBeamDurationTicks", "queenBeamDurationTicks", 30, 1, 1200).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final IntOption QUEEN_BEAM_WINDUP_TICKS = ROYAL_BOSSES.defineInRange("queenBeamWindupTicks", "queenBeamWindupTicks", 20, 0, 1200,
-            "Charge time before the Queen beam actually fires.");
+            "Charge time before the Queen beam actually fires.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final IntOption QUEEN_BEAM_TRAVEL_TICKS = ROYAL_BOSSES.defineInRange("queenBeamTravelTicks", "queenBeamTravelTicks", 12, 1, 1200,
-            "Time for the Queen beam to extend from its head to its committed range.");
-    public static final IntOption QUEEN_BEAM_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("queenBeamCooldownTicks", "queenBeamCooldownTicks", 90, 1, 2400);
-    public static final DoubleOption QUEEN_BEAM_TRACKING = ROYAL_BOSSES.defineInRange("queenBeamTracking", "queenBeamTracking", 0.1D, 0.0D, 1.0D);
-    public static final DoubleOption QUEEN_BEAM_TERRAIN_RADIUS = ROYAL_BOSSES.defineInRange("queenBeamTerrainRadius", "queenBeamTerrainRadius", 5.0D, 0.0D, 32.0D);
-    public static final IntOption QUEEN_BEAM_TERRAIN_CAP = ROYAL_BOSSES.defineInRange("queenBeamTerrainCap", "queenBeamTerrainCap", 192, 0, 4096);
-    public static final IntOption QUEEN_BEAM_VOLLEY_GAP_TICKS = ROYAL_BOSSES.defineInRange("queenBeamVolleyGapTicks", "queenBeamVolleyGapTicks", 140, 0, 2400,
-            "Quiet time shared by all three heads after a Queen beam volley ends, before any head may beam again. Scaled down in later phases.").when(AntarchyConfigVersion.BEAM_VOLLEY_GAPS);
+            "Time for the Queen beam to extend from its head to its committed range.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final IntOption QUEEN_BEAM_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("queenBeamCooldownTicks", "queenBeamCooldownTicks", 90, 1, 2400).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final DoubleOption QUEEN_BEAM_TRACKING = ROYAL_BOSSES.defineInRange("queenBeamTracking", "queenBeamTracking", 0.1D, 0.0D, 1.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final DoubleOption QUEEN_BEAM_TERRAIN_RADIUS = ROYAL_BOSSES.defineInRange("queenBeamTerrainRadius", "queenBeamTerrainRadius", 5.0D, 0.0D, 32.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final IntOption QUEEN_BEAM_TERRAIN_CAP = ROYAL_BOSSES.defineInRange("queenBeamTerrainCap", "queenBeamTerrainCap", 192, 0, 4096).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final IntOption QUEEN_BEAM_PHASE_ONE_CAP = ROYAL_BOSSES.defineInRange("queenBeamPhaseOneCap", "queenBeamPhaseOneCap", 1, 1, 3,
-            "Maximum simultaneous Queen beams in phase one.");
+            "Maximum simultaneous Queen beams in phase one.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final IntOption QUEEN_BEAM_PHASE_TWO_CAP = ROYAL_BOSSES.defineInRange("queenBeamPhaseTwoCap", "queenBeamPhaseTwoCap", 2, 1, 3,
-            "Maximum simultaneous Queen beams in phase two.");
+            "Maximum simultaneous Queen beams in phase two.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final IntOption QUEEN_BEAM_PHASE_THREE_CAP = ROYAL_BOSSES.defineInRange("queenBeamPhaseThreeCap", "queenBeamPhaseThreeCap", 3, 1, 3,
-            "Maximum simultaneous Queen beams when phase three rolls a full volley.");
+            "Maximum simultaneous Queen beams when phase three rolls a full volley.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final DoubleOption QUEEN_BEAM_PHASE_THREE_MAX_VOLLEY_CHANCE = ROYAL_BOSSES.defineInRange("queenBeamPhaseThreeMaxVolleyChance", "queenBeamPhaseThreeMaxVolleyChance", 0.2D, 0.0D, 1.0D,
-            "Chance that a new phase-three Queen beam volley may use its full configured cap; otherwise it is limited to two beams.");
+            "Chance that a new phase-three Queen beam volley may use its full configured cap; otherwise it is limited to two beams.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final DoubleOption KING_BEAM_DAMAGE = ROYAL_BOSSES.defineInRange("kingBeamDamage", "kingBeamDamage", AntarchyConfigVersion.KING_BEAM_DAMAGE, 0.0D, 1024.0D);
     public static final DoubleOption KING_BEAM_RANGE = ROYAL_BOSSES.defineInRange("kingBeamRange", "kingBeamRange", 100.0D, 1.0D, 256.0D);
     public static final DoubleOption KING_BEAM_MINIMUM_RANGE = ROYAL_BOSSES.defineInRange("kingBeamMinimumRange", "kingBeamMinimumRange", 32.0D, 0.0D, 256.0D,
@@ -611,6 +643,14 @@ public final class AntarchyOptions {
             "Range in blocks for prey petrification checks.");
     public static final IntOption BASILISK_PREY_PETRIFY_TICKS = BASILISK.defineInRange("basiliskPreyPetrifyTicks", "preyPetrifyTicks", 200, 0, 20000,
             "Ticks the prey petrify effect lasts.");
+    public static final DoubleOption BASILISK_STARE_RANGE = BASILISK.defineInRange("basiliskStareRange", "stareRange", 32.0D, 0.0D, 128.0D,
+            "How far the petrifying stare reaches along its line of sight (the pink cone), in blocks.");
+    public static final DoubleOption BASILISK_RUSH_DAMAGE = BASILISK.defineInRange("basiliskRushDamage", "rushDamage", 16.0D, 0.0D, 1024.0D,
+            "Damage when the slither rush runs into you. The bite at the end of the rush uses attackDamage.");
+    public static final DoubleOption BASILISK_SPIT_DAMAGE = BASILISK.defineInRange("basiliskSpitDamage", "spitDamage", 6.0D, 0.0D, 1024.0D,
+            "Damage of a direct hit from the venom spit, on top of Poison II. Where it lands it leaves a small poison cloud.");
+    public static final DoubleOption BASILISK_SWEEP_DAMAGE = BASILISK.defineInRange("basiliskSweepDamage", "sweepDamage", 18.0D, 0.0D, 1024.0D,
+            "Damage of the tail sweep (second half of the fight).");
 
     private static final Group LUCID = mobs("lucid");
     public static final DoubleOption LUCID_ATTACK_RANGE = LUCID.defineInRange("lucidAttackRange", "attackRange", 9.0D, 1.0D, 32.0D,
@@ -692,11 +732,11 @@ public final class AntarchyOptions {
     public static final IntOption QUEEN_MANTICORE_CAP = MANTICORE.defineInRange("queenManticoreCap", "queenSummonCap", 15, 1, 200,
             "Maximum number of living Manticores a single Queen may keep summoned.").tomlDefault(6);
     public static final IntOption QUEEN_MANTICORE_SUMMON_COOLDOWN_TICKS = MANTICORE.defineInRange("queenManticoreSummonCooldownTicks", "queenSummonCooldownTicks", 800, 20, 200000,
-            "Ticks between Queen Manticore summon attempts.");
+            "Ticks between Queen Manticore summon attempts.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final IntOption QUEEN_MANTICORE_SUMMON_COUNT = MANTICORE.defineInRange("queenManticoreSummonCount", "queenSummonCount", 2, 1, 32,
-            "Maximum Manticores created by one Queen summon attempt.");
+            "Maximum Manticores created by one Queen summon attempt.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final DoubleOption QUEEN_MANTICORE_SUMMON_RANGE = MANTICORE.defineInRange("queenManticoreSummonRange", "queenSummonRange", 24.0D, 4.0D, 128.0D,
-            "Maximum horizontal distance from the Queen used for Manticore spawn positions.");
+            "Maximum horizontal distance from the Queen used for Manticore spawn positions.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
 
     private static final Group JERRY = mobs("jerry");
     public static final DoubleOption JERRY_INFANT_HEALTH = JERRY.defineInRange("jerryInfantHealth", "infantHealth", 20.0D, 1.0D, 32768.0D,
@@ -732,7 +772,7 @@ public final class AntarchyOptions {
 
     private static final Group HERCULES_BEETLE = mobs("herculesBeetle");
     public static final DoubleOption HERCULES_BEETLE_HEALTH = HERCULES_BEETLE.defineInRange("herculesBeetleHealth", "health", 650.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(500.0D);
+            "Base max health.");
     public static final DoubleOption HERCULES_BEETLE_ATTACK_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleAttackDamage", "attackDamage", 30.0D, 0.0D, 1024.0D,
             "Base melee damage for ground and flying attacks.");
     public static final DoubleOption HERCULES_BEETLE_CHARGE_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleChargeDamage", "chargeDamage", 40.0D, 0.0D, 1024.0D,
@@ -982,6 +1022,8 @@ public final class AntarchyOptions {
     private static final Group BIG_BERTHA = tools("bigBertha");
     public static final DoubleOption BIG_BERTHA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigBerthaAttackDamage", "attackDamage", 62.0D, 0.0D, 4096.0D,
             "Attack damage of Big Bertha.").tomlDefault(55.0D);
+    public static final DoubleOption BIG_ANTONIA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigAntoniaAttackDamage", "antoniaAttackDamage", 136.0D, 0.0D, 4096.0D,
+            "Attack damage of Big Antonia, the royal-tier Big Bertha made from Antzilla's pincer.");
     public static final DoubleOption BIG_BERTHA_REACH_BONUS = BIG_BERTHA.defineInRange("bigBerthaReachBonus", "reachBonus", 3.0D, 0.0D, 32.0D,
             "Extra attack range in blocks while held in main hand.");
     public static final DoubleOption BIG_BERTHA_ATTACK_SPEED = BIG_BERTHA.defineInRange("bigBerthaAttackSpeed", "attackSpeed", -3.0D, -10.0D, 10.0D,
@@ -1409,7 +1451,7 @@ public final class AntarchyOptions {
     public static final BooleanOption DUPLICATOR_TREE_ENABLED = WORLD.define("duplicatorTreeEnabled", "duplicatorTreeEnabled", true,
             "If false, duplicator trees do not generate and duplicator saplings produce nothing.");
     public static final BooleanOption FOSSILS_ENABLED = WORLD.define("fossilsEnabled", "fossilsEnabled", true, AntarchyConfigVersion.FOSSILS_ENABLED_COMMENT);
-    public static final StringOption FOSSIL_ENTITY_BLACKLIST = WORLD.defineList("fossilEntityBlacklist", "fossilEntityBlacklist", "minecraft:ender_dragon,minecraft:wither,minecraft:elder_guardian,minecraft:warden,antarchy:alpha_mantis,antarchy:brutalfly,antarchy:emperor_scorpion,antarchy:hercules_beetle,antarchy:kraken,antarchy:toreterror,antarchy:king,antarchy:queen,antarchy:prince,antarchy:princess",
+    public static final StringOption FOSSIL_ENTITY_BLACKLIST = WORLD.defineList("fossilEntityBlacklist", "fossilEntityBlacklist", "",
             AntarchyConfigVersion.FOSSIL_ENTITY_BLACKLIST_COMMENT);
     public static final BooleanOption GLOW_VINES_UNDER_LEAVES = WORLD.define("glowVinesUnderLeaves", "glowVinesUnderLeaves", true,
             "Whether glow vines can be placed and survive when attached under leaf blocks.");

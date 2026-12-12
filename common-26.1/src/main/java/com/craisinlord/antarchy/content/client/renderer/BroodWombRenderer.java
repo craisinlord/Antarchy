@@ -47,7 +47,7 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
 
         @Override
         public void addRenderData(BroodWombBlockEntity womb, @Nullable Void related, BlockEntityRenderState state, float partialTick) {
-            state.addGeckolibData(FILL, womb.renderedProgress(partialTick) * 2);
+            state.addGeckolibData(FILL, womb.renderedProgress(partialTick) * 22F / 16F);
             state.addGeckolibData(ELDER, BroodWombTextures.elder(womb));
         }
 

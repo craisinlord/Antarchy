@@ -114,6 +114,8 @@ public class AntarchyNeoforge {
         AntarchyObjects.setBleedingEffect(() -> AntarchyNeoforgeMisc.BLEEDING);
         AntarchyObjects.setBloodMoonEffect(() -> AntarchyNeoforgeMisc.BLOOD_MOON);
         AntarchyObjects.setSaucedEffect(() -> AntarchyNeoforgeMisc.SAUCED);
+        AntarchyObjects.setEmperorVenomEffect(() -> AntarchyNeoforgeMisc.EMPEROR_VENOM);
+        AntarchyObjects.setIrradiatedEffect(() -> AntarchyNeoforgeMisc.IRRADIATED);
     }
 
     private static boolean isModLoaded(String modId) {

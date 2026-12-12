@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.neoforge.registry;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.*;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.entity.CrawlingBlightEntity;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.SkulkingFrightEntity;
@@ -76,6 +77,7 @@ public class AntarchyNeoforgeEntityAttributes {
         event.put(AntarchyNeoforgeEntities.SCORPION.get(), ScorpionEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.BASILISK.get(), BasiliskEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.EMPEROR_SCORPION.get(), EmperorScorpionEntity.createAttributes().build());
+        event.put(AntarchyNeoforgeEntities.ANTZILLA.get(), AntzillaEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.TORETERROR.get(), ToreterrorEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.CRAWLING_BLIGHT.get(), CrawlingBlightEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.SKULKING_FRIGHT.get(), SkulkingFrightEntity.createAttributes().build());

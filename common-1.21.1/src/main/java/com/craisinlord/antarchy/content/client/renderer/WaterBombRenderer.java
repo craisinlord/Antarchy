@@ -47,7 +47,7 @@ public class WaterBombRenderer extends GeoEntityRenderer<WaterBombEntity> {
 
     @Override
     public void preRender(PoseStack poseStack, WaterBombEntity animatable, BakedGeoModel bakedModel, MultiBufferSource bufferSource, VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-        float scale = animatable.isHuge() ? 1.5F : 0.5F;
+        float scale = animatable.renderScale(partialTick);
         poseStack.scale(scale, scale, scale);
         super.preRender(poseStack, animatable, bakedModel, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }

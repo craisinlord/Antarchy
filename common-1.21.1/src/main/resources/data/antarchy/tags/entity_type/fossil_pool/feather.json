@@ -1,4 +1,10 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "antarchy:wasp",
+    "antarchy:butterfly",
+    "antarchy:brutalfly",
+    "antarchy:flying_squirrel",
+    "antarchy:vortex"
+  ]
 }

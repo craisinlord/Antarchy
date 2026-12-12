@@ -91,11 +91,15 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
         GeoItem.registerSyncedAnimatable(this);
     }
 
+    protected double attackDamage() {
+        return AntarchySettings.bigBerthaAttackDamage();
+    }
+
     @Override
     public ItemAttributeModifiers getDefaultAttributeModifiers() {
         return SwordItem.createAttributes(
                 this.tier,
-                (int) Math.round(AntarchySettings.bigBerthaAttackDamage()),
+                (int) Math.round(this.attackDamage()),
                 (float) AntarchySettings.bigBerthaAttackSpeed()
         ).withModifierAdded(
                 Attributes.ENTITY_INTERACTION_RANGE,

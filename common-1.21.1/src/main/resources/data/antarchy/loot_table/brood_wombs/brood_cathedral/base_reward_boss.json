@@ -248,6 +248,16 @@
           "weight": 3
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:fission_heart"
+        }
+      ]
     }
   ],
   "random_sequence": "antarchy:spawners/brood_cathedral/reward_boss"

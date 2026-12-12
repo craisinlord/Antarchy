@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.content.entity.DiamondMinecartEntity;
 import com.craisinlord.antarchy.content.entity.DorrieEntity;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalMountEntity;
+import com.craisinlord.antarchy.content.entity.swarm.AntSwarms;
 import com.craisinlord.antarchy.content.item.BigBerthaItem;
 import com.craisinlord.antarchy.content.item.BrutalflyElytraFlightHelper;
 import com.craisinlord.antarchy.content.item.BrutalflyElytraItem;
@@ -99,6 +100,8 @@ public final class AntarchyPayloads {
                 (player, payload) -> RoyalAssailantArmorItem.toggleInversion(player));
         toServer(ActivateRoyalBoundaryPayload.TYPE, ActivateRoyalBoundaryPayload.STREAM_CODEC,
                 (player, payload) -> RoyalBoundaryManager.activate(player));
+        toServer(CommandAntSwarmPayload.TYPE, CommandAntSwarmPayload.STREAM_CODEC,
+                (player, payload) -> AntSwarms.command(player));
         toServer(DiamondMinecartInputPayload.TYPE, DiamondMinecartInputPayload.STREAM_CODEC, AntarchyPayloads::handleDiamondMinecartInput);
         toServer(BrutalflyElytraFlapPayload.TYPE, BrutalflyElytraFlapPayload.STREAM_CODEC, AntarchyPayloads::handleBrutalflyFlap);
         toServer(SpringyBootsLaunchPayload.TYPE, SpringyBootsLaunchPayload.STREAM_CODEC, AntarchyPayloads::handleSpringyBootsLaunch);

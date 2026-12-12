@@ -125,9 +125,7 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
                         && entity.distanceToSqr(this.position()) <= this.customImpactRadius * this.customImpactRadius
                         && canHitOwnerTarget(owner, entity))) {
             float damage = this.customImpactDamage >= 0.0F ? this.customImpactDamage
-                    : owner instanceof RoyalBossEntity royalBoss
-                            ? royalBoss.scaleRoyalDamage(AntarchySettings.kingIceSpikeDamage())
-                            : (float) AntarchySettings.kingIceSpikeDamage();
+                    : (float) AntarchySettings.kingIceSpikeDamage();
             boolean hit = owner instanceof Player player && this.customImpactDamage >= 0.0F
                     ? RoyalGuardianSwordAbilities.applySecondaryDamage(player, living, damage)
                     : living.hurt(source, damage);
@@ -151,9 +149,6 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
         }
         if (target == owner || target.isAlliedTo(owner) || owner.isAlliedTo(target)) {
             return false;
-        }
-        if (owner instanceof RoyalBossEntity royalBoss) {
-            return royalBoss.canDamageWithRoyalAttack(target);
         }
         if (owner instanceof Player player) {
             return RoyalGuardianSwordAbilities.canDamageTarget(player, target, false);
