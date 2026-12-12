@@ -75,6 +75,13 @@ public final class AntarchyKeyBindings {
             InputConstants.KEY_B,
             CATEGORY
     );
+    public static final KeyMapping ANT_COMMAND = new KeyMapping(
+            "key.antarchy.ant_command",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_G,
+            CATEGORY
+    );
     public static final KeyMapping PORTAL_GUN_ZOOM = new KeyMapping(
             "key.antarchy.portal_gun_zoom",
             KeyConflictContext.IN_GAME,
@@ -102,6 +109,7 @@ public final class AntarchyKeyBindings {
         event.register(TIGERS_EYE_CAMOUFLAGE);
         event.register(ROYAL_INVERSION_TOGGLE);
         event.register(ROYAL_BOUNDARY);
+        event.register(ANT_COMMAND);
         event.register(PORTAL_GUN_ZOOM);
         event.register(PORTAL_GUN_RESET);
         AntarchyClientKeys.bind(new AntarchyClientKeys.Source() {
@@ -151,6 +159,11 @@ public final class AntarchyKeyBindings {
             }
 
             @Override
+            public boolean consumeAntCommand() {
+                return consumeAntCommandPressed();
+            }
+
+            @Override
             public boolean consumePortalGunZoom() {
                 return consumePortalGunZoomPressed();
             }
@@ -188,6 +201,10 @@ public final class AntarchyKeyBindings {
 
     public static boolean consumeRoyalBoundaryPressed() {
         return ROYAL_BOUNDARY.consumeClick();
+    }
+
+    public static boolean consumeAntCommandPressed() {
+        return ANT_COMMAND.consumeClick();
     }
 
     public static boolean consumePortalGunZoomPressed() {

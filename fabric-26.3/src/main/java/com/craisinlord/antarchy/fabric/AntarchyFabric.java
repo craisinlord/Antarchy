@@ -221,12 +221,6 @@ public final class AntarchyFabric implements ModInitializer {
                 AntarchyFabricEntities.MANTIS.get(),
                 8, 1, 1
         );
-        BiomeModifications.addSpawn(
-                BiomeSelectors.tag(MANTIS_OVERWORLD_SPAWN_BIOMES),
-                MobCategory.MONSTER,
-                AntarchyFabricEntities.ALPHA_MANTIS.get(),
-                1, 1, 1
-        );
         BiomeModifications.addFeature(
                 BiomeSelectors.tag(OVERWORLD_ANT_NEST_SPAWN_BIOMES),
                 GenerationStep.Decoration.VEGETAL_DECORATION,

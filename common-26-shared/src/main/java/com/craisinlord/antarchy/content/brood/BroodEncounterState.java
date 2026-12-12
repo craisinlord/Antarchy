@@ -11,7 +11,7 @@ import net.minecraft.nbt.Tag;
 
 public final class BroodEncounterState {
     public enum Phase {
-        SEALED, WAKING, DEFENDERS, RUPTURING, FINISHER, CLEARED, EXTRACTED
+        SEALED, WAKING, DEFENDERS, RUPTURING, FINISHER, CLEARED, EXTRACTED, COOLDOWN
     }
 
     private final UUID id;
@@ -19,6 +19,10 @@ public final class BroodEncounterState {
     private final Map<UUID, Integer> required = new HashMap<>();
     private final Set<Integer> defeated = new HashSet<>();
     private final Set<UUID> bonus = new HashSet<>();
+    private final Set<UUID> fighters = new HashSet<>();
+    public static final int EXTRA_SLOT_BASE = 129;
+    private int extra;
+    private long cooldownUntil;
     private int group;
     private int foodConsumed;
     private int alarmBirths;
@@ -85,6 +89,13 @@ public final class BroodEncounterState {
             pendingBonus++;
         }
     }
+    public int extra() { return extra; }
+    public void extra(int extra) { this.extra = Math.clamp(extra, 0, 7); }
+    public static int extraSlot(int group, int index) { return EXTRA_SLOT_BASE + group * 8 + index; }
+    public long cooldownUntil() { return cooldownUntil; }
+    public void cooldownUntil(long time) { cooldownUntil = time; }
+    public Set<UUID> fighters() { return Set.copyOf(fighters); }
+    public boolean addFighter(UUID player) { return fighters.add(player); }
     public long abandonedSince() { return abandonedSince; }
     public void abandonedSince(long time) { abandonedSince = time; }
     public long nextBirth() { return nextBirth; }
@@ -165,6 +176,8 @@ public final class BroodEncounterState {
         tag.putBoolean("RewardClaimed", rewardClaimed);
         tag.putLong("AbandonedSince", abandonedSince);
         tag.putLong("NextBirth", nextBirth);
+        tag.putInt("Extra", extra);
+        tag.putLong("CooldownUntil", cooldownUntil);
         tag.putIntArray("Defeated", defeated.stream().mapToInt(Integer::intValue).sorted().toArray());
         ListTag owned = new ListTag();
         required.forEach((entity, slot) -> {
@@ -181,6 +194,13 @@ public final class BroodEncounterState {
             extras.add(entry);
         });
         tag.put("Bonus", extras);
+        ListTag fought = new ListTag();
+        fighters.forEach(entity -> {
+            CompoundTag entry = new CompoundTag();
+            entry.store("Entity", net.minecraft.core.UUIDUtil.CODEC, entity);
+            fought.add(entry);
+        });
+        tag.put("Fighters", fought);
         return tag;
     }
 
@@ -205,7 +225,7 @@ public final class BroodEncounterState {
         state.abandonedSince = tag.contains("AbandonedSince") ? tag.getLongOr("AbandonedSince", 0L) : -1;
         state.nextBirth = tag.getLongOr("NextBirth", 0L);
         for (int slot : tag.getIntArray("Defeated").orElseGet(() -> new int[0])) {
-            if (slot >= 0 && slot <= 128) {
+            if (slot >= 0 && slot < EXTRA_SLOT_BASE + 64) {
                 state.defeated.add(slot);
             }
         }
@@ -217,6 +237,12 @@ public final class BroodEncounterState {
         ListTag extras = tag.getListOrEmpty("Bonus");
         for (int i = 0; i < extras.size(); i++) {
             state.bonus.add(extras.getCompound(i).orElseThrow().read("Entity", net.minecraft.core.UUIDUtil.CODEC).orElseThrow());
+        }
+        state.extra(tag.getIntOr("Extra", 0));
+        state.cooldownUntil = tag.getLongOr("CooldownUntil", 0L);
+        ListTag fought = tag.getListOrEmpty("Fighters");
+        for (int i = 0; i < fought.size(); i++) {
+            fought.getCompound(i).flatMap(entry -> entry.read("Entity", net.minecraft.core.UUIDUtil.CODEC)).ifPresent(state.fighters::add);
         }
         return state;
     }

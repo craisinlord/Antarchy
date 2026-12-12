@@ -16,7 +16,7 @@ public final class BroodWombTextures extends SimpleTexture {
 
     public static boolean elder(com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity womb) {
         String id = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(womb.getBlockState().getBlock()).getPath();
-        return id.equals("elder_brood_womb") || id.equals("armored_womb");
+        return id.equals("elder_brood_womb");
     }
 
     public static Identifier texture(boolean ready) {

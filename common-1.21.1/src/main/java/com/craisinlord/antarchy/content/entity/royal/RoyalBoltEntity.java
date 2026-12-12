@@ -13,17 +13,19 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.entity.projectile.AbstractHurtingProjectile;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
 public class RoyalBoltEntity extends AbstractHurtingProjectile implements GlimmerEcho {
@@ -34,17 +36,8 @@ public class RoyalBoltEntity extends AbstractHurtingProjectile implements Glimme
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
             SynchedEntityData.defineId(RoyalBoltEntity.class, EntityDataSerializers.BOOLEAN);
 
-    @Nullable
-    private String royalHitWindow;
-    private int royalHitWindowTicks;
-
     public RoyalBoltEntity(EntityType<? extends RoyalBoltEntity> entityType, Level level) {
         super(entityType, level);
-    }
-
-    public void setRoyalHitWindow(String window, int ticks) {
-        this.royalHitWindow = window;
-        this.royalHitWindowTicks = ticks;
     }
 
     @Override
@@ -149,15 +142,7 @@ public class RoyalBoltEntity extends AbstractHurtingProjectile implements Glimme
             damage *= mount.projectileDamageMultiplier();
         }
         damage *= GlimmerEchoes.damageMultiplier(owner);
-        RoyalBossEntity windowOwner = this.royalHitWindow != null && owner instanceof RoyalBossEntity royalBoss
-                && target instanceof LivingEntity ? royalBoss : null;
-        if (windowOwner != null && !windowOwner.royalHitWindowOpen(this.royalHitWindow, (LivingEntity) target)) {
-            return;
-        }
-        if (target.hurt(this.damageSources().mobProjectile(this, owner instanceof LivingEntity le ? le : null), damage)
-                && windowOwner != null) {
-            windowOwner.claimRoyalHitWindow(this.royalHitWindow, (LivingEntity) target, this.royalHitWindowTicks);
-        }
+        target.hurt(this.damageSources().mobProjectile(this, owner instanceof LivingEntity le ? le : null), damage);
         if (target instanceof LivingEntity living) {
             living.knockback(0.35D, this.getX() - target.getX(), this.getZ() - target.getZ());
             switch (this.getElement()) {
@@ -168,7 +153,7 @@ public class RoyalBoltEntity extends AbstractHurtingProjectile implements Glimme
                 }
                 case LIGHTNING -> {
                     if (this.level() instanceof ServerLevel glimmerLevel && this.isGlimmerEcho()) {
-                        RoyalBossEntity.sendGlimmerLightning(glimmerLevel, target.getX(), target.getY(), target.getZ());
+                        sendGlimmerLightning(glimmerLevel, target.getX(), target.getY(), target.getZ());
                     } else if (this.level() instanceof ServerLevel serverLevel) {
                         LightningBolt bolt = EntityType.LIGHTNING_BOLT.create(serverLevel);
                         if (bolt != null) {
@@ -202,5 +187,11 @@ public class RoyalBoltEntity extends AbstractHurtingProjectile implements Glimme
     @Override
     public boolean isPickable() {
         return false;
+    }
+
+    private static void sendGlimmerLightning(ServerLevel level, double x, double y, double z) {
+        GlimmerEchoes.column(level, new Vec3(x, y, z), 14.4D, 48);
+        GlimmerEchoes.burst(level, new Vec3(x, y + 0.5D, z), 1.2D, 40);
+        level.playSound(null, x, y, z, SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.WEATHER, 2.0F, 1.25F);
     }
 }

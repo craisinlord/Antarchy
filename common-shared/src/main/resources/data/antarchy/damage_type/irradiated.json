@@ -1,0 +1,7 @@
+{
+  "message_id": "antarchy_irradiated",
+  "scaling": "never",
+  "exhaustion": 0.0,
+  "effects": "burning",
+  "death_message_type": "default"
+}

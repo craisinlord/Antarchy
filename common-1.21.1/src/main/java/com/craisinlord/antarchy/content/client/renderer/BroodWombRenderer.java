@@ -46,7 +46,7 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
     public void render(BroodWombBlockEntity womb, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         this.elder = BroodWombTextures.elder(womb);
         this.blockInverse = new org.joml.Matrix4f(poseStack.last().pose()).invert();
-        this.fillHeight = womb.renderedProgress(partialTick) * 2.0F;
+        this.fillHeight = womb.renderedProgress(partialTick) * 22F / 16F;
         super.render(womb, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
     }
 

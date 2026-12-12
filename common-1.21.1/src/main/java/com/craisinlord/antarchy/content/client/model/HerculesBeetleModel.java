@@ -31,6 +31,6 @@ public class HerculesBeetleModel extends GeoModel<HerculesBeetleEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(HerculesBeetleEntity animatable) {
-        return Antarchy.id("animations/hercules_beetle.animation.json");
+        return Antarchy.id("animations/hercules_beetle_fight.animation.json");
     }
 }

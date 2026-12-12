@@ -63,6 +63,12 @@ public final class AntarchyKeyBindings {
             GLFW.GLFW_KEY_B,
             CATEGORY
     );
+    public static final KeyMapping ANT_COMMAND = new KeyMapping(
+            "key.antarchy.ant_command",
+            InputConstants.Type.KEYSYM,
+            GLFW.GLFW_KEY_G,
+            CATEGORY
+    );
     public static final KeyMapping PORTAL_GUN_ZOOM = new KeyMapping(
             "key.antarchy.portal_gun_zoom",
             InputConstants.Type.KEYSYM,
@@ -87,6 +93,7 @@ public final class AntarchyKeyBindings {
         KeyBindingHelper.registerKeyBinding(TIGERS_EYE_CAMOUFLAGE);
         KeyBindingHelper.registerKeyBinding(ROYAL_INVERSION_TOGGLE);
         KeyBindingHelper.registerKeyBinding(ROYAL_BOUNDARY);
+        KeyBindingHelper.registerKeyBinding(ANT_COMMAND);
         KeyBindingHelper.registerKeyBinding(PORTAL_GUN_ZOOM);
         KeyBindingHelper.registerKeyBinding(PORTAL_GUN_RESET);
         AntarchyClientKeys.bind(new AntarchyClientKeys.Source() {
@@ -136,6 +143,11 @@ public final class AntarchyKeyBindings {
             }
 
             @Override
+            public boolean consumeAntCommand() {
+                return consumeAntCommandPressed();
+            }
+
+            @Override
             public boolean consumePortalGunZoom() {
                 return consumePortalGunZoomPressed();
             }
@@ -177,6 +189,10 @@ public final class AntarchyKeyBindings {
 
     public static boolean consumeRoyalBoundaryPressed() {
         return Minecraft.getInstance().screen == null && ROYAL_BOUNDARY.consumeClick();
+    }
+
+    public static boolean consumeAntCommandPressed() {
+        return Minecraft.getInstance().screen == null && ANT_COMMAND.consumeClick();
     }
 
     public static boolean consumePortalGunZoomPressed() {

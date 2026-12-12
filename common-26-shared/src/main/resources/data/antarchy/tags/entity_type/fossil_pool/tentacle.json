@@ -1,4 +1,12 @@
 {
   "replace": false,
-  "values": []
+  "values": [
+    "antarchy:kraken",
+    "antarchy:missile_squid",
+    "antarchy:octopus_bomb",
+    "antarchy:worm",
+    "antarchy:caterpillar",
+    "antarchy:jerry",
+    "antarchy:flytrap"
+  ]
 }

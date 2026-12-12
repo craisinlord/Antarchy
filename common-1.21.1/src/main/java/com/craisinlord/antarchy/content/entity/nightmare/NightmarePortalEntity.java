@@ -27,6 +27,7 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
     private static final int OPEN_TICKS = 10;
     private static final int CLOSE_TICKS = 10;
     private static final EntityDataAccessor<Boolean> CLOSING = SynchedEntityData.defineId(NightmarePortalEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> RED = SynchedEntityData.defineId(NightmarePortalEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation OPEN_ANIM = RawAnimation.begin().thenPlay("open");
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation CLOSE_ANIM = RawAnimation.begin().thenPlay("close");
@@ -46,8 +47,13 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
     }
 
     public static NightmarePortalEntity spawnAt(ServerLevel level, Vec3 pos, NightmareEntity owner, Vec3 fallbackDestination, int lifetimeTicks) {
+        return spawnAt(level, pos, owner, owner.getYRot(), fallbackDestination, lifetimeTicks);
+    }
+
+    public static NightmarePortalEntity spawnAt(ServerLevel level, Vec3 pos, NightmareEntity owner, float yaw, Vec3 fallbackDestination, int lifetimeTicks) {
         NightmarePortalEntity portal = new NightmarePortalEntity(AntarchyObjects.NIGHTMARE_PORTAL.get(), level);
-        portal.moveTo(pos.x, pos.y, pos.z, owner.getYRot(), 0.0F);
+        portal.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
+        portal.entityData.set(RED, !owner.isPhaseTwo());
         portal.ownerId = owner.getUUID();
         portal.fallbackDestination = fallbackDestination;
         portal.lifetimeTicks = lifetimeTicks;
@@ -59,6 +65,7 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(CLOSING, false);
+        builder.define(RED, false);
     }
 
     @Override
@@ -116,6 +123,14 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
         this.lifetimeTicks = Math.min(this.lifetimeTicks, this.ageTicks + CLOSE_TICKS);
     }
 
+    public boolean usesRedTexture() {
+        return this.entityData.get(RED);
+    }
+
+    public float renderScale() {
+        return 1.6F;
+    }
+
     public boolean isClosing() {
         return this.getEntityData().get(CLOSING);
     }
@@ -124,6 +139,7 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
     public void addAdditionalSaveData(CompoundTag tag) {
         tag.putInt("LifetimeTicks", this.lifetimeTicks);
         tag.putInt("AgeTicks", this.ageTicks);
+        tag.putBoolean("Red", this.usesRedTexture());
         if (this.ownerId != null) {
             tag.putUUID("OwnerId", this.ownerId);
         }
@@ -139,6 +155,7 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
     public void readAdditionalSaveData(CompoundTag tag) {
         this.lifetimeTicks = tag.getInt("LifetimeTicks");
         this.ageTicks = tag.getInt("AgeTicks");
+        this.entityData.set(RED, tag.getBoolean("Red"));
         if (tag.hasUUID("OwnerId")) {
             this.ownerId = tag.getUUID("OwnerId");
         }

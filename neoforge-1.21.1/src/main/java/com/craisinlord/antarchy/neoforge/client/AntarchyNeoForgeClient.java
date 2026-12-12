@@ -14,6 +14,7 @@ import com.craisinlord.antarchy.content.client.GoopedHudRenderer;
 import com.craisinlord.antarchy.content.client.HerculesBeetleChargeHudRenderer;
 import com.craisinlord.antarchy.content.client.HordeHudRenderer;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashHudRenderer;
+import com.craisinlord.antarchy.content.client.AntzillaScreenEffects;
 import com.craisinlord.antarchy.content.client.ParalyzedHudRenderer;
 import com.craisinlord.antarchy.content.client.PortalGunCrosshairRenderer;
 import com.craisinlord.antarchy.content.client.SnoutCompassAngle;
@@ -24,6 +25,7 @@ import com.craisinlord.antarchy.content.client.game.AntarchyComputerGames;
 import com.craisinlord.antarchy.content.client.hud.BloodglassHudRenderer;
 import com.craisinlord.antarchy.content.client.particle.*;
 import com.craisinlord.antarchy.content.client.renderer.*;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import com.craisinlord.antarchy.content.client.renderer.StatueRenderer;
 import com.craisinlord.antarchy.content.client.renderer.StatueItemRenderer;
 import com.craisinlord.antarchy.content.client.renderer.StatueGeckoPoses;
@@ -36,6 +38,7 @@ import com.craisinlord.antarchy.content.client.screen.DorrieInventoryScreen;
 import com.craisinlord.antarchy.content.client.screen.GiantFryingPanScreen;
 import com.craisinlord.antarchy.content.client.screen.RoyalJudgmentScreen;
 import com.craisinlord.antarchy.content.item.CritterCageItem;
+import com.craisinlord.antarchy.content.item.antzilla.AntzillaArmorItem;
 import com.craisinlord.antarchy.neoforge.AntarchyNeoForgeFluidTypes;
 import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeBlocks;
 import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeEntities;
@@ -192,6 +195,9 @@ public final class AntarchyNeoForgeClient {
         event.registerEntityRenderer(AntarchyNeoforgeEntities.TENTACLE.get(), TentacleRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.KRAKENS_GRASP_TRIDENT.get(), KrakensGraspThrownTridentRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.MISSILE_SQUID.get(), context -> withParalyzedGeoLayer(new MissileSquidRenderer(context)));
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KRAKEN_LIMB.get(), KrakenLimbRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KRAKEN_MISSILE.get(), KrakenMissileRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KRAKEN_BOMB.get(), KrakenBombRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.OCTOPUS_BOMB.get(), context -> withParalyzedGeoLayer(new OctopusBombRenderer(context)));
         event.registerEntityRenderer(AntarchyNeoforgeEntities.NIGHTMARE.get(), context -> withParalyzedGeoLayer(new NightmareRenderer(context)));
         event.registerEntityRenderer(AntarchyNeoforgeEntities.NIGHTMARE_PORTAL.get(), NightmarePortalRenderer::new);
@@ -234,10 +240,31 @@ public final class AntarchyNeoForgeClient {
         event.registerEntityRenderer(AntarchyNeoforgeEntities.SKULKING_FRIGHT.get(), context -> withParalyzedGeoLayer(new SkulkingFrightRenderer(context)));
         event.registerEntityRenderer(AntarchyNeoforgeEntities.MANTICORE.get(), context -> withParalyzedGeoLayer(new ManticoreRenderer(context)));
         event.registerEntityRenderer(AntarchyNeoforgeEntities.HERCULES_BEETLE.get(), context -> withParalyzedGeoLayer(new HerculesBeetleRenderer(context)));
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.HERCULES_ROCK.get(), HerculesRockRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ALPHA_MANTIS_PART.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.EMPEROR_SCORPION_CLAW.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.EMPEROR_SCORPION_VENOM.get(), VenomGlobRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.EMPEROR_SCORPION_SHELL.get(), EmptyShellRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ANTZILLA.get(), AntzillaRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ANTZILLA_MISSILE.get(), AntzillaMissileRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ANTZILLA_RIB.get(), AntzillaRibRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ANTZILLA_CARCASS.get(), AntzillaCarcassRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ANT_SWARM.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.ANT_BRIDGE.get(), NoopRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.PRINCE.get(), RoyalMountRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.PRINCESS.get(), RoyalMountRenderer::new);
-        event.registerEntityRenderer(AntarchyNeoforgeEntities.KING.get(), RoyalBossRenderer::new);
-        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN.get(), RoyalBossRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KING.get(), KingRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN.get(), QueenRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN_SHELL.get(), QueenShellRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN_TEAR.get(), QueenTearRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN_BEAM.get(), QueenBeamRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN_JAWS.get(), QueenJawsRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN_FIREBALL.get(), QueenFireballRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.QUEEN_HEAD.get(), QueenHeadRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KING_HEAD.get(), KingHeadRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KING_SPIKE.get(), KingSpikeRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KING_SHOT.get(), KingShotRenderer::new);
+        event.registerEntityRenderer(AntarchyNeoforgeEntities.KING_PROP.get(), KingPropRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.ROYAL_BOLT.get(), RoyalBoltRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.ROYAL_ELEMENTAL_PROJECTILE.get(), RoyalElementalProjectileRenderer::new);
         event.registerEntityRenderer(AntarchyNeoforgeEntities.ROYAL_ICE_SPIKE.get(), RoyalIceSpikeRenderer::new);
@@ -264,12 +291,14 @@ public final class AntarchyNeoForgeClient {
                 renderer.addLayer(new BrutalflyElytraLayer(renderer));
                 renderer.addLayer(new ManticoreWingsLayer(renderer));
                 renderer.addLayer(new FallenKingCrownLayer(renderer));
+                renderer.addLayer(AntzillaArmorGlowLayer.humanoid(renderer, event.getEntityModels()));
             }
         }
         LivingEntityRenderer<ArmorStand, ArmorStandModel> armorStandRenderer =
                 (LivingEntityRenderer<ArmorStand, ArmorStandModel>) event.getRenderer(EntityType.ARMOR_STAND);
         if (armorStandRenderer != null) {
             armorStandRenderer.addLayer(new FallenKingCrownArmorStandLayer(armorStandRenderer));
+            armorStandRenderer.addLayer(AntzillaArmorGlowLayer.armorStand(armorStandRenderer, event.getEntityModels()));
         }
         BuiltInRegistries.ENTITY_TYPE.forEach(entityType -> addStatusLayersToEntity(event, entityType));
     }
@@ -302,6 +331,9 @@ public final class AntarchyNeoForgeClient {
         ((LivingEntityRenderer) livingRenderer).addLayer(new GlimmeringLivingLayer<>(livingRenderer));
         ((LivingEntityRenderer) livingRenderer).addLayer(new LumenSoakedLivingLayer<>(livingRenderer));
         ((LivingEntityRenderer) livingRenderer).addLayer(new RoyalIndicatorLivingLayer<>(livingRenderer));
+        if (livingRenderer.getModel() instanceof HumanoidModel) {
+            ((LivingEntityRenderer) livingRenderer).addLayer(AntzillaArmorGlowLayer.humanoid((LivingEntityRenderer) livingRenderer, event.getEntityModels()));
+        }
     }
 
     private static <T extends LivingEntity & GeoAnimatable> GeoEntityRenderer<T> withParalyzedGeoLayer(GeoEntityRenderer<T> renderer) {
@@ -416,6 +448,9 @@ public final class AntarchyNeoForgeClient {
         event.registerSpriteSet(AntarchyNeoforgeMisc.UNDERTRIAL_OMEN.get(), UndertrialParticle.OmenProvider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.UNDERVAULT_CONNECTION.get(), UndertrialParticle.OmenProvider::new);
         event.registerSpriteSet(AntarchyNeoforgeMisc.LUMEN_DRIP.get(), LumenDripParticle.Provider::new);
+        event.registerSpriteSet(AntarchyNeoforgeMisc.ANTZILLA_ACID_PUFF.get(), AntzillaPuffParticle::acid);
+        event.registerSpriteSet(AntarchyNeoforgeMisc.ANTZILLA_HOT_PUFF.get(), AntzillaPuffParticle::hot);
+        event.registerSpriteSet(AntarchyNeoforgeMisc.ANTZILLA_SMOKE_PUFF.get(), AntzillaPuffParticle::smoke);
     }
 
     @SubscribeEvent
@@ -480,6 +515,10 @@ public final class AntarchyNeoForgeClient {
         event.registerAboveAll(
                 Antarchy.id("king_judgment_flash"),
                 (guiGraphics, partialTick) -> KingJudgmentFlashHudRenderer.render(guiGraphics)
+        );
+        event.registerAboveAll(
+                Antarchy.id("antzilla_screen"),
+                (guiGraphics, partialTick) -> AntzillaScreenEffects.render(guiGraphics, partialTick.getGameTimeDeltaPartialTick(false))
         );
     }
 
@@ -696,6 +735,7 @@ public final class AntarchyNeoForgeClient {
         registerGeoItemExtension(event, AntarchyNeoforgeItems.BATTLE_AXE.get());
         registerGeoItemExtension(event, AntarchyNeoforgeItems.BIG_BERTHA.get());
         registerGeoItemExtension(event, AntarchyNeoforgeItems.BIG_BETSY.get());
+        registerGeoItemExtension(event, AntarchyNeoforgeItems.BIG_ANTONIA.get());
         registerGeoItemExtension(event, AntarchyNeoforgeItems.ROYAL_GUARDIAN_SWORD.get());
         registerGeoItemExtension(event, AntarchyNeoforgeItems.GIANT_FRYING_PAN.get());
     }
@@ -704,6 +744,7 @@ public final class AntarchyNeoForgeClient {
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> {
             TigerEyeClientHooks.setCamouflageKeyTextSupplier(() -> AntarchyKeyBindings.TIGERS_EYE_CAMOUFLAGE.getTranslatedKeyMessage());
+            AntzillaArmorItem.setCommandKeyName(() -> AntarchyKeyBindings.ANT_COMMAND.getTranslatedKeyMessage());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.PRIMORDIAL_GRASS.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.POTTED_PRIMORDIAL_GRASS.get(), RenderType.cutout());
             ItemBlockRenderTypes.setRenderLayer(AntarchyNeoforgeBlocks.UNDERTRIAL_SPAWNER.get(), RenderType.cutout());

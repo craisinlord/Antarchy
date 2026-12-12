@@ -16,6 +16,8 @@ import com.craisinlord.antarchy.content.effect.ParalyzedMobEffect;
 import com.craisinlord.antarchy.content.effect.RemembranceMobEffect;
 import com.craisinlord.antarchy.content.effect.RoyalVitalityPenaltyEffect;
 import com.craisinlord.antarchy.content.effect.SaucedMobEffect;
+import com.craisinlord.antarchy.content.effect.EmperorVenomMobEffect;
+import com.craisinlord.antarchy.content.effect.IrradiatedMobEffect;
 import com.craisinlord.antarchy.content.effect.ShrinkMobEffect;
 import com.craisinlord.antarchy.content.effect.StinkyMobEffect;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
@@ -261,6 +263,8 @@ public final class AntarchyNeoforgeMisc {
     public static final DeferredHolder<MobEffect, BleedingMobEffect> BLEEDING = MOB_EFFECTS.register("bleeding", BleedingMobEffect::new);
     public static final DeferredHolder<MobEffect, BloodMoonMobEffect> BLOOD_MOON = MOB_EFFECTS.register("blood_moon", BloodMoonMobEffect::new);
     public static final DeferredHolder<MobEffect, SaucedMobEffect> SAUCED = MOB_EFFECTS.register("sauced", SaucedMobEffect::new);
+    public static final DeferredHolder<MobEffect, EmperorVenomMobEffect> EMPEROR_VENOM = MOB_EFFECTS.register("emperor_venom", EmperorVenomMobEffect::new);
+    public static final DeferredHolder<MobEffect, IrradiatedMobEffect> IRRADIATED = MOB_EFFECTS.register("irradiated", IrradiatedMobEffect::new);
     public static final DeferredHolder<MobEffect, ParalyzedMobEffect> PARALYZED = MOB_EFFECTS.register("paralyzed", ParalyzedMobEffect::new);
     public static final DeferredHolder<MobEffect, CommandedMobEffect> COMMANDED = MOB_EFFECTS.register("commanded", CommandedMobEffect::new);
     public static final DeferredHolder<MobEffect, StinkyMobEffect> STINKY = MOB_EFFECTS.register("stinky", StinkyMobEffect::new);
@@ -387,6 +391,12 @@ public final class AntarchyNeoforgeMisc {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> UNDERVAULT_CONNECTION = PARTICLE_TYPES.register("undervault_connection",
             () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> LUMEN_DRIP = PARTICLE_TYPES.register("lumen_drip",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ANTZILLA_ACID_PUFF = PARTICLE_TYPES.register("antzilla_acid_puff",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ANTZILLA_HOT_PUFF = PARTICLE_TYPES.register("antzilla_hot_puff",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ANTZILLA_SMOKE_PUFF = PARTICLE_TYPES.register("antzilla_smoke_puff",
             () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, ParticleType<InvertedGeyserBaseParticleOptions>> INVERTED_GEYSER_BASE = PARTICLE_TYPES.register("inverted_geyser_base",
             () -> particleType(InvertedGeyserBaseParticleOptions::codec, InvertedGeyserBaseParticleOptions::streamCodec));

@@ -28,13 +28,20 @@ import net.minecraft.world.level.biome.MobSpawnSettings;
 import org.jetbrains.annotations.Nullable;
 
 public final class FossilPools {
-    private static final String[] TENTACLE_WORDS = {"squid", "octopus", "jelly", "kraken", "tentacle"};
-    private static final String[] SHELL_WORDS = {"turtle", "tortoise", "snail", "shell", "armadillo", "nautilus", "shulker"};
-    private static final String[] FEATHER_WORDS = {"bird", "parrot", "owl", "chicken"};
-    private static final String[] CLAW_WORDS = {"spider", "scorpion", "crab", "mantis", "beetle", "ant"};
-    private static final String[] SCALE_WORDS = {"lizard", "snake", "croc", "dragon", "basilisk", "serpent"};
-    private static final String[] HORN_WORDS = {"goat", "cow", "ox", "ram", "bull", "rhino", "deer", "horn"};
-    private static final Map<EntityType<?>, Boolean> FLIERS = new ConcurrentHashMap<>();
+    private static final String[][] NAME_WORDS = {
+            {"zombie", "skeleton", "ghost", "wraith", "lich", "ghoul", "mummy", "spirit", "phantom", "revenant", "undead", "banshee", "specter", "spectre"},
+            {"squid", "octopus", "jelly", "kraken", "tentacle", "cuttlefish", "worm", "slug", "leech"},
+            {"fish", "shark", "whale", "eel", "ray", "manta", "dolphin", "orca", "seal", "carp", "salmon", "cod", "trout", "tuna", "piranha", "angler", "koi", "minnow"},
+            {"turtle", "tortoise", "snail", "shell", "armadillo", "nautilus", "shulker", "clam", "oyster", "pangolin", "isopod"},
+            {"bird", "parrot", "owl", "chicken", "duck", "goose", "crow", "raven", "eagle", "hawk", "penguin", "pigeon", "gull", "bat", "butterfly", "moth", "fly", "wing"},
+            {"spider", "scorpion", "crab", "mantis", "beetle", "ant", "termite", "tick", "mite", "centipede", "millipede", "lobster", "shrimp", "bug", "roach", "cockroach", "cricket", "grasshopper", "locust"},
+            {"lizard", "snake", "croc", "crocodile", "alligator", "gator", "dragon", "wyvern", "drake", "basilisk", "serpent", "gecko", "iguana", "komodo", "raptor", "rex", "dino", "dinosaur", "frog", "toad", "salamander", "newt"},
+            {"goat", "cow", "ox", "ram", "bull", "rhino", "deer", "horn", "elk", "moose", "bison", "buffalo", "yak", "antelope", "gazelle", "reindeer", "caribou", "unicorn", "triceratops"}
+    };
+    private static final FossilType[] NAME_TYPES = {FossilType.SKULL, FossilType.TENTACLE, FossilType.FIN, FossilType.SHELL,
+            FossilType.FEATHER, FossilType.CLAW, FossilType.SCALE, FossilType.HORN};
+    private static final java.util.Set<String> SUFFIXES = java.util.Set.of("fish", "fly", "bird", "worm", "bug", "shark");
+    private static final Map<EntityType<?>, Body> BODIES = new ConcurrentHashMap<>();
     private static final int COMMON_BIOME_COUNT = 8;
     private static final int COMMON_MIN_WEIGHT = 3;
     private static volatile SpawnCache spawnCache;
@@ -217,76 +224,98 @@ public final class FossilPools {
                 return fossil;
             }
         }
-        String name = BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath().toLowerCase(Locale.ROOT);
-        if (contains(name, TENTACLE_WORDS)) {
-            return FossilType.TENTACLE;
+        FossilType tagged = fromVanillaTags(type, level);
+        if (tagged != null) {
+            return tagged;
+        }
+        Body body = body(type, level);
+        if (body.kind() != null) {
+            return body.kind();
+        }
+        if (body.flies()) {
+            return FossilType.FEATHER;
+        }
+        FossilType named = fromName(BuiltInRegistries.ENTITY_TYPE.getKey(type).getPath().toLowerCase(Locale.ROOT));
+        return named != null ? named : FossilType.LIMB;
+    }
+
+    @Nullable
+    private static FossilType fromVanillaTags(EntityType<?> type, @Nullable Level level) {
+        if (type.builtInRegistryHolder().is(EntityTypeTags.UNDEAD) || type.builtInRegistryHolder().is(EntityTypeTags.SENSITIVE_TO_SMITE)) {
+            return FossilType.SKULL;
+        }
+        if (type.builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD) || type.builtInRegistryHolder().is(EntityTypeTags.SENSITIVE_TO_BANE_OF_ARTHROPODS)) {
+            return body(type, level).flies() ? FossilType.FEATHER : FossilType.CLAW;
         }
         MobCategory category = type.getCategory();
-        if (type.builtInRegistryHolder().is(EntityTypeTags.AQUATIC)
+        if (type.builtInRegistryHolder().is(EntityTypeTags.AQUATIC) || type.builtInRegistryHolder().is(EntityTypeTags.SENSITIVE_TO_IMPALING)
                 || category == MobCategory.WATER_CREATURE
                 || category == MobCategory.UNDERGROUND_WATER_CREATURE
                 || category == MobCategory.WATER_AMBIENT
                 || category == MobCategory.AXOLOTLS) {
-            return FossilType.FIN;
+            FossilType kind = body(type, level).kind();
+            return kind == FossilType.TENTACLE || kind == FossilType.SHELL ? kind : FossilType.FIN;
         }
-        if (contains(name, SHELL_WORDS)) {
-            return FossilType.SHELL;
-        }
-        if (contains(name, FEATHER_WORDS) || flies(type, level)) {
-            return FossilType.FEATHER;
-        }
-        if (type.builtInRegistryHolder().is(EntityTypeTags.UNDEAD)) {
-            return FossilType.SKULL;
-        }
-        if (type.builtInRegistryHolder().is(EntityTypeTags.ARTHROPOD) || contains(name, CLAW_WORDS)) {
-            return FossilType.CLAW;
-        }
-        if (contains(name, SCALE_WORDS)) {
-            return FossilType.SCALE;
-        }
-        if (contains(name, HORN_WORDS)) {
-            return FossilType.HORN;
-        }
-        return FossilType.LIMB;
+        return null;
     }
 
-    private static boolean contains(String name, String[] words) {
-        for (String part : name.split("_")) {
-            for (String word : words) {
-                if (part.equals(word) || part.equals(word + "s")) {
-                    return true;
+    @Nullable
+    private static FossilType fromName(String name) {
+        String[] parts = name.split("_");
+        for (int i = 0; i < NAME_WORDS.length; i++) {
+            for (String part : parts) {
+                for (String word : NAME_WORDS[i]) {
+                    if (part.equals(word) || part.equals(word + "s") || part.equals(word + "es")
+                            || word.length() >= 5 && part.contains(word)
+                            || SUFFIXES.contains(word) && part.endsWith(word)) {
+                        return NAME_TYPES[i];
+                    }
                 }
             }
         }
-        for (String word : words) {
-            if (word.length() > 3 && name.contains(word)) {
-                return true;
-            }
-        }
-        return false;
+        return null;
     }
 
-    private static boolean flies(EntityType<?> type, @Nullable Level level) {
-        Boolean cached = FLIERS.get(type);
+    private record Body(boolean flies, @Nullable FossilType kind) {
+    }
+
+    private static Body body(EntityType<?> type, @Nullable Level level) {
+        Body cached = BODIES.get(type);
         if (cached != null) {
             return cached;
         }
         if (level == null) {
-            return false;
+            return new Body(false, null);
         }
-        boolean result = false;
+        Body result = new Body(false, null);
         try {
             Entity entity = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
             if (entity != null) {
-                result = java.util.Set.of("minecraft:ghast", "minecraft:phantom").contains(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString())
+                boolean flies = java.util.Set.of("minecraft:ghast", "minecraft:phantom").contains(BuiltInRegistries.ENTITY_TYPE.getKey(type).toString())
                         || entity instanceof AmbientCreature
                         || (entity instanceof Mob mob && mob.getNavigation() instanceof FlyingPathNavigation);
+                FossilType kind = null;
+                if (entity instanceof net.minecraft.world.entity.animal.squid.Squid) {
+                    kind = FossilType.TENTACLE;
+                } else if (entity instanceof net.minecraft.world.entity.animal.fish.AbstractFish) {
+                    kind = FossilType.FIN;
+                } else if (entity instanceof net.minecraft.world.entity.animal.turtle.Turtle || entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo || entity instanceof net.minecraft.world.entity.monster.Shulker) {
+                    kind = FossilType.SHELL;
+                } else if (entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton || entity instanceof net.minecraft.world.entity.monster.zombie.Zombie || entity instanceof net.minecraft.world.entity.monster.Phantom) {
+                    kind = FossilType.SKULL;
+                } else if (entity instanceof net.minecraft.world.entity.monster.spider.Spider) {
+                    kind = FossilType.CLAW;
+                } else if (entity instanceof net.minecraft.world.entity.animal.cow.AbstractCow || entity instanceof net.minecraft.world.entity.animal.goat.Goat || entity instanceof net.minecraft.world.entity.animal.sheep.Sheep
+                        || entity instanceof net.minecraft.world.entity.monster.hoglin.Hoglin || entity instanceof net.minecraft.world.entity.monster.Ravager) {
+                    kind = FossilType.HORN;
+                }
+                result = new Body(flies, kind);
                 entity.discard();
             }
         } catch (RuntimeException ignored) {
-            result = false;
+            result = new Body(false, null);
         }
-        FLIERS.put(type, result);
+        BODIES.put(type, result);
         return result;
     }
 }

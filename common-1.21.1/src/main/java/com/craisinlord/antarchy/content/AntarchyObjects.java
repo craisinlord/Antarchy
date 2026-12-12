@@ -32,6 +32,17 @@ import com.craisinlord.antarchy.content.entity.EasterBunnyEntity;
 import com.craisinlord.antarchy.content.entity.ElkaEntity;
 import com.craisinlord.antarchy.content.entity.FlytrapEntity;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
+import com.craisinlord.antarchy.content.entity.emperor.ClawWallEntity;
+import com.craisinlord.antarchy.content.entity.emperor.EmptyShellEntity;
+import com.craisinlord.antarchy.content.entity.emperor.VenomGlobEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCarcassEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaMissileEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaRibEntity;
+import com.craisinlord.antarchy.content.entity.swarm.AntBridgeEntity;
+import com.craisinlord.antarchy.content.entity.swarm.AntSwarmEntity;
+import com.craisinlord.antarchy.content.entity.hercules.HerculesRockEntity;
+import com.craisinlord.antarchy.content.entity.mantis.AlphaMantisPartEntity;
 import com.craisinlord.antarchy.content.entity.HushProjectileEntity;
 import com.craisinlord.antarchy.content.entity.LaunchedAnvilEntity;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
@@ -56,6 +67,9 @@ import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEnt
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenBomb;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenLimb;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenMissile;
 import com.craisinlord.antarchy.content.entity.kraken.KrakensGraspThrownTrident;
 import com.craisinlord.antarchy.content.entity.kraken.TentacleEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidEntity;
@@ -63,6 +77,16 @@ import com.craisinlord.antarchy.content.entity.nightmare.NightmareBiteEntity;
 import com.craisinlord.antarchy.content.entity.nightmare.NightmareEntity;
 import com.craisinlord.antarchy.content.entity.nightmare.NightmarePortalEntity;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenShellEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenTearEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenBeamEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenJawsEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenFireballEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenHeadEntity;
+import com.craisinlord.antarchy.content.entity.king.KingHeadEntity;
+import com.craisinlord.antarchy.content.entity.king.KingSpikeEntity;
+import com.craisinlord.antarchy.content.entity.king.KingShotEntity;
+import com.craisinlord.antarchy.content.entity.king.KingPropEntity;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.antarchy.content.entity.royal.PrinceEntity;
 import com.craisinlord.antarchy.content.entity.royal.PrincessEntity;
@@ -113,6 +137,9 @@ public final class AntarchyObjects {
     public static final Supplier<EntityType<FlyingSquirrelEntity>> FLYING_SQUIRREL = lookup(Registries.ENTITY_TYPE, "flying_squirrel");
     public static final Supplier<EntityType<KrakenEntity>> KRAKEN = lookup(Registries.ENTITY_TYPE, "kraken");
     public static final Supplier<EntityType<MissileSquidEntity>> MISSILE_SQUID = lookup(Registries.ENTITY_TYPE, "missile_squid");
+    public static final Supplier<EntityType<KrakenLimb>> KRAKEN_LIMB = lookup(Registries.ENTITY_TYPE, "kraken_limb");
+    public static final Supplier<EntityType<KrakenMissile>> KRAKEN_MISSILE = lookup(Registries.ENTITY_TYPE, "kraken_missile");
+    public static final Supplier<EntityType<KrakenBomb>> KRAKEN_BOMB = lookup(Registries.ENTITY_TYPE, "kraken_bomb");
     public static final Supplier<EntityType<TentacleEntity>> TENTACLE = lookup(Registries.ENTITY_TYPE, "tentacle");
     public static final Supplier<EntityType<KrakensGraspThrownTrident>> KRAKENS_GRASP_TRIDENT = lookup(Registries.ENTITY_TYPE, "krakens_grasp_trident");
     public static final Supplier<EntityType<OctopusBombEntity>> OCTOPUS_BOMB = lookup(Registries.ENTITY_TYPE, "octopus_bomb");
@@ -134,6 +161,7 @@ public final class AntarchyObjects {
     public static final Supplier<BlockEntityType<VortexLensBlockEntity>> VORTEX_LENS_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "vortex_lens");
     public static final Supplier<EntityType<MolewormEntity>> MOLEWORM = lookup(Registries.ENTITY_TYPE, "moleworm");
     public static final Supplier<EntityType<MantisEntity>> MANTIS = lookup(Registries.ENTITY_TYPE, "mantis");
+    public static final Supplier<EntityType<AlphaMantisPartEntity>> ALPHA_MANTIS_PART = lookup(Registries.ENTITY_TYPE, "alpha_mantis_part");
     public static final Supplier<EntityType<BedBugEntity>> BED_BUG = lookup(Registries.ENTITY_TYPE, "bed_bug");
     public static final Supplier<EntityType<WaspEntity>> WASP = lookup(Registries.ENTITY_TYPE, "wasp");
     public static final Supplier<EntityType<BomberEntity>> BOMBER = lookup(Registries.ENTITY_TYPE, "bomber");
@@ -156,6 +184,18 @@ public final class AntarchyObjects {
     public static final Supplier<EntityType<CheepEntity>> CHEEP = lookup(Registries.ENTITY_TYPE, "cheep");
     public static final Supplier<EntityType<DorrieEntity>> DORRIE = lookup(Registries.ENTITY_TYPE, "dorrie");
     public static final Supplier<EntityType<HerculesBeetleEntity>> HERCULES_BEETLE = lookup(Registries.ENTITY_TYPE, "hercules_beetle");
+    public static final Supplier<EntityType<HerculesRockEntity>> HERCULES_ROCK = lookup(Registries.ENTITY_TYPE, "hercules_rock");
+    public static final Supplier<EntityType<ClawWallEntity>> EMPEROR_SCORPION_CLAW = lookup(Registries.ENTITY_TYPE, "emperor_scorpion_claw");
+    public static final Supplier<EntityType<VenomGlobEntity>> EMPEROR_SCORPION_VENOM = lookup(Registries.ENTITY_TYPE, "emperor_scorpion_venom");
+    public static final Supplier<EntityType<EmptyShellEntity>> EMPEROR_SCORPION_SHELL = lookup(Registries.ENTITY_TYPE, "emperor_scorpion_shell");
+    public static final Supplier<EntityType<AntzillaEntity>> ANTZILLA = lookup(Registries.ENTITY_TYPE, "antzilla");
+    public static final Supplier<EntityType<AntzillaMissileEntity>> ANTZILLA_MISSILE = lookup(Registries.ENTITY_TYPE, "antzilla_missile");
+    public static final Supplier<EntityType<AntzillaRibEntity>> ANTZILLA_RIB = lookup(Registries.ENTITY_TYPE, "antzilla_rib");
+    public static final Supplier<EntityType<AntSwarmEntity>> ANT_SWARM = lookup(Registries.ENTITY_TYPE, "ant_swarm");
+    public static final Supplier<EntityType<AntBridgeEntity>> ANT_BRIDGE = lookup(Registries.ENTITY_TYPE, "ant_bridge");
+    public static final Supplier<EntityType<AntzillaCarcassEntity>> ANTZILLA_CARCASS = lookup(Registries.ENTITY_TYPE, "antzilla_carcass");
+    public static final Supplier<Item> ANTZILLA_SCALE = lookup(Registries.ITEM, "antzilla_scale");
+    public static final Supplier<Item> FISSION_HEART = lookup(Registries.ITEM, "fission_heart");
     public static final Supplier<EntityType<PrinceEntity>> PRINCE = lookup(Registries.ENTITY_TYPE, "prince");
     public static final Supplier<EntityType<PrincessEntity>> PRINCESS = lookup(Registries.ENTITY_TYPE, "princess");
     public static final Supplier<EntityType<RoyalBoltEntity>> ROYAL_BOLT = lookup(Registries.ENTITY_TYPE, "royal_bolt");
@@ -163,6 +203,16 @@ public final class AntarchyObjects {
     public static final Supplier<EntityType<RoyalIceSpikeEntity>> ROYAL_ICE_SPIKE = lookup(Registries.ENTITY_TYPE, "royal_ice_spike");
     public static final Supplier<EntityType<KingEntity>> KING = lookup(Registries.ENTITY_TYPE, "king");
     public static final Supplier<EntityType<QueenEntity>> QUEEN = lookup(Registries.ENTITY_TYPE, "queen");
+    public static final Supplier<EntityType<QueenShellEntity>> QUEEN_SHELL = lookup(Registries.ENTITY_TYPE, "queen_shell");
+    public static final Supplier<EntityType<QueenTearEntity>> QUEEN_TEAR = lookup(Registries.ENTITY_TYPE, "queen_tear");
+    public static final Supplier<EntityType<QueenBeamEntity>> QUEEN_BEAM = lookup(Registries.ENTITY_TYPE, "queen_beam");
+    public static final Supplier<EntityType<QueenJawsEntity>> QUEEN_JAWS = lookup(Registries.ENTITY_TYPE, "queen_jaws");
+    public static final Supplier<EntityType<QueenFireballEntity>> QUEEN_FIREBALL = lookup(Registries.ENTITY_TYPE, "queen_fireball");
+    public static final Supplier<EntityType<QueenHeadEntity>> QUEEN_HEAD = lookup(Registries.ENTITY_TYPE, "queen_head");
+    public static final Supplier<EntityType<KingHeadEntity>> KING_HEAD = lookup(Registries.ENTITY_TYPE, "king_head");
+    public static final Supplier<EntityType<KingSpikeEntity>> KING_SPIKE = lookup(Registries.ENTITY_TYPE, "king_spike");
+    public static final Supplier<EntityType<KingShotEntity>> KING_SHOT = lookup(Registries.ENTITY_TYPE, "king_shot");
+    public static final Supplier<EntityType<KingPropEntity>> KING_PROP = lookup(Registries.ENTITY_TYPE, "king_prop");
     public static final Supplier<Block> PRINCE_EGG = lookup(Registries.BLOCK, "prince_egg");
     public static final Supplier<Block> PRINCESS_EGG = lookup(Registries.BLOCK, "princess_egg");
     public static final Supplier<BlockEntityType<RoyalEggBlockEntity>> ROYAL_EGG_BLOCK_ENTITY = lookup(Registries.BLOCK_ENTITY_TYPE, "royal_egg");
@@ -259,6 +309,10 @@ public final class AntarchyObjects {
     public static Supplier<Holder<MobEffect>> BLOOD_MOON_EFFECT = (Supplier<Holder<MobEffect>>) UNBOUND;
     @SuppressWarnings("unchecked")
     public static Supplier<Holder<MobEffect>> SAUCED_EFFECT = (Supplier<Holder<MobEffect>>) UNBOUND;
+    @SuppressWarnings("unchecked")
+    public static Supplier<Holder<MobEffect>> EMPEROR_VENOM_EFFECT = (Supplier<Holder<MobEffect>>) UNBOUND;
+    @SuppressWarnings("unchecked")
+    public static Supplier<Holder<MobEffect>> IRRADIATED_EFFECT = (Supplier<Holder<MobEffect>>) UNBOUND;
     public static final Supplier<Fluid> LUMEN = lookup(Registries.FLUID, "lumen");
     public static final Supplier<Fluid> FLOWING_LUMEN = lookup(Registries.FLUID, "flowing_lumen");
     public static final Supplier<Item> LUMEN_BUCKET = lookup(Registries.ITEM, "lumen_bucket");
@@ -304,6 +358,9 @@ public final class AntarchyObjects {
     public static final Supplier<SimpleParticleType> NIGHTMARE_FIRE_FLAME = lookup(Registries.PARTICLE_TYPE, "nightmare_fire_flame");
     public static final Supplier<SimpleParticleType> STINKY_FLY = lookup(Registries.PARTICLE_TYPE, "stinky_fly");
     public static final Supplier<SimpleParticleType> PEACH_LEAVES_PARTICLE = lookup(Registries.PARTICLE_TYPE, "peach_leaves_particle");
+    public static final Supplier<SimpleParticleType> ANTZILLA_ACID_PUFF = lookup(Registries.PARTICLE_TYPE, "antzilla_acid_puff");
+    public static final Supplier<SimpleParticleType> ANTZILLA_HOT_PUFF = lookup(Registries.PARTICLE_TYPE, "antzilla_hot_puff");
+    public static final Supplier<SimpleParticleType> ANTZILLA_SMOKE_PUFF = lookup(Registries.PARTICLE_TYPE, "antzilla_smoke_puff");
     public static final Supplier<SimpleParticleType> LOTUS_POLLEN = lookup(Registries.PARTICLE_TYPE, "lotus_pollen");
     public static final Supplier<SimpleParticleType> TEMPORAL_GLINT_SLOW = lookup(Registries.PARTICLE_TYPE, "temporal_glint_slow");
     public static final Supplier<SimpleParticleType> TEMPORAL_GLINT_FAST = lookup(Registries.PARTICLE_TYPE, "temporal_glint_fast");
@@ -409,6 +466,14 @@ public final class AntarchyObjects {
 
     public static void setSaucedEffect(Supplier<Holder<MobEffect>> supplier) {
         SAUCED_EFFECT = supplier;
+    }
+
+    public static void setEmperorVenomEffect(Supplier<Holder<MobEffect>> supplier) {
+        EMPEROR_VENOM_EFFECT = supplier;
+    }
+
+    public static void setIrradiatedEffect(Supplier<Holder<MobEffect>> supplier) {
+        IRRADIATED_EFFECT = supplier;
     }
 
     public static boolean isDuplicatorTreeBlock(BlockState state) {

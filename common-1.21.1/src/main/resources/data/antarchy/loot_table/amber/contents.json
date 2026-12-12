@@ -11,290 +11,6 @@
         },
         {
           "type": "minecraft:item",
-          "name": "antarchy:skull_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:skull_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:skull_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:claw_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:claw_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:claw_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:feather_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:feather_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:feather_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:tentacle_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:tentacle_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:tentacle_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:shell_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:shell_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:shell_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:limb_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:limb_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:limb_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:fin_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:fin_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:fin_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:horn_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:horn_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:horn_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:scale_fossil",
-          "weight": 25
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:scale_fossil",
-          "weight": 9,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "uncommon"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:scale_fossil",
-          "weight": 2,
-          "functions": [
-            {
-              "function": "minecraft:set_components",
-              "components": {
-                "antarchy:fossil_rarity": "rare"
-              }
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:egg_fossil",
-          "weight": 3
-        },
-        {
-          "type": "minecraft:item",
           "name": "antarchy:tigers_eye",
           "weight": 150,
           "functions": [
@@ -558,6 +274,56 @@
               }
             }
           ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:skull_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:claw_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:feather_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:tentacle_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:shell_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:limb_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:fin_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:horn_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:scale_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:egg_fossil",
+          "weight": 3
         }
       ]
     }

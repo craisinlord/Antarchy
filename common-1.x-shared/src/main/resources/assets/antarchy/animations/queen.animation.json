@@ -8319,7 +8319,7 @@
 						}
 					}
 				},
-				"neck_left": {
+				"L_neck": {
 					"rotation": {
 						"0.0": {
 							"post": {
@@ -8347,7 +8347,7 @@
 						}
 					}
 				},
-				"neck_left2": {
+				"L_neck2": {
 					"rotation": {
 						"0.0": {
 							"post": {
@@ -8387,7 +8387,7 @@
 						}
 					}
 				},
-				"neck_left3": {
+				"L_neck3": {
 					"rotation": {
 						"0.0": {
 							"post": {
@@ -8427,7 +8427,7 @@
 						}
 					}
 				},
-				"head_left": {
+				"L_head": {
 					"rotation": {
 						"0.0": {
 							"post": {
@@ -8455,7 +8455,7 @@
 						}
 					}
 				},
-				"jaw_left": {
+				"L_jaw": {
 					"rotation": {
 						"0.0": {
 							"post": {

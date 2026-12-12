@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.content.AntarchyGameRules;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaFeeding;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -121,9 +122,12 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     BlockPos nestPos;
     @Nullable
     BlockPos jukeboxPos;
+    private final AntzillaFeeding antzillaFeeding = new AntzillaFeeding(this);
     private int outsideNestTicks;
     private boolean teleportActivated;
     private boolean playerTended;
+    @Nullable
+    private UUID colonyOwner;
     @Nullable
     UUID marchLeaderUuid;
     int marchOrder = -1;
@@ -220,6 +224,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         if (!this.isAlive() || this.isRemoved()) {
             return;
         }
+        this.antzillaFeeding.tick();
 
         this.jukeboxDance.tickJukeboxDanceState();
 
@@ -236,6 +241,10 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
         if (this.getBiteAnimationTicks() > 0) {
             this.setBiteAnimationTicks(this.getBiteAnimationTicks() - 1);
+        }
+
+        if (this.colonyOwner != null) {
+            return;
         }
 
         if (this.isDancing()) {
@@ -300,6 +309,10 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
+        InteractionResult fed = this.antzillaFeeding.interact(player, hand);
+        if (fed != null) {
+            return fed;
+        }
         if (this.isFood(itemStack)) {
             InteractionResult result = super.mobInteract(player, hand);
             if (result.consumesAction()) {
@@ -314,6 +327,16 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (this.isDancing() && (source == this.damageSources().inWall() || source == this.damageSources().cramming())) {
+            return false;
+        }
+        if (this.colonyOwner != null && source.getEntity() != null && this.colonyOwner.equals(source.getEntity().getUUID())) {
+            Entity owner = source.getEntity();
+            this.knockback(0.6D, owner.getX() - this.getX(), owner.getZ() - this.getZ());
+            this.hurtMarked = true;
+            return false;
+        }
+        if (this.colonyOwner != null && (source == this.damageSources().inWall() || source == this.damageSources().cramming()
+                || source == this.damageSources().fall())) {
             return false;
         }
 
@@ -340,6 +363,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
             tag.put(CARRIED_FOOD_TAG, this.getCarriedFood().save(this.registryAccess()));
         }
         tag.putInt(OUTSIDE_NEST_TICKS_KEY, this.outsideNestTicks);
+        this.antzillaFeeding.save(tag);
         tag.putBoolean(TELEPORT_ACTIVATED, this.teleportActivated);
         tag.putBoolean(PLAYER_TENDED, this.playerTended);
         if (this.marchLeaderUuid != null) {
@@ -356,6 +380,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.antzillaFeeding.load(tag);
         if (tag.contains(CARRIED_FOOD_TAG)) {
             this.setCarriedFood(ItemStack.parseOptional(this.registryAccess(), tag.getCompound(CARRIED_FOOD_TAG)));
         } else if (tag.getBoolean(HAS_FOOD)) {
@@ -404,7 +429,49 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
     @Override
     public boolean requiresCustomPersistence() {
-        return this.playerTended || super.requiresCustomPersistence();
+        return this.playerTended || this.colonyOwner != null || super.requiresCustomPersistence();
+    }
+
+    public void pledge(UUID owner) {
+        this.colonyOwner = owner;
+        this.blocksBuilding = false;
+        this.goalSelector.removeAllGoals(goal -> true);
+        this.targetSelector.removeAllGoals(goal -> true);
+    }
+
+    public void colonyBite() {
+        this.setBiteAnimationTicks(8);
+        this.playSound(AntarchySoundEvents.ANT_BITE.get(), 0.35F, 0.95F + this.random.nextFloat() * 0.1F);
+    }
+
+    public void colonyCarry(ItemStack stack) {
+        if (stack.isEmpty()) {
+            this.clearCarriedFood();
+        } else {
+            this.setCarriedFood(stack);
+        }
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return this.colonyOwner == null && super.shouldBeSaved();
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return this.colonyOwner == null && super.shouldDropLoot();
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return this.colonyOwner == null && super.shouldDropExperience();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (this.colonyOwner == null) {
+            super.pushEntities();
+        }
     }
 
     boolean canAdoptNest(AntNestBlockEntity nestBlockEntity) {

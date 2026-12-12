@@ -25,6 +25,10 @@ public final class AntarchyClientKeys {
         boolean consumePortalGunZoom();
 
         boolean portalGunResetDown();
+
+        default boolean consumeAntCommand() {
+            return false;
+        }
     }
 
     private static Source source;
@@ -70,6 +74,10 @@ public final class AntarchyClientKeys {
 
     public static boolean consumeRoyalBoundary() {
         return source.consumeRoyalBoundary();
+    }
+
+    public static boolean consumeAntCommand() {
+        return source.consumeAntCommand();
     }
 
     public static boolean consumePortalGunZoom() {

@@ -6,6 +6,8 @@ import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.advancement.AntarchyAdvancementTriggers;
 import com.craisinlord.antarchy.content.entity.JerryEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaHordeVisit;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.HerculesBeetleImpactShakePayload;
 import com.craisinlord.antarchy.content.network.HordeIntensityPayload;
@@ -508,13 +510,14 @@ public final class CavarynHordeManager {
         if (encounter.herculesIds.isEmpty()) {
             return false;
         }
+        boolean defeated = true;
         for (UUID uuid : encounter.herculesIds) {
             Entity entity = level.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
-                return false;
+            if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved() || AntzillaHordeVisit.wentBackUnder(uuid)) {
+                defeated = false;
             }
         }
-        return true;
+        return defeated;
     }
 
     private static void addAttention(ServerLevel level, ServerPlayer player, int amount) {
@@ -693,11 +696,17 @@ public final class CavarynHordeManager {
             warnHercules(level, encounter.center, targets);
         }
 
+        AntzillaEntity antzilla = FINAL_HORDE.equals(horde) ? AntzillaHordeVisit.roll(level, encounter.center) : null;
+        if (antzilla != null) {
+            encounter.herculesIds.add(antzilla.getUUID());
+            encounter.herculesTimeoutAt = Math.max(encounter.herculesTimeoutAt, level.getGameTime() + AntzillaHordeVisit.timeoutTicks());
+        }
+
         List<TargetedSpawnChoice> choices = buildTargetedSpawnList(level, horde, targets, players, false);
         int spawned = 0;
         for (TargetedSpawnChoice choice : choices) {
             boolean tracked = choice.choice().trackCompletion();
-            if (!tracked && spawned >= capacity) {
+            if (tracked && antzilla != null || !tracked && spawned >= capacity) {
                 continue;
             }
             int rounds = tracked ? TRACKED_SPAWN_ROUNDS : 1;

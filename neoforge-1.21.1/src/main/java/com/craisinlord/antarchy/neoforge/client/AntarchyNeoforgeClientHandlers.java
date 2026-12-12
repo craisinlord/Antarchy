@@ -22,6 +22,7 @@ import com.craisinlord.antarchy.content.client.LucidSoundHandler;
 import com.craisinlord.antarchy.content.client.MogglesClientRenderer;
 import com.craisinlord.antarchy.content.client.ParalyzedClientHandler;
 import com.craisinlord.antarchy.content.client.ReverieTrailHandler;
+import com.craisinlord.antarchy.content.client.AntSwarmClientHandler;
 import com.craisinlord.antarchy.content.client.RoyalBoundaryClientHandler;
 import com.craisinlord.antarchy.content.client.RoyalInversionClientHandler;
 import com.craisinlord.antarchy.content.client.RoyalMountClientHandler;
@@ -71,6 +72,7 @@ public final class AntarchyNeoforgeClientHandlers {
         DreadClientHandler.tick();
         TigerEyeCamouflageClientHandler.tick();
         RoyalInversionClientHandler.tick();
+        AntSwarmClientHandler.tick();
         RoyalBoundaryClientHandler.tick();
         BloodCrystalKatanaTrailHandler.tick();
         ScorpionWhipTetherRenderHandler.tick();

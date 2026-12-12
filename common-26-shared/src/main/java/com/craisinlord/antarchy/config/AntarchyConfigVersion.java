@@ -4,6 +4,8 @@ final class AntarchyConfigVersion {
     static final boolean MOB_GEAR = false;
     static final boolean BEAM_VOLLEY_GAPS = false;
     static final boolean EASTER_BUNNY_NATURAL_SPAWNS = true;
+    static final boolean ANTZILLA = false;
+    static final boolean OLD_QUEEN_ATTACKS = true;
     static final double KRAKEN_ATTACK_DAMAGE = 45.0D;
     static final double KING_ATTACK_DAMAGE = 50.0D;
     static final double QUEEN_ATTACK_DAMAGE = 45.0D;

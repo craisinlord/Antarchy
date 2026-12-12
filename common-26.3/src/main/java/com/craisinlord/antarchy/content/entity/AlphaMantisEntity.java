@@ -380,10 +380,6 @@ public class AlphaMantisEntity extends MantisEntity {
 
         boolean ignoreLightLevel = AntarchySettings.mantisIgnoreLightLevel();
 
-        if (level.getLevel().isBrightOutside() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_OVERWORLD_SPAWN_BIOMES)) {
-            return level.canSeeSky(pos);
-        }
-
         if (level.getLevel().isDarkOutside() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_SPAWN_BIOMES)) {
             return ignoreLightLevel || Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random);
         }

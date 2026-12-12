@@ -260,7 +260,6 @@ public final class AntarchyNeoForgeEvents {
             GlimmerNightSpawner.tick(level);
             StratosharkSkySpawner.tick(level);
             KingsTreeGridFeature.tickPendingSpawns(level);
-            KrakenRitualManager.tick(level);
         }
     }
 

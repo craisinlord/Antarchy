@@ -111,7 +111,7 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity> {
         drawLocalBeam(outerBuffer, pose, length, 0.44F, 8, outerV, 0.15F);
         ResourceLocation endTexture = endTextures[(entity.tickCount / 2) % endTextures.length];
         VertexConsumer endBuffer = bufferSource.getBuffer(BeamRenderTypes.beam(endTexture));
-        RoyalBossRenderer.drawBeamImpact(endBuffer, pose, (float) length - 1.5F, 0.375F);
+        QueenBeamRenderer.drawBeamImpact(endBuffer, pose, (float) length - 1.5F, 0.375F);
         poseStack.popPose();
     }
 

@@ -1,7 +1,6 @@
 package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.AlphaMantisEntity.AlphaAction;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
@@ -48,7 +47,7 @@ final class AlphaMantisEncounter {
             this.alpha.encounterActive = true;
             this.alpha.disengageTicks = 0;
             this.homeRepathCooldown = 0;
-            if (!this.isOutsideLeashRadius() || this.alpha.action != AlphaAction.NONE || this.alpha.isAttackLocked()) {
+            if (!this.isOutsideLeashRadius() || this.alpha.isBusy()) {
                 return;
             }
             this.alpha.setTarget(null);
@@ -57,7 +56,7 @@ final class AlphaMantisEncounter {
             this.announceReturn();
         }
 
-        if (this.alpha.isAttackLocked() || this.alpha.phaseTransitionTicks > 0 || this.alpha.action != AlphaAction.NONE) {
+        if (this.alpha.isBusy()) {
             return;
         }
 
@@ -170,32 +169,13 @@ final class AlphaMantisEncounter {
 
     private void resetEncounter() {
         this.announceReturn();
-        this.alpha.clearAction();
-        this.alpha.finishCommittedAttack();
-        this.alpha.stopFlightBurst();
+        this.alpha.resetFight();
         this.alpha.getNavigation().stop();
         this.alpha.returningHome = false;
         this.alpha.encounterActive = false;
         this.alpha.setTarget(null);
         this.alpha.setAggressive(false);
-        this.alpha.phaseTransitionTicks = 0;
         this.alpha.disengageTicks = 0;
-        this.alpha.summonCooldownTicks = Math.max(1, this.alpha.summonIntervalTicks() / 2);
-        this.alpha.halfHealthTransitionComplete = false;
-        this.alpha.strikeCooldownTicks = 0;
-        this.alpha.feintCooldownTicks = 0;
-        this.alpha.pounceCooldownTicks = 0;
-        this.alpha.catchCooldownTicks = 0;
-        this.alpha.stalkTicks = 0;
-        this.alpha.pillarTicks = 0;
-        this.alpha.shieldTicks = 0;
-        this.alpha.catchReady = false;
-        this.alpha.previousAttack = AlphaAction.NONE;
-        this.alpha.minionTokenHolder = null;
-        for (MantisEntity minion : this.alpha.colonyCall.ownedMinions()) {
-            minion.dismissFromAlpha();
-        }
-        this.alpha.setHealth(this.alpha.getMaxHealth());
         if (this.alpha.encounterHome != null) {
             Vec3 homeCenter = Vec3.atCenterOf(this.alpha.encounterHome);
             this.alpha.moveTo(homeCenter.x, this.alpha.encounterHome.getY(), homeCenter.z, this.alpha.getYRot(), this.alpha.getXRot());

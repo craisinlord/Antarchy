@@ -19,6 +19,6 @@ public class ToreterrorModel extends GeoModel<ToreterrorEntity> {
 
     @Override
     public ResourceLocation getAnimationResource(ToreterrorEntity animatable) {
-        return Antarchy.id("animations/toreterror.animation.json");
+        return Antarchy.id("animations/toreterror_fight.animation.json");
     }
 }

@@ -202,7 +202,6 @@ public final class AntarchyNeoforgeItems {
     public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.BROOD_WOMB);
     public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.WAKING_WOMB);
     public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ELDER_BROOD_WOMB);
-    public static final DeferredItem<BlockItem> LEGACY_ARMORED_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.LEGACY_ARMORED_WOMB);
     public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ANTENNAE);
     public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TALL_ANTENNAE);
     public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.VILLI);

@@ -116,6 +116,14 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
         this.lifetimeTicks = Math.min(this.lifetimeTicks, this.ageTicks + CLOSE_TICKS);
     }
 
+    public boolean usesRedTexture() {
+        return false;
+    }
+
+    public float renderScale() {
+        return 1.0F;
+    }
+
     public boolean isClosing() {
         return this.getEntityData().get(CLOSING);
     }
