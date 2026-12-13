@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
 import com.craisinlord.antarchy.content.entity.MantisEntity;
 import java.util.ArrayList;

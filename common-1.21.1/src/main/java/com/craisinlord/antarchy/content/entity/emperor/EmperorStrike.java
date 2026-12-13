@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;

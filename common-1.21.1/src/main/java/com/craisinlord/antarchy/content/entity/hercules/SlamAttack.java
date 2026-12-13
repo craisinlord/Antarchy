@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
@@ -9,13 +9,13 @@ import org.jetbrains.annotations.Nullable;
 
 final class SlamAttack extends HerculesAttack {
     private static final double RADIUS = 2.6D;
-    private static final int[] MARKS = {0, 46};
-    private static final int[] STRIKES = {30, 74};
-    private static final int LEAD = 28;
+    private static final int[] MARKS = {0, 28};
+    private static final int[] STRIKES = {20, 48};
+    static final int LEAD = 19;
     private static final double LONGEST_STEP = 9.5D;
     private static final double RUN_UP = 13.6D;
-    private static final int RUN_MARK = 111;
-    private static final int RUN_STRIKE = 146;
+    private static final int RUN_MARK = 86;
+    private static final int RUN_STRIKE = 108;
 
     SlamAttack(HerculesFight fight) {
         super(fight);
@@ -45,6 +45,9 @@ final class SlamAttack extends HerculesAttack {
         this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_IDLE.get(), 1.8F, 0.6F);
         this.fight.unmarked(spot, RADIUS, this.time(mark), this.time(strike), this.fight.slamDamage(), 1.0D, () -> {
             land(this.fight, spot, angle);
+            if (last && this.boss.stage() >= 2 || this.boss.stage() >= 3) {
+                this.fight.closingRing(this.fight.targetSpot(), this.time(strike));
+            }
             if (last) {
                 this.at(strike + 14, () -> this.backUp(spot, angle, strike + 14));
             }
@@ -55,8 +58,8 @@ final class SlamAttack extends HerculesAttack {
         if (ledgeAngle != null) {
             fight.raiseLedge(spot, ledgeAngle);
         }
-        fight.terrain().hole(spot, 1.7D);
-        fight.effects().burst(spot, 2.2D);
+        fight.terrain().shred(spot, 2.6D, 3);
+        fight.effects().burst(spot, 2.6D);
         fight.boss().soundAt(spot, SoundEvents.ROOTED_DIRT_BREAK, 2.4F, 0.5F);
         fight.shake(spot, 0.6F, 8);
         fight.lookAgain();

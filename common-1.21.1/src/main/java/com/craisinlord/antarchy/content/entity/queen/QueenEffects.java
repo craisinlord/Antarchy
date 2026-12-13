@@ -13,6 +13,9 @@ import net.minecraft.world.phys.Vec3;
 
 final class QueenEffects {
     private static final float SHAKE_RADIUS = 64.0F;
+    private static final double RING_POINTS_PER_BLOCK = 4.0D;
+    private static final int RING_POINTS_MIN = 8;
+    private static final int RING_POINTS_MAX = 48;
 
     private final QueenFight fight;
 
@@ -45,7 +48,7 @@ final class QueenEffects {
     }
 
     void crash(Vec3 at, double radius) {
-        int count = Mth.ceil(radius * 10.0D);
+        int count = Mth.clamp(Mth.ceil(radius * RING_POINTS_PER_BLOCK), RING_POINTS_MIN, RING_POINTS_MAX);
         for (int i = 0; i < count; i++) {
             double angle = Mth.TWO_PI * i / count;
             Vec3 point = at.add(Math.sin(angle) * radius, 0.15D * this.fight.up(), Math.cos(angle) * radius);

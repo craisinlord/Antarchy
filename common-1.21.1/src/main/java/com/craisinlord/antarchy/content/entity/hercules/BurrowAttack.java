@@ -1,16 +1,16 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
 final class BurrowAttack extends HerculesAttack {
-    static final int STAB_TELL = 21;
-    private static final int[] STABS = {64, 85, 106, 127};
+    static final int STAB_TELL = 15;
+    private static final int[] STABS = {58, 73, 88, 103, 118, 133};
     private static final double STAB_RADIUS = 1.9D;
     private static final int BIG = 176;
-    private static final int BIG_TELL = 38;
+    private static final int BIG_TELL = 32;
     private static final double BIG_RADIUS = 4.2D;
     private static final double LEDGE_OUT = 4.6D;
     private static final int END = 218;
@@ -59,11 +59,11 @@ final class BurrowAttack extends HerculesAttack {
         int mark = strike - STAB_TELL;
         Vec3 spot = this.fight.aimSpot();
         this.fight.circle(spot, STAB_RADIUS, this.time(mark), this.time(strike), this.fight.slamDamage() * 0.7F, 0.6D, () -> {
-            this.fight.terrain().hole(spot, 1.2D);
-            this.fight.effects().burst(spot, 1.3D);
+            this.fight.terrain().shred(spot, 2.0D, 3);
+            this.fight.effects().burst(spot, 1.8D);
             this.fight.shake(spot, 0.35F, 6);
         });
-        int leave = mark + (mark > STABS[0] ? 12 : 0);
+        int leave = mark + (mark > STABS[0] - STAB_TELL ? 6 : 0);
         this.at(leave, () -> this.tunnel(spot, leave, strike - 2));
         this.at(strike, () -> this.boss.startAction(HerculesAction.STAB, this.time(strike - 2)));
     }
@@ -78,8 +78,10 @@ final class BurrowAttack extends HerculesAttack {
             if (this.fight.floor().open(rim.x, rim.z)) {
                 this.fight.raiseLedge(rim, out);
             }
-            this.fight.terrain().hole(spot, 2.9D);
-            this.fight.effects().burst(spot, 4.0D);
+            this.fight.terrain().shred(spot, 4.0D, 4);
+            this.fight.effects().burst(spot, 4.6D);
+            this.fight.lookAgain();
+            this.fight.closingRing(this.fight.targetSpot(), this.time(BIG));
             this.fight.shake(spot, 1.0F, 14);
             this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_CRY.get(), 2.0F, 0.75F);
             this.fight.lookAgain();

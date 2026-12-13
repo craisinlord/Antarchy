@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;

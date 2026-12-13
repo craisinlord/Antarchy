@@ -32,7 +32,7 @@ public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEnti
 
     @Override
     public boolean shouldRender(HerculesBeetleEntity animatable, Frustum frustum, double x, double y, double z) {
-        return !animatable.isUnderground() && (animatable.isActing() || super.shouldRender(animatable, frustum, x, y, z));
+        return !animatable.isUnderground() && super.shouldRender(animatable, frustum, x, y, z);
     }
 
     @Override

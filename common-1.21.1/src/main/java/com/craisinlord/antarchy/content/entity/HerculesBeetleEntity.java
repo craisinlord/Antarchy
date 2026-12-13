@@ -4,13 +4,14 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
-import com.craisinlord.antarchy.content.boss.ground.GroundMarkSource;
-import com.craisinlord.antarchy.content.boss.ground.GroundMarks;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMarkSource;
+import com.craisinlord.anthology.boss.ground.GroundMarks;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
+import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAction;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAnimationController;
@@ -103,6 +104,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, FlyingAnimal, GlimmerEcho, GroundMarkSource {
+    private static final double ACTING_CULL_MARGIN = 12.0D;
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(HerculesBeetleEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SADDLED =
@@ -192,7 +194,8 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     private static final int IMPACT_SHAKE_TICKS = 25;
     private static final int AIRBORNE_ANIMATION_HYSTERESIS_TICKS = 4;
     private static final double FLIGHT_SPEED = 1.38D;
-    private static final double GROUND_SPEED = 0.34D;
+    private static final double GROUND_SPEED = 0.55D;
+    private static final float MOST_PIERCED = 40.0F;
     private static final int TARGET_MEMORY_TICKS = 600;
     private static final double CHARGE_SPEED = 1.5D;
     private static final double CHARGE_DISTANCE = 10.0D;
@@ -278,7 +281,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
                 .add(Attributes.FLYING_SPEED, FLIGHT_SPEED)
                 .add(Attributes.FOLLOW_RANGE, 64.0D)
                 .add(Attributes.KNOCKBACK_RESISTANCE, 0.9D)
-                .add(Attributes.ARMOR, 12.0D)
+                .add(Attributes.ARMOR, 20.0D)
                 .add(Attributes.ARMOR_TOUGHNESS, AntarchySettings.herculesBeetleArmorToughness());
     }
 
@@ -656,6 +659,12 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
 
     public boolean isUnderground() {
         return this.action() == HerculesAction.UNDER;
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        AABB box = super.getBoundingBoxForCulling();
+        return this.isActing() ? box.inflate(ACTING_CULL_MARGIN) : box;
     }
 
     public HerculesMotion motion() {
@@ -1395,12 +1404,21 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         this.playSound(AntarchySoundEvents.HERCULES_BEETLE_ATTACK.get(), 1.2F, flyingAttack ? 1.1F : 0.9F);
     }
 
+    public float pierce(LivingEntity victim, float damage) {
+        if (this.isTame() || !(this.level() instanceof ServerLevel serverLevel)) {
+            return damage;
+        }
+        DamageSource source = AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this);
+        float raised = BossFightCore.throughArmor(serverLevel, victim, source, damage, 1.0D - AntarchySettings.herculesBeetleArmorPierce(), MOST_PIERCED);
+        return BossFightCore.capLanded(serverLevel, victim, source, raised, AntarchySettings.herculesBeetleMostHealthPerHit());
+    }
+
     private boolean hurtAndLaunchTarget(LivingEntity target, float damage, double horizontalKnockback) {
         if (!this.canHarm(target)) {
             return false;
         }
         boolean hurt = this.level() instanceof ServerLevel serverLevel
-                ? target.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), damage)
+                ? target.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), this.pierce(target, damage))
                 : target.hurt(this.damageSources().mobAttack(this), damage);
         if (hurt) {
             Vec3 push = this.toLocalPlane(target.position().subtract(this.position()));
@@ -1477,7 +1495,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             if (victim == this) {
                 continue;
             }
-            if (victim.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), damage)) {
+            if (victim.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), this.pierce(victim, damage))) {
                 Vec3 push = this.toLocal(victim.position().subtract(this.position()));
                 if (push.lengthSqr() < 1.0E-4D) {
                     push = this.toLocal(this.chargeDirection);

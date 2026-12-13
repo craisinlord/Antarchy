@@ -189,7 +189,7 @@ public final class AntarchyOptions {
             "Multiplier for how hard his steps and slams shake the camera. 0 turns it off.");
     public static final DoubleOption ANTZILLA_PARTICLE_SCALE = ANTZILLA.defineInRange("antzillaParticleScale", "particleScale", 1.0D, 0.0D, 2.0D,
             "Multiplier for how many particles his attacks make.");
-    public static final IntOption ANTZILLA_ARMOR_ANTS_PER_PIECE = ANTZILLA.defineInRange("antzillaArmorAntsPerPiece", "armorAntsPerPiece", 6, 1, 16,
+    public static final IntOption ANTZILLA_ARMOR_ANTS_PER_PIECE = ANTZILLA.defineInRange("antzillaArmorAntsPerPiece", "armorAntsPerPiece", 3, 1, 16,
             "How many ants each worn piece of Antzilla armor adds to the wearer's swarm.");
     public static final DoubleOption ANTZILLA_ARMOR_RIDE_SPEED = ANTZILLA.defineInRange("antzillaArmorRideSpeed", "armorRideSpeed", 0.4D, 0.0D, 2.0D,
             "Extra movement speed while riding a full swarm, as a fraction of normal speed. Smaller swarms give less.");
@@ -206,8 +206,8 @@ public final class AntarchyOptions {
     public static final DoubleOption SCORPION_KNOCKBACK_RESISTANCE = SCORPION.defineInRange("scorpionKnockbackResistance", "knockbackResistance", 0.2D, 0.0D, 1.0D);
 
     private static final Group KRAKEN = mobs("kraken");
-    public static final DoubleOption KRAKEN_HEALTH = KRAKEN.defineInRange("krakenHealth", "health", 1500.0D, 1.0D, 32768.0D,
-            "Base max health.");
+    public static final DoubleOption KRAKEN_HEALTH = KRAKEN.defineInRange("krakenHealth", "health", AntarchyConfigVersion.KRAKEN_HEALTH, 1.0D, 32768.0D,
+            "Base max health.").tomlDefault(AntarchyConfigVersion.KRAKEN_HEALTH_TOML);
     public static final DoubleOption KRAKEN_ATTACK_DAMAGE = KRAKEN.defineInRange("krakenAttackDamage", "attackDamage", AntarchyConfigVersion.KRAKEN_ATTACK_DAMAGE, 0.0D, 1024.0D,
             "Base attack damage.");
     public static final BooleanOption KRAKEN_SQUID_SPAWN_ENABLED = KRAKEN.define("krakenSquidSpawnEnabled", "squidSpawnEnabled", true,
@@ -221,7 +221,7 @@ public final class AntarchyOptions {
     public static final IntOption KRAKEN_RITUAL_INK_COST = KRAKEN.defineInRange("krakenRitualInkCost", "ritualInkCost", 8, 1, 64,
             "Ink Sacs consumed from the held stack to begin the Kraken summoning ritual.");
     public static final BooleanOption KRAKEN_WHIRLPOOL_ENABLED = KRAKEN.define("krakenWhirlpoolEnabled", "whirlpoolEnabled", true,
-            "If true, the summoning ritual makes the players ride out a three-lap whirlpool before the Kraken comes up. If false, it comes up after a short wait.");
+            "If true, the summoning ritual makes the players ride out a three-lap whirlpool before the Kraken comes up. If false, it comes up after a short wait.").when(AntarchyConfigVersion.BOSS_REWORK);
     public static final DoubleOption KRAKEN_FOLLOW_RANGE = KRAKEN.defineInRange("krakenFollowRange", "followRange", 96.0D, 1.0D, 256.0D,
             "How far the Kraken can see/target players.");
     public static final DoubleOption KRAKEN_DAMAGE_RANGE = KRAKEN.defineInRange("krakenDamageRange", "damageRange", 35.0D, 1.0D, 256.0D,
@@ -644,13 +644,13 @@ public final class AntarchyOptions {
     public static final IntOption BASILISK_PREY_PETRIFY_TICKS = BASILISK.defineInRange("basiliskPreyPetrifyTicks", "preyPetrifyTicks", 200, 0, 20000,
             "Ticks the prey petrify effect lasts.");
     public static final DoubleOption BASILISK_STARE_RANGE = BASILISK.defineInRange("basiliskStareRange", "stareRange", 32.0D, 0.0D, 128.0D,
-            "How far the petrifying stare reaches along its line of sight (the pink cone), in blocks.");
+            "How far the petrifying stare reaches along its line of sight (the pink cone), in blocks.").when(AntarchyConfigVersion.BOSS_REWORK);
     public static final DoubleOption BASILISK_RUSH_DAMAGE = BASILISK.defineInRange("basiliskRushDamage", "rushDamage", 16.0D, 0.0D, 1024.0D,
-            "Damage when the slither rush runs into you. The bite at the end of the rush uses attackDamage.");
+            "Damage when the slither rush runs into you. The bite at the end of the rush uses attackDamage.").when(AntarchyConfigVersion.BOSS_REWORK);
     public static final DoubleOption BASILISK_SPIT_DAMAGE = BASILISK.defineInRange("basiliskSpitDamage", "spitDamage", 6.0D, 0.0D, 1024.0D,
-            "Damage of a direct hit from the venom spit, on top of Poison II. Where it lands it leaves a small poison cloud.");
+            "Damage of a direct hit from the venom spit, on top of Poison II. Where it lands it leaves a small poison cloud.").when(AntarchyConfigVersion.BOSS_REWORK);
     public static final DoubleOption BASILISK_SWEEP_DAMAGE = BASILISK.defineInRange("basiliskSweepDamage", "sweepDamage", 18.0D, 0.0D, 1024.0D,
-            "Damage of the tail sweep (second half of the fight).");
+            "Damage of the tail sweep (second half of the fight).").when(AntarchyConfigVersion.BOSS_REWORK);
 
     private static final Group LUCID = mobs("lucid");
     public static final DoubleOption LUCID_ATTACK_RANGE = LUCID.defineInRange("lucidAttackRange", "attackRange", 9.0D, 1.0D, 32.0D,
@@ -771,12 +771,16 @@ public final class AntarchyOptions {
     public static final DoubleOption GLIMMER_HEALTH = GLIMMER.defineInRange("glimmerHealth", "health", 20.0D, 1.0D, 32768.0D, "Base max health.");
 
     private static final Group HERCULES_BEETLE = mobs("herculesBeetle");
-    public static final DoubleOption HERCULES_BEETLE_HEALTH = HERCULES_BEETLE.defineInRange("herculesBeetleHealth", "health", 650.0D, 1.0D, 32768.0D,
-            "Base max health.");
-    public static final DoubleOption HERCULES_BEETLE_ATTACK_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleAttackDamage", "attackDamage", 30.0D, 0.0D, 1024.0D,
+    public static final DoubleOption HERCULES_BEETLE_HEALTH = HERCULES_BEETLE.defineInRange("herculesBeetleHealth", "health", AntarchyConfigVersion.HERCULES_BEETLE_HEALTH, 1.0D, 32768.0D,
+            "Base max health.").tomlDefault(AntarchyConfigVersion.HERCULES_BEETLE_HEALTH_TOML);
+    public static final DoubleOption HERCULES_BEETLE_ATTACK_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleAttackDamage", "attackDamage", AntarchyConfigVersion.HERCULES_BEETLE_ATTACK_DAMAGE, 0.0D, 1024.0D,
             "Base melee damage for ground and flying attacks.");
-    public static final DoubleOption HERCULES_BEETLE_CHARGE_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleChargeDamage", "chargeDamage", 40.0D, 0.0D, 1024.0D,
+    public static final DoubleOption HERCULES_BEETLE_CHARGE_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleChargeDamage", "chargeDamage", AntarchyConfigVersion.HERCULES_BEETLE_CHARGE_DAMAGE, 0.0D, 1024.0D,
             "AOE impact damage dealt when a charge collides.");
+    public static final DoubleOption HERCULES_BEETLE_ARMOR_PIERCE = HERCULES_BEETLE.defineInRange("herculesBeetleArmorPierce", "armorPierce", 0.5D, 0.0D, 1.0D,
+            "How much of the armor and Protection reduction the boss fight ignores. 0 leaves armor as it is, 1 ignores it.");
+    public static final DoubleOption HERCULES_BEETLE_MOST_HEALTH_PER_HIT = HERCULES_BEETLE.defineInRange("herculesBeetleMostHealthPerHit", "mostHealthPerHit", 0.6D, 0.05D, 1.0D,
+            "The largest share of a target's max health one hit can take, after armor. 1 turns the limit off.");
     public static final DoubleOption HERCULES_BEETLE_DAMAGE_RANGE = HERCULES_BEETLE.defineInRange("herculesBeetleDamageRange", "damageRange", 25.0D, 1.0D, 256.0D,
             "Range in blocks a player must be within for the Hercules Beetle to be able to take damage. Prevents cheesing it from outside its aggro range.");
     public static final DoubleOption GLIMMER_HERCULES_BEETLE_HEALTH_MULTIPLIER = HERCULES_BEETLE.defineInRange("glimmerHerculesBeetleHealthMultiplier", "glimmerHealthMultiplier", 1.75D, 0.1D, 100.0D,
@@ -1023,7 +1027,7 @@ public final class AntarchyOptions {
     public static final DoubleOption BIG_BERTHA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigBerthaAttackDamage", "attackDamage", 62.0D, 0.0D, 4096.0D,
             "Attack damage of Big Bertha.").tomlDefault(55.0D);
     public static final DoubleOption BIG_ANTONIA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigAntoniaAttackDamage", "antoniaAttackDamage", 136.0D, 0.0D, 4096.0D,
-            "Attack damage of Big Antonia, the royal-tier Big Bertha made from Antzilla's pincer.");
+            "Attack damage of Big Antonia, the royal-tier Big Bertha made from Antzilla's pincer.").when(AntarchyConfigVersion.BOSS_REWORK);
     public static final DoubleOption BIG_BERTHA_REACH_BONUS = BIG_BERTHA.defineInRange("bigBerthaReachBonus", "reachBonus", 3.0D, 0.0D, 32.0D,
             "Extra attack range in blocks while held in main hand.");
     public static final DoubleOption BIG_BERTHA_ATTACK_SPEED = BIG_BERTHA.defineInRange("bigBerthaAttackSpeed", "attackSpeed", -3.0D, -10.0D, 10.0D,
@@ -1451,7 +1455,7 @@ public final class AntarchyOptions {
     public static final BooleanOption DUPLICATOR_TREE_ENABLED = WORLD.define("duplicatorTreeEnabled", "duplicatorTreeEnabled", true,
             "If false, duplicator trees do not generate and duplicator saplings produce nothing.");
     public static final BooleanOption FOSSILS_ENABLED = WORLD.define("fossilsEnabled", "fossilsEnabled", true, AntarchyConfigVersion.FOSSILS_ENABLED_COMMENT);
-    public static final StringOption FOSSIL_ENTITY_BLACKLIST = WORLD.defineList("fossilEntityBlacklist", "fossilEntityBlacklist", "",
+    public static final StringOption FOSSIL_ENTITY_BLACKLIST = WORLD.defineList("fossilEntityBlacklist", "fossilEntityBlacklist", AntarchyConfigVersion.FOSSIL_ENTITY_BLACKLIST_DEFAULT,
             AntarchyConfigVersion.FOSSIL_ENTITY_BLACKLIST_COMMENT);
     public static final BooleanOption GLOW_VINES_UNDER_LEAVES = WORLD.define("glowVinesUnderLeaves", "glowVinesUnderLeaves", true,
             "Whether glow vines can be placed and survive when attached under leaf blocks.");

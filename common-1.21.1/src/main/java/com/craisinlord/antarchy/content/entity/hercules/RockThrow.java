@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -16,7 +16,7 @@ final class RockThrow extends HerculesAttack {
     private static final double ARC = 6.5D;
     private static final double BACK_UP = 4.6D;
     private static final int RUN_MARK = 105;
-    private static final int RUN_STRIKE = 139;
+    private static final int RUN_STRIKE = 127;
     static final double HEADROOM = 5.0D;
 
     RockThrow(HerculesFight fight) {

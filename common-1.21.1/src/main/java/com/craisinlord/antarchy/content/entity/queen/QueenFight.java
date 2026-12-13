@@ -1,10 +1,11 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.BossArmor;
-import com.craisinlord.antarchy.content.boss.ground.EscapePlanner;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.BossArmor;
+import com.craisinlord.anthology.boss.ground.EscapePlanner;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import java.util.ArrayList;
@@ -31,6 +32,11 @@ public final class QueenFight {
     private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 64.0D;
     private static final double RESCAN_DISTANCE = 18.0D;
+    private static final double FLOOR_LEAD = 16.0D;
+    private static final double FLOOR_DRIFT = 24.0D;
+    private static final int FLOOR_RESCAN_COOLDOWN_TICKS = 40;
+    private static final int MANTICORE_COUNT_TICKS = 20;
+    private static final int LEFTOVER_PRUNE_TICKS = 20;
     private static final float HIT_SCALE = 1.4F;
 
     private final QueenEntity boss;
@@ -38,6 +44,7 @@ public final class QueenFight {
     private final QueenEffects effects;
     private final QueenChooser chooser;
     private final QueenStride stride;
+    private final QueenHabits habits;
     private final QueenDefeat defeat;
     private final List<QueenAttack> running = new ArrayList<>();
     private final List<QueenStrike> strikes = new ArrayList<>();
@@ -49,6 +56,9 @@ public final class QueenFight {
     private FightFloor floor;
     @Nullable
     private Vec3 scanned;
+    private long scannedAt = Long.MIN_VALUE / 2;
+    private int manticores;
+    private long manticoresCountedAt = Long.MIN_VALUE / 2;
     private long lastTick;
     private long lastWarning = Long.MIN_VALUE / 2;
     private long slowedUntil;
@@ -62,6 +72,7 @@ public final class QueenFight {
         this.effects = new QueenEffects(this);
         this.chooser = new QueenChooser(this);
         this.stride = new QueenStride(this);
+        this.habits = new QueenHabits(this);
         this.defeat = new QueenDefeat(this);
     }
 
@@ -83,6 +94,10 @@ public final class QueenFight {
 
     QueenStride stride() {
         return this.stride;
+    }
+
+    QueenHabits habits() {
+        return this.habits;
     }
 
     ServerLevel level() {
@@ -115,17 +130,39 @@ public final class QueenFight {
     }
 
     FightFloor floor() {
-        Vec3 center = this.boss.position();
+        Vec3 bossAt = this.boss.position();
+        Vec3 center = bossAt;
         LivingEntity target = this.target();
         if (target != null) {
-            center = center.lerp(target.position(), 0.5D);
+            Vec3 lead = new Vec3(target.getX() - bossAt.x, 0.0D, target.getZ() - bossAt.z).scale(0.5D);
+            if (lead.horizontalDistance() > FLOOR_LEAD) {
+                lead = lead.normalize().scale(FLOOR_LEAD);
+            }
+            center = bossAt.add(lead);
         }
-        if (this.floor == null || this.scanned == null || this.scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE
-                || this.floor.upsideDown() != this.boss.upsideDown()) {
+        long now = this.now();
+        boolean rescan = this.floor == null || this.scanned == null || this.floor.upsideDown() != this.boss.upsideDown()
+                || this.scanned.subtract(bossAt).horizontalDistance() > FLOOR_DRIFT
+                || this.scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE && now - this.scannedAt >= FLOOR_RESCAN_COOLDOWN_TICKS;
+        if (rescan) {
             this.scanned = center;
+            this.scannedAt = now;
             this.floor = FightFloor.scan(this.level, this.boss.footing(center), this.boss.upsideDown());
         }
         return this.floor;
+    }
+
+    int manticores() {
+        long now = this.now();
+        if (now - this.manticoresCountedAt >= MANTICORE_COUNT_TICKS) {
+            this.manticores = ManticoreEntity.countSummonedBy(this.level, this.boss.getUUID());
+            this.manticoresCountedAt = now;
+        }
+        return this.manticores;
+    }
+
+    void recountManticores() {
+        this.manticoresCountedAt = Long.MIN_VALUE / 2;
     }
 
     Vec3 ground(Vec3 at) {
@@ -227,6 +264,7 @@ public final class QueenFight {
             this.cancel();
         }
         this.lastTick = now;
+        this.habits.tick();
         for (QueenAttack attack : List.copyOf(this.running)) {
             if (this.running.contains(attack) && attack.advance(now)) {
                 this.running.remove(attack);
@@ -245,6 +283,9 @@ public final class QueenFight {
             retire(entry.entity());
             return true;
         });
+        if (now % LEFTOVER_PRUNE_TICKS == 0L) {
+            this.leftovers.removeIf(leftover -> leftover.entity().isRemoved());
+        }
         this.chooser.tick(now);
         this.runStrikes(now);
         this.sendMarks();
@@ -368,6 +409,12 @@ public final class QueenFight {
         this.frozen = moment;
     }
 
+    public void thaw() {
+        if (this.frozen != null) {
+            this.frozen.thaw();
+        }
+    }
+
     public boolean storesHits() {
         return this.frozen != null && this.frozen.storing();
     }
@@ -466,6 +513,9 @@ public final class QueenFight {
                         this.hit(strike, victim);
                     }
                 }
+            }
+            if (strike.hit != null && now == strike.mark.strike()) {
+                this.habits.landed(strike);
             }
             if (strike.mark.expired(now)) {
                 this.strikes.remove(i);

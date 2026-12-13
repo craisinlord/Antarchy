@@ -21,6 +21,7 @@ public final class ToreterrorChooser {
     private static final int[] REST_TICKS = {16, 12, 9};
     private static final int REST_SPREAD = 9;
     private static final int RETRY_TICKS = 10;
+    private static final int LONGEST_RETRY_TICKS = 40;
     private static final int SKYFALL_PAUSE_TICKS = 380;
 
     private final ToreterrorFight fight;
@@ -29,6 +30,7 @@ public final class ToreterrorChooser {
     private int closeTicks;
     private int farTicks;
     private int waited;
+    private int retry = RETRY_TICKS;
     private int introIndex;
     private long skyfallReady;
     private int openedStage = 1;
@@ -61,11 +63,15 @@ public final class ToreterrorChooser {
         if (opening == ToreterrorMove.SWEEP && distance > SWEEP_RANGE && this.waited < PATIENCE_TICKS) {
             return null;
         }
-        this.fight.lookAgain();
+        this.fight.lookAgainIfStale();
         ToreterrorAttack next = this.choose(opening);
-        this.rest = RETRY_TICKS;
         if (next != null) {
+            this.rest = RETRY_TICKS;
+            this.retry = RETRY_TICKS;
             this.waited = 0;
+        } else {
+            this.rest = this.retry;
+            this.retry = Math.min(this.retry * 2, LONGEST_RETRY_TICKS);
         }
         return next;
     }
@@ -166,6 +172,7 @@ public final class ToreterrorChooser {
         this.closeTicks = 0;
         this.farTicks = 0;
         this.waited = 0;
+        this.retry = RETRY_TICKS;
         this.introIndex = 0;
         this.openedStage = 1;
         this.skyfallReady = 0L;

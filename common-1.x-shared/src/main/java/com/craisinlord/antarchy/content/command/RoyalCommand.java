@@ -53,8 +53,12 @@ public final class RoyalCommand {
         }
         String id = StringArgumentType.getString(context, "id");
         RoyalPunishmentType type = RoyalPunishmentType.fromId(id);
-        if (type == null || !king.debugTriggerPunishment(type, player)) {
-            context.getSource().sendFailure(Component.literal("Unknown or unavailable punishment: " + id));
+        if (type == null) {
+            context.getSource().sendFailure(Component.literal("Unknown punishment: " + id));
+            return 0;
+        }
+        if (!king.debugTriggerPunishment(type, player)) {
+            context.getSource().sendFailure(Component.literal("Punishment " + type.id() + " is unavailable: not supported by this version's King, or he can't use it right now."));
             return 0;
         }
         context.getSource().sendSuccess(() -> Component.literal("Triggered punishment " + type.id()), true);

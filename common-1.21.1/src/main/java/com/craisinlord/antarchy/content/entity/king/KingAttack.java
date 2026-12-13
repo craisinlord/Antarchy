@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.king;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -27,6 +27,8 @@ abstract class KingAttack {
     private long origin;
     private long endTick = Long.MAX_VALUE;
     private int order;
+    @Nullable
+    private Set<KingTrack> usedTracks;
 
     KingAttack(KingFight fight, @Nullable LivingEntity target) {
         this.fight = fight;
@@ -99,7 +101,10 @@ abstract class KingAttack {
     }
 
     final boolean uses(KingTrack track) {
-        return this.tracks().contains(track);
+        if (this.usedTracks == null) {
+            this.usedTracks = this.tracks();
+        }
+        return this.usedTracks.contains(track);
     }
 
     protected final void until(double time) {

@@ -54,6 +54,21 @@ enum QueenAttacks {
         };
     }
 
+    @Nullable
+    QueenAttacks partner() {
+        return switch (this) {
+            case SHELL -> FOLD;
+            case SINGULARITY -> JAWS;
+            case RAIN -> RETURN;
+            case DROP -> BITE;
+            default -> null;
+        };
+    }
+
+    double partnerWindow() {
+        return this == DROP ? 4.5D : 2.5D;
+    }
+
     QueenAttack make(QueenFight fight, LivingEntity target, @Nullable QueenHead head) {
         return this.maker.make(fight, target, head);
     }

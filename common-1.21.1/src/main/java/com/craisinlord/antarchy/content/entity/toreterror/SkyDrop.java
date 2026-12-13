@@ -2,8 +2,8 @@ package com.craisinlord.antarchy.content.entity.toreterror;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;

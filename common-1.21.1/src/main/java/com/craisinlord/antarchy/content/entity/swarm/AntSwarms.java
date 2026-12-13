@@ -38,7 +38,7 @@ public final class AntSwarms {
     }
 
     static void guard(ServerPlayer wearer, List<BaseAntEntity> ants) {
-        double share = Math.min(1.0D, ants.size() / (double) (ARMOR_SLOTS.length * AntColony.ANTS_PER_PIECE));
+        double share = Math.min(1.0D, ants.size() / (double) mostAnts());
         keep(wearer.getAttribute(Attributes.ARMOR), GUARD, Math.round(COLONY_ARMOR * share * 2.0D) / 2.0D);
         keep(wearer.getAttribute(Attributes.ARMOR_TOUGHNESS), GUARD_TOUGHNESS, Math.round(COLONY_TOUGHNESS * share * 2.0D) / 2.0D);
     }
@@ -120,6 +120,9 @@ public final class AntSwarms {
     }
 
     public static void command(ServerPlayer wearer) {
+        if (piecesWorn(wearer) <= 0) {
+            return;
+        }
         if (wearer.isShiftKeyDown()) {
             toggleHome(wearer);
             return;

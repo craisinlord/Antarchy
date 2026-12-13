@@ -1,11 +1,13 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.king.KingOpening;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -14,6 +16,9 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
+import org.joml.Matrix4f;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
@@ -27,23 +32,52 @@ final class KingOpeningLayer extends GeoRenderLayer<KingEntity> {
     private static final float GOLD_GREEN = 0.74F;
     private static final float GOLD_BLUE = 0.22F;
 
+    private static final RenderType GLOW = RenderType.eyes(PLAIN);
+
+    private final List<Lit> lit = new ArrayList<>();
+    private KingOpening opening = KingOpening.NONE;
+    private double time;
+
     KingOpeningLayer(KingRenderer renderer) {
         super(renderer);
     }
 
     @Override
+    public void preRender(PoseStack poseStack, KingEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                          MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+        this.lit.clear();
+        this.time = BossClock.renderTime(partialTick);
+        this.opening = animatable.openingAt(this.time);
+    }
+
+    @Override
     public void renderForBone(PoseStack poseStack, KingEntity animatable, GeoBone bone, RenderType renderType,
                               MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        double time = BossClock.renderTime(partialTick);
-        KingOpening opening = animatable.openingAt(time);
-        if (opening == KingOpening.NONE || !opens(opening, bone)) {
+        if (this.opening == KingOpening.NONE || bone.isHidden() || !opens(this.opening, bone)) {
             return;
         }
-        RenderType glow = RenderType.eyes(PLAIN);
-        this.getRenderer().renderCubesOfBone(poseStack, bone, bufferSource.getBuffer(glow), 0xF000F0, OverlayTexture.NO_OVERLAY, gold(time));
-        if (buffer != null) {
-            bufferSource.getBuffer(renderType);
+        PoseStack.Pose pose = poseStack.last();
+        this.lit.add(new Lit(bone, new Matrix4f(pose.pose()), new Matrix3f(pose.normal())));
+    }
+
+    @Override
+    public void render(PoseStack poseStack, KingEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                       MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+        if (this.lit.isEmpty()) {
+            return;
         }
+        VertexConsumer glow = bufferSource.getBuffer(GLOW);
+        int color = gold(this.time);
+        PoseStack at = new PoseStack();
+        for (Lit bone : this.lit) {
+            at.last().pose().set(bone.pose());
+            at.last().normal().set(bone.normal());
+            this.getRenderer().renderCubesOfBone(at, bone.bone(), glow, 0xF000F0, OverlayTexture.NO_OVERLAY, color);
+        }
+        this.lit.clear();
+    }
+
+    private record Lit(GeoBone bone, Matrix4f pose, Matrix3f normal) {
     }
 
     private static boolean opens(KingOpening opening, GeoBone bone) {

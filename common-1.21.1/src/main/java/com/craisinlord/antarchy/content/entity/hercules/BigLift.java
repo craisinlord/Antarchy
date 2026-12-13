@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;

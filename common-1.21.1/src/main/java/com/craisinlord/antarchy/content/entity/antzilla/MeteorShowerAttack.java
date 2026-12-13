@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.List;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -136,7 +136,9 @@ final class MeteorShowerAttack extends AntzillaAttack {
         if (this.dud != null) {
             this.dud.discard();
         }
-        this.boss.showerOver();
+        if (this.ranToEnd() || this.dudBack) {
+            this.boss.showerOver();
+        }
     }
 
     static final class ScreamBreakAttack extends AntzillaAttack {

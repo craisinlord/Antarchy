@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.gravity.GravityApi;
@@ -21,12 +21,11 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-public class QueenShellEntity extends Entity implements GlimmerEcho {
+public class QueenShellEntity extends QueenPropEntity implements GlimmerEcho {
     public static final int FADE_IN_TICKS = 4;
     public static final int FADE_OUT_TICKS = 6;
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(QueenShellEntity.class, EntityDataSerializers.INT);
@@ -45,7 +44,6 @@ public class QueenShellEntity extends Entity implements GlimmerEcho {
     private static final EntityDataAccessor<Long> CLOSING = SynchedEntityData.defineId(QueenShellEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> HITTABLE = SynchedEntityData.defineId(QueenShellEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> UPSIDE_DOWN = SynchedEntityData.defineId(QueenShellEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(QueenShellEntity.class, EntityDataSerializers.BOOLEAN);
     private static final Kind[] KINDS = Kind.values();
     private static final int HOLD = 0;
     private static final int FOLLOW = 1;
@@ -275,36 +273,6 @@ public class QueenShellEntity extends Entity implements GlimmerEcho {
     }
 
     @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
-    }
-
-    @Override
-    public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
-    }
-
-    @Override
-    public boolean fireImmune() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldBeSaved() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return true;
-    }
-
-    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (PATH.equals(key) && this.level().isClientSide) {
@@ -317,17 +285,8 @@ public class QueenShellEntity extends Entity implements GlimmerEcho {
     }
 
     @Override
-    public boolean isGlimmerEcho() {
-        return this.entityData.get(GLIMMER);
-    }
-
-    @Override
-    public void setGlimmerEcho(boolean glimmerEcho) {
-        this.entityData.set(GLIMMER, glimmerEcho);
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(KIND, Kind.SLOW.ordinal());
         builder.define(MODE, HOLD);
         builder.define(PATH, new CompoundTag());
@@ -344,15 +303,6 @@ public class QueenShellEntity extends Entity implements GlimmerEcho {
         builder.define(CLOSING, NEVER);
         builder.define(HITTABLE, false);
         builder.define(UPSIDE_DOWN, false);
-        builder.define(GLIMMER, false);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
     }
 
     public enum Kind {

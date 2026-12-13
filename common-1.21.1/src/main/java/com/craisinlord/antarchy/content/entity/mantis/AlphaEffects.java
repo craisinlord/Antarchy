@@ -1,16 +1,13 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
+import com.craisinlord.antarchy.content.boss.BossEffects;
 import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
-import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
@@ -18,8 +15,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class AlphaEffects {
-    private static final double VIEW_DISTANCE_SQR = 96.0D * 96.0D;
-
     private final AlphaMantisEntity boss;
 
     AlphaEffects(AlphaMantisEntity boss) {
@@ -91,15 +86,6 @@ final class AlphaEffects {
     }
 
     private void emit(ParticleOptions particle, Vec3 at, int count, double spread, double height, double speed) {
-        if (!(this.boss.level() instanceof ServerLevel level)) {
-            return;
-        }
-        ParticleOptions shown = GlimmerEchoes.particle(this.boss, particle);
-        int amount = shown == particle ? count : Mth.ceil(count * 0.3D);
-        for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(at) < VIEW_DISTANCE_SQR) {
-                level.sendParticles(player, shown, true, at.x, at.y, at.z, amount, spread, height, spread, speed);
-            }
-        }
+        BossEffects.emit(this.boss, particle, true, at, count, spread, height, speed);
     }
 }

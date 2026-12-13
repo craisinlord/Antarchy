@@ -1,15 +1,21 @@
 package com.craisinlord.antarchy.content.item.antzilla;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.swarm.AntSwarms;
 import com.craisinlord.antarchy.content.item.royal.RoyalGearHelper;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -20,15 +26,33 @@ import net.minecraft.world.item.ArmorMaterial;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.item.enchantment.ItemEnchantments;
+import net.minecraft.world.item.enchantment.Enchantment;
+import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.Level;
 
 public class AntzillaArmorItem extends ArmorItem {
     private static final double KNOCKBACK_RESISTANCE = 0.1D;
+    private static final List<ResourceKey<Enchantment>> PROTECTIONS = List.of(Enchantments.PROTECTION,
+            Enchantments.FIRE_PROTECTION, Enchantments.PROJECTILE_PROTECTION, Enchantments.BLAST_PROTECTION);
     private static Supplier<Component> commandKey = () -> Component.literal("?");
 
     public AntzillaArmorItem(Holder<ArmorMaterial> material, Type type, Properties properties) {
         super(material, type, properties.stacksTo(1).durability(type.getDurability(AntarchySettings.royalArmorDurabilityMultiplier())));
+    }
+
+    public static ArmorMaterial createMaterial(Supplier<? extends Item> repairItem) {
+        return new ArmorMaterial(
+                new EnumMap<>(ArmorItem.Type.class),
+                AntarchySettings.royalArmorEnchantability(),
+                SoundEvents.ARMOR_EQUIP_NETHERITE,
+                () -> Ingredient.of(repairItem.get()),
+                List.of(new ArmorMaterial.Layer(Antarchy.id("antzilla"))),
+                0.0F,
+                0.0F
+        );
     }
 
     public static void setCommandKeyName(Supplier<Component> name) {
@@ -88,10 +112,27 @@ public class AntzillaArmorItem extends ArmorItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
-        RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
+        if (!level.isClientSide && missingEnchantments(stack, level.registryAccess())) {
+            RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
+        }
         if (entity instanceof ServerPlayer wearer && wearer.getItemBySlot(this.type.getSlot()) == stack) {
             AntSwarms.upkeep(wearer);
         }
+    }
+
+    private static boolean missingEnchantments(ItemStack stack, HolderLookup.Provider registries) {
+        if (!AntarchySettings.royalArmorComesEnchanted()) {
+            return false;
+        }
+        int wanted = AntarchySettings.royalArmorProtectionLevel();
+        ItemEnchantments current = stack.getEnchantments();
+        HolderLookup.RegistryLookup<Enchantment> enchantments = registries.lookupOrThrow(Registries.ENCHANTMENT);
+        for (ResourceKey<Enchantment> key : PROTECTIONS) {
+            if (current.getLevel(enchantments.getOrThrow(key)) < wanted) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override

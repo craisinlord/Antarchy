@@ -398,6 +398,7 @@ public final class CreativeTabContents {
             entry("crystallized_amber", "building_blocks"),
             entry("spiracle", "building_blocks"),
             entry("villi", "building_blocks"),
+            entry("brood_nerve", "building_blocks"),
             entry("antennae", "building_blocks"),
             entry("tall_antennae", "building_blocks"),
             entry("waking_womb", "building_blocks"),

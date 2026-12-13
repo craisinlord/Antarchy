@@ -16,8 +16,11 @@ public final class HerculesChooser {
     private static final double SLAM_RANGE = 17.0D;
     private static final double THROW_RANGE = 28.0D;
     private static final double TALLEST_STEP = 5.0D;
-    private static final int SHORTEST_REST = 22;
-    private static final int REST_SPREAD = 16;
+    private static final int SHORTEST_REST = 6;
+    private static final int REST_SPREAD = 6;
+    private static final double LATE_REST = 0.6D;
+    private static final int RAID_GAP = 2;
+    private static final int RAID_OVERDUE = 4;
     private static final int OPENING_REST = 10;
     private static final int RETRY_TICKS = 10;
     private static final int SEASONED_ROCK_TICKS = 260;
@@ -35,6 +38,7 @@ public final class HerculesChooser {
     private boolean runSoon;
     private int movesSinceLift = LIFT_PAUSE;
     private int movesSinceRaid;
+    private boolean jabbed;
 
     HerculesChooser(HerculesFight fight) {
         this.fight = fight;
@@ -55,7 +59,8 @@ public final class HerculesChooser {
 
     void rest() {
         int ticks = SHORTEST_REST + this.fight.random().nextInt(REST_SPREAD);
-        this.rest = Math.max(8, (int) (ticks * this.boss.fightPace()));
+        double late = this.boss.stage() >= 2 ? LATE_REST : 1.0D;
+        this.rest = Math.max(3, (int) (ticks * this.boss.fightPace() * late));
     }
 
     @Nullable
@@ -74,7 +79,7 @@ public final class HerculesChooser {
         }
         if (this.rest > 0) {
             this.rest--;
-            return null;
+            return this.jabIfClose();
         }
         LivingEntity target = this.boss.getTarget();
         if (target == null || !this.boss.readyToFight()) {
@@ -96,6 +101,21 @@ public final class HerculesChooser {
         return null;
     }
 
+    @Nullable
+    private HerculesAttack jabIfClose() {
+        LivingEntity target = this.boss.getTarget();
+        if (this.jabbed || this.boss.stage() < 2 && this.rest > 2 || target == null || !this.boss.readyToFight()
+                || this.boss.distanceTo(target) > HornJab.REACH || Math.abs(target.getY() - this.boss.getY()) > TALLEST_STEP) {
+            return null;
+        }
+        HerculesAttack jab = new HornJab(this.fight, target);
+        if (!jab.prepare()) {
+            return null;
+        }
+        this.jabbed = true;
+        return jab;
+    }
+
     private HerculesAttack make(Move move) {
         return switch (move) {
             case RUN -> new WreckingRun(this.fight, this.boss.frenzied() ? 3 : 2);
@@ -108,6 +128,7 @@ public final class HerculesChooser {
     }
 
     private void took(Move move) {
+        this.jabbed = false;
         this.last = move;
         this.runSoon = move == Move.BURROW || this.runSoon && (move == Move.RAID || move == Move.LIFT);
         this.movesSinceLift = move == Move.LIFT ? 0 : this.movesSinceLift + 1;
@@ -133,6 +154,9 @@ public final class HerculesChooser {
         if (stage == 3 && this.movesSinceLift >= LIFT_PAUSE) {
             order.add(Move.LIFT);
         }
+        if (this.movesSinceRaid >= RAID_OVERDUE) {
+            order.add(Move.RAID);
+        }
         if (this.runSoon) {
             order.add(this.last == Move.RUN ? Move.SLAMS : Move.RUN);
         }
@@ -142,7 +166,7 @@ public final class HerculesChooser {
         this.add(pool, Move.RUN, 3);
         this.add(pool, Move.THROW, distance > SLAM_RANGE ? 5 : 3);
         this.add(pool, Move.SLAMS, distance <= SLAM_RANGE ? 4 : 0);
-        this.add(pool, Move.RAID, this.movesSinceRaid < 3 ? 0 : seasoned ? 5 : 1);
+        this.add(pool, Move.RAID, this.movesSinceRaid < RAID_GAP ? 0 : seasoned ? 6 : 3);
         this.add(pool, Move.BURROW, stage >= 2 ? 3 : 0);
         while (!pool.isEmpty()) {
             Move pick = pool.get(this.fight.random().nextInt(pool.size()));
@@ -151,7 +175,7 @@ public final class HerculesChooser {
         }
         order.removeIf(move -> move == this.last || move == Move.SLAMS && distance > SLAM_RANGE
                 || move == Move.THROW && (distance > THROW_RANGE || !this.canThrow()));
-        if (this.last != null && this.last != Move.LIFT && (this.last != Move.THROW || this.canThrow())) {
+        if (this.last != null && this.last != Move.LIFT && this.last != Move.BURROW && (this.last != Move.THROW || this.canThrow())) {
             order.add(this.last);
         }
         return order;

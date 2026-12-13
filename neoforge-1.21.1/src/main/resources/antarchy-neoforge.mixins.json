@@ -5,8 +5,7 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "item.BucketItemThoraxisWaterMixin",
-    "entity.ParalyzedMobFreezeMixin",
-    "anthology.MultipartPartPassableMixin"
+    "entity.ParalyzedMobFreezeMixin"
   ],
   "client": [],
   "injectors": {

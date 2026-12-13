@@ -19,6 +19,7 @@ public final class AlphaChooser {
     private static final int REST_SPREAD = 14;
     private static final int FIGHTING_REST = 34;
     private static final int RETRY = 10;
+    private static final int LONGEST_RETRY = 40;
     private static final int FRESH_TICKS = 8;
     private static final double LATER_PACE = 0.8D;
 
@@ -28,6 +29,7 @@ public final class AlphaChooser {
     private int introStep;
     private int openedStage = 1;
     private boolean chainNext = true;
+    private int retry = RETRY;
     @Nullable
     private Move last;
 
@@ -55,6 +57,7 @@ public final class AlphaChooser {
         this.introStep = 0;
         this.openedStage = 1;
         this.chainNext = true;
+        this.retry = RETRY;
         this.last = null;
     }
 
@@ -84,19 +87,22 @@ public final class AlphaChooser {
         if (!this.boss.readyToFight()) {
             return null;
         }
-        this.fight.lookAgain();
+        this.fight.lookAgainIfStale();
         AlphaAttack opener = this.opener();
         if (opener != null && opener.prepare()) {
+            this.retry = RETRY;
             return opener;
         }
         for (Move move : this.order(distance)) {
             AlphaAttack attack = this.make(move);
             if (attack.prepare()) {
                 this.took(move);
+                this.retry = RETRY;
                 return attack;
             }
         }
-        this.rest = RETRY;
+        this.rest = this.retry;
+        this.retry = Math.min(this.retry * 2, LONGEST_RETRY);
         return null;
     }
 

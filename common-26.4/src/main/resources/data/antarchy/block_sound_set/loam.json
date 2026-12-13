@@ -1,0 +1,7 @@
+{
+  "break_sound": "antarchy:loam_place",
+  "step_sound": "minecraft:block.mud.step",
+  "place_sound": "antarchy:loam_place",
+  "hit_sound": "minecraft:block.mud.hit",
+  "fall_sound": "minecraft:block.mud.fall"
+}

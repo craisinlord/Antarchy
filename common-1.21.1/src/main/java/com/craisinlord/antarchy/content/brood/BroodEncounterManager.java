@@ -15,7 +15,6 @@ import net.minecraft.world.level.saveddata.SavedData;
 public final class BroodEncounterManager extends SavedData {
     private final Map<UUID, Long> relief = new HashMap<>();
     private final Map<BlockPos, BroodEncounterController> loaded = new HashMap<>();
-    private final Map<BlockPos, BroodEncounterController> antennaLinks = new HashMap<>();
     private final Map<BlockPos, net.minecraft.world.level.block.Rotation> orientations = new HashMap<>();
 
     public void relief(UUID player, long until) {
@@ -55,62 +54,11 @@ public final class BroodEncounterManager extends SavedData {
         unregister(pos);
         loaded.put(pos.immutable(), controller);
         orientations.put(pos.immutable(), controller.rotation());
-        controller.profile().antennae().forEach(offset -> antennaLinks.put(controller.worldPosition(offset), controller));
     }
 
     public void unregister(BlockPos pos) {
-        var previous = loaded.remove(pos);
+        loaded.remove(pos);
         orientations.remove(pos);
-        if (previous != null) {
-            antennaLinks.values().removeIf(controller -> controller == previous);
-        }
-    }
-
-    public enum Report { UNLINKED, COOLDOWN, ACCEPTED }
-
-    private static final int HEARING_RANGE = 8;
-
-    public Report report(ServerLevel level, BlockPos antenna) {
-        var controller = antennaLinks.get(antenna);
-        if (controller != null && !valid(level, controller)) {
-            unregister(controller.position());
-            controller = null;
-        }
-        if (controller != null) {
-            return controller.report(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
-        }
-        var womb = nearestListeningWomb(level, antenna);
-        if (womb == null) {
-            return Report.UNLINKED;
-        }
-        if (womb.encounter() != null) {
-            return womb.encounter().report(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
-        }
-        return womb.hear(level, antenna) ? Report.ACCEPTED : Report.COOLDOWN;
-    }
-
-    private static com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity nearestListeningWomb(ServerLevel level, BlockPos antenna) {
-        com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity best = null;
-        double bestDistance = HEARING_RANGE * HEARING_RANGE + 1;
-        for (int chunkX = (antenna.getX() - HEARING_RANGE) >> 4; chunkX <= (antenna.getX() + HEARING_RANGE) >> 4; chunkX++) {
-            for (int chunkZ = (antenna.getZ() - HEARING_RANGE) >> 4; chunkZ <= (antenna.getZ() + HEARING_RANGE) >> 4; chunkZ++) {
-                var chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
-                if (chunk == null) {
-                    continue;
-                }
-                for (var entity : chunk.getBlockEntities().values()) {
-                    if (!(entity instanceof com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity womb) || !womb.listening()) {
-                        continue;
-                    }
-                    double distance = womb.getBlockPos().distSqr(antenna);
-                    if (distance < bestDistance) {
-                        bestDistance = distance;
-                        best = womb;
-                    }
-                }
-            }
-        }
-        return best;
     }
 
     private final Map<UUID, Burst> bursts = new HashMap<>();
@@ -134,6 +82,7 @@ public final class BroodEncounterManager extends SavedData {
     }
 
     public static void tick(ServerLevel level) {
+        NervePulses.tick(level);
         if (level.getGameTime() % 20 != 0) {
             return;
         }

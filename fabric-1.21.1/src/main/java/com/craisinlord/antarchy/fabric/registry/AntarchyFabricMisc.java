@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.fabric.registry;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.item.antzilla.AntzillaArmorItem;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserBaseParticleOptions;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserParticleOptions;
 import com.craisinlord.antarchy.content.effect.BleedingMobEffect;
@@ -479,15 +480,7 @@ public final class AntarchyFabricMisc {
             ));
 
     public static final DeferredHolder<ArmorMaterial, ArmorMaterial> ANTZILLA_ARMOR_MATERIAL = ARMOR_MATERIALS.register("antzilla",
-            () -> new ArmorMaterial(
-                    new EnumMap<>(ArmorItem.Type.class),
-                    AntarchySettings.royalArmorEnchantability(),
-                    SoundEvents.ARMOR_EQUIP_NETHERITE,
-                    () -> Ingredient.of(AntarchyFabricItems.ANTZILLA_SCALE.get()),
-                    List.of(new ArmorMaterial.Layer(Antarchy.id("antzilla"))),
-                    0.0F,
-                    0.0F
-            ));
+            () -> AntzillaArmorItem.createMaterial(AntarchyFabricItems.ANTZILLA_SCALE));
 
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> REMEMBRANCE_FLAME = PARTICLE_TYPES.register("remembrance_flame",
             () -> simpleParticleType());

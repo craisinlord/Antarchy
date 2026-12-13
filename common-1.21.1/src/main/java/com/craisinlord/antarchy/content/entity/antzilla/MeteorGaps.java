@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.world.entity.player.Player;

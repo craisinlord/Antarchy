@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesPath.Knot;
 import java.util.ArrayList;
 import java.util.List;
@@ -342,17 +342,21 @@ final class AirRaid extends HerculesAttack {
                 double distance = HerculesFight.flatDistance(here, start);
                 double cost = Math.abs(distance - 12.0D) - heading.normalize().dot(start.subtract(here).normalize()) * 5.0D
                         - heading.normalize().dot(HerculesFight.direction(tried)) * 2.0D;
-                if (this.canFly(start) && this.laneOpen(start, tried, LANDING_LENGTH)) {
-                    options.add(new double[] {cost, start.x, start.z, tried});
-                }
+                options.add(new double[] {cost, start.x, start.z, tried});
             }
         }
         options.sort((a, b) -> Double.compare(a[0], b[0]));
         Vec3 from = null;
         double angle = 0.0D;
         List<Knot> approach = null;
-        for (int i = 0; i < Math.min(LANDINGS_TRIED, options.size()) && approach == null; i++) {
+        int attempts = 0;
+        for (int i = 0; i < options.size() && attempts < LANDINGS_TRIED && approach == null; i++) {
             double[] option = options.get(i);
+            Vec3 start = new Vec3(option[1], target.y, option[2]);
+            if (!this.canFly(start) || !this.laneOpen(start, option[3], LANDING_LENGTH)) {
+                continue;
+            }
+            attempts++;
             from = this.fight.floor().onGround(option[1], option[2]);
             angle = option[3];
             approach = this.overWalls(this.landingKnots(here, from, angle), this.boss.pathVelocity(), new int[] {1}, 0.0D, 32.0D);

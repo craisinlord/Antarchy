@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.Comparator;
 import java.util.PriorityQueue;
 import net.minecraft.sounds.SoundEvent;

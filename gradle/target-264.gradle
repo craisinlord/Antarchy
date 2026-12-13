@@ -1,0 +1,50 @@
+def loader = project.name.split('-')[0]
+def overlay = [
+    project.file('src/main'),
+    rootProject.file('common-26.4/src/main'),
+    rootProject.file("${loader}-26.3/src/main"),
+    rootProject.file('common-26.3/src/main'),
+    rootProject.file('common-26-shared/src/main'),
+    rootProject.file('common-shared/src/main')
+]
+
+def priorRoots = []
+def javaSources = files(overlay.collect { root ->
+    def directory = new File(root, 'java')
+    def higherPriority = priorRoots.toList()
+    priorRoots.add(directory)
+    fileTree(directory).matching {
+        exclude 'com/craisinlord/antarchy/fabric/AntarchyFabricDispenserBehaviors.java'
+        exclude 'com/craisinlord/antarchy/neoforge/AntarchyNeoForgeFluidTypes.java'
+        exclude 'com/craisinlord/antarchy/neoforge/content/fluid/AntiwaterFluidType.java'
+        exclude { entry ->
+            !entry.directory && higherPriority.any { new File(it, entry.path).isFile() }
+        }
+    }
+})
+
+sourceSets.main.resources.setSrcDirs(overlay.collect { new File(it, 'resources') })
+tasks.named('compileJava') {
+    source = javaSources
+}
+tasks.named('sourcesJar') {
+    from javaSources
+}
+tasks.withType(AbstractCopyTask).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+def localArtifact = { name, sibling ->
+    File bundled = rootProject.file("jars_26/${name}")
+    bundled.isFile() || sibling == null ? bundled : rootProject.file("../${sibling}/${loader}-26.4/build/libs/${name}")
+}
+def integratedApi = localArtifact("integrated_api-${loader}-26.4-${intapi_version_26_4}.jar", null)
+def foliage = localArtifact("sizeable_foliage-${loader}-26.4-${sizeable_foliage_version_26_4}.jar", null)
+
+dependencies {
+    implementation files(
+        localArtifact("anthology-${anthology_version_26_4}+26.4-${loader}.jar", 'Anthology'),
+        localArtifact("antos-${loader}-26.4-${antos_version_26_4}.jar", 'AntOS')
+    )
+    implementation files(integratedApi, foliage)
+}

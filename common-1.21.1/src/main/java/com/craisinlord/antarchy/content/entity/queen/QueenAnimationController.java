@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import java.util.HashMap;
 import java.util.Map;

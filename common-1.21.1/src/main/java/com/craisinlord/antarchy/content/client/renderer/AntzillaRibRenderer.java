@@ -13,6 +13,7 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.renderer.texture.TextureAtlas;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 
 public class AntzillaRibRenderer extends EntityRenderer<AntzillaRibEntity> {
     private final Long2IntOpenHashMap lights = new Long2IntOpenHashMap();
@@ -25,19 +26,24 @@ public class AntzillaRibRenderer extends EntityRenderer<AntzillaRibEntity> {
     @Override
     public void render(AntzillaRibEntity rib, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         float down;
+        boolean building = false;
         if (!rib.standing()) {
             down = rib.crumbled(partialTick);
         } else if (!rib.built()) {
             down = 1.0F - rib.risen(partialTick);
+            building = down <= 0.0F;
         } else {
             return;
         }
-        float sink = down * rib.height();
+        float sink = down * (rib.height() + Mth.floor(rib.getY()) - rib.bottom());
         BlockRenderDispatcher blocks = Minecraft.getInstance().getBlockRenderer();
         this.lights.clear();
         for (AntzillaRibEntity.Piece piece : rib.shape()) {
             BlockPos pos = piece.pos();
-            if (pos.getY() - sink < rib.getY() - 1.0D) {
+            if (pos.getY() - sink < rib.bottom() - 1.0D) {
+                continue;
+            }
+            if (building && rib.level().getBlockState(pos) == piece.state()) {
                 continue;
             }
             int light = this.lights.computeIfAbsent(pos.asLong(), key -> LevelRenderer.getLightColor(rib.level(), pos));

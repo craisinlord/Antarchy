@@ -13,6 +13,10 @@ import java.util.UUID;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -31,6 +35,7 @@ public final class KingLaw {
     private static final int THROWN_GRACE_TICKS = 20;
     private static final double SPARK_STEP = 2.5D;
     private static final double POST_SPACING_LINE = 3.0D;
+    private static final String CRACKED_KEY = "KingCracked";
 
     private final KingFight fight;
     private final Set<UUID> cracked = new HashSet<>();
@@ -46,6 +51,7 @@ public final class KingLaw {
     private long bell;
     private long lastBell;
     private long nextAllowed;
+    private boolean kneelJudged;
     private Vec3 center = Vec3.ZERO;
     private Vec3 across = Vec3.ZERO;
     private double lineAt;
@@ -64,6 +70,18 @@ public final class KingLaw {
     @Nullable
     public KingDecree active() {
         return this.decree;
+    }
+
+    long deadline() {
+        return this.deadline;
+    }
+
+    Vec3 center() {
+        return this.center;
+    }
+
+    boolean binds(Player player) {
+        return this.bound.contains(player.getUUID());
     }
 
     boolean ready(long now) {
@@ -161,6 +179,7 @@ public final class KingLaw {
         this.bell = now + Math.round(KingDecree.LENGTH * KingFight.TICKS / speed);
         this.lastBell = now;
         this.firstToObey = null;
+        this.kneelJudged = false;
         this.broke.clear();
         this.bound.clear();
         this.center = this.boss().position();
@@ -323,10 +342,11 @@ public final class KingLaw {
             }
         }
         if (now % 10 == 0) {
-            this.sparkPosts();
+            this.sparkPosts(now);
         }
         if (this.decree == KingDecree.KNEEL) {
-            if (now == this.deadline) {
+            if (!this.kneelJudged && now >= this.deadline) {
+                this.kneelJudged = true;
                 this.judgeAll(now);
             }
         } else if (now >= this.deadline) {
@@ -494,7 +514,7 @@ public final class KingLaw {
         }
     }
 
-    private void sparkPosts() {
+    private void sparkPosts(long now) {
         if (this.posts.size() < 2) {
             return;
         }
@@ -509,10 +529,28 @@ public final class KingLaw {
             if (length > 16.0D) {
                 continue;
             }
-            for (double s = 0.0D; s < length; s += SPARK_STEP) {
+            for (double s = (now / 10) % 2 == 0 ? 0.0D : SPARK_STEP; s < length; s += SPARK_STEP * 2.0D) {
                 Vec3 p = a.lerp(b, s / length);
                 this.fight.level().sendParticles(this.fight.effects().particle(ParticleTypes.END_ROD), p.x, p.y, p.z, 1, 0.05D, 0.05D, 0.05D, 0.0D);
             }
+        }
+    }
+
+    public void save(CompoundTag tag) {
+        if (this.cracked.isEmpty()) {
+            return;
+        }
+        ListTag list = new ListTag();
+        for (UUID id : this.cracked) {
+            list.add(NbtUtils.createUUID(id));
+        }
+        tag.put(CRACKED_KEY, list);
+    }
+
+    public void load(CompoundTag tag) {
+        this.cracked.clear();
+        for (Tag entry : tag.getList(CRACKED_KEY, Tag.TAG_INT_ARRAY)) {
+            this.cracked.add(NbtUtils.loadUUID(entry));
         }
     }
 

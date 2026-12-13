@@ -1,10 +1,11 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.EscapePlanner;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.antarchy.content.boss.BossFightCore;
+import com.craisinlord.antarchy.content.boss.BossGeometry;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
 import com.craisinlord.antarchy.content.entity.MantisEntity;
 import java.util.ArrayList;
@@ -16,7 +17,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -25,20 +25,21 @@ import org.jetbrains.annotations.Nullable;
 public final class AlphaFight {
     private static final double WING_ROOM = 1.5D;
     private static final double EYE_LINE = 2.0D;
-    private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 48.0D;
     private static final double WALK_AHEAD_TICKS = 6.0D;
     private static final int LONGEST_EXTRA_TELL = 16;
     private static final int EXTRA_TELL_STEP = 8;
+    private static final double LANE_PUSH_FORWARD = 0.6D;
+    private static final int FLOOR_STALE_TICKS = 60;
+    private static final double FLOOR_DRIFT_SQR = 16.0D;
 
     private final AlphaMantisEntity boss;
     private final ServerLevel level;
     private final AlphaEffects effects;
     private final AlphaChooser chooser;
     private final AlphaColony colony;
+    private final BossFightCore core = new BossFightCore();
     private final List<AlphaStrike> strikes = new ArrayList<>();
-    private final List<GroundMark> drawings = new ArrayList<>();
-    private final List<Cue> cues = new ArrayList<>();
 
     @Nullable
     private AlphaAttack attack;
@@ -46,8 +47,9 @@ public final class AlphaFight {
     private FightFloor floor;
     @Nullable
     private Vec3 lastFooting;
-    private long lastTick;
-    private boolean marksChanged;
+    @Nullable
+    private Vec3 scannedFrom;
+    private long scannedAt;
     private double aimAngle;
     private float turnSpeed;
 
@@ -60,17 +62,15 @@ public final class AlphaFight {
     }
 
     public static double angleTo(Vec3 from, Vec3 to) {
-        return Math.atan2(to.x - from.x, to.z - from.z);
+        return BossGeometry.angleTo(from, to);
     }
 
     public static Vec3 off(Vec3 from, double angle, double ahead, double side) {
-        double sin = Math.sin(angle);
-        double cos = Math.cos(angle);
-        return from.add(sin * ahead + cos * side, 0.0D, cos * ahead - sin * side);
+        return BossGeometry.off(from, angle, ahead, side);
     }
 
     public static double flatDistance(Vec3 a, Vec3 b) {
-        return Math.hypot(a.x - b.x, a.z - b.z);
+        return BossGeometry.flatDistance(a, b);
     }
 
     public AlphaChooser chooser() {
@@ -111,6 +111,8 @@ public final class AlphaFight {
                 this.lastFooting = this.boss.position();
             }
             this.floor = FightFloor.scan(this.level, this.lastFooting);
+            this.scannedFrom = this.boss.position();
+            this.scannedAt = this.now();
         }
         return this.floor;
     }
@@ -119,18 +121,20 @@ public final class AlphaFight {
         this.floor = null;
     }
 
+    void lookAgainIfStale() {
+        if (this.floor == null || this.scannedFrom == null || this.now() - this.scannedAt > FLOOR_STALE_TICKS
+                || this.boss.position().distanceToSqr(this.scannedFrom) > FLOOR_DRIFT_SQR) {
+            this.lookAgain();
+        }
+    }
+
     public void tick(boolean mayAttack) {
         long now = this.now();
-        if (this.lastTick != 0L && now - this.lastTick > SKIPPED_TICKS_LIMIT && this.active()) {
+        if (this.core.skipped(now) && this.active()) {
             this.cancel();
         }
-        this.lastTick = now;
         this.boss.motion().catchUp();
-        for (Cue cue : List.copyOf(this.cues)) {
-            if (now >= cue.at() && this.cues.remove(cue)) {
-                cue.action().run();
-            }
-        }
+        this.core.runCues(now);
         this.runStrikes(now);
         if (this.attack != null) {
             if (this.attack.advance(now)) {
@@ -146,14 +150,12 @@ public final class AlphaFight {
             this.boss.turnTo(this.aimAngle, this.turnSpeed);
         }
         this.colony.tick(mayAttack);
-        if (this.drawings.removeIf(mark -> mark.expired(now))) {
-            this.marksChanged = true;
-        }
+        this.core.expireDrawings(now);
         this.sendMarks();
     }
 
     private boolean active() {
-        return this.attack != null || !this.strikes.isEmpty() || !this.cues.isEmpty();
+        return this.attack != null || !this.strikes.isEmpty() || this.core.hasCues();
     }
 
     void start(AlphaAttack next) {
@@ -199,9 +201,8 @@ public final class AlphaFight {
             stopped.stopped();
         }
         this.strikes.clear();
-        this.cues.clear();
-        this.drawings.clear();
-        this.marksChanged = true;
+        this.core.clearCues();
+        this.core.clearDrawings();
         this.boss.letGo();
         this.boss.hideParts();
         this.boss.endAction();
@@ -229,7 +230,7 @@ public final class AlphaFight {
                 }
             }
             if (strike.mark.expired(now) && this.strikes.remove(strike)) {
-                this.marksChanged = true;
+                this.core.marksChanged();
             }
         }
     }
@@ -242,7 +243,7 @@ public final class AlphaFight {
     }
 
     private void hit(AlphaStrike strike, LivingEntity victim) {
-        Vec3 away = awayFrom(strike.mark, victim, this.now());
+        Vec3 away = BossGeometry.awayFrom(strike.mark, victim, LANE_PUSH_FORWARD);
         if (this.colony.owns(victim)) {
             this.colony.cutDown((MantisEntity) victim, away);
             return;
@@ -254,19 +255,6 @@ public final class AlphaFight {
         victim.hurtMarked = true;
     }
 
-    private static Vec3 awayFrom(GroundMark mark, LivingEntity victim, long now) {
-        Vec3 direction;
-        if (mark.shape() == GroundMark.Shape.LANE) {
-            double ax = Math.sin(mark.angle());
-            double az = Math.cos(mark.angle());
-            double side = (victim.getX() - mark.x()) * az - (victim.getZ() - mark.z()) * ax < 0.0D ? -1.0D : 1.0D;
-            direction = new Vec3(ax * 0.6D + az * side, 0.0D, az * 0.6D - ax * side);
-        } else {
-            direction = new Vec3(victim.getX() - mark.x(), 0.0D, victim.getZ() - mark.z());
-        }
-        return direction.lengthSqr() < 1.0E-4D ? Vec3.ZERO : direction.normalize();
-    }
-
     float damage(double share) {
         return (float) (this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * share);
     }
@@ -274,7 +262,7 @@ public final class AlphaFight {
     AlphaStrike strike(GroundMark mark, float damage, double push, @Nullable AlphaStrike sharesVictims) {
         AlphaStrike made = new AlphaStrike(mark, damage, push, 0.35D, this.boss, sharesVictims);
         this.strikes.add(made);
-        this.marksChanged = true;
+        this.core.marksChanged();
         return made;
     }
 
@@ -289,38 +277,27 @@ public final class AlphaFight {
 
     void end(AlphaStrike strike) {
         if (this.strikes.remove(strike)) {
-            this.marksChanged = true;
+            this.core.marksChanged();
         }
     }
 
     void draw(GroundMark mark) {
-        this.drawings.add(mark);
-        this.marksChanged = true;
+        this.core.draw(mark);
     }
 
     void erase(@Nullable GroundMark mark) {
-        if (mark != null && this.drawings.remove(mark)) {
-            this.marksChanged = true;
-        }
+        this.core.erase(mark);
     }
 
     void cue(long at, Runnable action) {
-        this.cues.add(new Cue(at, action));
+        this.core.cue(at, action);
     }
 
     boolean staysFair(GroundMark... added) {
         List<GroundMark> before = new ArrayList<>();
         this.strikes.forEach(strike -> before.add(strike.mark));
-        this.drawings.stream().filter(GroundMark::dangerous).forEach(before::add);
-        List<GroundMark> after = new ArrayList<>(before);
-        after.addAll(List.of(added));
-        for (Player player : this.level.players()) {
-            if (this.boss.canFight(player) && player.position().distanceTo(added[0].center()) < added[0].reach() + 6.0D
-                    && !EscapePlanner.staysFair(this.floor(), before, after, player.getX(), player.getZ(), this.now())) {
-                return false;
-            }
-        }
-        return true;
+        this.core.drawings().stream().filter(GroundMark::dangerous).forEach(before::add);
+        return BossFightCore.staysFair(this.level, this::floor, this.boss::canFight, before, added, added[0].reach(), false, this.now(), -1);
     }
 
     int fairTell(int tell, IntFunction<GroundMark[]> marks) {
@@ -333,13 +310,12 @@ public final class AlphaFight {
     }
 
     private void sendMarks() {
-        if (!this.marksChanged) {
+        if (!this.core.takeMarksChanged()) {
             return;
         }
-        this.marksChanged = false;
         List<GroundMark> marks = new ArrayList<>();
         this.strikes.forEach(strike -> marks.add(strike.mark));
-        marks.addAll(this.drawings);
+        marks.addAll(this.core.drawings());
         this.boss.showMarks(marks);
     }
 
@@ -414,17 +390,7 @@ public final class AlphaFight {
     }
 
     List<LivingEntity> foes() {
-        List<LivingEntity> foes = new ArrayList<>();
-        for (Player player : this.level.players()) {
-            if (this.boss.canFight(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE) {
-                foes.add(player);
-            }
-        }
-        LivingEntity target = this.boss.getTarget();
-        if (target != null && this.boss.canFight(target) && !foes.contains(target)) {
-            foes.add(target);
-        }
-        return foes;
+        return BossFightCore.foes(this.level, this.boss.position(), FOE_RANGE, this.boss::canFight, this.boss.getTarget());
     }
 
     @Nullable
@@ -475,8 +441,5 @@ public final class AlphaFight {
     public void thud() {
         this.effects.boom(this.boss.position(), 2.4D);
         this.shake(this.boss.position(), 0.6F, 12);
-    }
-
-    private record Cue(long at, Runnable action) {
     }
 }

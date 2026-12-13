@@ -1,9 +1,10 @@
 package com.craisinlord.antarchy.content.entity.toreterror;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.EscapePlanner;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.antarchy.content.boss.BossFightCore;
+import com.craisinlord.antarchy.content.boss.BossGeometry;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.BomberEntity;
 import com.craisinlord.antarchy.content.entity.ToreterrorEntity;
@@ -25,12 +26,14 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class ToreterrorFight {
-    private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 48.0D;
     private static final int REACTION_TICKS = 8;
     private static final double TELEPORT_STEP = 1.6D;
     private static final double PACE_BLEND = 0.35D;
     private static final double LONGEST_LEAD = 6.0D;
+    private static final double LANE_PUSH_FORWARD = 1.0D;
+    private static final int FLOOR_STALE_TICKS = 60;
+    private static final double FLOOR_DRIFT_SQR = 16.0D;
 
     private final ToreterrorEntity boss;
     private final ServerLevel level;
@@ -40,17 +43,17 @@ public final class ToreterrorFight {
     private final ToreterrorDefeat defeat;
     private final BomberPack bombers;
     private final Map<UUID, Pace> paces = new HashMap<>();
+    private final BossFightCore core = new BossFightCore();
     private final List<ToreterrorStrike> strikes = new ArrayList<>();
-    private final List<GroundMark> drawings = new ArrayList<>();
-    private final List<Cue> cues = new ArrayList<>();
     private final List<Entity> props = new ArrayList<>();
 
     @Nullable
     private ToreterrorAttack attack;
     @Nullable
     private FightFloor floor;
-    private long lastTick;
-    private boolean marksChanged;
+    @Nullable
+    private Vec3 scannedFrom;
+    private long scannedAt;
 
     public ToreterrorFight(ToreterrorEntity boss, ServerLevel level) {
         this.boss = boss;
@@ -92,7 +95,9 @@ public final class ToreterrorFight {
 
     FightFloor floor() {
         if (this.floor == null) {
-            this.floor = FightFloor.scan(this.level, this.boss.position());
+            this.scannedFrom = this.boss.position();
+            this.scannedAt = this.now();
+            this.floor = FightFloor.scan(this.level, this.scannedFrom);
         }
         return this.floor;
     }
@@ -101,14 +106,20 @@ public final class ToreterrorFight {
         this.floor = null;
     }
 
+    void lookAgainIfStale() {
+        if (this.floor == null || this.scannedFrom == null || this.now() - this.scannedAt > FLOOR_STALE_TICKS
+                || this.boss.position().distanceToSqr(this.scannedFrom) > FLOOR_DRIFT_SQR) {
+            this.lookAgain();
+        }
+    }
+
     public void tick() {
         long now = this.now();
-        if (this.lastTick != 0L && now - this.lastTick > SKIPPED_TICKS_LIMIT && this.active()) {
+        if (this.core.skipped(now) && this.active()) {
             this.cancel();
         }
-        this.lastTick = now;
         this.watchFoes();
-        this.runCues(now);
+        this.core.runCues(now);
         this.runStrikes(now);
         boolean jammed = this.bombers.tick(this.attack);
         ToreterrorAttack reaction = this.boss.isAsleep() || jammed ? null : this.reactions.tick(this.attack);
@@ -128,14 +139,12 @@ public final class ToreterrorFight {
             }
         }
         this.props.removeIf(Entity::isRemoved);
-        if (this.drawings.removeIf(mark -> mark.expired(now))) {
-            this.marksChanged = true;
-        }
+        this.core.expireDrawings(now);
         this.sendMarks();
     }
 
     private boolean active() {
-        return this.attack != null || !this.strikes.isEmpty() || !this.cues.isEmpty() || !this.props.isEmpty();
+        return this.attack != null || !this.strikes.isEmpty() || this.core.hasCues() || !this.props.isEmpty();
     }
 
     public void wake() {
@@ -173,11 +182,10 @@ public final class ToreterrorFight {
     private void interrupt() {
         this.attack = null;
         this.strikes.clear();
-        this.cues.clear();
-        this.drawings.clear();
+        this.core.clearCues();
+        this.core.clearDrawings();
         this.props.forEach(Entity::discard);
         this.props.clear();
-        this.marksChanged = true;
     }
 
     BomberPack bombers() {
@@ -214,14 +222,6 @@ public final class ToreterrorFight {
         return at;
     }
 
-    private void runCues(long now) {
-        for (Cue cue : List.copyOf(this.cues)) {
-            if (now >= cue.at() && this.cues.remove(cue)) {
-                cue.action().run();
-            }
-        }
-    }
-
     private void runStrikes(long now) {
         for (ToreterrorStrike strike : List.copyOf(this.strikes)) {
             strike.land(now);
@@ -234,7 +234,7 @@ public final class ToreterrorFight {
                 }
             }
             if (strike.mark.expired(now) && this.strikes.remove(strike)) {
-                this.marksChanged = true;
+                this.core.marksChanged();
             }
         }
     }
@@ -252,23 +252,9 @@ public final class ToreterrorFight {
         if (strike.source == ToreterrorStrike.Source.WATER) {
             victim.clearFire();
         }
-        Vec3 away = this.awayFrom(strike.mark, victim);
+        Vec3 away = BossGeometry.awayFrom(strike.mark, victim, LANE_PUSH_FORWARD);
         victim.push(away.x * strike.knockback, 0.35D, away.z * strike.knockback);
         victim.hurtMarked = true;
-    }
-
-    private Vec3 awayFrom(GroundMark mark, LivingEntity victim) {
-        Vec3 direction;
-        if (mark.shape() == GroundMark.Shape.LANE) {
-            double sin = Math.sin(mark.angle());
-            double cos = Math.cos(mark.angle());
-            double across = (victim.getX() - mark.x()) * cos - (victim.getZ() - mark.z()) * sin;
-            double side = across < 0.0D ? -1.0D : 1.0D;
-            direction = new Vec3(sin + cos * side, 0.0D, cos - sin * side);
-        } else {
-            direction = new Vec3(victim.getX() - mark.x(), 0.0D, victim.getZ() - mark.z());
-        }
-        return direction.lengthSqr() < 1.0E-4D ? Vec3.ZERO : direction.normalize();
     }
 
     private boolean canHit(LivingEntity entity) {
@@ -277,22 +263,19 @@ public final class ToreterrorFight {
 
     void strike(ToreterrorStrike strike) {
         this.strikes.add(strike);
-        this.marksChanged = true;
+        this.core.marksChanged();
     }
 
     void draw(GroundMark mark) {
-        this.drawings.add(mark);
-        this.marksChanged = true;
+        this.core.draw(mark);
     }
 
     void erase(GroundMark mark) {
-        if (this.drawings.remove(mark)) {
-            this.marksChanged = true;
-        }
+        this.core.erase(mark);
     }
 
     void cue(long at, Runnable action) {
-        this.cues.add(new Cue(at, action));
+        this.core.cue(at, action);
     }
 
     List<GroundMark> marks() {
@@ -304,33 +287,20 @@ public final class ToreterrorFight {
     }
 
     private void sendMarks() {
-        if (!this.marksChanged) {
+        if (!this.core.takeMarksChanged()) {
             return;
         }
-        this.marksChanged = false;
         List<GroundMark> marks = this.marks();
-        marks.addAll(this.drawings);
+        marks.addAll(this.core.drawings());
         this.boss.showMarks(marks);
     }
 
     boolean staysFair(GroundMark... added) {
-        List<GroundMark> before = this.marks();
-        List<GroundMark> after = new ArrayList<>(before);
         double reach = 0.0D;
         for (GroundMark mark : added) {
-            after.add(mark);
             reach = Math.max(reach, mark.reach());
         }
-        long now = this.now();
-        for (Player player : this.level.players()) {
-            if (!this.boss.canTargetEntity(player) || player.position().distanceTo(added[0].center()) > reach + 6.0D) {
-                continue;
-            }
-            if (!EscapePlanner.staysFair(this.floor(), before, after, player.getX(), player.getZ(), now, REACTION_TICKS)) {
-                return false;
-            }
-        }
-        return true;
+        return BossFightCore.staysFair(this.level, this::floor, this.boss::canTargetEntity, this.marks(), added, reach, true, this.now(), REACTION_TICKS);
     }
 
     WaterBombEntity bomb(MotionPath path, float scale) {
@@ -350,17 +320,7 @@ public final class ToreterrorFight {
     }
 
     List<LivingEntity> foes() {
-        List<LivingEntity> foes = new ArrayList<>();
-        for (Player player : this.level.players()) {
-            if (this.boss.canTargetEntity(player) && player.distanceToSqr(this.boss.groundSpot()) < FOE_RANGE * FOE_RANGE) {
-                foes.add(player);
-            }
-        }
-        LivingEntity target = this.boss.getTarget();
-        if (this.boss.canTargetEntity(target) && !foes.contains(target)) {
-            foes.add(target);
-        }
-        return foes;
+        return BossFightCore.foes(this.level, this.boss.groundSpot(), FOE_RANGE, this.boss::canTargetEntity, this.boss.getTarget());
     }
 
     @Nullable
@@ -392,14 +352,11 @@ public final class ToreterrorFight {
     }
 
     static double angleTo(Vec3 from, Vec3 to) {
-        return Math.atan2(to.x - from.x, to.z - from.z);
+        return BossGeometry.angleTo(from, to);
     }
 
     static Vec3 direction(double angle) {
-        return new Vec3(Math.sin(angle), 0.0D, Math.cos(angle));
-    }
-
-    private record Cue(long at, Runnable action) {
+        return BossGeometry.direction(angle);
     }
 
     private record Pace(Vec3 at, Vec3 pace) {

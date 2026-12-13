@@ -176,15 +176,7 @@ public final class AntarchyNeoforgeItems {
             ));
 
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> ANTZILLA_ARMOR_MATERIAL = ARMOR_MATERIALS.register("antzilla",
-            () -> new ArmorMaterial(
-                    new EnumMap<>(ArmorItem.Type.class),
-                    AntarchySettings.royalArmorEnchantability(),
-                    SoundEvents.ARMOR_EQUIP_NETHERITE,
-                    () -> Ingredient.of(AntarchyNeoforgeItems.ANTZILLA_SCALE.get()),
-                    List.of(new ArmorMaterial.Layer(Antarchy.id("antzilla"))),
-                    0.0F,
-                    0.0F
-            ));
+            () -> AntzillaArmorItem.createMaterial(AntarchyNeoforgeItems.ANTZILLA_SCALE));
     private static final DeferredHolder<ArmorMaterial, ArmorMaterial> BLOOD_CRYSTAL_ARMOR_MATERIAL = ARMOR_MATERIALS.register("blood_crystal",
             () -> new ArmorMaterial(
                     createBloodCrystalArmorDefense(),
@@ -715,10 +707,14 @@ public final class AntarchyNeoforgeItems {
             () -> new BlockItem(AntarchyNeoforgeBlocks.BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.register("elder_brood_womb",
             () -> new BlockItem(AntarchyNeoforgeBlocks.ELDER_BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    static {
+        ITEMS.addAlias(Antarchy.id("armored_womb"), Antarchy.id("elder_brood_womb"));
+    }
     public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.register("waking_womb",
             () -> new BlockItem(AntarchyNeoforgeBlocks.WAKING_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.SPIRACLE);
     public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.VILLI);
+    public static final DeferredItem<BlockItem> BROOD_NERVE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.BROOD_NERVE);
     public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ANTENNAE);
     public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TALL_ANTENNAE);
     public static final DeferredItem<BlockItem> POLISHED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.POLISHED_NYXITE);

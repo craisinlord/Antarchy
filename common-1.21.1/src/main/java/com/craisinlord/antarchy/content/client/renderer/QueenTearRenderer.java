@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.queen.QueenTearEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;

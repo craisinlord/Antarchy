@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.world.phys.Vec3;
 
 final class Landing extends AlphaAttack {

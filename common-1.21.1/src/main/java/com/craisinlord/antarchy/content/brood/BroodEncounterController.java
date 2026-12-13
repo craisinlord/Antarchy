@@ -100,13 +100,7 @@ public final class BroodEncounterController {
         }
         state.lastAlarm(now);
         state.reportedAntenna(antenna);
-        Vec3 from = Vec3.atCenterOf(antenna);
-        Vec3 to = Vec3.atCenterOf(womb.getBlockPos()).add(0, 0.5, 0);
-        for (int i = 0; i <= 12; i++) {
-            Vec3 at = from.lerp(to, i / 12.0);
-            level.sendParticles(net.minecraft.core.particles.DustParticleOptions.REDSTONE,
-                    at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        }
+        sound(level, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_WARNING.get());
         wake(level);
         changed();
         return true;
@@ -125,6 +119,7 @@ public final class BroodEncounterController {
             if (now >= state.cooldownUntil()) {
                 state.phase(BroodEncounterState.Phase.SEALED);
                 sound(level, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get());
+                NervePulses.regrow(level, womb.getBlockPos());
                 changed();
             }
             return;

@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;

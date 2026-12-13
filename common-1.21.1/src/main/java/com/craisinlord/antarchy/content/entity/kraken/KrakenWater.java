@@ -23,6 +23,8 @@ public final class KrakenWater {
     private final List<Spout> spouts = new ArrayList<>();
     @Nullable
     private Whirl whirl;
+    @Nullable
+    private Swell swell;
 
     public List<Pool> pools() {
         return this.pools;
@@ -41,8 +43,18 @@ public final class KrakenWater {
         return this.whirl;
     }
 
+    @Nullable
+    public Swell swell() {
+        return this.swell;
+    }
+
+    /** The sea heaving up in a mound just before the Kraken breaks through it. Only seen, never swum in. */
+    public void setSwell(@Nullable Swell swell) {
+        this.swell = swell;
+    }
+
     public boolean isEmpty() {
-        return this.pools.isEmpty() && this.spouts.isEmpty() && this.whirl == null;
+        return this.pools.isEmpty() && this.spouts.isEmpty() && this.whirl == null && this.swell == null;
     }
 
     public void clear() {
@@ -50,6 +62,7 @@ public final class KrakenWater {
         this.streams.clear();
         this.spouts.clear();
         this.whirl = null;
+        this.swell = null;
     }
 
     public Pool addPool(Vec3 center, double width, double depth, long born) {
@@ -164,6 +177,9 @@ public final class KrakenWater {
         if (this.whirl != null) {
             box = merge(box, new AABB(this.whirl.center, this.whirl.center).inflate(this.whirl.wall + 2.0D, Whirl.WALL_HEIGHT, this.whirl.wall + 2.0D));
         }
+        if (this.swell != null) {
+            box = merge(box, new AABB(this.swell.center, this.swell.center).inflate(this.swell.radius, this.swell.height, this.swell.radius));
+        }
         return box == null ? new AABB(0.0D, 0.0D, 0.0D, 0.0D, 0.0D, 0.0D) : box;
     }
 
@@ -215,6 +231,9 @@ public final class KrakenWater {
         if (this.whirl != null) {
             tag.put("Whirl", this.whirl.save());
         }
+        if (this.swell != null) {
+            tag.put("Swell", this.swell.save());
+        }
         return tag;
     }
 
@@ -236,6 +255,9 @@ public final class KrakenWater {
         }
         if (tag.contains("Whirl", Tag.TAG_COMPOUND)) {
             water.whirl = Whirl.load(tag.getCompound("Whirl"));
+        }
+        if (tag.contains("Swell", Tag.TAG_COMPOUND)) {
+            water.swell = Swell.load(tag.getCompound("Swell"));
         }
         return water;
     }
@@ -383,15 +405,9 @@ public final class KrakenWater {
 
     public static final class Whirl {
         public static final double WALL_HEIGHT = 13.0D;
-        public static final double PIPE_RADIUS = 2.0D;
-        public static final int PIPE_TELL_TICKS = 32;
-        private static final double PIPE_MIDDLE = 14.5D;
-        private static final double PIPE_SWAY = 4.5D;
-        private static final double PIPE_SWAY_RATE = 0.75D;
 
         public final Vec3 center;
         public final double wall;
-        private final List<Pipe> pipes = new ArrayList<>();
         private long start;
         private long calm;
         private float spin;
@@ -419,16 +435,23 @@ public final class KrakenWater {
             return up * down;
         }
 
-        public List<Pipe> pipes() {
-            return this.pipes;
+        /** How far round the current has carried anything riding it, in radians, from one tick to another. */
+        public double turned(long from, long to) {
+            double angle = 0.0D;
+            for (long tick = from; tick < to; tick++) {
+                angle += this.spin * this.strength(tick) / 20.0D;
+            }
+            return angle;
         }
 
-        public void clearPipes() {
-            this.pipes.clear();
-        }
-
-        public void addPipe(double angle, int side, double turn, long from, long to) {
-            this.pipes.add(new Pipe(angle, side, turn, from, to));
+        /** A point carried round the middle by the current, as everything in the whirlpool is. */
+        public Vec3 carry(Vec3 at, long from, long to) {
+            double angle = this.turned(from, to);
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            double dx = at.x - this.center.x;
+            double dz = at.z - this.center.z;
+            return new Vec3(this.center.x + dx * cos + dz * sin, at.y, this.center.z + dz * cos - dx * sin);
         }
 
         public Vec3 current(double x, double z, long now) {
@@ -444,13 +467,6 @@ public final class KrakenWater {
             return new Vec3((dz / radius) * around - (dx / radius) * inward, 0.0D, -(dx / radius) * around - (dz / radius) * inward);
         }
 
-        public Vec3 pipeAt(Pipe pipe, long now) {
-            double seconds = (now - pipe.from) / 20.0D;
-            double angle = pipe.angle - pipe.turn * seconds;
-            double radius = PIPE_MIDDLE + pipe.side * PIPE_SWAY * Math.cos(PIPE_SWAY_RATE * seconds);
-            return new Vec3(this.center.x + Math.sin(angle) * radius, this.center.y, this.center.z + Math.cos(angle) * radius);
-        }
-
         CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putDouble("X", this.center.x);
@@ -461,17 +477,6 @@ public final class KrakenWater {
             tag.putLong("Calm", this.calm);
             tag.putFloat("Spin", this.spin);
             tag.putFloat("Pull", this.pull);
-            ListTag pipes = new ListTag();
-            for (Pipe pipe : this.pipes) {
-                CompoundTag entry = new CompoundTag();
-                entry.putDouble("Angle", pipe.angle);
-                entry.putInt("Side", pipe.side);
-                entry.putDouble("Turn", pipe.turn);
-                entry.putLong("From", pipe.from);
-                entry.putLong("To", pipe.to);
-                pipes.add(entry);
-            }
-            tag.put("Pipes", pipes);
             return tag;
         }
 
@@ -480,21 +485,60 @@ public final class KrakenWater {
             whirl.calm = tag.contains("Calm") ? tag.getLong("Calm") : NEVER;
             whirl.spin = tag.getFloat("Spin");
             whirl.pull = tag.getFloat("Pull");
-            for (Tag raw : tag.getList("Pipes", Tag.TAG_COMPOUND)) {
-                CompoundTag entry = (CompoundTag) raw;
-                whirl.pipes.add(new Pipe(entry.getDouble("Angle"), entry.getInt("Side"), entry.getDouble("Turn"), entry.getLong("From"), entry.getLong("To")));
-            }
             return whirl;
         }
+    }
 
-        public record Pipe(double angle, int side, double turn, long from, long to) {
-            public boolean live(long now) {
-                return now >= this.from && now <= this.to;
-            }
+    public static final class Swell {
+        public final Vec3 center;
+        public final double radius;
+        public final double height;
+        private final long start;
+        private final long peak;
+        private final long end;
 
-            public boolean harmful(long now) {
-                return now >= this.from + PIPE_TELL_TICKS && now <= this.to;
+        /** Rises smoothly from start to its full height at peak, then falls in fast as the Kraken bursts through, gone by end. */
+        public Swell(Vec3 center, double radius, double height, long start, long peak, long end) {
+            this.center = center;
+            this.radius = radius;
+            this.height = height;
+            this.start = start;
+            this.peak = peak;
+            this.end = end;
+        }
+
+        public double heightAt(long now) {
+            if (now <= this.start || now >= this.end) {
+                return 0.0D;
             }
+            if (now < this.peak) {
+                double f = (now - this.start) / (double) Math.max(1L, this.peak - this.start);
+                return this.height * f * f * (3.0D - 2.0D * f);
+            }
+            double f = (now - this.peak) / (double) Math.max(1L, this.end - this.peak);
+            return this.height * (1.0D - f * f);
+        }
+
+        public boolean over(long now) {
+            return now >= this.end;
+        }
+
+        CompoundTag save() {
+            CompoundTag tag = new CompoundTag();
+            tag.putDouble("X", this.center.x);
+            tag.putDouble("Y", this.center.y);
+            tag.putDouble("Z", this.center.z);
+            tag.putDouble("Radius", this.radius);
+            tag.putDouble("Height", this.height);
+            tag.putLong("Start", this.start);
+            tag.putLong("Peak", this.peak);
+            tag.putLong("End", this.end);
+            return tag;
+        }
+
+        static Swell load(CompoundTag tag) {
+            return new Swell(new Vec3(tag.getDouble("X"), tag.getDouble("Y"), tag.getDouble("Z")), tag.getDouble("Radius"), tag.getDouble("Height"),
+                    tag.getLong("Start"), tag.getLong("Peak"), tag.getLong("End"));
         }
     }
 }

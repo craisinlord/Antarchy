@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
 import java.util.List;
 import net.minecraft.world.phys.Vec3;

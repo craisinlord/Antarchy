@@ -2,7 +2,7 @@ package com.craisinlord.antarchy.content.entity.emperor;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
@@ -83,6 +83,7 @@ public final class EmperorDefeat {
             mourner.moveTo(from.x, from.y, from.z, 0.0F, 0.0F);
             mourner.assignRandomTextureVariant();
             GlimmerEchoes.markSummon(this.boss, mourner);
+            mourner.setSummonOwner(this.boss.getUUID());
             mourner.setInvulnerable(true);
             mourner.enlist();
             mourner.setStance(SmallStance.WAIT, 0);

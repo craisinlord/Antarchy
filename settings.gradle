@@ -31,4 +31,7 @@ include("common-26.3")
 include("fabric-26.3")
 include("neoforge-26.3")
 
+include("fabric-26.4")
+include("neoforge-26.4")
+
 rootProject.name = "Antarchy"

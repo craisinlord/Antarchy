@@ -1,11 +1,12 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.BossArmor;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.BossArmor;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.core.particles.ParticleTypes;
@@ -30,6 +31,7 @@ public final class KingFight {
     private static final double RESCAN_DISTANCE = 16.0D;
     private static final int RESCAN_TICKS = 10;
     private static final float HIT_SCALE = 1.4F;
+    private static final double BURN_STEP = 3.0D;
 
     private final KingEntity boss;
     private final ServerLevel level;
@@ -38,6 +40,7 @@ public final class KingFight {
     private final KingLaw law;
     private final KingTree tree;
     private final KingDefeat defeat;
+    private final KingRead read;
     private final List<KingAttack> running = new ArrayList<>();
     private final List<KingStrike> strikes = new ArrayList<>();
     private final List<Entity> leftovers = new ArrayList<>();
@@ -50,6 +53,9 @@ public final class KingFight {
     private long lastTick;
     private long lastWarning = Long.MIN_VALUE / 2;
     private boolean marksChanged;
+    @Nullable
+    private List<Player> players;
+    private long playersAt = Long.MIN_VALUE;
 
     public KingFight(KingEntity boss, ServerLevel level) {
         this.boss = boss;
@@ -59,6 +65,7 @@ public final class KingFight {
         this.law = new KingLaw(this);
         this.tree = new KingTree(this);
         this.defeat = new KingDefeat(this);
+        this.read = new KingRead(this);
     }
 
     public KingChooser chooser() {
@@ -75,6 +82,10 @@ public final class KingFight {
 
     public KingDefeat defeat() {
         return this.defeat;
+    }
+
+    KingRead read() {
+        return this.read;
     }
 
     KingEntity boss() {
@@ -112,12 +123,15 @@ public final class KingFight {
             Vec3 between = center.lerp(target.position(), 0.5D);
             center = this.boss.isFlying() ? target.position() : new Vec3(between.x, target.getY(), between.z);
         }
-        boolean moved = this.scanned == null || this.scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE
-                || Math.abs(this.scanned.y - center.y) > 4.0D;
+        boolean risen = this.scanned == null || Math.abs(this.scanned.y - center.y) > 4.0D;
+        boolean moved = risen || this.scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE;
+        if (moved && !risen && this.floor != null && this.boss.isFlying() && this.floor.open(center.x, center.z)) {
+            moved = false;
+        }
         if (this.floor == null || moved && this.now() - this.scannedAt >= RESCAN_TICKS) {
             this.scanned = center;
             this.scannedAt = this.now();
-            this.floor = FightFloor.scan(this.level, this.boss.footing(center), false);
+            this.floor = FightFloor.scan(this.level, this.boss.groundAt(center), false);
         }
         return this.floor;
     }
@@ -128,7 +142,7 @@ public final class KingFight {
 
     Vec3 ground(Vec3 at) {
         FightFloor floor = this.floor();
-        return floor.open(at.x, at.z) ? floor.onGround(at.x, at.z) : this.boss.footing(at);
+        return floor.open(at.x, at.z) ? floor.onGround(at.x, at.z) : this.boss.groundAt(at);
     }
 
     boolean onFloor(Vec3 at) {
@@ -179,7 +193,25 @@ public final class KingFight {
         return target != null && this.boss.canTargetEntity(target) ? target : null;
     }
 
-    List<LivingEntity> foes() {
+    List<Player> players() {
+        long now = this.now();
+        if (this.players == null || this.playersAt != now || !this.stillPresent(this.players)) {
+            this.players = Collections.unmodifiableList(this.collectPlayers());
+            this.playersAt = now;
+        }
+        return this.players;
+    }
+
+    private boolean stillPresent(List<Player> players) {
+        for (Player player : players) {
+            if (player.isRemoved() || !player.isAlive()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private List<LivingEntity> foes() {
         List<LivingEntity> foes = new ArrayList<>();
         for (Player player : this.level.players()) {
             if (this.boss.canTargetEntity(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE) {
@@ -193,7 +225,7 @@ public final class KingFight {
         return foes;
     }
 
-    List<Player> players() {
+    private List<Player> collectPlayers() {
         List<Player> players = new ArrayList<>();
         for (LivingEntity foe : this.foes()) {
             if (foe instanceof Player player) {
@@ -244,6 +276,7 @@ public final class KingFight {
             }
         }
         this.leftovers.removeIf(Entity::isRemoved);
+        this.read.tick(now);
         this.tree.tick(now);
         this.tickBurning(now);
         this.law.tick(now);
@@ -293,6 +326,7 @@ public final class KingFight {
         }
         this.leftovers.clear();
         this.law.clear();
+        this.read.clear();
         this.tree.melt();
     }
 
@@ -324,7 +358,7 @@ public final class KingFight {
         Vec3 neck = this.neck(head);
         Vec3 rest = this.ground(this.mouth(head).lerp(neck, 0.35D).add(this.right().scale(head.sign() * 3.0D)));
         float yaw = this.boss.getYRot() + (float) head.sign() * 25.0F;
-        this.leave(KingHeadEntity.fall(this.level, head, neck, rest, yaw, this.boss.isGlimmerEcho()));
+        this.leave(KingHeadEntity.fall(this.level, this.boss, head, neck, rest, yaw, this.boss.isGlimmerEcho()));
         this.effects.smoke(neck);
         this.effects.sound(AntarchySoundEvents.KING_HURT.get(), neck, 4.0F, 0.55F);
         this.effects.sound(SoundEvents.GENERIC_EXPLODE.value(), neck, 2.0F, 0.6F);
@@ -343,12 +377,13 @@ public final class KingFight {
         if (now % 4 != 0) {
             return;
         }
+        double offset = now % 8 == 0 ? 0.0D : BURN_STEP;
         for (Burning burn : this.burning) {
             double length = burn.from().distanceTo(burn.to());
-            for (double s = 0.0D; s < length; s += 3.0D) {
+            for (double s = offset; s < length; s += BURN_STEP * 2.0D) {
                 Vec3 at = burn.from().lerp(burn.to(), s / Math.max(0.1D, length));
                 this.level.sendParticles(this.effects.particle(ParticleTypes.FLAME), at.x, at.y + 0.2D, at.z,
-                        4, 1.1D, 0.15D, 1.1D, 0.01D);
+                        8, 1.1D, 0.15D, 1.1D, 0.01D);
             }
         }
     }

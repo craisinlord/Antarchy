@@ -50,6 +50,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
@@ -498,8 +499,7 @@ public final class CavarynHordeManager {
             return true;
         }
         for (UUID uuid : encounter.herculesIds) {
-            Entity entity = level.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+            if (herculesFate(level, encounter, uuid) == HerculesFate.ALIVE_OR_UNKNOWN) {
                 return false;
             }
         }
@@ -510,14 +510,47 @@ public final class CavarynHordeManager {
         if (encounter.herculesIds.isEmpty()) {
             return false;
         }
-        boolean defeated = true;
         for (UUID uuid : encounter.herculesIds) {
-            Entity entity = level.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved() || AntzillaHordeVisit.wentBackUnder(uuid)) {
-                defeated = false;
+            if (herculesFate(level, encounter, uuid) != HerculesFate.KILLED) {
+                return false;
             }
         }
-        return defeated;
+        return true;
+    }
+
+    private static HerculesFate herculesFate(ServerLevel level, Encounter encounter, UUID uuid) {
+        if (encounter.herculesLeft.contains(uuid)) {
+            return HerculesFate.LEFT;
+        }
+        Entity entity = level.getEntity(uuid);
+        if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+            long seen = living.blockPosition().asLong();
+            Long previous = encounter.herculesLastSeen.put(uuid, seen);
+            if (previous == null || previous != seen) {
+                get(level).setDirty();
+            }
+            return HerculesFate.ALIVE_OR_UNKNOWN;
+        }
+        if (entity != null) {
+            return HerculesFate.KILLED;
+        }
+        long lastSeen = encounter.herculesLastSeen.getOrDefault(uuid, encounter.center.asLong());
+        return level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.of(lastSeen))) ? HerculesFate.KILLED : HerculesFate.ALIVE_OR_UNKNOWN;
+    }
+
+    public static void herculesLeft(ServerLevel level, UUID uuid) {
+        HordeData data = get(level);
+        for (Encounter encounter : data.encounters) {
+            if (encounter.herculesIds.contains(uuid) && encounter.herculesLeft.add(uuid)) {
+                data.setDirty();
+            }
+        }
+    }
+
+    private enum HerculesFate {
+        ALIVE_OR_UNKNOWN,
+        KILLED,
+        LEFT
     }
 
     private static void addAttention(ServerLevel level, ServerPlayer player, int amount) {
@@ -1112,6 +1145,8 @@ public final class CavarynHordeManager {
         private final Set<UUID> targets = new HashSet<>();
         private final Set<UUID> hordeMobIds = new HashSet<>();
         private final Set<UUID> herculesIds = new HashSet<>();
+        private final Set<UUID> herculesLeft = new HashSet<>();
+        private final Map<UUID, Long> herculesLastSeen = new HashMap<>();
 
         private CompoundTag save() {
             CompoundTag tag = new CompoundTag();
@@ -1128,6 +1163,15 @@ public final class CavarynHordeManager {
             tag.put("Targets", uuidList(this.targets));
             tag.put("HordeMobs", uuidList(this.hordeMobIds));
             tag.put("Hercules", uuidList(this.herculesIds));
+            tag.put("HerculesLeft", uuidList(this.herculesLeft));
+            ListTag lastSeen = new ListTag();
+            this.herculesLastSeen.forEach((uuid, pos) -> {
+                CompoundTag entry = new CompoundTag();
+                entry.putUUID("Id", uuid);
+                entry.putLong("Pos", pos);
+                lastSeen.add(entry);
+            });
+            tag.put("HerculesLastSeen", lastSeen);
             return tag;
         }
 
@@ -1146,6 +1190,11 @@ public final class CavarynHordeManager {
             readUuidList(tag.getList("Targets", Tag.TAG_COMPOUND), encounter.targets);
             readUuidList(tag.getList("HordeMobs", Tag.TAG_COMPOUND), encounter.hordeMobIds);
             readUuidList(tag.getList("Hercules", Tag.TAG_COMPOUND), encounter.herculesIds);
+            readUuidList(tag.getList("HerculesLeft", Tag.TAG_COMPOUND), encounter.herculesLeft);
+            for (Tag rawEntry : tag.getList("HerculesLastSeen", Tag.TAG_COMPOUND)) {
+                CompoundTag entry = (CompoundTag) rawEntry;
+                encounter.herculesLastSeen.put(entry.getUUID("Id"), entry.getLong("Pos"));
+            }
             return encounter;
         }
 

@@ -1,12 +1,11 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -14,12 +13,9 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
@@ -28,13 +24,12 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class QueenHeadEntity extends Entity implements GeoEntity {
+public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
     private static final EntityDataAccessor<Integer> HEAD = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Vector3f> FROM = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> REST = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> YAW = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> UPSIDE_DOWN = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> FALL_TICKS = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
     private static final double GRAVITY = 30.0D / (20.0D * 20.0D);
@@ -63,7 +58,7 @@ public class QueenHeadEntity extends Entity implements GeoEntity {
         piece.entityData.set(REST, rest.toVector3f());
         piece.entityData.set(YAW, yaw);
         piece.entityData.set(UPSIDE_DOWN, upsideDown);
-        piece.entityData.set(GLIMMER, glimmer);
+        piece.setGlimmerEcho(glimmer);
         piece.entityData.set(START, level.getGameTime());
         piece.entityData.set(FALL_TICKS, Math.max(MIN_FALL_TICKS, (float) Math.sqrt(2.0D * height / GRAVITY)));
         piece.setPos(from.x, from.y, from.z);
@@ -84,7 +79,7 @@ public class QueenHeadEntity extends Entity implements GeoEntity {
     }
 
     public boolean glimmer() {
-        return this.entityData.get(GLIMMER);
+        return this.isGlimmerEcho();
     }
 
     public float fallen(double time) {
@@ -134,67 +129,19 @@ public class QueenHeadEntity extends Entity implements GeoEntity {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
-    public boolean isPickable() {
-        return false;
-    }
-
-    @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
-    }
-
-    @Override
-    public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
-    }
-
-    @Override
-    public boolean fireImmune() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldBeSaved() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return true;
-    }
-
-    @Override
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(HEAD, 0);
         builder.define(FROM, new Vector3f());
         builder.define(REST, new Vector3f());
         builder.define(YAW, 0.0F);
         builder.define(UPSIDE_DOWN, false);
-        builder.define(GLIMMER, false);
         builder.define(START, 0L);
         builder.define(FALL_TICKS, MIN_FALL_TICKS);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
     }
 
     @Override

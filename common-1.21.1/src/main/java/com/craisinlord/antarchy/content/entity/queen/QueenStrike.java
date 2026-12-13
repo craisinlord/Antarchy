@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
@@ -49,6 +49,10 @@ final class QueenStrike {
         this.ball = center;
         this.ballRadius = radius;
         return this;
+    }
+
+    boolean struck(UUID id) {
+        return this.struck.contains(id);
     }
 
     boolean isShown() {

@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.world.phys.Vec3;
 
 final class KrakenArrival extends KrakenAttack {

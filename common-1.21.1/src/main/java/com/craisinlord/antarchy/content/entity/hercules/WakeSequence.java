@@ -58,7 +58,7 @@ final class WakeSequence extends HerculesAttack {
             Vec3 at = this.fight.ahead(HerculesFight.HORN_DOWN);
             this.fight.unmarked(at, SLAM_RADIUS, this.time(strike - 34), this.time(strike), this.fight.slamDamage(), 1.0D, () -> SlamAttack.land(this.fight, at, null));
         });
-        this.act(strike - 28, HerculesAction.SLAM, 0);
+        this.act(strike - SlamAttack.LEAD, HerculesAction.SLAM, 0);
         this.at(strike + 16, () -> this.endAt(strike + 16));
         return true;
     }

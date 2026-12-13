@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.util.Mth;

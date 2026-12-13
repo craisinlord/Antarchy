@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.MantisEntity;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
@@ -148,9 +148,13 @@ public final class MantisMotion {
             this.mantis.setDeltaMovement(Vec3.ZERO);
             this.mantis.setOnGround(this.path.hugsGround() && at.y < 0.1D);
         }
-        if (level.isClientSide) {
+        if (level.isClientSide && this.posed()) {
             this.tickPose();
         }
+    }
+
+    private boolean posed() {
+        return this.mantis.getClass() != MantisEntity.class || this.mantis.hasAlpha() || this.mantis.isActing() || this.path != null;
     }
 
     private void tickPose() {

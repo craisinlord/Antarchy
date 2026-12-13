@@ -1,9 +1,9 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -18,7 +18,10 @@ import org.jetbrains.annotations.Nullable;
 final class HerculesRun {
     static final double HALF_WIDTH = 2.0D;
     static final double SHORTEST_LANE = 14.0D;
-    private static final double SPEED = 1.58D;
+    private static final double SPEED = 2.4D;
+    private static final double TRENCH_SPILL = 1.0D;
+    private static final double TRENCH_HALF_WIDTH = 1.4D;
+    private static final double TRENCH_LAG = 3.0D;
     private static final double LONGEST_LANE = 29.0D;
     private static final double PAST_TARGET = 13.0D;
     private static final double STEP = 0.5D;
@@ -31,7 +34,7 @@ final class HerculesRun {
     private static final double SMALLEST_TRAP_RUN = 4.0D;
     private static final double HOP_HEIGHT = 2.6D;
     private static final double HOP_LANDING = 5.4D;
-    private static final int WINDUP_TICKS = 30;
+    private static final int WINDUP_TICKS = 20;
     private static final int SKID_TICKS = 16;
     private static final double[] TUMBLE = {-6.51D, -6.45D, -6.25D, -5.88D, -5.3D, -4.5D, -3.49D, -2.28D, -0.89D, 0.6D, 2.15D, 3.67D, 5.06D, 6.25D, 7.13D, 7.63D, 7.68D};
 
@@ -303,7 +306,7 @@ final class HerculesRun {
         if (tip > progress[1]) {
             for (double at = progress[1]; at < tip; at += 1.0D) {
                 double until = Math.min(tip, at + 1.0D);
-                List<Vec3> smashed = this.fight.terrain().smash(this.from, this.angle, at, until, HALF_WIDTH, this.groundAt(until), 4);
+                List<Vec3> smashed = this.fight.terrain().smash(this.from, this.angle, at, until, HALF_WIDTH + TRENCH_SPILL, this.groundAt(until), 5);
                 if (!smashed.isEmpty()) {
                     this.fight.shake(smashed.getFirst(), 0.4F, 5);
                 }
@@ -312,6 +315,9 @@ final class HerculesRun {
         }
         if (rear > progress[0] && !airborne) {
             this.fight.effects().gallop(this.pointAt(Math.max(0.0D, rear)));
+            for (double dug = Math.ceil(Math.max(0.0D, progress[0] - TRENCH_LAG)); dug < rear - TRENCH_LAG; dug += 1.0D) {
+                this.fight.terrain().hole(this.pointAt(dug), TRENCH_HALF_WIDTH);
+            }
         }
         progress[0] = Math.max(progress[0], rear);
         for (HerculesRockEntity rock : List.copyOf(this.broken)) {

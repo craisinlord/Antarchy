@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import java.util.Comparator;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;

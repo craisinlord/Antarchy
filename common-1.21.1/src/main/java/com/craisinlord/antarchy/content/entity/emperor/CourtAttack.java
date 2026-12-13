@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
 import java.util.Arrays;
 import java.util.List;

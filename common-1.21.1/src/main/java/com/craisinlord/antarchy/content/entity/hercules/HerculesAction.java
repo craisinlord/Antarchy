@@ -10,8 +10,8 @@ public enum HerculesAction {
     DIVE(true, Cut.play(0, "burrow_down")),
     UNDER(false, Cut.hold(0, "burrow_down", 31.0D)),
     ERUPT(false, Cut.play(0, "erupt")),
-    SLAM(true, Cut.play(0, "attack.slam")),
-    WINDUP(true, Cut.play(0, "attack.charge_windup")),
+    SLAM(true, Cut.fast(0, "attack.slam", 1.5D)),
+    WINDUP(true, Cut.fast(0, "attack.charge_windup", 1.5D)),
     CHARGE(false, Cut.loop(0, "charge", 10.0D)),
     SKID(false, Cut.play(0, "attack.charge_skid")),
     HOP(false, Cut.play(0, "attack.charge_hop")),
@@ -100,6 +100,10 @@ public enum HerculesAction {
     public record Cut(double from, String clip, double clipFrom, double rate, double loopLength) {
         static Cut play(double from, String clip) {
             return new Cut(from, clip, 0.0D, 1.0D, 0.0D);
+        }
+
+        static Cut fast(double from, String clip, double rate) {
+            return new Cut(from, clip, 0.0D, rate, 0.0D);
         }
 
         static Cut part(double from, String clip, double clipFrom) {

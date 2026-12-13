@@ -1,20 +1,15 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Containers;
@@ -28,9 +23,9 @@ import org.jetbrains.annotations.Nullable;
 
 final class KrakenSummoning extends KrakenAttack {
     private static final double OFFERING = 2.0D;
-    private static final double LAP = 12.0D;
-    private static final int LAPS = 3;
-    private static final double HUSH = 2.0D;
+    /** One spin of the whirlpool: about six seconds of current alone, then its squids and bombs. */
+    private static final double CURRENT = 13.4D;
+    private static final double HUSH = 1.75D;
     private static final double SURFACING = 2.6D;
     private static final double SHORT_WAIT = 8.0D;
     private static final double LONGEST = 600.0D;
@@ -40,24 +35,32 @@ final class KrakenSummoning extends KrakenAttack {
     private static final double RING_HEIGHT = 6.0D;
     private static final int OUTSIDE_TICKS = 100;
     private static final int SHUT_OUT_TICKS = 160;
-    private static final float[] SPIN = {0.29F, 0.36F, 0.42F};
-    private static final float[] PULL = {1.7F, 2.0F, 2.4F};
-    private static final int[] PIPES = {0, 4, 6};
-    private static final double[] PIPE_TURN = {0.0D, 0.12D, 0.16D};
-    private static final double PIPE_LEAD = 1.6D;
-    private static final double PIPE_FIRST = 0.4D;
-    private static final double PIPE_PADDING = 0.4D;
-    private static final double PIPE_BELOW = 3.0D;
-    private static final int PIPE_COOLDOWN = 20;
-    private static final float PIPE_SHARE = 0.3F;
-    private static final float MIDDLE_SHARE = 0.5F;
+    private static final float SPIN = 0.42F;
+    private static final float PULL = 2.4F;
+    /** {strike, seconds of warning, 0 squid or 1 bomb}, in seconds from when the whirlpool starts. One at a time. */
+    private static final double[][] HAZARDS = {{7.2D, 1.1D, 0.0D}, {9.6D, 2.0D, 1.0D}, {11.0D, 1.1D, 0.0D}, {13.2D, 2.0D, 1.0D}};
+    private static final double LEAP = 1.0D;
+    private static final double SETTLE = 0.1D;
+    private static final double HANG_OUT = 9.0D;
+    private static final double HANG_SIDE = 3.0D;
+    private static final double HANG_UP = 5.5D;
+    private static final double OUT_OF_SEA = 3.0D;
+    private static final double BOMB_SURFACES = 1.4D;
+    private static final double BOMB_RADIUS = 4.0D;
+    private static final double BOMB_FLOAT = 0.2D;
     private static final double THROW_OUT = 1.5D;
     private static final double THROW_UP = 0.7D;
-    private static final int[] HEARTBEAT = {30, 20, 12};
+    private static final int CALM_HEARTBEAT = 20;
+    private static final int HAZARD_HEARTBEAT = 12;
     private static final int BOLT_TICKS = 50;
     private static final int STORM_TICKS = 6000;
     private static final double EMERGE_DEPTH = -40.0D;
     private static final double OVERSHOOT = 5.0D;
+    private static final double SWELL_RADIUS = 11.0D;
+    private static final double SWELL_HEIGHT = 7.0D;
+    private static final double SWELL_FROM = 0.85D;
+    private static final double SWELL_PEAK = 0.05D;
+    private static final double SWELL_GONE = 0.2D;
 
     private final BlockPos altar;
     private final int ink;
@@ -65,11 +68,12 @@ final class KrakenSummoning extends KrakenAttack {
     private final UUID summoner;
     private final boolean whirlpool;
     private final Map<UUID, Integer> riders = new HashMap<>();
-    private final Map<Long, Long> pipeHits = new HashMap<>();
     private Vec3 middle = Vec3.ZERO;
     private Phase phase = Phase.OFFERING;
     private long phaseStart;
-    private int lap;
+    private long whirlStart;
+    private int hazard;
+    private int picked;
     private int empty;
     private boolean ridden;
     private boolean settled;
@@ -103,7 +107,6 @@ final class KrakenSummoning extends KrakenAttack {
         this.phaseStart = this.fight.now();
         this.soundAt(this.middle, SoundEvents.CONDUIT_ACTIVATE, 5.0F, 0.5F);
         this.soundAt(this.middle, SoundEvents.SQUID_SQUIRT, 3.0F, 0.5F);
-        this.narrate("begin");
         KrakenEffects.weather(this.fight.level(), 0, STORM_TICKS, true, true);
     }
 
@@ -116,7 +119,7 @@ final class KrakenSummoning extends KrakenAttack {
                     this.fight.level().sendParticles(ParticleTypes.SQUID_INK, this.altar.getX() + 0.5D, this.altar.getY() + 1.1D, this.altar.getZ() + 0.5D, 8, 0.35D, 0.2D, 0.35D, 0.12D);
                     this.fight.level().sendParticles(ParticleTypes.SQUID_INK, this.middle.x, this.middle.y, this.middle.z, 10, 1.0D + seconds * 2.0D, 0.1D, 1.0D + seconds * 2.0D, 0.02D);
                 }
-                this.heartbeat(now, HEARTBEAT[0], 0.6F);
+                this.heartbeat(now, CALM_HEARTBEAT, 0.6F);
                 double wait = this.whirlpool ? OFFERING : SHORT_WAIT;
                 if (seconds >= wait) {
                     if (this.whirlpool) {
@@ -126,13 +129,18 @@ final class KrakenSummoning extends KrakenAttack {
                     }
                 }
             }
-            case LAPS -> this.tickLaps(now, seconds);
+            case WHIRL -> this.tickWhirl(now, seconds);
             case HUSH -> {
                 if (seconds >= HUSH) {
                     this.emerge(now);
                 }
             }
             case SURFACING -> {
+                KrakenWater.Swell swell = this.boss.water().swell();
+                if (swell != null && swell.over(now)) {
+                    this.boss.water().setSwell(null);
+                    this.boss.waterChanged();
+                }
                 if (seconds >= SURFACING) {
                     this.finishNow();
                 }
@@ -142,50 +150,27 @@ final class KrakenSummoning extends KrakenAttack {
 
     private void startWhirl(long now) {
         KrakenWater.Whirl whirl = new KrakenWater.Whirl(this.middle, WALL, now);
+        whirl.drive(SPIN, PULL);
         this.boss.water().setWhirl(whirl);
-        this.narrate("answer");
-        this.soundAt(this.middle, SoundEvents.ELDER_GUARDIAN_CURSE, 4.0F, 0.5F);
-        this.enter(Phase.LAPS, now);
-        this.beginLap(0, now);
-    }
-
-    private void beginLap(int lap, long now) {
-        this.lap = lap;
-        this.phaseStart = now;
-        this.pipeHits.clear();
-        KrakenWater.Whirl whirl = this.boss.water().whirl();
-        if (whirl == null) {
-            return;
-        }
-        whirl.drive(SPIN[lap], PULL[lap]);
-        whirl.clearPipes();
-        int pipes = PIPES[lap];
-        long from = now + Math.round(PIPE_LEAD * KrakenFight.TICKS) - KrakenWater.Whirl.PIPE_TELL_TICKS;
-        long to = now + Math.round(LAP * KrakenFight.TICKS);
-        for (int i = 0; i < pipes; i++) {
-            double angle = i * Mth.TWO_PI / pipes + PIPE_FIRST;
-            whirl.addPipe(angle, i % 2 == 0 ? -1 : 1, PIPE_TURN[lap], Math.max(now, from), to);
-        }
         this.boss.waterChanged();
-        if (lap == 1) {
-            this.narrate("spouts");
-        } else if (lap == 2) {
-            this.narrate("turn");
-        }
+        this.soundAt(this.middle, SoundEvents.ELDER_GUARDIAN_CURSE, 4.0F, 0.5F);
+        this.whirlStart = now;
+        this.enter(Phase.WHIRL, now);
     }
 
-    private void tickLaps(long now, double seconds) {
+    private void tickWhirl(long now, double seconds) {
         KrakenWater.Whirl whirl = this.boss.water().whirl();
         if (whirl == null) {
             this.fail();
             return;
         }
-        this.heartbeat(now, HEARTBEAT[this.lap], 0.6F + this.lap * 0.15F);
+        boolean hunted = seconds >= HAZARDS[0][0] - HAZARDS[0][1] - LEAP;
+        this.heartbeat(now, hunted ? HAZARD_HEARTBEAT : CALM_HEARTBEAT, hunted ? 0.9F : 0.6F);
         if (now % 15L == 0L) {
-            this.soundAt(this.middle, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 4.0F + this.lap, 0.55F);
+            this.soundAt(this.middle, SoundEvents.BUBBLE_COLUMN_WHIRLPOOL_INSIDE, 5.0F, 0.55F);
         }
         if (now >= this.nextBolt) {
-            this.nextBolt = now + BOLT_TICKS - this.lap * 10L;
+            this.nextBolt = now + BOLT_TICKS;
             double angle = this.fight.random().nextDouble() * Mth.TWO_PI;
             this.bolt(this.middle.add(Math.sin(angle) * (WALL + 14.0D), 0.0D, Math.cos(angle) * (WALL + 14.0D)));
         }
@@ -199,21 +184,71 @@ final class KrakenSummoning extends KrakenAttack {
             }
             player.setAirSupply(player.getMaxAirSupply());
             if (this.flatDistance(player) < MIDDLE) {
-                this.spitOut(player, now);
-                return;
-            }
-            this.pipes(whirl, player, now);
-        }
-        if (seconds >= LAP) {
-            if (this.lap + 1 < LAPS) {
-                this.beginLap(this.lap + 1, now);
-            } else {
-                whirl.clearPipes();
-                whirl.calmFrom(now);
-                this.boss.waterChanged();
-                this.enter(Phase.HUSH, now);
+                this.throwOut(player);
             }
         }
+        while (this.hazard < HAZARDS.length) {
+            double[] next = HAZARDS[this.hazard];
+            boolean squid = next[2] < 0.5D;
+            double begins = next[0] - next[1] - (squid ? LEAP : BOMB_SURFACES);
+            if (seconds < begins) {
+                break;
+            }
+            this.hazard++;
+            Player victim = this.pickRider();
+            if (victim != null) {
+                if (squid) {
+                    this.squid(victim, next[0], next[1]);
+                } else {
+                    this.bomb(whirl, victim, next[0], next[1]);
+                }
+            }
+        }
+        if (seconds >= CURRENT) {
+            whirl.calmFrom(now);
+            this.boss.waterChanged();
+            this.enter(Phase.HUSH, now);
+        }
+    }
+
+    /** The riders take turns, so with several players each one gets something. */
+    @Nullable
+    private Player pickRider() {
+        List<Player> riding = this.fight.players().stream().filter(player -> this.riders.containsKey(player.getUUID()) && this.fight.canHit(player)).toList();
+        if (riding.isEmpty()) {
+            return null;
+        }
+        return riding.get(this.picked++ % riding.size());
+    }
+
+    /** A Missile Squid leaps out of the water by the wall and points at where the current is carrying you. It won't turn. */
+    private void squid(Player victim, double strike, double tell) {
+        Vec3 me = victim.position();
+        Vec3 out = KrakenFight.flat(me.subtract(this.middle));
+        out = out.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : out.normalize();
+        Vec3 side = new Vec3(out.z, 0.0D, -out.x);
+        Vec3 hang = me.add(out.scale(HANG_OUT)).add(side.scale(HANG_SIDE)).add(0.0D, HANG_UP, 0.0D);
+        Vec3 direction = me.subtract(hang).normalize();
+        double seaY = this.fight.site().seaY();
+        Vec3 start = new Vec3(hang.x - direction.x * 2.0D, Math.min(seaY - OUT_OF_SEA, hang.y - 9.0D), hang.z - direction.z * 2.0D);
+        long fires = this.whirlTick(strike);
+        long hangs = fires - Math.round((tell + SETTLE) * KrakenFight.TICKS);
+        long leaves = hangs - Math.round((LEAP - SETTLE) * KrakenFight.TICKS);
+        KrakenMissile.launch(this.fight, victim, start, hang, leaves, hangs, fires, true);
+        KrakenEffects.splash(this.fight.level(), this.boss, new Vec3(hang.x, seaY, hang.z), 1.5D);
+    }
+
+    /** An Octopus Bomb bobs up right beside you and rides the current with you, then swells and bursts. */
+    private void bomb(KrakenWater.Whirl whirl, Player victim, double strike, double tell) {
+        Vec3 spot = new Vec3(victim.getX(), this.fight.site().seaY() - BOMB_FLOAT, victim.getZ());
+        long surfaces = this.fight.now();
+        KrakenBomb.drift(this.fight, spot, surfaces, this.whirlTick(strike - tell), this.whirlTick(strike), BOMB_RADIUS);
+        KrakenEffects.splash(this.fight.level(), this.boss, spot, 1.0D);
+        this.soundAt(spot, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 2.0F, 1.2F);
+    }
+
+    private long whirlTick(double seconds) {
+        return this.whirlStart + Math.round(seconds * KrakenFight.TICKS);
     }
 
     private boolean watchRiders(long now) {
@@ -255,48 +290,25 @@ final class KrakenSummoning extends KrakenAttack {
         return KrakenFight.flat(player.position().subtract(this.middle)).length();
     }
 
-    private void spitOut(Player player, long now) {
-        player.invulnerableTime = 0;
-        this.fight.hit(player, MIDDLE_SHARE, this.middle, 0.0D, 0.0D);
+    /** Pulled into the middle: thrown back out to the wall. It doesn't hurt. */
+    private void throwOut(Player player) {
         Vec3 away = KrakenFight.flat(player.position().subtract(this.middle));
         away = away.lengthSqr() < 1.0E-4D ? new Vec3(1.0D, 0.0D, 0.0D) : away.normalize();
         player.setDeltaMovement(away.x * THROW_OUT, THROW_UP, away.z * THROW_OUT);
         player.hurtMarked = true;
         KrakenEffects.splash(this.fight.level(), this.boss, this.middle, 4.0D);
         this.soundAt(this.middle, SoundEvents.GENERIC_SPLASH, 3.0F, 0.5F);
-        this.narrate("spat");
-        this.beginLap(this.lap, now);
-    }
-
-    private void pipes(KrakenWater.Whirl whirl, Player player, long now) {
-        List<KrakenWater.Whirl.Pipe> pipes = whirl.pipes();
-        for (int i = 0; i < pipes.size(); i++) {
-            KrakenWater.Whirl.Pipe pipe = pipes.get(i);
-            if (!pipe.harmful(now)) {
-                continue;
-            }
-            Vec3 at = whirl.pipeAt(pipe, now);
-            Vec3 bottom = new Vec3(at.x, this.middle.y - PIPE_BELOW, at.z);
-            Vec3 top = new Vec3(at.x, this.middle.y + KrakenWater.Whirl.WALL_HEIGHT, at.z);
-            if (!ArmLashAttack.touches(new Vec3[]{bottom, top}, player, KrakenWater.Whirl.PIPE_RADIUS + PIPE_PADDING, 0)) {
-                continue;
-            }
-            long key = player.getUUID().getLeastSignificantBits() * 31L + i;
-            if (now < this.pipeHits.getOrDefault(key, Long.MIN_VALUE)) {
-                continue;
-            }
-            this.pipeHits.put(key, now + PIPE_COOLDOWN);
-            this.fight.hit(player, PIPE_SHARE, at, 0.8D, 0.6D);
-            KrakenEffects.splash(this.fight.level(), this.boss, new Vec3(at.x, this.middle.y, at.z), 2.0D);
-        }
     }
 
     private void enter(Phase phase, long now) {
         this.phase = phase;
         this.phaseStart = now;
         if (phase == Phase.HUSH) {
-            this.narrate("hush");
             KrakenEffects.weather(this.fight.level(), STORM_TICKS, 0, false, false);
+            // the sea heaves up in a mound where it's about to break through
+            this.boss.water().setSwell(new KrakenWater.Swell(this.middle, SWELL_RADIUS, SWELL_HEIGHT, now + Math.round((HUSH - SWELL_FROM) * KrakenFight.TICKS),
+                    now + Math.round((HUSH - SWELL_PEAK) * KrakenFight.TICKS), now + Math.round((HUSH + SWELL_GONE) * KrakenFight.TICKS)));
+            this.boss.waterChanged();
         }
     }
 
@@ -324,18 +336,10 @@ final class KrakenSummoning extends KrakenAttack {
         KrakenEffects.splash(this.fight.level(), this.boss, this.middle, 16.0D);
         KrakenEffects.bubbles(this.fight.level(), this.middle, 6.0D, 80);
         this.boss.shake(1.6F, 40);
-        Component title = Component.translatable("message.antarchy.kraken_ritual.title").withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.BOLD);
-        for (Player player : this.fight.level().players()) {
-            if (player instanceof ServerPlayer serverPlayer && player.distanceToSqr(this.middle) < KrakenFight.FIGHT_RANGE * KrakenFight.FIGHT_RANGE * 4.0D) {
-                serverPlayer.connection.send(new ClientboundSetTitlesAnimationPacket(5, 50, 20));
-                serverPlayer.connection.send(new ClientboundSetTitleTextPacket(title));
-            }
-        }
         this.enter(Phase.SURFACING, now);
     }
 
     private void fail() {
-        this.narrate("fizzle");
         this.soundAt(this.middle, SoundEvents.FIRE_EXTINGUISH, 2.0F, 0.6F);
         this.finishNow();
         this.stop();
@@ -348,9 +352,14 @@ final class KrakenSummoning extends KrakenAttack {
         }
         this.settled = true;
         if (this.phase == Phase.SURFACING) {
+            if (this.boss.water().swell() != null) {
+                this.boss.water().setSwell(null);
+                this.boss.waterChanged();
+            }
             return;
         }
         this.boss.water().setWhirl(null);
+        this.boss.water().setSwell(null);
         this.boss.waterChanged();
         this.boss.emerged();
         refund(this.fight.level(), this.altar, this.ink);
@@ -385,18 +394,9 @@ final class KrakenSummoning extends KrakenAttack {
         }
     }
 
-    private void narrate(String key) {
-        Component message = Component.translatable("message.antarchy.kraken_ritual." + key).withStyle(ChatFormatting.DARK_AQUA, ChatFormatting.ITALIC);
-        for (Player player : this.fight.level().players()) {
-            if (player.distanceToSqr(this.middle) < KrakenFight.FIGHT_RANGE * KrakenFight.FIGHT_RANGE * 4.0D) {
-                player.displayClientMessage(message, true);
-            }
-        }
-    }
-
     private enum Phase {
         OFFERING,
-        LAPS,
+        WHIRL,
         HUSH,
         SURFACING
     }

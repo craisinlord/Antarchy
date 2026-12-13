@@ -3,8 +3,8 @@ package com.craisinlord.antarchy.content.entity.emperor;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
@@ -99,7 +99,8 @@ public final class SmallScorpions {
     }
 
     public void fillSeats() {
-        while (this.count() < this.limit()) {
+        int limit = this.limit();
+        for (int attempt = 0; attempt < limit && this.count() < limit; attempt++) {
             ScorpionEntity scorpion = this.create(this.boss.position());
             if (scorpion == null) {
                 return;
@@ -120,7 +121,10 @@ public final class SmallScorpions {
         scorpion.setPersistenceRequired();
         scorpion.setSummonOwner(this.boss.getUUID());
         scorpion.enlist();
-        this.fight.level().addFreshEntity(scorpion);
+        if (!this.fight.level().addFreshEntity(scorpion)) {
+            scorpion.discard();
+            return null;
+        }
         this.ids.add(scorpion.getUUID());
         return scorpion;
     }

@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;

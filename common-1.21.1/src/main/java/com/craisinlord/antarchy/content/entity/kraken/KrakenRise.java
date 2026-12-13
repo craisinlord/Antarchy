@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LightningBolt;
@@ -22,6 +22,11 @@ final class KrakenRise extends KrakenAttack {
     private static final double SUMMON_SOUND = 4.0D;
     private static final double SWELL = 4.6D;
     private static final double BURST = 6.55D;
+    private static final double MOUND = 5.0D;
+    private static final double MOUND_PEAK = 6.4D;
+    private static final double MOUND_GONE = 6.75D;
+    private static final double MOUND_RADIUS = 15.0D;
+    private static final double MOUND_HEIGHT = 9.0D;
     private static final double SPOUTS = 6.8D;
     private static final double POOLS = 8.2D;
     private static final double CARRY_FROM = 7.0D;
@@ -70,6 +75,17 @@ final class KrakenRise extends KrakenAttack {
         this.at(WHIRL_FROM, this::whirl);
         this.at(SUMMON_SOUND, () -> this.soundAt(this.middle, AntarchySoundEvents.KRAKEN_SUMMON.get(), 4.0F, 1.0F));
         this.at(SWELL, () -> this.boss.shake(0.25F, 30));
+        this.at(MOUND, () -> {
+            // the sea heaves up over it before it breaks out
+            long now = this.fight.now();
+            this.boss.water().setSwell(new KrakenWater.Swell(this.middle, MOUND_RADIUS, MOUND_HEIGHT, now,
+                    now + Math.round((MOUND_PEAK - MOUND) * KrakenFight.TICKS), now + Math.round((MOUND_GONE - MOUND) * KrakenFight.TICKS)));
+            this.boss.waterChanged();
+        });
+        this.at(MOUND_GONE + 0.1D, () -> {
+            this.boss.water().setSwell(null);
+            this.boss.waterChanged();
+        });
         this.at(BURST, this::burst);
         this.at(SPOUTS - 1.5D, this::formRing);
         this.at(CALM, () -> {
@@ -104,8 +120,10 @@ final class KrakenRise extends KrakenAttack {
         long now = this.fight.now();
         long poolsBorn = now + Math.round((POOLS - SPOUTS + 1.5D) * KrakenFight.TICKS);
         KrakenWater.Whirl whirl = this.boss.water().whirl();
+        KrakenWater.Swell swell = this.boss.water().swell();
         this.fight.sky().form(this.middle, poolsBorn, POOL_STAGGER * KrakenFight.TICKS, SPOUT_STAGGER * KrakenFight.TICKS);
         this.boss.water().setWhirl(whirl);
+        this.boss.water().setSwell(swell);
         this.boss.waterChanged();
     }
 
@@ -164,6 +182,7 @@ final class KrakenRise extends KrakenAttack {
     @Override
     protected void stop() {
         this.boss.water().setWhirl(null);
+        this.boss.water().setSwell(null);
         this.boss.waterChanged();
         if (this.boss.stage() == KrakenStage.RISING) {
             this.fight.beginStage(KrakenStage.SKY);

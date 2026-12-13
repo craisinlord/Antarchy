@@ -1,14 +1,14 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class WreckingRun extends HerculesAttack {
-    private static final int FIRST_TELL = 32;
-    private static final int NEXT_TELL = 30;
+    private static final int FIRST_TELL = 22;
+    private static final int NEXT_TELL = 18;
     private static final int[] PIECES = {14, 20, 26};
     private static final int PIECE_TELL = 24;
     private static final double PIECE_RADIUS = 1.4D;

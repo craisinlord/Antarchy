@@ -1,0 +1,41 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "particle": "#nerve"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        0.25
+      ],
+      "to": [
+        10,
+        16,
+        0.25
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            6,
+            0,
+            10,
+            16
+          ],
+          "texture": "#nerve"
+        },
+        "north": {
+          "uv": [
+            6,
+            0,
+            10,
+            16
+          ],
+          "texture": "#nerve"
+        }
+      }
+    }
+  ]
+}

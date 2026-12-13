@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;

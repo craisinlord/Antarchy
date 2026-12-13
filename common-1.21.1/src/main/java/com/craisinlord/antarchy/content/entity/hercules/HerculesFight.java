@@ -2,11 +2,12 @@ package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.EscapePlanner;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.antarchy.content.boss.BossFightCore;
+import com.craisinlord.antarchy.content.boss.BossGeometry;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import java.util.ArrayList;
@@ -14,10 +15,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -26,21 +27,26 @@ public final class HerculesFight {
     static final double HORN_DOWN = 6.7D;
     static final double HORN_LEVEL = 7.3D;
     static final double DIG_AHEAD = 6.1D;
-    private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 48.0D;
     private static final int MAX_STANDING = 3;
     private static final int ROCK_LIFETIME = 1200;
     private static final int FLOOR_STALE_TICKS = 60;
     private static final double JAB_RADIUS = 2.0D;
+    private static final double LANE_PUSH_FORWARD = 0.5D;
+    private static final float LAST_STAGE_DAMAGE = 1.2F;
+    private static final double RING_PIECE = 1.6D;
+    private static final double OUTER_RING = 7.0D;
+    private static final double INNER_RING = 4.0D;
+    private static final int RING_TELL = 18;
+    private static final int RING_STEP = 8;
 
     private final HerculesBeetleEntity boss;
     private final ServerLevel level;
     private final HerculesEffects effects;
     private final HerculesTerrain terrain;
     private final HerculesChooser chooser;
+    private final BossFightCore core = new BossFightCore();
     private final List<HerculesStrike> strikes = new ArrayList<>();
-    private final List<GroundMark> drawings = new ArrayList<>();
-    private final List<Cue> cues = new ArrayList<>();
     private final List<HerculesRockEntity> rocks = new ArrayList<>();
 
     @Nullable
@@ -50,8 +56,6 @@ public final class HerculesFight {
     @Nullable
     private Vec3 lastFooting;
     private long scannedAt;
-    private long lastTick;
-    private boolean marksChanged;
     private double aimAngle;
     private float turnSpeed;
 
@@ -64,21 +68,19 @@ public final class HerculesFight {
     }
 
     static double angleTo(Vec3 from, Vec3 to) {
-        return Math.atan2(to.x - from.x, to.z - from.z);
+        return BossGeometry.angleTo(from, to);
     }
 
     static Vec3 direction(double angle) {
-        return new Vec3(Math.sin(angle), 0.0D, Math.cos(angle));
+        return BossGeometry.direction(angle);
     }
 
     static Vec3 off(Vec3 from, double angle, double ahead, double side) {
-        double sin = Math.sin(angle);
-        double cos = Math.cos(angle);
-        return from.add(sin * ahead + cos * side, 0.0D, cos * ahead - sin * side);
+        return BossGeometry.off(from, angle, ahead, side);
     }
 
     static double flatDistance(Vec3 a, Vec3 b) {
-        return Math.hypot(a.x - b.x, a.z - b.z);
+        return BossGeometry.flatDistance(a, b);
     }
 
     public HerculesChooser chooser() {
@@ -150,15 +152,10 @@ public final class HerculesFight {
 
     public void tick(boolean mayAttack) {
         long now = this.now();
-        if (this.lastTick != 0L && now - this.lastTick > SKIPPED_TICKS_LIMIT && this.active()) {
+        if (this.core.skipped(now) && this.active()) {
             this.cancel();
         }
-        this.lastTick = now;
-        for (Cue cue : List.copyOf(this.cues)) {
-            if (now >= cue.at() && this.cues.remove(cue)) {
-                cue.action().run();
-            }
-        }
+        this.core.runCues(now);
         this.runStrikes(now);
         if (this.attack != null) {
             if (this.attack.advance(now)) {
@@ -177,9 +174,7 @@ public final class HerculesFight {
         if (this.attack == null) {
             this.expireRocks(now);
         }
-        if (this.drawings.removeIf(mark -> mark.expired(now))) {
-            this.marksChanged = true;
-        }
+        this.core.expireDrawings(now);
         this.sendMarks();
     }
 
@@ -198,13 +193,14 @@ public final class HerculesFight {
     }
 
     public boolean active() {
-        return this.attack != null || !this.strikes.isEmpty() || !this.cues.isEmpty() || !this.rocks.isEmpty();
+        return this.attack != null || !this.strikes.isEmpty() || this.core.hasCues() || !this.rocks.isEmpty();
     }
 
     void start(HerculesAttack next) {
         this.boss.getNavigation().stop();
         this.attack = next;
         this.turnSpeed = 0.0F;
+        this.terrain.forgetDug();
         this.boss.stay();
         next.begin(this.now());
         if (next.advance(this.now())) {
@@ -221,11 +217,11 @@ public final class HerculesFight {
     public void cancel() {
         this.attack = null;
         this.strikes.clear();
-        this.cues.clear();
-        this.drawings.clear();
+        this.core.clearCues();
+        this.core.clearDrawings();
         this.rocks.forEach(HerculesRockEntity::crumble);
         this.rocks.clear();
-        this.marksChanged = true;
+        this.terrain.forgetDug();
         this.boss.endAction();
         this.sendMarks();
     }
@@ -244,39 +240,30 @@ public final class HerculesFight {
                 }
             }
             if (strike.mark.expired(now) && this.strikes.remove(strike)) {
-                this.marksChanged = true;
+                this.core.marksChanged();
             }
         }
     }
 
     private void hit(HerculesStrike strike, LivingEntity victim) {
-        if (!victim.hurt(AntarchyDamageSources.herculesBeetleObliteration(this.level, this.boss), strike.damage)) {
+        if (!victim.hurt(AntarchyDamageSources.herculesBeetleObliteration(this.level, this.boss), this.boss.pierce(victim, strike.damage))) {
             return;
         }
-        Vec3 away = awayFrom(strike.mark, victim);
+        Vec3 away = BossGeometry.awayFrom(strike.mark, victim, LANE_PUSH_FORWARD);
         victim.push(away.x * strike.push, strike.lift, away.z * strike.push);
         victim.hurtMarked = true;
     }
 
-    private static Vec3 awayFrom(GroundMark mark, LivingEntity victim) {
-        Vec3 direction;
-        if (mark.shape() == GroundMark.Shape.LANE) {
-            Vec3 ahead = direction(mark.angle());
-            double across = (victim.getX() - mark.x()) * ahead.z - (victim.getZ() - mark.z()) * ahead.x;
-            double side = across < 0.0D ? -1.0D : 1.0D;
-            direction = new Vec3(ahead.x * 0.5D + ahead.z * side, 0.0D, ahead.z * 0.5D - ahead.x * side);
-        } else {
-            direction = new Vec3(victim.getX() - mark.x(), 0.0D, victim.getZ() - mark.z());
-        }
-        return direction.lengthSqr() < 1.0E-4D ? Vec3.ZERO : direction.normalize();
-    }
-
     float slamDamage() {
-        return (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        return (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * this.stageDamage();
     }
 
     float runDamage() {
-        return (float) AntarchySettings.herculesBeetleChargeDamage() * this.boss.glimmerEchoDamageMultiplier();
+        return (float) AntarchySettings.herculesBeetleChargeDamage() * this.boss.glimmerEchoDamageMultiplier() * this.stageDamage();
+    }
+
+    private float stageDamage() {
+        return this.boss.stage() >= 3 ? LAST_STAGE_DAMAGE : 1.0F;
     }
 
     HerculesStrike circle(Vec3 center, double radius, long show, long strike, float damage, double push, @Nullable Runnable onLand) {
@@ -290,7 +277,7 @@ public final class HerculesFight {
     private HerculesStrike round(Vec3 center, double radius, long show, long strike, float damage, double push, boolean marked, @Nullable Runnable onLand) {
         HerculesStrike made = new HerculesStrike(GroundMark.circle(center, radius, show, strike), damage, push, 0.45D, marked, null);
         this.strikes.add(made);
-        this.marksChanged = true;
+        this.core.marksChanged();
         if (onLand != null) {
             this.cue(strike, onLand);
         }
@@ -300,43 +287,34 @@ public final class HerculesFight {
     HerculesStrike lane(Vec3 from, double angle, double half, double length, long show, long strike, int hold, float damage, Supplier<Vec3> body) {
         GroundMark mark = new GroundMark(GroundMark.Shape.LANE, from.x, from.y, from.z, (float) half, (float) length, (float) angle,
                 show, strike, hold, 0.0F, -1);
-        HerculesStrike made = new HerculesStrike(mark, damage, 1.1D, 0.5D, true, body);
+        HerculesStrike made = new HerculesStrike(mark, damage, 1.1D, 0.5D, false, body);
         this.strikes.add(made);
-        this.marksChanged = true;
+        this.core.marksChanged();
         return made;
     }
 
     void draw(GroundMark mark) {
-        this.drawings.add(mark);
-        this.marksChanged = true;
+        this.core.draw(mark);
     }
 
     void cue(long at, Runnable action) {
-        this.cues.add(new Cue(at, action));
+        this.core.cue(at, action);
     }
 
     boolean staysFair(GroundMark added) {
         List<GroundMark> before = new ArrayList<>();
         this.strikes.forEach(strike -> before.add(strike.mark));
-        List<GroundMark> after = new ArrayList<>(before);
-        after.add(added);
-        for (Player player : this.level.players()) {
-            if (this.boss.canFight(player) && player.position().distanceTo(added.center()) < added.reach() + 6.0D
-                    && !EscapePlanner.staysFair(this.floor(), before, after, player.getX(), player.getZ(), this.now())) {
-                return false;
-            }
-        }
-        return true;
+        return BossFightCore.staysFair(this.level, this::floor, this.boss::canFight, before, new GroundMark[]{added},
+                added.reach(), false, this.now(), -1);
     }
 
     private void sendMarks() {
-        if (!this.marksChanged) {
+        if (!this.core.takeMarksChanged()) {
             return;
         }
-        this.marksChanged = false;
         List<GroundMark> marks = new ArrayList<>();
         this.strikes.stream().filter(strike -> strike.marked).forEach(strike -> marks.add(strike.mark));
-        marks.addAll(this.drawings);
+        marks.addAll(this.core.drawings());
         this.boss.showMarks(marks);
     }
 
@@ -409,17 +387,7 @@ public final class HerculesFight {
     }
 
     List<LivingEntity> foes() {
-        List<LivingEntity> foes = new ArrayList<>();
-        for (Player player : this.level.players()) {
-            if (this.boss.canFight(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE) {
-                foes.add(player);
-            }
-        }
-        LivingEntity target = this.boss.getTarget();
-        if (target != null && this.boss.canFight(target) && !foes.contains(target)) {
-            foes.add(target);
-        }
-        return foes;
+        return BossFightCore.foes(this.level, this.boss.position(), FOE_RANGE, this.boss::canFight, this.boss.getTarget());
     }
 
     @Nullable
@@ -481,6 +449,35 @@ public final class HerculesFight {
         return true;
     }
 
+    void closingRing(Vec3 center, long show) {
+        double turn = this.random().nextDouble() * Math.PI * 2.0D;
+        this.ring(center, turn, OUTER_RING, 9, show, show + RING_TELL);
+        this.ring(center, turn + Math.PI / 5.0D, INNER_RING, 5, show + RING_STEP, show + RING_STEP + RING_TELL);
+        this.ring(center, turn, 0.0D, 1, show + RING_STEP * 2, show + RING_STEP * 2 + RING_TELL);
+    }
+
+    private void ring(Vec3 center, double turn, double radius, int count, long show, long strike) {
+        this.cue(strike, () -> this.boss.soundAt(center, SoundEvents.ROOTED_DIRT_BREAK, 2.2F, 0.6F));
+        for (int i = 0; i < count; i++) {
+            Vec3 wanted = off(center, turn + i * Math.PI * 2.0D / count, radius, 0.0D);
+            if (!this.floor().open(wanted.x, wanted.z)) {
+                continue;
+            }
+            Vec3 spot = this.floor().onGround(wanted.x, wanted.z);
+            double size = radius == 0.0D ? RING_PIECE + 0.4D : RING_PIECE;
+            if (!this.staysFair(GroundMark.circle(spot, size, show, strike))) {
+                continue;
+            }
+            this.cue(show, () -> this.effects.dust(spot, size));
+            this.unmarked(spot, size, show, strike, this.slamDamage() * 0.5F, 0.7D, () -> {
+                this.terrain.shred(spot, size + 0.3D, 3);
+                this.effects.burst(spot, 1.4D);
+                this.shake(spot, 0.3F, 5);
+            });
+        }
+        this.cue(strike, this::lookAgain);
+    }
+
     public void jab(LivingEntity target, int lead) {
         double ground = GroundSurface.height(this.level, target.getBlockX(), target.getBlockZ(), target.getY());
         Vec3 spot = new Vec3(target.getX(), Double.isNaN(ground) ? target.getY() : ground, target.getZ());
@@ -498,8 +495,5 @@ public final class HerculesFight {
 
     void shake(Vec3 at, float strength, int ticks) {
         this.boss.shake(at, strength, ticks);
-    }
-
-    private record Cue(long at, Runnable action) {
     }
 }

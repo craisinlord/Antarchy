@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;

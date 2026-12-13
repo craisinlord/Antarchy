@@ -3,8 +3,8 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.emperor.SmallScorpionAnimationController;
 import com.craisinlord.antarchy.content.entity.emperor.SmallStance;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
@@ -427,7 +427,7 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
         Entity owner = serverLevel.getEntity(this.summonOwner);
         if (owner != null) {
             this.summonOwnerMissingTicks = 0;
-            if (owner.isAlive()) {
+            if (owner.isAlive() || owner instanceof LivingEntity living && living.isDeadOrDying() && !owner.isRemoved()) {
                 return false;
             }
         } else {
@@ -691,9 +691,7 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
             }
             if (this.canPerformAttack(enemy) && ScorpionEntity.this.attackCooldownTicks <= 0) {
                 ScorpionEntity.this.beginAttack(enemy);
-                return;
             }
-            super.checkAndPerformAttack(enemy);
         }
     }
 }

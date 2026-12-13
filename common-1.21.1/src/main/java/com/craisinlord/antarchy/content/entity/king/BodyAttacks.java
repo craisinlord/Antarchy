@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.EnumSet;
 import java.util.Set;
 import net.minecraft.core.particles.ParticleTypes;
@@ -359,12 +359,17 @@ final class BodyAttacks {
 
     static final class Grid extends Body {
         private static final double FIRST = 1.46D;
-        private static final double SECOND = FIRST + 1.23D;
+        private static final double SECOND = FIRST + 1.5D;
         private static final double CELL = 6.0D;
         private static final int CELLS = 4;
 
         Grid(KingFight fight, LivingEntity target) {
             super(fight, target);
+        }
+
+        @Override
+        protected double pace() {
+            return HeadAttacks.fairPace(this.fight);
         }
 
         @Override

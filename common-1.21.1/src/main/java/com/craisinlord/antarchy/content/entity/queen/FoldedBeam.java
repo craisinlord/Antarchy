@@ -17,6 +17,7 @@ final class FoldedBeam extends QueenHeadAttack {
     private static final double EXIT_RISE = 2.2D;
     private static final double PAST = 30.0D;
     private static final double LANE_HALF = 1.0D;
+    private static final double ALIGNED = Math.cos(Math.toRadians(45.0D));
     private static final double SMALLEST_TURN = Math.toRadians(35.0D);
     private static final double LARGEST_TURN = Math.toRadians(110.0D);
     private static final double RING_NEAREST = 5.0D;
@@ -46,15 +47,22 @@ final class FoldedBeam extends QueenHeadAttack {
         Vec3 near = this.mouth(this.head).add(this.fight.forward().scale(NEAR_TEAR));
         this.prop(QueenTearEntity.open(this.fight.level(), near, QueenFight.angleTo(this.boss.position(), near),
                 QueenTearEntity.Size.NORMAL, this.span(FIRE + HOLD + 0.3D)));
-        QueenTearEntity ringTear = this.ringTearNear(aim);
+        int dodge = this.fight.habits().lastDodge(this.target);
+        Vec3 behind = dodge == 0 ? null : QueenHabits.across(this.boss.position(), aim).scale(-dodge);
+        QueenTearEntity ringTear = this.ringTearNear(aim, behind);
         Vec3 from;
         if (ringTear != null) {
             from = ringTear.center();
             ringTear.glow(this.fight.now(), this.tick(FIRE + HOLD));
             this.exit = ringTear;
         } else {
-            double turn = Mth.lerp(this.fight.random().nextDouble(), SMALLEST_TURN, LARGEST_TURN) * (this.fight.random().nextBoolean() ? 1.0D : -1.0D);
-            double angle = QueenFight.angleTo(aim, this.boss.position()) + turn;
+            double angle;
+            if (behind != null) {
+                angle = QueenFight.angleTo(Vec3.ZERO, behind);
+            } else {
+                double turn = Mth.lerp(this.fight.random().nextDouble(), SMALLEST_TURN, LARGEST_TURN) * (this.fight.random().nextBoolean() ? 1.0D : -1.0D);
+                angle = QueenFight.angleTo(aim, this.boss.position()) + turn;
+            }
             from = this.ground(aim.add(QueenFight.heading(angle).scale(EXIT_DISTANCE))).add(0.0D, EXIT_RISE * this.up(), 0.0D);
             this.exit = this.prop(QueenTearEntity.open(this.fight.level(), from, QueenFight.angleTo(from, aim), QueenTearEntity.Size.NORMAL,
                     this.span(FIRE + HOLD) + WAY_BACK_TICKS + 10));
@@ -80,11 +88,14 @@ final class FoldedBeam extends QueenHeadAttack {
     }
 
     @Nullable
-    private QueenTearEntity ringTearNear(Vec3 aim) {
+    private QueenTearEntity ringTearNear(Vec3 aim, @Nullable Vec3 behind) {
         QueenTearEntity best = null;
         double bestDistance = Double.MAX_VALUE;
         for (QueenTearEntity tear : this.fight.ring()) {
             double distance = tear.center().subtract(aim).horizontalDistance();
+            if (behind != null && QueenFight.flat(aim, tear.center()).dot(behind) < ALIGNED) {
+                continue;
+            }
             if (distance >= RING_NEAREST && distance <= RING_FURTHEST && distance < bestDistance) {
                 best = tear;
                 bestDistance = distance;

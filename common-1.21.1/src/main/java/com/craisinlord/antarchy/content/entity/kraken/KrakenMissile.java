@@ -53,12 +53,18 @@ public class KrakenMissile extends KrakenProp {
     private KrakenFight fight;
     private boolean locked;
     private boolean fired;
+    private boolean leads;
 
     public KrakenMissile(EntityType<? extends KrakenMissile> type, Level level) {
         super(type, level);
     }
 
     static void launch(KrakenFight fight, LivingEntity victim, Vec3 start, Vec3 hang, long leaves, long hangs, long fires) {
+        launch(fight, victim, start, hang, leaves, hangs, fires, false);
+    }
+
+    /** leads: aim at where the victim's motion is carrying them, as it always does for flyers. The whirlpool uses it. */
+    static void launch(KrakenFight fight, LivingEntity victim, Vec3 start, Vec3 hang, long leaves, long hangs, long fires, boolean leads) {
         KrakenMissile missile = AntarchyObjects.KRAKEN_MISSILE.get().create(fight.level());
         if (missile == null) {
             return;
@@ -66,6 +72,7 @@ public class KrakenMissile extends KrakenProp {
         missile.own(fight.boss());
         missile.fight = fight;
         missile.victim = victim;
+        missile.leads = leads;
         missile.entityData.set(START, start.toVector3f());
         missile.entityData.set(HANG, hang.toVector3f());
         missile.entityData.set(LEAVES, leaves);
@@ -183,7 +190,7 @@ public class KrakenMissile extends KrakenProp {
         Vec3 target = hang.add(this.aim().scale(16.0D));
         if (this.victim != null && this.victim.isAlive() && !this.victim.isRemoved()) {
             target = this.victim.position().add(0.0D, this.victim.getBbHeight() * 0.5D, 0.0D);
-            if (this.victim.isFallFlying()) {
+            if (this.leads || this.victim.isFallFlying()) {
                 Vec3 velocity = this.fight != null ? this.fight.motionOf(this.victim) : this.victim.getDeltaMovement();
                 Vec3 ahead = target;
                 long untilFire = this.entityData.get(FIRES) - now;

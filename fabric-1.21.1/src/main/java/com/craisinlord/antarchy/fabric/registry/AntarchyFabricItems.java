@@ -737,6 +737,7 @@ public final class AntarchyFabricItems {
             () -> new BlockItem(AntarchyFabricBlocks.WAKING_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.SPIRACLE);
     public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.VILLI);
+    public static final DeferredItem<BlockItem> BROOD_NERVE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BROOD_NERVE);
     public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.ANTENNAE);
     public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TALL_ANTENNAE);
 

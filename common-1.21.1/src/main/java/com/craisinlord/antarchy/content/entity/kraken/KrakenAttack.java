@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import java.util.Comparator;
 import java.util.PriorityQueue;
 import net.minecraft.sounds.SoundEvent;

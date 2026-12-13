@@ -20,8 +20,7 @@
     "SpringyBootsFallDamageMixin",
     "ThoraxisWaterBucketMixin",
     "entity.ParalyzedMobFreezeMixin",
-    "WoodTypeInvoker",
-    "anthology.MultipartPartPassableMixin"
+    "WoodTypeInvoker"
   ],
   "client": [
     "client.OuranwoodLeavesCullingMixin",

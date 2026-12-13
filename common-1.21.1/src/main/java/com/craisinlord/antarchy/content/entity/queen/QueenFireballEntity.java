@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import net.minecraft.core.particles.ParticleTypes;
@@ -19,7 +19,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -29,7 +28,7 @@ import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class QueenFireballEntity extends Entity implements GeoEntity, GlimmerEcho {
+public class QueenFireballEntity extends QueenPropEntity implements GeoEntity, GlimmerEcho {
     public static final double HALF_HEIGHT = 0.5D;
     private static final EntityDataAccessor<CompoundTag> PATH = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Float> SIZE = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.FLOAT);
@@ -37,7 +36,6 @@ public class QueenFireballEntity extends Entity implements GeoEntity, GlimmerEch
     private static final EntityDataAccessor<Long> FLICKER_UNTIL = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> DEFLECTABLE = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> DEFLECTED = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation BURN = RawAnimation.begin().thenLoop("idle");
     private static final int MAX_LIFE_TICKS = 20 * 60;
     private static final int LINGER_TICKS = 100;
@@ -188,36 +186,6 @@ public class QueenFireballEntity extends Entity implements GeoEntity, GlimmerEch
     }
 
     @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
-    }
-
-    @Override
-    public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
-    }
-
-    @Override
-    public boolean fireImmune() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldBeSaved() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return true;
-    }
-
-    @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (PATH.equals(key) && this.level().isClientSide) {
@@ -233,32 +201,14 @@ public class QueenFireballEntity extends Entity implements GeoEntity, GlimmerEch
     }
 
     @Override
-    public boolean isGlimmerEcho() {
-        return this.entityData.get(GLIMMER);
-    }
-
-    @Override
-    public void setGlimmerEcho(boolean glimmerEcho) {
-        this.entityData.set(GLIMMER, glimmerEcho);
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(PATH, new CompoundTag());
         builder.define(SIZE, 1.0F);
         builder.define(FLICKER_FROM, NEVER);
         builder.define(FLICKER_UNTIL, NEVER);
         builder.define(DEFLECTABLE, false);
         builder.define(DEFLECTED, false);
-        builder.define(GLIMMER, false);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
     }
 
     @Override

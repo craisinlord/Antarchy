@@ -1,12 +1,14 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import com.craisinlord.anthology.time.TimeDilationApi;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.damagesource.DamageSource;
@@ -33,10 +35,12 @@ final class FrozenMoment extends QueenHeadAttack {
     private static final double BALL_RADIUS = 1.0D;
     private static final double[] SHOWN = {0.5D, 2.3D};
     private static final int KNOCKDOWN_HITS = 8;
+    private static final int STORE_COOLDOWN_TICKS = 10;
     private static final float SIZE = 1.6F;
 
     private final List<Entity> stopped = new ArrayList<>();
     private final List<QueenFireballEntity> hanging = new ArrayList<>();
+    private final Map<Object, StoredHit> recent = new HashMap<>();
     @Nullable
     private DamageSource lastHit;
     private float stored;
@@ -62,12 +66,34 @@ final class FrozenMoment extends QueenHeadAttack {
     }
 
     void store(DamageSource source, float amount) {
+        long now = this.fight.now();
+        Object attacker = attacker(source);
+        StoredHit last = this.recent.get(attacker);
+        if (last != null && now - last.tick() < STORE_COOLDOWN_TICKS) {
+            if (amount > last.amount()) {
+                this.lastHit = source;
+                this.stored += amount - last.amount();
+                this.recent.put(attacker, new StoredHit(last.tick(), amount));
+            }
+            return;
+        }
+        this.recent.put(attacker, new StoredHit(now, amount));
         this.lastHit = source;
         this.stored += amount;
         this.hits++;
         Vec3 at = this.boss.position().add(0.0D, this.boss.getBbHeight() * 0.5D * this.up(), 0.0D);
         this.fight.effects().puff(ParticleTypes.ENCHANTED_HIT, at, 10, 3.0D, 0.2D);
         this.sound(SoundEvents.AMETHYST_BLOCK_HIT, at, 2.0F, 0.6F + this.hits * 0.08F);
+    }
+
+    private static Object attacker(DamageSource source) {
+        if (source.getEntity() != null) {
+            return source.getEntity();
+        }
+        if (source.getDirectEntity() != null) {
+            return source.getDirectEntity();
+        }
+        return source.type();
     }
 
     @Override
@@ -161,8 +187,15 @@ final class FrozenMoment extends QueenHeadAttack {
         }
     }
 
+    void thaw() {
+        if (this.storing) {
+            this.restoreTime();
+        }
+    }
+
     private void restoreTime() {
         this.storing = false;
+        this.recent.clear();
         this.fight.freeze(null);
         for (Entity entity : this.stopped) {
             TimeDilationApi.clearPersonalRate(entity, RATE_KEY);
@@ -176,5 +209,8 @@ final class FrozenMoment extends QueenHeadAttack {
         if (this.storing) {
             this.restoreTime();
         }
+    }
+
+    private record StoredHit(long tick, float amount) {
     }
 }

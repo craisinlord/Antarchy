@@ -1,20 +1,16 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
+import com.craisinlord.antarchy.content.boss.BossEffects;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
-import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 final class EmperorEffects {
-    private static final double VIEW_DISTANCE_SQR = 96.0D * 96.0D;
     private static final BlockParticleOption STONE = new BlockParticleOption(ParticleTypes.BLOCK, Blocks.TUFF.defaultBlockState());
 
     private final EmperorScorpionEntity boss;
@@ -83,16 +79,7 @@ final class EmperorEffects {
     }
 
     private void emit(ParticleOptions particle, Vec3 at, int count, double spread, double height, double speed) {
-        if (!(this.boss.level() instanceof ServerLevel level)) {
-            return;
-        }
         boolean venom = particle.getType() == ParticleTypes.ENTITY_EFFECT;
-        ParticleOptions shown = venom ? particle : GlimmerEchoes.particle(this.boss, particle);
-        int amount = shown == particle ? count : Mth.ceil(count * 0.3D);
-        for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(at) < VIEW_DISTANCE_SQR) {
-                level.sendParticles(player, shown, true, at.x, at.y, at.z, amount, spread, height, spread, speed);
-            }
-        }
+        BossEffects.send(this.boss, particle, !venom, true, at, count, spread, height, spread, speed);
     }
 }

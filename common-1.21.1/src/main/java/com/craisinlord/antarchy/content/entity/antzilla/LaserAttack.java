@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.protocol.game.ClientboundStopSoundPacket;
@@ -35,6 +36,8 @@ final class LaserAttack extends AntzillaAttack {
     private final boolean slow;
     private final double fires;
     private final Set<AntzillaRibEntity> blocked = new HashSet<>();
+    @Nullable
+    private List<AntzillaRibEntity> ribs;
     private double from;
     private double turn;
     private double pitch;
@@ -130,8 +133,11 @@ final class LaserAttack extends AntzillaAttack {
         if (wall.getType() == HitResult.Type.MISS) {
             return LENGTH;
         }
-        for (AntzillaRibEntity rib : this.boss.ribs()) {
-            if (rib.owns(wall.getBlockPos())) {
+        if (this.ribs == null) {
+            this.ribs = this.boss.ribs();
+        }
+        for (AntzillaRibEntity rib : this.ribs) {
+            if (!rib.isRemoved() && rib.standing() && rib.owns(wall.getBlockPos())) {
                 this.blocked.add(rib);
                 break;
             }

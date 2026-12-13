@@ -57,7 +57,7 @@ public final class AntarchySettings {
     private static double basiliskArmorToughness = 5.0D;
     private static double nightmareMobArmorToughness = 5.0D;
     private static double alphaMantisArmorToughness = 4.0D;
-    private static double herculesBeetleArmorToughness = 4.0D;
+    private static double herculesBeetleArmorToughness = 8.0D;
     private static double krakenArmorToughness = 6.0D;
     private static double nightmareMobArmor = 10.0D;
 
@@ -2812,6 +2812,10 @@ public final class AntarchySettings {
     public static void setCheepAttackDamage(double v) { CHEEP_ATTACK_DAMAGE.set(v); }
     public static double dorrieHealth() { return DORRIE_HEALTH.get(); }
     public static double herculesBeetleHealth() { return HERCULES_BEETLE_HEALTH.get(); }
+    public static double herculesBeetleArmorPierce() { return HERCULES_BEETLE_ARMOR_PIERCE.get(); }
+    public static void setHerculesBeetleArmorPierce(double v) { HERCULES_BEETLE_ARMOR_PIERCE.set(v); }
+    public static double herculesBeetleMostHealthPerHit() { return HERCULES_BEETLE_MOST_HEALTH_PER_HIT.get(); }
+    public static void setHerculesBeetleMostHealthPerHit(double v) { HERCULES_BEETLE_MOST_HEALTH_PER_HIT.set(v); }
     public static void setHerculesBeetleHealth(double v) { HERCULES_BEETLE_HEALTH.set(v); }
     public static double herculesBeetleAttackDamage() { return HERCULES_BEETLE_ATTACK_DAMAGE.get(); }
     public static void setHerculesBeetleAttackDamage(double v) { HERCULES_BEETLE_ATTACK_DAMAGE.set(v); }

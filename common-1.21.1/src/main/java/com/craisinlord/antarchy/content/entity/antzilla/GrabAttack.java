@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
@@ -9,7 +9,7 @@ import org.jetbrains.annotations.Nullable;
 final class GrabAttack extends AntzillaAttack {
     static final double SLAM = 5.55D;
     private static final double[] CLICKS = {0.25D, 0.5D};
-    private static final double LOCK = 0.25D;
+    private static final double LOCK = 0.6D;
     private static final double HIT = 1.7D;
     private static final double HALF = 2.6D;
     private static final double LENGTH = 16.0D;

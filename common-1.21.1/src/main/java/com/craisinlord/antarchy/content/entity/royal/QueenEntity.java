@@ -5,14 +5,14 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
-import com.craisinlord.antarchy.content.boss.ground.GroundMarkSource;
-import com.craisinlord.antarchy.content.boss.ground.GroundMarks;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMarkSource;
+import com.craisinlord.anthology.boss.ground.GroundMarks;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
 import com.craisinlord.antarchy.content.entity.queen.QueenAnimationController;
@@ -74,6 +74,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -116,7 +117,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     public static final float UNBOUND_FLOOR = 0.35F;
     static final double TIME_FIELD_RADIUS_SCALE = 3.0D;
     private static final float[] STAGE_FLOORS = {0.7F, UNBOUND_FLOOR};
-    private static final float OPENING_DAMAGE_MULTIPLIER = 1.25F;
+    private static final float OPENING_DAMAGE_MULTIPLIER = 2.0F;
     private static final float CLIENT_TURN_STEP = 12.0F;
     private static final int FEEDBACK_INTERVAL_TICKS = 10;
     private static final int GLIMMER_MANTICORE_CAP_BONUS = 2;
@@ -134,6 +135,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final int PLAYER_KILL_MEMORY_TICKS = 100;
     private static final int SETTLE_REACH = 48;
     private static final double SETTLE_GAP = 0.02D;
+    private static final int SETTLE_MISS_TICKS = 10;
     private static final double FALL_ACCELERATION = 0.08D;
     private static final double LOOT_CREDIT_RANGE = 96.0D;
     private static final String HELD_LOOT_KEY = "HeldLoot";
@@ -155,6 +157,9 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     @Nullable
     private Vec3 skippedPosition;
     private double standingY = Double.NaN;
+    @Nullable
+    private Vec3 settleMissAt;
+    private long settleMissTick;
     @Nullable
     private QueenHead struckHead;
     private int lastFeedbackTick = -FEEDBACK_INTERVAL_TICKS;
@@ -433,10 +438,17 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         if (this.path != null || this.isDeadOrDying()) {
             return;
         }
-        double floor = this.floorUnder(this.position());
-        if (Double.isNaN(floor)) {
+        long now = this.level().getGameTime();
+        if (this.settleMissAt != null && this.settleMissAt.equals(this.position()) && now - this.settleMissTick < SETTLE_MISS_TICKS) {
             return;
         }
+        double floor = this.floorUnder(this.position());
+        if (Double.isNaN(floor)) {
+            this.settleMissAt = this.position();
+            this.settleMissTick = now;
+            return;
+        }
+        this.settleMissAt = null;
         double drop = Math.abs(this.getY() - floor);
         if (drop < SETTLE_GAP) {
             this.setPos(this.getX(), floor, this.getZ());
@@ -1007,6 +1019,24 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         super.remove(reason);
         this.bossEvent.removeAllPlayers();
         this.heads.removeAllPlayers();
+    }
+
+    @Override
+    public void setLevelCallback(EntityInLevelCallback callback) {
+        super.setLevelCallback(new EntityInLevelCallback() {
+            @Override
+            public void onMove() {
+                callback.onMove();
+            }
+
+            @Override
+            public void onRemove(RemovalReason reason) {
+                if (QueenEntity.this.fight != null) {
+                    QueenEntity.this.fight.thaw();
+                }
+                callback.onRemove(reason);
+            }
+        });
     }
 
     @Override

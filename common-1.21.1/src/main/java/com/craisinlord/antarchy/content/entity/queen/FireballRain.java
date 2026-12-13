@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.sounds.SoundEvents;

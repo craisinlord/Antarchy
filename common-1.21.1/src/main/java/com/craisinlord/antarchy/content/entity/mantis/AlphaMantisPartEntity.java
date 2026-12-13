@@ -91,6 +91,11 @@ public class AlphaMantisPartEntity extends Entity {
     }
 
     @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
     public boolean isPickable() {
         return true;
     }

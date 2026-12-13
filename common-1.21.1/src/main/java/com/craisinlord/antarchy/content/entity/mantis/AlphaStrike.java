@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.MantisEntity;
 import java.util.HashMap;
 import java.util.Map;

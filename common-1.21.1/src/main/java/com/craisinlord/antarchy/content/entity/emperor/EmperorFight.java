@@ -1,8 +1,9 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
-import com.craisinlord.antarchy.content.boss.ground.EscapePlanner;
-import com.craisinlord.antarchy.content.boss.ground.FightFloor;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.antarchy.content.boss.BossFightCore;
+import com.craisinlord.antarchy.content.boss.BossGeometry;
+import com.craisinlord.anthology.boss.ground.FightFloor;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
@@ -12,28 +13,26 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Predicate;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.damagesource.CombatRules;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class EmperorFight {
     public static final double TICKS = 20.0D;
     private static final double[] SPEEDS = {1.1D, 1.18D, 1.25D};
-    private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 48.0D;
     private static final float VENOMED_DAMAGE = 1.35F;
     private static final float HIT_SCALE = 2.2F;
     private static final double ARMOR_SOFTENING = 0.5D;
     private static final float MOST_RAISED = 40.0F;
     private static final double SHELL_CLEARANCE = 3.4D;
+    private static final int FLOOR_STALE_TICKS = 60;
+    private static final double LANE_PUSH_FORWARD = 0.5D;
 
     private final EmperorScorpionEntity boss;
     private final ServerLevel level;
@@ -42,6 +41,7 @@ public final class EmperorFight {
     private final SmallScorpions small;
     private final EmperorChooser chooser;
     private final EmperorDefeat defeat;
+    private final BossFightCore core = new BossFightCore();
     private final List<EmperorStrike> strikes = new ArrayList<>();
     private final List<Entity> props = new ArrayList<>();
 
@@ -51,8 +51,9 @@ public final class EmperorFight {
     private EmperorAttack queued;
     @Nullable
     private FightFloor floor;
-    private long lastTick;
-    private boolean marksChanged;
+    @Nullable
+    private Vec3 scannedFrom;
+    private long scannedAt;
 
     public EmperorFight(EmperorScorpionEntity boss, ServerLevel level) {
         this.boss = boss;
@@ -114,7 +115,9 @@ public final class EmperorFight {
 
     FightFloor floor() {
         if (this.floor == null) {
-            this.floor = FightFloor.scan(this.level, this.boss.position());
+            this.scannedFrom = this.boss.position();
+            this.scannedAt = this.now();
+            this.floor = FightFloor.scan(this.level, this.scannedFrom);
         }
         return this.floor;
     }
@@ -123,16 +126,22 @@ public final class EmperorFight {
         this.floor = null;
     }
 
+    void lookAgainIfStale() {
+        if (this.floor == null || this.scannedFrom == null || this.now() - this.scannedAt > FLOOR_STALE_TICKS
+                || this.boss.position().distanceToSqr(this.scannedFrom) > 1.0D) {
+            this.lookAgain();
+        }
+    }
+
     public boolean busy() {
         return this.attack != null;
     }
 
     public void tick() {
         long now = this.now();
-        if (this.lastTick != 0L && now - this.lastTick > SKIPPED_TICKS_LIMIT) {
+        if (this.core.skipped(now)) {
             this.cancel();
         }
-        this.lastTick = now;
         if (this.attack != null && this.attack.interruptible() && this.boss.phaseWaiting()) {
             this.cancel();
         }
@@ -197,7 +206,7 @@ public final class EmperorFight {
         this.props.forEach(Entity::discard);
         this.props.clear();
         this.small.cancel();
-        this.marksChanged = true;
+        this.core.marksChanged();
         this.boss.endAction();
         this.sendMarks();
     }
@@ -217,7 +226,7 @@ public final class EmperorFight {
                 }
             }
             if (strike.mark.expired(now) && this.strikes.remove(strike)) {
-                this.marksChanged = true;
+                this.core.marksChanged();
             }
         }
     }
@@ -239,55 +248,13 @@ public final class EmperorFight {
         if (!hurt || kind.knockback <= 0.0D) {
             return;
         }
-        Vec3 away = this.awayFrom(strike.mark, victim);
+        Vec3 away = BossGeometry.awayFrom(strike.mark, victim, LANE_PUSH_FORWARD);
         victim.push(away.x * kind.knockback, 0.3D, away.z * kind.knockback);
         victim.hurtMarked = true;
     }
 
     private float throughArmor(LivingEntity victim, DamageSource source, float damage) {
-        if (damage <= 0.0F) {
-            return damage;
-        }
-        float kept = this.absorbed(victim, source, damage);
-        float wanted = (float) (damage * Math.pow(Math.max(kept, 0.001F) / damage, ARMOR_SOFTENING));
-        if (kept >= wanted) {
-            return damage;
-        }
-        float low = damage;
-        float high = damage * MOST_RAISED;
-        for (int i = 0; i < 24; i++) {
-            float middle = (low + high) * 0.5F;
-            if (this.absorbed(victim, source, middle) < wanted) {
-                low = middle;
-            } else {
-                high = middle;
-            }
-        }
-        return high;
-    }
-
-    private float absorbed(LivingEntity victim, DamageSource source, float damage) {
-        if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-            damage = CombatRules.getDamageAfterAbsorb(victim, damage, source, victim.getArmorValue(), (float) victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
-        }
-        if (!source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
-            damage = CombatRules.getDamageAfterMagicAbsorb(damage, EnchantmentHelper.getDamageProtection(this.level, victim, source));
-        }
-        return damage;
-    }
-
-    private Vec3 awayFrom(GroundMark mark, LivingEntity victim) {
-        Vec3 direction;
-        if (mark.shape() == GroundMark.Shape.LANE) {
-            double sin = Math.sin(mark.angle());
-            double cos = Math.cos(mark.angle());
-            double across = (victim.getX() - mark.x()) * cos - (victim.getZ() - mark.z()) * sin;
-            double side = across < 0.0D ? -1.0D : 1.0D;
-            direction = new Vec3(sin * 0.5D + cos * side, 0.0D, cos * 0.5D - sin * side);
-        } else {
-            direction = new Vec3(victim.getX() - mark.x(), 0.0D, victim.getZ() - mark.z());
-        }
-        return direction.lengthSqr() < 1.0E-4D ? Vec3.ZERO : direction.normalize();
+        return BossFightCore.throughArmor(this.level, victim, source, damage, ARMOR_SOFTENING, MOST_RAISED);
     }
 
     private boolean canHit(LivingEntity entity) {
@@ -296,13 +263,13 @@ public final class EmperorFight {
 
     void strike(EmperorStrike strike) {
         this.strikes.add(strike);
-        this.marksChanged = true;
+        this.core.marksChanged();
     }
 
     void withdraw(Predicate<EmperorStrike> which) {
         long now = this.now();
         if (this.strikes.removeIf(strike -> now < strike.mark.strike() && which.test(strike))) {
-            this.marksChanged = true;
+            this.core.marksChanged();
         }
     }
 
@@ -316,10 +283,9 @@ public final class EmperorFight {
     }
 
     private void sendMarks() {
-        if (!this.marksChanged) {
+        if (!this.core.takeMarksChanged()) {
             return;
         }
-        this.marksChanged = false;
         List<GroundMark> shown = new ArrayList<>();
         List<GroundMark> pools = new ArrayList<>();
         for (EmperorStrike strike : this.strikes) {
@@ -337,21 +303,11 @@ public final class EmperorFight {
         for (EmperorStrike strike : this.strikes) {
             before.add(strike.mark);
         }
-        List<GroundMark> after = new ArrayList<>(before);
         double reach = 0.0D;
         for (GroundMark mark : added) {
-            after.add(mark);
             reach = Math.max(reach, mark.reach());
         }
-        for (Player player : this.level.players()) {
-            if (!this.boss.canTargetEntity(player) || player.position().distanceTo(added[0].center()) > reach + 6.0D) {
-                continue;
-            }
-            if (!EscapePlanner.staysFair(this.floor(), before, after, player.getX(), player.getZ(), this.now())) {
-                return false;
-            }
-        }
-        return true;
+        return BossFightCore.staysFair(this.level, this::floor, this.boss::canTargetEntity, before, added, reach, true, this.now(), -1);
     }
 
     void addProp(Entity entity) {
@@ -360,22 +316,11 @@ public final class EmperorFight {
     }
 
     List<LivingEntity> foes() {
-        List<LivingEntity> foes = new ArrayList<>(this.players());
-        LivingEntity target = this.boss.getTarget();
-        if (this.boss.canTargetEntity(target) && !foes.contains(target)) {
-            foes.add(target);
-        }
-        return foes;
+        return BossFightCore.foes(this.level, this.boss.position(), FOE_RANGE, this.boss::canTargetEntity, this.boss.getTarget());
     }
 
     List<Player> players() {
-        List<Player> players = new ArrayList<>();
-        for (Player player : this.level.players()) {
-            if (this.boss.canTargetEntity(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE) {
-                players.add(player);
-            }
-        }
-        return players;
+        return BossFightCore.players(this.level, this.boss.position(), FOE_RANGE, this.boss::canTargetEntity);
     }
 
     @Nullable
@@ -440,15 +385,15 @@ public final class EmperorFight {
     }
 
     public static double angleTo(Vec3 from, Vec3 to) {
-        return Math.atan2(to.x - from.x, to.z - from.z);
+        return BossGeometry.angleTo(from, to);
     }
 
     static Vec3 direction(double angle) {
-        return new Vec3(Math.sin(angle), 0.0D, Math.cos(angle));
+        return BossGeometry.direction(angle);
     }
 
     static Vec3 off(Vec3 at, double angle, double distance) {
-        return at.add(Math.sin(angle) * distance, 0.0D, Math.cos(angle) * distance);
+        return BossGeometry.off(at, angle, distance);
     }
 
     static Vec3 beside(Vec3 at, double angle, double right) {

@@ -2,6 +2,21 @@
   "replace": false,
   "values": [
     "antarchy:moon_vacuum",
-    "antarchy:irradiated"
+    "antarchy:irradiated",
+    "antarchy:antzilla_sweep",
+    "antarchy:antzilla_slam",
+    "antarchy:antzilla_shot",
+    "antarchy:antzilla_big_shot",
+    "antarchy:antzilla_charge",
+    "antarchy:antzilla_grab_slam",
+    "antarchy:antzilla_swat",
+    "antarchy:antzilla_meteor",
+    "antarchy:antzilla_acid",
+    "antarchy:antzilla_stomp",
+    "antarchy:antzilla_ring",
+    "antarchy:antzilla_belly",
+    "antarchy:antzilla_emerge",
+    "antarchy:antzilla_laser",
+    "antarchy:antzilla_meltdown"
   ]
 }

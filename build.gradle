@@ -1,7 +1,7 @@
 plugins {
     id "java-library"
     id "maven-publish"
-    id 'net.neoforged.moddev' version '2.0.148' apply false
+    id 'net.neoforged.moddev' version '2.0.150' apply false
 }
 
 allprojects {
@@ -65,7 +65,7 @@ tasks.named('jar') {
     enabled = false
 }
 
-['26.1': '261', '26.3': '263'].each { version, suffix ->
+['26.1': '261', '26.3': '263', '26.4': '264'].each { version, suffix ->
     ['fabric', 'neoforge'].each { loader ->
         def projectPath = "${loader}-${version}"
         if (findProject(":${projectPath}") == null) {

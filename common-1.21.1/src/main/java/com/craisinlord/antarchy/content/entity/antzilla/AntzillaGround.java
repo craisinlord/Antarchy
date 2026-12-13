@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;

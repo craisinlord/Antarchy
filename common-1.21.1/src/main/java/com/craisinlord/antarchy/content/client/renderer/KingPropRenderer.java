@@ -2,7 +2,7 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.king.KingPropEntity;
 import com.craisinlord.anthology.beam.client.BeamRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -31,6 +31,8 @@ public class KingPropRenderer extends EntityRenderer<KingPropEntity> {
     private static final ResourceLocation OUTER = Antarchy.id("textures/entity/king/bolt_outer.png");
     private static final ResourceLocation END_FIRST = Antarchy.id("textures/entity/king/bolt_end_1.png");
     private static final ResourceLocation END_SECOND = Antarchy.id("textures/entity/king/bolt_end_2.png");
+    private static final RenderType INNER_TYPE = RenderType.energySwirl(INNER, 0.0F, 0.0F);
+    private static final RenderType OUTER_TYPE = RenderType.energySwirl(OUTER, 0.0F, 0.0F);
     private static final float[] CORE = {1.0F, 1.0F, 1.0F};
     private static final float[] GLOW = {1.0F, 0.95F, 0.85F};
     private static final int SIDES = 10;
@@ -131,8 +133,8 @@ public class KingPropRenderer extends EntityRenderer<KingPropEntity> {
         poseStack.mulPose(Axis.XP.rotation(-Mth.HALF_PI + pitch));
         Matrix4f pose = poseStack.last().pose();
         float scroll = (float) time;
-        tube(bufferSource.getBuffer(RenderType.energySwirl(INNER, 0.0F, 0.0F)), pose, (float) length, CORE_RADIUS * width, 3.0F, -scroll * 0.35F, CORE, width);
-        tube(bufferSource.getBuffer(RenderType.energySwirl(OUTER, 0.0F, 0.0F)), pose, (float) length, GLOW_RADIUS * width, 5.0F, -scroll * 0.25F, GLOW, width);
+        tube(bufferSource.getBuffer(INNER_TYPE), pose, (float) length, CORE_RADIUS * width, 3.0F, -scroll * 0.35F, CORE, width);
+        tube(bufferSource.getBuffer(OUTER_TYPE), pose, (float) length, GLOW_RADIUS * width, 5.0F, -scroll * 0.25F, GLOW, width);
         ResourceLocation end = (Mth.floor(time) / 2) % 2 == 0 ? END_FIRST : END_SECOND;
         QueenBeamRenderer.drawBeamImpact(bufferSource.getBuffer(BeamRenderTypes.beam(end)), pose, (float) length - 0.5F, END_SIZE * width);
         poseStack.popPose();

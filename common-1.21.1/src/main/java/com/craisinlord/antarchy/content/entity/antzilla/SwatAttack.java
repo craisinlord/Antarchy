@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.world.phys.Vec3;
 
 final class SwatAttack extends AntzillaAttack {
@@ -32,6 +32,6 @@ final class SwatAttack extends AntzillaAttack {
         attack.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.SWAT, () -> {
             attack.boss.shake(0.3F, 8);
             attack.fight.effects().slam(attack.fight.onFloor(AntzillaFight.off(center, behind, RADIUS * 0.6D)), 3.0D);
-        }));
+        }).unmarked());
     }
 }

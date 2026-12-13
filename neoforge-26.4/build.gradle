@@ -1,0 +1,121 @@
+plugins {
+    id 'net.neoforged.moddev'
+}
+
+base {
+    archivesName = mod_id
+}
+version = "${mod_version}+26.4-neoforge"
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs += ['-Xmaxerrs', '100000']
+}
+
+apply from: '../gradle/target-264.gradle'
+
+neoForge {
+    version = neoforge_version_26_4
+    mods {
+        create(mod_id) {
+            sourceSet sourceSets.main
+        }
+    }
+    runs {
+        client { client() }
+        server { server() }
+        gameTestServer {
+            type = 'gameTestServer'
+        }
+    }
+    interfaceInjectionData {
+        from(file('geckolib_interface_injections.json'))
+    }
+}
+
+configurations {
+    sodiumRuntime
+}
+
+dependencies {
+    implementation "maven.modrinth:geckolib:${geckolib_modrinth_version_neoforge_26_4}"
+
+    sodiumRuntime "maven.modrinth:AANobbMI:${sodium_modrinth_version_neoforge_26_4}"
+
+    compileOnly "mezz.jei:jei-26.4-common-api:${jei_version_26_4}"
+    compileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version_26_4}"
+}
+
+def sodiumCompileJar = layout.buildDirectory.file('sodium/sodium-renderer.jar')
+def extractSodium = tasks.register('extractSodiumCompileJar') {
+    inputs.files configurations.sodiumRuntime
+    outputs.file sodiumCompileJar
+    doLast {
+        def archive = new java.util.zip.ZipFile(configurations.sodiumRuntime.singleFile)
+        try {
+            def renderer = archive.entries().find { it.name ==~ /META-INF\/jarjar\/net\.caffeinemc\.sodium-neoforge-.*-mod\.jar/ }
+            if (renderer == null) {
+                throw new GradleException('Sodium does not contain its renderer module')
+            }
+            def output = sodiumCompileJar.get().asFile
+            output.parentFile.mkdirs()
+            archive.getInputStream(renderer).withCloseable { input ->
+                output.withOutputStream { stream -> input.transferTo(stream) }
+            }
+        } finally {
+            archive.close()
+        }
+    }
+}
+dependencies {
+    compileOnly files(sodiumCompileJar).builtBy(extractSodium)
+}
+
+neoForge.runs.named('client') {
+    additionalRuntimeClasspathConfiguration.extendsFrom(configurations.sodiumRuntime)
+}
+
+tasks.withType(ProcessResources).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+
+    var replaceProperties = [
+        version      : project.version,
+        antos_version: antos_version_26_4,
+        intapi_version: intapi_version_26_4
+    ]
+    inputs.properties replaceProperties
+
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand replaceProperties
+    }
+}
+
+tasks.withType(Copy).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+tasks.withType(Jar).configureEach {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            groupId = rootProject.group
+            artifactId = "${mod_id}-neoforge-26.4"
+            version = project.version
+
+            artifact jar
+            artifact sourcesJar
+
+            pom {
+                name = "${mod_name} (NeoForge 26.4)"
+                description = mod_description
+            }
+        }
+    }
+}

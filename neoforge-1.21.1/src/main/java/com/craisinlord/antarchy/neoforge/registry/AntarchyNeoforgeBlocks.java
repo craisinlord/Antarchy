@@ -807,6 +807,9 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     .sound(SoundType.HONEY_BLOCK)
                     .noOcclusion()
                     .pushReaction(PushReaction.BLOCK)));
+    static {
+        BLOCKS.addAlias(Antarchy.id("armored_womb"), Antarchy.id("elder_brood_womb"));
+    }
     public static final DeferredBlock<BroodWombBlock> WAKING_WOMB = BLOCKS.register("waking_womb",
             () -> new BroodWombBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_RED)
@@ -816,6 +819,16 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     .pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<SpiracleBlock> SPIRACLE = BLOCKS.register("spiracle",
             () -> new SpiracleBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
+    public static final DeferredBlock<BroodNerveBlock> BROOD_NERVE = BLOCKS.register("brood_nerve",
+            () -> new BroodNerveBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_RED)
+                    .strength(-1.0F, 3600000.0F)
+                    .lightLevel(BroodNerveBlock::lightLevel)
+                    .noLootTable()
+                    .noCollission()
+                    .noOcclusion()
+                    .sound(SoundType.SLIME_BLOCK)
+                    .pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<VilliBlock> VILLI = BLOCKS.register("villi",
             () -> new VilliBlock(BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_RED)

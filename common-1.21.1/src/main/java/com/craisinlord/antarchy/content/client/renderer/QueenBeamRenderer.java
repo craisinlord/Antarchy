@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.queen.QueenBeamEntity;
 import com.craisinlord.anthology.beam.client.BeamRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -16,6 +16,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
+import java.util.HashMap;
+import java.util.Map;
 import org.joml.Matrix4f;
 
 public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
@@ -36,6 +38,7 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
     private static final Look GLIMMER_RED = Look.glimmer("red");
     private static final Look GLIMMER_PURPLE = Look.glimmer("purple");
     private static final Look GLIMMER_BLACK = Look.glimmer("black");
+    private static final Map<ResourceLocation, RenderType> SWIRLS = new HashMap<>();
 
     public QueenBeamRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -72,13 +75,17 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
         poseStack.mulPose(Axis.ZP.rotationDegrees(45.0F));
         Matrix4f pose = poseStack.last().pose();
         float scroll = (float) time;
-        drawTube(bufferSource.getBuffer(RenderType.energySwirl(look.inner(), 0.0F, 0.0F)), pose, (float) length,
+        drawTube(bufferSource.getBuffer(swirl(look.inner())), pose, (float) length,
                 CORE_RADIUS * width, CORE_REPEAT, -scroll * CORE_SCROLL, look.core(), width);
-        drawTube(bufferSource.getBuffer(RenderType.energySwirl(look.outer(), 0.0F, 0.0F)), pose, (float) length,
+        drawTube(bufferSource.getBuffer(swirl(look.outer())), pose, (float) length,
                 GLOW_RADIUS * width, GLOW_REPEAT, -scroll * GLOW_SCROLL, look.glow(), width);
         ResourceLocation end = (Mth.floor(time) / 2) % 2 == 0 ? look.endFirst() : look.endSecond();
         drawBeamImpact(bufferSource.getBuffer(BeamRenderTypes.beam(end)), pose, (float) length - END_BACK, END_SIZE * width);
         poseStack.popPose();
+    }
+
+    private static RenderType swirl(ResourceLocation texture) {
+        return SWIRLS.computeIfAbsent(texture, location -> RenderType.energySwirl(location, 0.0F, 0.0F));
     }
 
     private static Look look(QueenBeamEntity entity) {

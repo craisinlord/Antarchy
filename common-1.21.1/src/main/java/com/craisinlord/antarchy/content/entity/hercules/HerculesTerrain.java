@@ -2,7 +2,7 @@ package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchyGameRules;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
@@ -35,6 +35,10 @@ public final class HerculesTerrain {
         this.level = level;
     }
 
+    void forgetDug() {
+        this.dug.clear();
+    }
+
     private static boolean allowed(ServerLevel level) {
         return level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)
                 && level.getGameRules().getBoolean(AntarchyGameRules.RULE_DO_HERCULES_BEETLE_GREIFING);
@@ -57,6 +61,32 @@ public final class HerculesTerrain {
                 if (Math.hypot(x + 0.5D - at.x, z + 0.5D - at.z) < radius + 0.6D * ragged(x, z)) {
                     this.dig(x, z, at.y);
                 }
+            }
+        }
+    }
+
+    void shred(Vec3 at, double radius, int height) {
+        if (!this.breaking()) {
+            return;
+        }
+        this.hole(at, radius);
+        int low = Mth.floor(at.y + 0.51D);
+        int loud = 0;
+        for (BlockPos pos : BlockPos.betweenClosed(Mth.floor(at.x - radius) - 1, low, Mth.floor(at.z - radius) - 1,
+                Mth.floor(at.x + radius) + 1, low + height - 1, Mth.floor(at.z + radius) + 1)) {
+            if (Math.hypot(pos.getX() + 0.5D - at.x, pos.getZ() + 0.5D - at.z) >= radius + 0.6D * ragged(pos.getX(), pos.getZ())) {
+                continue;
+            }
+            BlockState state = this.level.getBlockState(pos);
+            if (state.isAir() || !state.getFluidState().isEmpty() || !this.breakable(state, pos)) {
+                continue;
+            }
+            if (loud < LOUD_BREAKS) {
+                this.level.destroyBlock(pos, true, this.boss);
+                loud++;
+            } else {
+                Block.dropResources(state, this.level, pos, null, this.boss, ItemStack.EMPTY);
+                this.level.removeBlock(pos, false);
             }
         }
     }

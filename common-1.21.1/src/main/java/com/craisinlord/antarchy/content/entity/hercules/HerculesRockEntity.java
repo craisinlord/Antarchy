@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +25,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
@@ -343,6 +344,22 @@ public class HerculesRockEntity extends Entity {
     public void remove(RemovalReason reason) {
         super.remove(reason);
         this.forget();
+    }
+
+    @Override
+    public void setLevelCallback(EntityInLevelCallback callback) {
+        super.setLevelCallback(new EntityInLevelCallback() {
+            @Override
+            public void onMove() {
+                callback.onMove();
+            }
+
+            @Override
+            public void onRemove(RemovalReason reason) {
+                HerculesRockEntity.this.forget();
+                callback.onRemove(reason);
+            }
+        });
     }
 
     private void forget() {

@@ -2,23 +2,19 @@ package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import java.util.Map;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.Vec3;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -32,12 +28,11 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class QueenJawsEntity extends Entity implements GeoEntity, GlimmerEcho {
+public class QueenJawsEntity extends QueenPropEntity implements GeoEntity, GlimmerEcho {
     public static final int SHOWN_TICKS = 10;
     private static final EntityDataAccessor<Long> SNAP = SynchedEntityData.defineId(QueenJawsEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(QueenJawsEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> UPSIDE_DOWN = SynchedEntityData.defineId(QueenJawsEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(QueenJawsEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int MAX_LIFE_TICKS = 20 * 30;
     private static final double SNAP_CLIP_TICK = 10.0D;
     private static final double MOUTH_UP = 2.1D;
@@ -104,69 +99,11 @@ public class QueenJawsEntity extends Entity implements GeoEntity, GlimmerEcho {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
-    public boolean isPickable() {
-        return false;
-    }
-
-    @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
-    }
-
-    @Override
-    public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
-    }
-
-    @Override
-    public boolean fireImmune() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldBeSaved() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return true;
-    }
-
-    @Override
-    public boolean isGlimmerEcho() {
-        return this.entityData.get(GLIMMER);
-    }
-
-    @Override
-    public void setGlimmerEcho(boolean glimmerEcho) {
-        this.entityData.set(GLIMMER, glimmerEcho);
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(SNAP, 0L);
         builder.define(FACING, 0.0F);
         builder.define(UPSIDE_DOWN, false);
-        builder.define(GLIMMER, false);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
     }
 
     @Override

@@ -23,6 +23,7 @@ public final class EmperorChooser {
     private static final int FIRST_REST_TICKS = 16;
     private static final int OPENER_PATIENCE_TICKS = 100;
     private static final double SENSES = 40.0D;
+    private static final int RETRY_TICKS = 10;
 
     private final EmperorFight fight;
     private final EmperorScorpionEntity boss;
@@ -92,7 +93,7 @@ public final class EmperorChooser {
             CeilingSwipe swipe = new CeilingSwipe(this.fight);
             return swipe.fits() ? swipe : null;
         }
-        this.fight.lookAgain();
+        this.fight.lookAgainIfStale();
         Player away = this.farthestLongest();
         EmperorAttack next = away != null ? this.answerDistance(target, away) : null;
         if (next == null) {
@@ -111,7 +112,7 @@ public final class EmperorChooser {
         if (target == null) {
             return null;
         }
-        this.fight.lookAgain();
+        this.fight.lookAgainIfStale();
         this.boss.courtSeen();
         CourtAttack court = new CourtAttack(this.fight);
         return !this.fight.upsideDown() && court.fits() ? this.take(Move.COURT, court) : null;
@@ -146,7 +147,9 @@ public final class EmperorChooser {
                 this.waited = 0;
                 return this.take(move, attack);
             }
-            if (++this.waited < OPENER_PATIENCE_TICKS) {
+            this.retryLater();
+            this.waited += RETRY_TICKS;
+            if (this.waited < OPENER_PATIENCE_TICKS) {
                 return null;
             }
             this.waited = 0;
@@ -205,8 +208,15 @@ public final class EmperorChooser {
                 return this.take(picked.move(), attack);
             }
             choices.remove(picked);
+            if (choices.isEmpty()) {
+                this.retryLater();
+            }
         }
         return null;
+    }
+
+    private void retryLater() {
+        this.restUntil = Math.max(this.restUntil, this.fight.now() + RETRY_TICKS);
     }
 
     private EmperorAttack take(Move move, EmperorAttack attack) {

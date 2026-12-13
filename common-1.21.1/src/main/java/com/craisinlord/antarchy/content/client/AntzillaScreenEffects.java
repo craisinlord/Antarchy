@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.client;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.hud.ScreenTint;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaAction;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCarcassEntity;
@@ -26,12 +26,16 @@ public final class AntzillaScreenEffects {
     private static final double TUNNEL = 0.18D;
     private static final int TINT_COLOUR = 0x7ED23A;
     private static final int TINT_BANDS = 16;
+    private static final int RESCAN_TICKS = 20;
+    private static final int LOST_BOSS_WATCH_TICKS = 10;
 
     @Nullable
     private static AntzillaEntity boss;
     @Nullable
     private static AntzillaCarcassEntity carcass;
     private static long lookedAt = -1L;
+    private static long scannedAt = Long.MIN_VALUE;
+    private static long watchUntil = Long.MIN_VALUE;
     private static double tunnel;
     private static long lastFrame = Util.getMillis();
 
@@ -42,6 +46,8 @@ public final class AntzillaScreenEffects {
         if (mc.level == null || mc.player == null) {
             boss = null;
             carcass = null;
+            scannedAt = Long.MIN_VALUE;
+            watchUntil = Long.MIN_VALUE;
             return;
         }
         long now = mc.level.getGameTime();
@@ -50,11 +56,29 @@ public final class AntzillaScreenEffects {
         }
         lookedAt = now;
         AABB around = mc.player.getBoundingBox().inflate(SEARCH);
+        if (boss != null && (boss.isRemoved() || !boss.isAlive() || boss.level() != mc.level || !around.intersects(boss.getBoundingBox()))) {
+            boss = null;
+            watchUntil = now + LOST_BOSS_WATCH_TICKS;
+        }
+        if (carcass != null && (carcass.isRemoved() || carcass.level() != mc.level || !blasting(carcass)
+                || !around.intersects(carcass.getBoundingBox()))) {
+            carcass = null;
+        }
+        boolean watching = now <= watchUntil && carcass == null;
+        if (!watching && scannedAt != Long.MIN_VALUE && now >= scannedAt && now - scannedAt < RESCAN_TICKS) {
+            return;
+        }
+        scannedAt = now;
         List<AntzillaEntity> bosses = mc.level.getEntitiesOfClass(AntzillaEntity.class, around, AntzillaEntity::isAlive);
         boss = bosses.isEmpty() ? null : bosses.getFirst();
         List<AntzillaCarcassEntity> carcasses = mc.level.getEntitiesOfClass(AntzillaCarcassEntity.class, around,
-                found -> found.sinceBlast(0.0F) >= 0.0F && found.sinceBlast(0.0F) < AntzillaCarcassEntity.BLAST_TICKS);
+                AntzillaScreenEffects::blasting);
         carcass = carcasses.isEmpty() ? null : carcasses.getFirst();
+    }
+
+    private static boolean blasting(AntzillaCarcassEntity found) {
+        float since = found.sinceBlast(0.0F);
+        return since >= 0.0F && since < AntzillaCarcassEntity.BLAST_TICKS;
     }
 
     public static double applyFov(double fov, float partialTick) {

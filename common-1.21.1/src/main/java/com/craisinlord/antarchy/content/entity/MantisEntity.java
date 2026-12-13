@@ -3,7 +3,7 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.mantis.MantisAction;
 import com.craisinlord.antarchy.content.entity.mantis.MantisAnimationController;
 import com.craisinlord.antarchy.content.entity.mantis.MantisFollower;
@@ -118,6 +118,8 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
             SynchedEntityData.defineId(MantisEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> MOTION =
             SynchedEntityData.defineId(MantisEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Boolean> HAS_ALPHA =
+            SynchedEntityData.defineId(MantisEntity.class, EntityDataSerializers.BOOLEAN);
     private static final float CLIENT_TURN_STEP = 18.0F;
     private static final float MODEL_SHARE = 2.0F / 3.0F;
     private static final String RECRUITED_KEY = "AlphaRecruited";
@@ -239,6 +241,7 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         builder.define(ACTION_START, 0L);
         builder.define(ACTION, MantisAction.NONE.ordinal());
         builder.define(MOTION, new CompoundTag());
+        builder.define(HAS_ALPHA, false);
     }
 
     @Override
@@ -490,7 +493,7 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     }
 
     public void setAlphaOwner(AlphaMantisEntity owner) {
-        this.alphaOwner = owner.getUUID();
+        this.setAlphaOwnerId(owner.getUUID());
         this.cachedAlpha = owner;
         this.xpReward = 0;
     }
@@ -503,7 +506,12 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     }
 
     public boolean hasAlpha() {
-        return this.alphaOwner != null;
+        return this.level().isClientSide ? this.entityData.get(HAS_ALPHA) : this.alphaOwner != null;
+    }
+
+    private void setAlphaOwnerId(@Nullable UUID owner) {
+        this.alphaOwner = owner;
+        this.entityData.set(HAS_ALPHA, owner != null);
     }
 
     public void releaseFromAlpha() {
@@ -511,7 +519,7 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
             this.dismissFromAlpha();
             return;
         }
-        this.alphaOwner = null;
+        this.setAlphaOwnerId(null);
         this.cachedAlpha = null;
         this.recruited = false;
         this.follower.forget();
@@ -557,7 +565,7 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         super.readAdditionalSaveData(tag);
         this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
         this.glimmerEchoOwner = tag.hasUUID(GLIMMER_ECHO_OWNER_KEY) ? tag.getUUID(GLIMMER_ECHO_OWNER_KEY) : null;
-        this.alphaOwner = tag.hasUUID(ALPHA_OWNER_KEY) ? tag.getUUID(ALPHA_OWNER_KEY) : null;
+        this.setAlphaOwnerId(tag.hasUUID(ALPHA_OWNER_KEY) ? tag.getUUID(ALPHA_OWNER_KEY) : null);
         this.recruited = this.alphaOwner != null && tag.getBoolean(RECRUITED_KEY);
         if (this.alphaOwner != null && !this.recruited) {
             this.xpReward = 0;

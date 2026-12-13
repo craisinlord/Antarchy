@@ -6,6 +6,13 @@ final class AntarchyConfigVersion {
     static final boolean EASTER_BUNNY_NATURAL_SPAWNS = true;
     static final boolean ANTZILLA = false;
     static final boolean OLD_QUEEN_ATTACKS = true;
+    static final boolean BOSS_REWORK = false;
+    static final double KRAKEN_HEALTH = 1800.0D;
+    static final double KRAKEN_HEALTH_TOML = 1500.0D;
+    static final double HERCULES_BEETLE_HEALTH = 650.0D;
+    static final double HERCULES_BEETLE_ATTACK_DAMAGE = 30.0D;
+    static final double HERCULES_BEETLE_CHARGE_DAMAGE = 40.0D;
+    static final double HERCULES_BEETLE_HEALTH_TOML = 500.0D;
     static final double KRAKEN_ATTACK_DAMAGE = 45.0D;
     static final double KING_ATTACK_DAMAGE = 50.0D;
     static final double QUEEN_ATTACK_DAMAGE = 45.0D;
@@ -19,6 +26,8 @@ final class AntarchyConfigVersion {
             "If false, Myrmite and Broodstone fossils no longer generate. Existing fossils still smelt into spawn eggs.";
     static final String FOSSIL_ENTITY_BLACKLIST_COMMENT =
             "Entity ids fossils can never contain. Use modid:* to exclude every entity from a mod. Fossils that already hold a blacklisted entity are rerolled to an allowed one.";
+
+    static final String FOSSIL_ENTITY_BLACKLIST_DEFAULT = "";
 
     private AntarchyConfigVersion() {
     }

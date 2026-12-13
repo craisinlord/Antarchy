@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.AntzillaModel;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaAction;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
@@ -10,6 +10,9 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
@@ -25,6 +28,7 @@ import net.minecraft.util.FastColor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3d;
 import org.joml.Vector3f;
@@ -59,7 +63,21 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
 
     @Override
     public boolean shouldRender(AntzillaEntity entity, Frustum frustum, double x, double y, double z) {
-        return !entity.isBuried() && super.shouldRender(entity, frustum, x, y, z);
+        if (entity.isBuried()) {
+            return false;
+        }
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && entity.heldId() == player.getId()) {
+            return true;
+        }
+        return super.shouldRender(entity, frustum, x, y, z);
+    }
+
+    private static PoseStack.Pose replay(PoseStack replay, Matrix4f pose, Matrix3f normal) {
+        PoseStack.Pose last = replay.last();
+        last.pose().set(pose);
+        last.normal().set(normal);
+        return last;
     }
 
     @Override
@@ -233,25 +251,53 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         private static final float DIMMEST = 0.16F;
         private static final float PULSE = 0.44F;
 
+        private final List<GeoBone> bones = new ArrayList<>();
+        private final List<Matrix4f> poses = new ArrayList<>();
+        private final List<Matrix3f> normals = new ArrayList<>();
+
         private OpeningLayer(AntzillaRenderer renderer) {
             super(renderer);
         }
 
         @Override
+        public void preRender(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                              MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            this.bones.clear();
+            this.poses.clear();
+            this.normals.clear();
+        }
+
+        @Override
         public void renderForBone(PoseStack poseStack, AntzillaEntity animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            double time = BossClock.renderTime(partialTick);
-            Set<String> open = BONES.get(animatable.openingAt(time));
+            Set<String> open = BONES.get(animatable.openingAt(BossClock.renderTime(partialTick)));
             if (open == null || !open.contains(bone.getName())) {
                 return;
             }
+            this.bones.add(bone);
+            this.poses.add(new Matrix4f(poseStack.last().pose()));
+            this.normals.add(new Matrix3f(poseStack.last().normal()));
+        }
+
+        @Override
+        public void render(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            if (this.bones.isEmpty()) {
+                return;
+            }
+            double time = BossClock.renderTime(partialTick);
             double beat = Math.floor((0.5D + 0.5D * Math.sin(time * PULSE_SPEED)) * PULSE_STEPS) / PULSE_STEPS;
             float strength = DIMMEST + PULSE * (float) beat;
             int gold = FastColor.ARGB32.color(255, channel(strength), channel(strength * 0.74F), channel(strength * 0.22F));
-            this.getRenderer().renderCubesOfBone(poseStack, bone, bufferSource.getBuffer(RenderType.eyes(MASK)), 0xF000F0, OverlayTexture.NO_OVERLAY, gold);
-            if (buffer != null) {
-                bufferSource.getBuffer(renderType);
+            VertexConsumer eyes = bufferSource.getBuffer(RenderType.eyes(MASK));
+            PoseStack replay = new PoseStack();
+            for (int i = 0; i < this.bones.size(); i++) {
+                replay(replay, this.poses.get(i), this.normals.get(i));
+                this.getRenderer().renderCubesOfBone(replay, this.bones.get(i), eyes, 0xF000F0, OverlayTexture.NO_OVERLAY, gold);
             }
+            this.bones.clear();
+            this.poses.clear();
+            this.normals.clear();
         }
 
         private static int channel(float value) {
@@ -262,34 +308,79 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
     private static final class CrackLayer extends GeoRenderLayer<AntzillaEntity> {
         private static final double LEG_SHELL_LENGTH = 90.0D;
 
+        private static final AntzillaPart[] PARTS = AntzillaPart.values();
+        private static final Map<AntzillaPart, Set<String>> CRACKED_BONES = crackedBones();
+
+        private final List<Crack> found = new ArrayList<>();
+
         private CrackLayer(AntzillaRenderer renderer) {
             super(renderer);
         }
 
         @Override
+        public void preRender(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                              MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            this.found.clear();
+        }
+
+        @Override
         public void renderForBone(PoseStack poseStack, AntzillaEntity animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            for (AntzillaPart part : AntzillaPart.values()) {
+            Matrix4f pose = null;
+            Matrix3f normal = null;
+            for (AntzillaPart part : PARTS) {
                 int stage = animatable.crackStage(part);
-                if (stage <= 0 || stage >= AntzillaPart.BROKEN || !cracks(part, bone.getName())) {
+                if (stage <= 0 || stage >= AntzillaPart.BROKEN || !CRACKED_BONES.get(part).contains(bone.getName())) {
                     continue;
                 }
-                RenderType cracks = ModelBakery.DESTROY_TYPES.get(Math.min(ModelBakery.DESTROY_TYPES.size() - 1, stage * 2 + 1));
-                VertexConsumer decal = new SheetedDecalTextureGenerator(bufferSource.getBuffer(cracks), poseStack.last(), 1.0F);
-                for (GeoCube cube : bone.getCubes()) {
-                    if (solid(part, cube)) {
-                        this.getRenderer().renderCube(poseStack, cube, decal, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-                    }
+                if (pose == null) {
+                    pose = new Matrix4f(poseStack.last().pose());
+                    normal = new Matrix3f(poseStack.last().normal());
                 }
-                if (buffer != null) {
-                    bufferSource.getBuffer(renderType);
-                }
+                this.found.add(new Crack(part, bone, stage, pose, normal));
             }
         }
 
-        private static boolean cracks(AntzillaPart part, String bone) {
-            String own = part.cracksBone();
-            return own.equals(bone) || part.isLeg() && own.endsWith("2") && own.substring(0, own.length() - 1).equals(bone);
+        @Override
+        public void render(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            if (this.found.isEmpty()) {
+                return;
+            }
+            PoseStack replay = new PoseStack();
+            for (int stage = 1; stage < AntzillaPart.BROKEN; stage++) {
+                VertexConsumer target = null;
+                for (Crack crack : this.found) {
+                    if (crack.stage != stage) {
+                        continue;
+                    }
+                    if (target == null) {
+                        target = bufferSource.getBuffer(ModelBakery.DESTROY_TYPES.get(Math.min(ModelBakery.DESTROY_TYPES.size() - 1, stage * 2 + 1)));
+                    }
+                    PoseStack.Pose last = replay(replay, crack.pose, crack.normal);
+                    VertexConsumer decal = new SheetedDecalTextureGenerator(target, last, 1.0F);
+                    for (GeoCube cube : crack.bone.getCubes()) {
+                        if (solid(crack.part, cube)) {
+                            replay.pushPose();
+                            this.getRenderer().renderCube(replay, cube, decal, packedLight, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+                            replay.popPose();
+                        }
+                    }
+                }
+            }
+            this.found.clear();
+        }
+
+        private static Map<AntzillaPart, Set<String>> crackedBones() {
+            Map<AntzillaPart, Set<String>> bones = new EnumMap<>(AntzillaPart.class);
+            for (AntzillaPart part : PARTS) {
+                String own = part.cracksBone();
+                bones.put(part, part.isLeg() && own.endsWith("2") ? Set.of(own, own.substring(0, own.length() - 1)) : Set.of(own));
+            }
+            return bones;
+        }
+
+        private record Crack(AntzillaPart part, GeoBone bone, int stage, Matrix4f pose, Matrix3f normal) {
         }
 
         private static boolean solid(AntzillaPart part, GeoCube cube) {

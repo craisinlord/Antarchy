@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import java.util.HashMap;
 import java.util.Map;

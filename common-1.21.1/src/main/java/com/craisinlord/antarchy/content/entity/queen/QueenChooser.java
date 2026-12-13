@@ -25,6 +25,8 @@ public final class QueenChooser {
     private static final double BODY_REST = 1.6D;
     private static final double LOST_HEAD_PACE = 0.75D;
     private static final int OPENING_TICKS = 40;
+    private static final int HABIT_WEIGHT = 2;
+    private static final double PARTNER_DELAY = 0.6D;
 
     private final QueenFight fight;
     private final Map<QueenTrack, Long> ready = new EnumMap<>(QueenTrack.class);
@@ -36,6 +38,10 @@ public final class QueenChooser {
     private int knockedStage;
     @Nullable
     private UUID straggler;
+    @Nullable
+    private QueenAttacks partner;
+    private long partnerFrom;
+    private long partnerUntil;
 
     QueenChooser(QueenFight fight) {
         this.fight = fight;
@@ -69,6 +75,13 @@ public final class QueenChooser {
         if (flier != null) {
             this.tryStart(QueenAttacks.GROUNDED, QueenTrack.CENTER, flier, now);
             return;
+        }
+        if (this.partner != null) {
+            if (now > this.partnerUntil) {
+                this.partner = null;
+            } else if (now >= this.partnerFrom && this.startPartner(now)) {
+                return;
+            }
         }
         List<QueenTrack> tracks = new ArrayList<>(List.of(QueenTrack.ALL));
         Util.shuffle(tracks, this.fight.random());
@@ -105,21 +118,37 @@ public final class QueenChooser {
         return count;
     }
 
+    private boolean startPartner(long now) {
+        QueenAttacks kind = this.partner;
+        if (!kind.unlocked(this.fight.boss().stage()) || now < this.cooled.getOrDefault(kind, 0L) || !this.allowed(kind)) {
+            return false;
+        }
+        for (QueenTrack track : QueenTrack.ALL) {
+            if (kind.on(track, this.fight.boss()) && this.free(track, now) && this.tryStart(kind, track, this.aimFor(kind), now)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private boolean startOn(QueenTrack track, long now) {
         List<QueenAttacks> options = new ArrayList<>();
+        Map<QueenAttacks, Integer> weights = new EnumMap<>(QueenAttacks.class);
         int total = 0;
         for (QueenAttacks kind : QueenAttacks.values()) {
             if (kind.on(track, this.fight.boss()) && kind.unlocked(this.fight.boss().stage()) && now >= this.cooled.getOrDefault(kind, 0L)
                     && this.allowed(kind)) {
+                int weight = this.weigh(kind);
                 options.add(kind);
-                total += kind.weight;
+                weights.put(kind, weight);
+                total += weight;
             }
         }
         while (!options.isEmpty() && total > 0) {
             int roll = this.fight.random().nextInt(total);
             QueenAttacks picked = options.getLast();
             for (QueenAttacks kind : options) {
-                roll -= kind.weight;
+                roll -= weights.get(kind);
                 if (roll < 0) {
                     picked = kind;
                     break;
@@ -129,9 +158,24 @@ public final class QueenChooser {
                 return true;
             }
             options.remove(picked);
-            total -= picked.weight;
+            total -= weights.get(picked);
         }
         return false;
+    }
+
+    private int weigh(QueenAttacks kind) {
+        LivingEntity target = this.fight.target();
+        if (target == null || kind.weight <= 0) {
+            return kind.weight;
+        }
+        QueenHabits habits = this.fight.habits();
+        boolean answers = switch (kind) {
+            case BITE, DROP -> habits.hugging(target);
+            case RETURN -> habits.backing(target);
+            case JAWS, FOLD -> habits.strafing(target);
+            default -> false;
+        };
+        return answers ? kind.weight * HABIT_WEIGHT : kind.weight;
     }
 
     private boolean allowed(QueenAttacks kind) {
@@ -164,6 +208,13 @@ public final class QueenChooser {
         }
         this.fight.start(attack);
         this.cooled.put(kind, now + this.ticks(kind.cooldown));
+        if (kind == this.partner) {
+            this.partner = null;
+        } else if (kind.partner() != null) {
+            this.partner = kind.partner();
+            this.partnerFrom = now + this.ticks(PARTNER_DELAY);
+            this.partnerUntil = now + this.ticks(kind.partnerWindow());
+        }
         if (kind == QueenAttacks.FROZEN) {
             this.frozenStage = this.fight.boss().stage();
         }
@@ -301,6 +352,8 @@ public final class QueenChooser {
         this.frozenStage = 0;
         this.knockedStage = 0;
         this.straggler = null;
+        this.partner = null;
+        this.partnerUntil = 0L;
     }
 
     public void save(CompoundTag tag) {

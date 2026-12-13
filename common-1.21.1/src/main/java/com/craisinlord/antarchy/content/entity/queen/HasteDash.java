@@ -1,15 +1,15 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class HasteDash extends QueenBodyAttack {
-    private static final double TELL = 1.86D;
-    private static final double LOCK = 0.5D;
+    private static final double TELL = 2.2D;
+    private static final double LOCK = 1.6D;
     private static final double SPEED = 34.0D;
     private static final double PAST = 12.0D;
     private static final double HALF_WIDTH = 5.0D;

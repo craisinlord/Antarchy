@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -11,6 +11,9 @@ final class VolleyAttack extends AntzillaAttack {
     static final double BIG_SHOT = 5.2D;
     private static final double[] SHOTS = {1.1D, 1.6D, 2.1D, 2.6D, 3.1D, 3.6D};
     private static final double FLIGHT = 0.95D;
+    private static final double FIRST_FLIGHT = 1.1D;
+    private static final int PACE_TICKS = 5;
+    private static final double MOST_LEAD = 4.0D;
     private static final double SHOT_RADIUS = 2.6D;
     private static final double BIG_RADIUS = 6.0D;
     private static final double BIG_SHOW = 4.5D;
@@ -29,6 +32,8 @@ final class VolleyAttack extends AntzillaAttack {
     private AntzillaStrike bigShot;
     private float chestDamage;
     private boolean stopped;
+    private final Vec3[] paces = new Vec3[PACE_TICKS + 1];
+    private int paced;
 
     VolleyAttack(AntzillaFight fight, boolean endsInCharge) {
         super(fight);
@@ -48,7 +53,8 @@ final class VolleyAttack extends AntzillaAttack {
             AntzillaPart claw = i % 2 == 0 ? AntzillaPart.LEFT_CLAW : AntzillaPart.RIGHT_CLAW;
             double fired = SHOTS[i];
             float pitch = claw == AntzillaPart.LEFT_CLAW ? 1.2F : 0.9F;
-            this.at(fired, () -> this.shoot(claw, fired, pitch));
+            double flight = i == 0 ? FIRST_FLIGHT : FLIGHT;
+            this.at(fired, () -> this.shoot(claw, fired, flight, pitch));
         }
         if (this.endsInCharge) {
             this.at(TURN_TO_CHARGE, () -> {
@@ -77,7 +83,28 @@ final class VolleyAttack extends AntzillaAttack {
         return AntzillaFight.local(this.boss.position(), this.boss.facingAngle(), right, TIP_AHEAD).add(0.0D, TIP_UP, 0.0D);
     }
 
-    private void shoot(AntzillaPart claw, double fired, float pitch) {
+    @Override
+    protected void everyTick(long now) {
+        LivingEntity quarry = this.quarry();
+        if (quarry != null) {
+            this.paces[this.paced++ % this.paces.length] = quarry.position();
+        }
+    }
+
+    private Vec3 aimed(LivingEntity quarry, AntzillaPart claw, double flight) {
+        Vec3 now = quarry.position();
+        if (claw != AntzillaPart.RIGHT_CLAW || this.paced <= PACE_TICKS) {
+            return now;
+        }
+        Vec3 before = this.paces[(this.paced - 1 - PACE_TICKS) % this.paces.length];
+        Vec3 lead = new Vec3(now.x - before.x, 0.0D, now.z - before.z).scale(flight * AntzillaFight.TICKS / PACE_TICKS);
+        if (lead.length() > MOST_LEAD) {
+            lead = lead.normalize().scale(MOST_LEAD);
+        }
+        return now.add(lead);
+    }
+
+    private void shoot(AntzillaPart claw, double fired, double flight, float pitch) {
         Vec3 tip = this.clawTip(claw);
         if (!this.boss.hasClaw(claw)) {
             this.sound(AntzillaSounds.FIZZ, 1.5F, 0.6F);
@@ -88,10 +115,10 @@ final class VolleyAttack extends AntzillaAttack {
         if (quarry == null) {
             return;
         }
-        Vec3 landing = this.fight.onFloor(quarry.position());
+        Vec3 landing = this.fight.onFloor(this.aimed(quarry, claw, flight));
         this.sound(AntzillaSounds.POP, 2.0F, pitch);
-        this.fight.addProp(AntzillaMissileEntity.shot(this.fight.level(), AntzillaMissileEntity.Kind.SHOT, tip, landing, this.span(FLIGHT)));
-        GroundMark mark = this.circle(landing, SHOT_RADIUS, fired, fired + FLIGHT, 0.0D);
+        this.fight.addProp(AntzillaMissileEntity.shot(this.fight.level(), AntzillaMissileEntity.Kind.SHOT, tip, landing, this.span(flight)));
+        GroundMark mark = this.circle(landing, SHOT_RADIUS, fired, fired + flight, 0.0D);
         this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.SHOT, () -> this.fight.effects().acid(landing, SHOT_RADIUS, 14)).unmarked());
     }
 

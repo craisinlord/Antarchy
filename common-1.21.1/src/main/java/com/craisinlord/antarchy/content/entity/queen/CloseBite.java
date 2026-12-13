@@ -8,6 +8,7 @@ import org.jetbrains.annotations.Nullable;
 final class CloseBite extends QueenHeadAttack {
     private static final double REACH = 6.5D;
     private static final double JAW_RADIUS = 2.6D;
+    private static final double REAR_BACK_PACE = 0.6D;
 
     CloseBite(QueenFight fight, LivingEntity target, @Nullable QueenHead head) {
         super(fight, target, head);
@@ -17,6 +18,11 @@ final class CloseBite extends QueenHeadAttack {
     @Nullable
     QueenHead.Law law() {
         return null;
+    }
+
+    @Override
+    protected double pace() {
+        return REAR_BACK_PACE;
     }
 
     @Override

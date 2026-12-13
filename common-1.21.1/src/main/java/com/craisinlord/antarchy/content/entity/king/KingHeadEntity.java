@@ -1,8 +1,9 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -22,6 +23,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -46,6 +48,10 @@ public class KingHeadEntity extends Entity implements GeoEntity {
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private boolean landed;
     private int kingMissingTicks;
+    @Nullable
+    private UUID kingId;
+    @Nullable
+    private KingEntity king;
 
     public KingHeadEntity(EntityType<? extends KingHeadEntity> type, Level level) {
         super(type, level);
@@ -54,8 +60,10 @@ public class KingHeadEntity extends Entity implements GeoEntity {
         this.setNoGravity(true);
     }
 
-    public static KingHeadEntity fall(ServerLevel level, KingHead head, Vec3 from, Vec3 rest, float yaw, boolean glimmer) {
+    public static KingHeadEntity fall(ServerLevel level, KingEntity king, KingHead head, Vec3 from, Vec3 rest, float yaw, boolean glimmer) {
         KingHeadEntity piece = new KingHeadEntity(AntarchyObjects.KING_HEAD.get(), level);
+        piece.kingId = king.getUUID();
+        piece.king = king;
         double height = Math.abs(from.y - rest.y);
         piece.entityData.set(HEAD, head.ordinal());
         piece.entityData.set(FROM, from.toVector3f());
@@ -105,12 +113,25 @@ public class KingHeadEntity extends Entity implements GeoEntity {
             this.crash(level, place);
         }
         if (this.tickCount % KING_CHECK_TICKS == 0) {
-            boolean kingNear = !level.getEntitiesOfClass(KingEntity.class, new AABB(place, place).inflate(KING_SEARCH)).isEmpty();
+            boolean kingNear = this.kingNear(level, place);
             this.kingMissingTicks = kingNear ? 0 : this.kingMissingTicks + KING_CHECK_TICKS;
             if (this.kingMissingTicks >= KING_MISSING_LIMIT_TICKS) {
                 this.discard();
             }
         }
+    }
+
+    private boolean kingNear(ServerLevel level, Vec3 place) {
+        if (this.kingId == null) {
+            return !level.getEntitiesOfClass(KingEntity.class, new AABB(place, place).inflate(KING_SEARCH)).isEmpty();
+        }
+        KingEntity king = this.king;
+        if (king == null || king.isRemoved()) {
+            king = level.getEntity(this.kingId) instanceof KingEntity found ? found : null;
+            this.king = king;
+        }
+        return king != null && !king.isRemoved() && Math.abs(king.getX() - place.x) <= KING_SEARCH
+                && Math.abs(king.getY() - place.y) <= KING_SEARCH && Math.abs(king.getZ() - place.z) <= KING_SEARCH;
     }
 
     private void crash(ServerLevel level, Vec3 at) {

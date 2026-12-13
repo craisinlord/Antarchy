@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageTypes;
 import com.craisinlord.antarchy.content.entity.ant.BaseAntEntity;
+import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -77,6 +78,7 @@ public class AntSwarmEntity extends Entity {
     private int rideGrace;
     private int rideAirTicks;
     private final AntColony colony = new AntColony();
+    private final Int2BooleanOpenHashMap ownerAllows = new Int2BooleanOpenHashMap();
 
     public AntSwarmEntity(EntityType<? extends AntSwarmEntity> type, Level level) {
         super(type, level);
@@ -141,7 +143,7 @@ public class AntSwarmEntity extends Entity {
             this.entityData.set(ANTS, ants);
         }
         boolean fullSet = AntSwarms.fullSet(wearer);
-        this.colony.upkeep(wearer, AntSwarms.piecesWorn(wearer) * AntColony.ANTS_PER_PIECE, fullSet);
+        this.colony.upkeep(wearer, ants, fullSet);
         AntSwarms.guard(wearer, this.colony.ants());
         this.stateTicks++;
         switch (this.state()) {
@@ -221,6 +223,7 @@ public class AntSwarmEntity extends Entity {
 
     private void setState(AntSwarmState state) {
         this.stateTicks = 0;
+        this.ownerAllows.clear();
         this.entityData.set(STATE, state.ordinal());
         if (state != AntSwarmState.ATTACK && state != AntSwarmState.MARCH) {
             this.entityData.set(TARGET, -1);
@@ -277,8 +280,7 @@ public class AntSwarmEntity extends Entity {
         }
         this.setPos(victim.position());
         List<BaseAntEntity> ants = this.colony.ants();
-        float share = (float) (AntarchySettings.antzillaArmorBiteDamage() * ANT_BITE_INTERVAL / BITE_INTERVAL
-                / (AntSwarms.mostAnts() / (double) AntarchySettings.antzillaArmorAntsPerPiece() * AntColony.ANTS_PER_PIECE));
+        float share = (float) (AntarchySettings.antzillaArmorBiteDamage() * ANT_BITE_INTERVAL / BITE_INTERVAL / AntSwarms.mostAnts());
         double reach = victim.getBbWidth() / 2.0D + 1.1D;
         for (int i = 0; i < ants.size(); i++) {
             BaseAntEntity ant = ants.get(i);
@@ -294,9 +296,12 @@ public class AntSwarmEntity extends Entity {
             ant.getLookControl().setLookAt(victim);
             if ((this.stateTicks + i * 7) % ANT_BITE_INTERVAL == 0) {
                 ant.colonyBite();
-                victim.invulnerableTime = 0;
+                int iframes = victim.invulnerableTime;
                 if (victim.hurt(AntarchyDamageTypes.source(this.level(), AntarchyDamageTypes.ANTZILLA_SWARM_BITE, wearer), share)) {
                     AntSwarms.onHit(wearer, victim);
+                }
+                if (iframes <= 10) {
+                    victim.invulnerableTime = Math.min(victim.invulnerableTime, iframes);
                 }
                 victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, ANT_BITE_INTERVAL * 2, 1), wearer);
             }
@@ -306,7 +311,7 @@ public class AntSwarmEntity extends Entity {
     private void gather(ServerPlayer wearer) {
         this.colony.goTo(this.position(), GATHER_RADIUS, false);
         AABB area = new AABB(this.blockPosition()).inflate(GATHER_RADIUS);
-        for (ItemEntity item : this.level().getEntitiesOfClass(ItemEntity.class, area, item -> item.isAlive() && mayTake(wearer, item))) {
+        for (ItemEntity item : this.level().getEntitiesOfClass(ItemEntity.class, area, item -> item.isAlive() && this.mayTake(wearer, item))) {
             this.carried.add(item.getItem().copy());
             item.discard();
         }
@@ -327,12 +332,18 @@ public class AntSwarmEntity extends Entity {
         }
     }
 
-    private static boolean mayTake(ServerPlayer wearer, ItemEntity item) {
+    private boolean mayTake(ServerPlayer wearer, ItemEntity item) {
         if (item.hasPickUpDelay()) {
             return false;
         }
+        int id = item.getId();
+        if (this.ownerAllows.containsKey(id)) {
+            return this.ownerAllows.get(id);
+        }
         CompoundTag saved = item.saveWithoutId(new CompoundTag());
-        return !saved.hasUUID("Owner") || saved.getUUID("Owner").equals(wearer.getUUID());
+        boolean allowed = !saved.hasUUID("Owner") || saved.getUUID("Owner").equals(wearer.getUUID());
+        this.ownerAllows.put(id, allowed);
+        return allowed;
     }
 
     private void comeBack(ServerPlayer wearer) {

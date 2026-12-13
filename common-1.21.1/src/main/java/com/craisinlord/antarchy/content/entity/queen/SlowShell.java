@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -52,10 +52,17 @@ final class SlowShell extends QueenHeadAttack {
 
     private void roll(QueenShellEntity shell) {
         Vec3 start = this.mouth(this.head);
+        Vec3 landing = this.ground(this.boss.position().add(this.fight.forward().scale(this.head.mouthAhead() + DROP_AHEAD)));
         Vec3 aim = this.aim();
+        if (this.target != null) {
+            double reaches = aim.subtract(landing).horizontalDistance() / ROLL_SPEED;
+            Vec3 led = aim.add(this.fight.habits().lead(this.target, this.span(DROP + reaches)));
+            if (this.fight.onFloor(led)) {
+                aim = this.ground(led);
+            }
+        }
         double angle = QueenFight.angleTo(this.boss.position(), aim);
         Vec3 toward = QueenFight.heading(angle);
-        Vec3 landing = this.ground(this.boss.position().add(this.fight.forward().scale(this.head.mouthAhead() + DROP_AHEAD)));
         double length = this.fight.floor().reach(landing, angle, ROLL);
         Vec3 lift = new Vec3(0.0D, RADIUS * this.up(), 0.0D);
         long now = this.fight.now();

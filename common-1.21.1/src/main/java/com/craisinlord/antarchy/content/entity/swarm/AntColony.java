@@ -19,7 +19,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class AntColony {
-    static final int ANTS_PER_PIECE = 3;
     private static final int REPATH = 10;
     private static final double LOST = 20.0D;
     private static final double CLOSE = 3.5D;

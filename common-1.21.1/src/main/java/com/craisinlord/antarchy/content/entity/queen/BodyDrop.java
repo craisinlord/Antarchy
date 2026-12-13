@@ -1,8 +1,8 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -12,8 +12,8 @@ final class BodyDrop extends QueenBodyAttack {
     private static final double RISE = 13.0D;
     private static final double LIFTED = 0.8D;
     private static final double LOCK = 1.6D;
-    private static final double HANG = 2.0D;
-    private static final double LAND = 2.3D;
+    private static final double HANG = 2.7D;
+    private static final double LAND = 3.0D;
     private static final double RADIUS = 6.0D;
     private static final double REACH = 40.0D;
     private static final double SHADOW = 7.0D;
@@ -40,9 +40,9 @@ final class BodyDrop extends QueenBodyAttack {
         this.play(QueenTrack.BODY, QueenMove.GUST, 0.0D);
         this.glide(0.0D, LIFTED, start.add(lift), MotionPath.Ease.OUT);
         this.sound(AntarchySoundEvents.QUEEN_FLY_LOOP.get(), start, 3.0F, 1.0F);
-        this.at(LIFTED, () -> this.glide(LIFTED, LOCK, this.fight.landing(this.aim()).add(lift), MotionPath.Ease.SMOOTH));
-        this.at(LOCK, () -> {
-            Vec3 landing = this.fight.landing(this.boss.position());
+        this.at(LIFTED, () -> {
+            Vec3 landing = this.fight.landing(this.aim());
+            this.glide(LIFTED, LOCK, landing.add(lift), MotionPath.Ease.SMOOTH);
             GroundMark shadow = GroundMark.shadow(landing, SHADOW, SHADOW, this.fight.now(), this.tick(LAND), -1);
             this.fight.display(shadow);
             this.strike(this.circle(landing, RADIUS, LAND, LAND, 0.1D), QueenHit.DROP, () -> this.landed(landing)).tall();

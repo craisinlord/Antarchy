@@ -1,13 +1,15 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.world.phys.Vec3;
 
 final class ScissorSweepAttack extends AntzillaAttack {
     private static final double INNER = 8.0D;
     private static final double OUTER = 16.0D;
-    private static final double[] SWEEPS = {1.8D, 3.2D};
-    private static final double[] SWEEP_TELLS = {1.4D, 1.1D};
+    private static final double SWEEP = 1.8D;
+    private static final double SWEEP_TELL = 1.4D;
+    private static final double CLAMP = 3.35D;
+    private static final double CLAMP_TELL = 1.55D;
     private static final double SLAM = 5.1D;
     private static final double SLAM_TELL = 1.45D;
     private static final double SLAM_HALF = 4.5D;
@@ -26,26 +28,36 @@ final class ScissorSweepAttack extends AntzillaAttack {
     protected void script() {
         this.track();
         this.close(0.0D, 0.4D, 6.0D, 3.0D);
-        for (int i = 0; i < SWEEPS.length; i++) {
-            double hit = SWEEPS[i];
-            double show = hit - SWEEP_TELLS[i];
-            float pitch = 1.0F + i * 0.12F;
-            this.at(show, () -> this.sweep(show, hit, pitch));
-        }
+        this.at(SWEEP - SWEEP_TELL, this::sweep);
+        this.at(CLAMP - CLAMP_TELL, this::clamp);
         this.at(SLAM - SLAM_TELL, this::slam);
     }
 
-    private void sweep(double show, double hit, float pitch) {
-        this.sound(AntzillaSounds.CREAK, 2.5F, pitch * 0.7F);
+    private void sweep() {
+        this.sound(AntzillaSounds.CREAK, 2.5F, 0.7F);
         Vec3 center = this.ground();
-        GroundMark mark = this.band(center, INNER, OUTER, show, hit, 0.0D);
+        GroundMark mark = this.band(center, INNER, OUTER, SWEEP - SWEEP_TELL, SWEEP, 0.0D);
         this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.SWEEP, () -> {
             this.boss.shake(0.25F, 6);
             for (int i = 0; i < 10; i++) {
                 double angle = this.boss.facingAngle() + (i - 4.5D) * 0.35D;
                 this.fight.effects().slam(this.fight.onFloor(AntzillaFight.off(center, angle, (INNER + OUTER) * 0.5D)), 1.6D);
             }
-        }));
+        }).unmarked());
+    }
+
+    private void clamp() {
+        this.sound(AntzillaSounds.CREAK, 2.5F, 1.25F);
+        this.sound(AntzillaSounds.CLICK, 2.5F, 0.8F);
+        Vec3 center = this.ground();
+        GroundMark mark = this.circle(center, INNER, CLAMP - CLAMP_TELL, CLAMP, 0.0D);
+        this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.SWEEP, () -> {
+            this.boss.shake(0.3F, 6);
+            for (int i = 0; i < 6; i++) {
+                double angle = this.boss.facingAngle() + (i - 2.5D) * 0.5D;
+                this.fight.effects().slam(this.fight.onFloor(AntzillaFight.off(center, angle, INNER * 0.6D)), 1.4D);
+            }
+        }).unmarked());
     }
 
     private void slam() {
@@ -59,6 +71,6 @@ final class ScissorSweepAttack extends AntzillaAttack {
             this.boss.shake(0.6F, 12);
             this.sound(AntzillaSounds.THUMP, 3.0F, 0.6F);
             this.fight.effects().slamAlong(AntzillaFight.off(from, angle, 4.0D), angle, SLAM_LENGTH - 4.0D);
-        }));
+        }).unmarked());
     }
 }

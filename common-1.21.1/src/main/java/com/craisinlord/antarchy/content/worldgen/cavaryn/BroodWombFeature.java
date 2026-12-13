@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.block.AntennaeBlock;
+import com.craisinlord.antarchy.content.block.BroodNerveBlock;
 import com.craisinlord.antarchy.content.block.BroodWombBlock;
 import com.craisinlord.antarchy.content.block.TallAntennaeBlock;
 import com.craisinlord.antarchy.content.block.VilliBlock;
@@ -11,8 +12,11 @@ import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.fossil.FossilRarity;
 import com.craisinlord.antarchy.content.fossil.FossilType;
 import com.mojang.serialization.Codec;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -35,6 +39,9 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceLocation VILLI_ID = Antarchy.id("villi");
     private static final ResourceLocation ANTENNAE_ID = Antarchy.id("antennae");
     private static final ResourceLocation TALL_ANTENNAE_ID = Antarchy.id("tall_antennae");
+    private static final ResourceLocation NERVE_ID = Antarchy.id("brood_nerve");
+    private static final int NERVE_REACH = 8;
+    private static final int NERVE_LENGTH = 12;
     private static final int ATTEMPTS = 32;
     private static final int PAD_RADIUS = 3;
     private static final float PREGROWN_CHANCE = 0.5F;
@@ -182,10 +189,82 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
                 } else {
                     level.setBlock(at, base, 2);
                 }
+                this.layNerve(level, at);
                 placed++;
                 break;
             }
         }
+    }
+
+    /**
+     * Lays a Brood Nerve along the floor from the antenna to the nearest womb, so the antenna reports to it
+     * (see NervePulses). Steps up or down one block at most. If no path is found, the antenna stays without a nerve.
+     */
+    private void layNerve(WorldGenLevel level, BlockPos antenna) {
+        Block nerve = BuiltInRegistries.BLOCK.getOptional(NERVE_ID).orElse(null);
+        if (!(nerve instanceof BroodNerveBlock)) {
+            return;
+        }
+        Map<BlockPos, BlockPos> parent = new HashMap<>();
+        Map<BlockPos, Integer> depth = new HashMap<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        for (Direction side : Direction.Plane.HORIZONTAL) {
+            BlockPos start = antenna.relative(side);
+            if (nerveCell(level, start)) {
+                parent.put(start, null);
+                depth.put(start, 1);
+                queue.add(start);
+            }
+        }
+        BlockPos goal = null;
+        while (!queue.isEmpty() && goal == null) {
+            BlockPos at = queue.removeFirst();
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                if (level.getBlockState(at.relative(side)).getBlock() instanceof BroodWombBlock) {
+                    goal = at;
+                    break;
+                }
+            }
+            if (goal != null || depth.get(at) >= NERVE_LENGTH) {
+                continue;
+            }
+            for (Direction side : Direction.Plane.HORIZONTAL) {
+                BlockPos beside = at.relative(side);
+                for (int dy : new int[] {0, 1, -1}) {
+                    BlockPos next = beside.above(dy);
+                    if (parent.containsKey(next) || Math.abs(next.getX() - antenna.getX()) > NERVE_REACH
+                            || Math.abs(next.getZ() - antenna.getZ()) > NERVE_REACH || !nerveCell(level, next)) {
+                        continue;
+                    }
+                    if (dy == -1 && !level.getBlockState(beside).isAir()) {
+                        continue;
+                    }
+                    if (dy == 1 && !level.getBlockState(at.above()).isAir()) {
+                        continue;
+                    }
+                    parent.put(next, at);
+                    depth.put(next, depth.get(at) + 1);
+                    queue.add(next);
+                    break;
+                }
+            }
+        }
+        if (goal == null) {
+            return;
+        }
+        List<BlockPos> path = new ArrayList<>();
+        for (BlockPos at = goal; at != null; at = parent.get(at)) {
+            path.add(at);
+            level.setBlock(at, nerve.defaultBlockState(), 2);
+        }
+        for (BlockPos at : path) {
+            level.setBlock(at, BroodNerveBlock.connections(level, at, level.getBlockState(at)), 2);
+        }
+    }
+
+    private static boolean nerveCell(WorldGenLevel level, BlockPos pos) {
+        BlockPos below = pos.below();
+        return level.getBlockState(pos).isAir() && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
     private static boolean roomForWomb(WorldGenLevel level, BlockPos pos) {

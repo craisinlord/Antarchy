@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import java.util.function.IntConsumer;
 import net.minecraft.sounds.SoundEvents;
@@ -56,12 +56,12 @@ final class HammerSwings {
         fight.face(angle, 12.0F);
         fight.walk(to, attack.time(strike - TELL + 2), attack.time(strike - 11), MotionPath.Ease.SMOOTH);
         boss.sound(SoundEvents.WOODEN_DOOR_OPEN, 1.6F, 0.5F);
-        fight.circle(spot, RADIUS, attack.time(strike - TELL), attack.time(strike), fight.slamDamage() * 1.2F, 1.2D, () -> {
+        fight.unmarked(spot, RADIUS, attack.time(strike - TELL), attack.time(strike), fight.slamDamage() * 1.2F, 1.2D, () -> {
             if (!last) {
                 fight.raiseLedge(HerculesFight.off(spot, angle, -0.6D, 0.0D), angle);
             }
-            fight.terrain().hole(spot, 1.7D);
-            fight.effects().burst(spot, 2.6D);
+            fight.terrain().shred(spot, 2.8D, 3);
+            fight.effects().burst(spot, 3.0D);
             fight.shake(spot, 0.8F, 9);
             if (last) {
                 boss.hold(null);

@@ -73,6 +73,7 @@ final class NightmareFight {
     static final float DREAD_BITE = 1.5F;
     static final double PLAYER_HALF = 0.3;
 
+    private static final long MAX_HUNT_TICKS = 200L;
     private static final Map<UUID, Long> HUNTED = new HashMap<>();
 
     private final NightmareEntity n;
@@ -163,6 +164,8 @@ final class NightmareFight {
                     return;
                 }
                 this.ambushCooldown = 40;
+            } else {
+                this.ambushCooldown = 20;
             }
         }
         boolean above = this.n.verticalOffsetTo(target) > 3.0D;
@@ -519,7 +522,7 @@ final class NightmareFight {
         this.n.getLookControl().setLookAt(target, NightmareEntity.HEAD_YAW_DEGREES, NightmareEntity.HEAD_PITCH_DEGREES);
         if (this.t < clip) {
             this.n.faceTowardTarget(target, 6.0F);
-            if (this.n.level() instanceof ServerLevel level) {
+            if ((this.t & 1) == 0 && this.n.level() instanceof ServerLevel level) {
                 Vec3 mouth = this.mouth();
                 Vec3 up = this.n.toWorld(new Vec3(0, 1, 0));
                 for (int i = 0; i < 4; i++) {
@@ -746,12 +749,20 @@ final class NightmareFight {
 
     private static boolean isHunted(NightmareEntity n, LivingEntity prey) {
         Long until = HUNTED.get(prey.getUUID());
-        return until != null && until > n.level().getGameTime();
+        if (until == null) {
+            return false;
+        }
+        long now = n.level().getGameTime();
+        if (until > now + MAX_HUNT_TICKS) {
+            HUNTED.remove(prey.getUUID());
+            return false;
+        }
+        return until > now;
     }
 
     private static void hunt(NightmareEntity n, LivingEntity prey, int ticks) {
         long now = n.level().getGameTime();
-        HUNTED.values().removeIf(until -> until < now - 200);
+        HUNTED.values().removeIf(until -> until < now - 200 || until > now + MAX_HUNT_TICKS);
         HUNTED.put(prey.getUUID(), now + ticks);
     }
 

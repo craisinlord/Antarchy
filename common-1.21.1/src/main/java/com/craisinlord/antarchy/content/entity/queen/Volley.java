@@ -11,7 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 final class Volley extends QueenAttack {
     private static final double FIRE = 1.0D;
-    private static final double LOCK = 0.35D;
+    private static final double PULL_PACE = 0.75D;
     private static final double HOLD = 0.45D;
     private static final double SPREAD = 7.0D;
     private static final double REACH = 60.0D;
@@ -39,6 +39,11 @@ final class Volley extends QueenAttack {
     }
 
     @Override
+    protected double pace() {
+        return PULL_PACE;
+    }
+
+    @Override
     double warning() {
         return FIRE - QueenMove.WHIP;
     }
@@ -53,7 +58,7 @@ final class Volley extends QueenAttack {
         for (QueenHead head : this.heads) {
             this.play(QueenTrack.of(head), QueenMove.SHOOT, FIRE - QueenMove.WHIP);
         }
-        this.at(FIRE - LOCK, () -> {
+        this.at(FIRE - QueenMove.WHIP, () -> {
             Vec3 aim = this.aim();
             Vec3 toward = QueenFight.flat(this.boss.position(), aim);
             Vec3 across = new Vec3(-toward.z, 0.0D, toward.x);

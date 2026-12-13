@@ -1,0 +1,7 @@
+{
+  "break_sound": "antarchy:antimetal_place",
+  "step_sound": "antarchy:antimetal_step",
+  "place_sound": "antarchy:antimetal_place",
+  "hit_sound": "antarchy:antimetal_step",
+  "fall_sound": "antarchy:antimetal_place"
+}

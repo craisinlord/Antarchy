@@ -1,16 +1,12 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.UUID;
+import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import org.jetbrains.annotations.Nullable;
 
 public final class AntzillaHordeVisit {
-    private static final Set<UUID> LEFT_UNBEATEN = new HashSet<>();
-
     private AntzillaHordeVisit() {
     }
 
@@ -23,11 +19,9 @@ public final class AntzillaHordeVisit {
     }
 
     static void leftUnbeaten(AntzillaEntity antzilla) {
-        LEFT_UNBEATEN.add(antzilla.getUUID());
-    }
-
-    public static boolean wentBackUnder(UUID id) {
-        return LEFT_UNBEATEN.remove(id);
+        if (antzilla.level() instanceof ServerLevel level) {
+            CavarynHordeManager.herculesLeft(level, antzilla.getUUID());
+        }
     }
 
     public static int timeoutTicks() {

@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenWater;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,6 +12,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -32,10 +33,8 @@ import org.joml.Matrix4f;
 final class KrakenWaterRenderer {
     private static final ResourceLocation STILL = ResourceLocation.withDefaultNamespace("block/water_still");
     private static final ResourceLocation FLOWING = ResourceLocation.withDefaultNamespace("block/water_flow");
-    private static final int WATER = 0x3F76E4;
     private static final int RIM = 0xB4DCFF;
     private static final int POOL_ALPHA = 170;
-    private static final int TELL_ALPHA = 70;
     private static final float RIM_TINT = 0.35F;
     private static final float RIM_OPACITY = 0.3F;
     private static final int RIM_GLOW = 6;
@@ -62,7 +61,9 @@ final class KrakenWaterRenderer {
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
         Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         Vec3 origin = new Vec3(Mth.lerp(partialTick, kraken.xo, kraken.getX()), Mth.lerp(partialTick, kraken.yo, kraken.getY()), Mth.lerp(partialTick, kraken.zo, kraken.getZ()));
-        Painter painter = new Painter(poseStack.last(), buffer, origin, camera, atlas.getSprite(STILL), atlas.getSprite(FLOWING));
+        // Tinted with the water colour of the sea it was taken from, so it reads as the same water
+        int tint = BiomeColors.getAverageWaterColor(level, BlockPos.containing(origin)) & 0xFFFFFF;
+        Painter painter = new Painter(poseStack.last(), buffer, origin, camera, atlas.getSprite(STILL), atlas.getSprite(FLOWING), tint);
         Cache cache = CACHES.computeIfAbsent(kraken, key -> new Cache());
         long bodyKey = bodyKey(water, now);
         if (cache.body == null || cache.bodyKey != bodyKey || now - cache.bodyBuilt >= RELIGHT_TICKS || now < cache.bodyBuilt) {
@@ -86,14 +87,6 @@ final class KrakenWaterRenderer {
             }
             painter.draw(cache.wall, (int) (POOL_ALPHA * strength));
         }
-        for (KrakenWater.Whirl.Pipe pipe : whirl.pipes()) {
-            if (pipe.live(now)) {
-                Vec3 at = whirl.pipeAt(pipe, now);
-                LongOpenHashSet cells = new LongOpenHashSet();
-                column(level, cells, at.x, at.z, KrakenWater.Whirl.PIPE_RADIUS, whirl.center.y - 1.0D, whirl.center.y + KrakenWater.Whirl.WALL_HEIGHT);
-                painter.draw(Mesh.build(level, cells), pipe.harmful(now) ? POOL_ALPHA : TELL_ALPHA);
-            }
-        }
     }
 
     private static long bodyKey(KrakenWater water, long now) {
@@ -103,6 +96,10 @@ final class KrakenWaterRenderer {
         }
         for (KrakenWater.Spout spout : water.spouts()) {
             key = key * 31L + Math.round(spout.growth.fill(now) * GROWTH_STEPS);
+        }
+        KrakenWater.Swell swell = water.swell();
+        if (swell != null) {
+            key = key * 31L + Math.round(swell.heightAt(now) * 4.0D);
         }
         return key;
     }
@@ -133,7 +130,33 @@ final class KrakenWaterRenderer {
                 column(level, cells, spout.x, spout.z, KrakenWater.SPOUT_RADIUS, spout.bottom, Mth.lerp(fill, spout.bottom, spout.top));
             }
         }
+        KrakenWater.Swell swell = water.swell();
+        double heave = swell == null ? 0.0D : swell.heightAt(now);
+        if (heave > 0.3D) {
+            mound(level, cells, swell.center, swell.radius, heave);
+        }
         return cells;
+    }
+
+    /** The top half of an ellipsoid sitting on the sea, only where there's no water already. */
+    private static void mound(Level level, LongOpenHashSet cells, Vec3 center, double radius, double height) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int x = Mth.floor(center.x - radius); x <= Mth.floor(center.x + radius); x++) {
+            double dx = (x + 0.5D - center.x) / radius;
+            for (int z = Mth.floor(center.z - radius); z <= Mth.floor(center.z + radius); z++) {
+                double dz = (z + 0.5D - center.z) / radius;
+                double flat = dx * dx + dz * dz;
+                if (flat >= 1.0D) {
+                    continue;
+                }
+                double top = center.y + height * Math.sqrt(1.0D - flat);
+                for (int y = Mth.floor(center.y); y + 0.5D <= top; y++) {
+                    if (!level.getFluidState(pos.set(x, y, z)).is(FluidTags.WATER)) {
+                        cells.add(BlockPos.asLong(x, y, z));
+                    }
+                }
+            }
+        }
     }
 
     private static void pool(LongOpenHashSet cells, Vec3 center, double width, double depth) {
@@ -208,9 +231,21 @@ final class KrakenWaterRenderer {
                 continue;
             }
             double ring = whirl.wall * (1.0D + 0.25D * (cy - center.y) / spread);
+            double inner = ring - 0.5D;
+            double outer = ring + 0.5D;
             for (int x = Mth.floor(center.x - reach); x <= Mth.floor(center.x + reach); x++) {
-                for (int z = Mth.floor(center.z - reach); z <= Mth.floor(center.z + reach); z++) {
-                    double dx = x + 0.5D - center.x;
+                double dx = x + 0.5D - center.x;
+                double outerDz = Math.sqrt(Math.max(0.0D, outer * outer - dx * dx));
+                double innerDz = inner > 0.0D && inner * inner - dx * dx > 0.0D ? Math.sqrt(inner * inner - dx * dx) : 0.0D;
+                int zFrom = Math.max(Mth.floor(center.z - reach), Mth.floor(center.z - 0.5D - outerDz) - 1);
+                int zTo = Math.min(Mth.floor(center.z + reach), Mth.floor(center.z - 0.5D + outerDz) + 1);
+                int holeFrom = Mth.floor(center.z - 0.5D - innerDz) + 2;
+                int holeTo = Mth.floor(center.z - 0.5D + innerDz) - 1;
+                for (int z = zFrom; z <= zTo; z++) {
+                    if (z >= holeFrom && z <= holeTo) {
+                        z = holeTo;
+                        continue;
+                    }
                     double dz = z + 0.5D - center.z;
                     double off = Math.sqrt(dx * dx + dz * dz) - ring;
                     if (off >= -0.5D && off < 0.5D && !level.getFluidState(pos.set(x, y, z)).is(FluidTags.WATER)) {
@@ -280,11 +315,12 @@ final class KrakenWaterRenderer {
         private final float eyeZ;
         private final TextureAtlasSprite still;
         private final TextureAtlasSprite flowing;
+        private final int water;
         private int alpha;
         private int blockLight;
         private int skyLight;
 
-        private Painter(PoseStack.Pose pose, VertexConsumer buffer, Vec3 origin, Vec3 camera, TextureAtlasSprite still, TextureAtlasSprite flowing) {
+        private Painter(PoseStack.Pose pose, VertexConsumer buffer, Vec3 origin, Vec3 camera, TextureAtlasSprite still, TextureAtlasSprite flowing, int water) {
             this.pose = pose;
             this.matrix = pose.pose();
             this.buffer = buffer;
@@ -296,6 +332,7 @@ final class KrakenWaterRenderer {
             this.eyeZ = (float) (camera.z - origin.z);
             this.still = still;
             this.flowing = flowing;
+            this.water = water;
         }
 
         private void draw(Mesh mesh, int alpha) {
@@ -373,9 +410,9 @@ final class KrakenWaterRenderer {
             float tint = rim * RIM_TINT;
             int colour = FastColor.ARGB32.color(
                     Mth.clamp((int) (this.alpha + (255 - this.alpha) * rim * RIM_OPACITY), 0, 255),
-                    (int) Mth.lerp(tint, FastColor.ARGB32.red(WATER), FastColor.ARGB32.red(RIM)),
-                    (int) Mth.lerp(tint, FastColor.ARGB32.green(WATER), FastColor.ARGB32.green(RIM)),
-                    (int) Mth.lerp(tint, FastColor.ARGB32.blue(WATER), FastColor.ARGB32.blue(RIM)));
+                    (int) Mth.lerp(tint, FastColor.ARGB32.red(this.water), FastColor.ARGB32.red(RIM)),
+                    (int) Mth.lerp(tint, FastColor.ARGB32.green(this.water), FastColor.ARGB32.green(RIM)),
+                    (int) Mth.lerp(tint, FastColor.ARGB32.blue(this.water), FastColor.ARGB32.blue(RIM)));
             int light = LightTexture.pack(Math.max(this.blockLight, Math.round(rim * RIM_GLOW)), this.skyLight);
             this.buffer.addVertex(this.matrix, x, y, z)
                     .setColor(colour)

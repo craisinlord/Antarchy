@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity.antzilla;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -10,9 +11,13 @@ import java.util.Map;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.NbtUtils;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -29,6 +34,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.PointedDripstoneBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DripstoneThickness;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -38,6 +44,7 @@ public class AntzillaRibEntity extends Entity {
     private static final EntityDataAccessor<Integer> CRUMBLED = SynchedEntityData.defineId(AntzillaRibEntity.class, EntityDataSerializers.INT);
     public static final int RISE_TICKS = 40;
     public static final int CRUMBLE_TICKS = 30;
+    private static final int BUILD_TICKS = 8;
     private static final int LAYERS = 15;
     private static final int CROWN = 4;
     private static final double CURL = 5.0D;
@@ -46,10 +53,15 @@ public class AntzillaRibEntity extends Entity {
     private static final float BACK_SPIKES = 0.45F;
     private static final double ORPHAN_RANGE = 64.0D;
     private static final int ORPHAN_CHECK_TICKS = 100;
+    private static final int ROOT_DEPTH = 32;
+    private static final int SPIKE_CLIMB = 4;
 
     private final List<BlockPos> placed = new ArrayList<>();
     private final Set<BlockPos> owned = new HashSet<>();
+    private final Map<BlockPos, BlockState> replaced = new HashMap<>();
+    private int buildCursor;
     private List<Piece> shape;
+    private int bottom = Integer.MAX_VALUE;
 
     public AntzillaRibEntity(EntityType<? extends AntzillaRibEntity> type, Level level) {
         super(type, level);
@@ -79,7 +91,7 @@ public class AntzillaRibEntity extends Entity {
     }
 
     public boolean built() {
-        return this.entityData.get(RISEN) >= RISE_TICKS + 1;
+        return this.entityData.get(RISEN) >= RISE_TICKS + BUILD_TICKS + 1;
     }
 
     public float crumbled(float partialTick) {
@@ -97,6 +109,11 @@ public class AntzillaRibEntity extends Entity {
 
     public int height() {
         return LAYERS + CROWN + 1;
+    }
+
+    public int bottom() {
+        this.shape();
+        return this.bottom;
     }
 
     boolean owns(BlockPos pos) {
@@ -154,6 +171,7 @@ public class AntzillaRibEntity extends Entity {
             top = BlockPos.containing(cx, y, cz);
             blocks.put(top, chitin);
         }
+        this.root(blocks, chitin, baseY);
         List<BlockPos> ledges = new ArrayList<>();
         for (BlockPos pos : blocks.keySet()) {
             if (pos.getY() < top.getY() - 1 && !blocks.containsKey(pos.above())) {
@@ -170,15 +188,61 @@ public class AntzillaRibEntity extends Entity {
         for (int i = 0; i < ring; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0D;
             double distance = 2.6D + random.nextDouble() * 1.8D;
-            BlockPos foot = BlockPos.containing(baseX + 0.5D + Math.sin(angle) * distance, baseY, baseZ + 0.5D + Math.cos(angle) * distance);
-            if (!blocks.containsKey(foot)) {
+            BlockPos foot = this.surface(BlockPos.containing(baseX + 0.5D + Math.sin(angle) * distance, baseY, baseZ + 0.5D + Math.cos(angle) * distance));
+            if (foot != null && !blocks.containsKey(foot)) {
                 spike(blocks, foot, 1 + random.nextInt(3));
             }
         }
         List<Piece> shape = new ArrayList<>();
         blocks.forEach((pos, state) -> shape.add(new Piece(pos, state)));
         shape.sort((a, b) -> Integer.compare(a.pos().getY(), b.pos().getY()));
+        this.bottom = shape.isEmpty() ? baseY : Math.min(baseY, shape.getFirst().pos().getY());
         return Collections.unmodifiableList(shape);
+    }
+
+    private void root(Map<BlockPos, BlockState> blocks, BlockState chitin, int baseY) {
+        List<BlockPos> base = new ArrayList<>();
+        for (BlockPos pos : blocks.keySet()) {
+            if (pos.getY() == baseY) {
+                base.add(pos);
+            }
+        }
+        int lowest = Math.max(this.level().getMinBuildHeight(), baseY - ROOT_DEPTH);
+        for (BlockPos column : base) {
+            for (BlockPos pos = column.below(); pos.getY() >= lowest && !this.ground(pos); pos = pos.below()) {
+                blocks.putIfAbsent(pos, chitin);
+            }
+        }
+    }
+
+    private BlockPos surface(BlockPos start) {
+        BlockPos pos = start;
+        for (int climb = 0; this.ground(pos); climb++) {
+            if (climb >= SPIKE_CLIMB) {
+                return null;
+            }
+            pos = pos.above();
+        }
+        int lowest = Math.max(this.level().getMinBuildHeight(), start.getY() - ROOT_DEPTH);
+        while (!this.ground(pos.below())) {
+            pos = pos.below();
+            if (pos.getY() <= lowest) {
+                return null;
+            }
+        }
+        return pos;
+    }
+
+    private boolean ground(BlockPos pos) {
+        Level level = this.level();
+        if (!level.isLoaded(pos)) {
+            return true;
+        }
+        BlockState state = level.getBlockState(pos);
+        if (state.is(AntarchyObjects.CHITIN_BLOCK.get()) || state.is(AntarchyObjects.CHITIN_SPIKE.get())) {
+            return false;
+        }
+        return !state.canBeReplaced() || !state.getFluidState().isEmpty();
     }
 
     private static void spike(Map<BlockPos, BlockState> blocks, BlockPos bottom, int length) {
@@ -204,13 +268,13 @@ public class AntzillaRibEntity extends Entity {
             return;
         }
         int risen = this.entityData.get(RISEN);
-        if (risen <= RISE_TICKS && this.standing()) {
+        if (risen <= RISE_TICKS + BUILD_TICKS && this.standing()) {
             this.entityData.set(RISEN, risen + 1);
-            if (risen % 2 == 0) {
+            if (risen <= RISE_TICKS && risen % 2 == 0) {
                 this.burst(level, risen);
             }
-            if (risen == RISE_TICKS) {
-                this.build(level);
+            if (risen >= RISE_TICKS) {
+                this.build(level, risen - RISE_TICKS + 1);
             }
         }
         if (this.tickCount % ORPHAN_CHECK_TICKS == 0 && this.standing() && level.getEntitiesOfClass(AntzillaEntity.class,
@@ -248,24 +312,58 @@ public class AntzillaRibEntity extends Entity {
                 this.getX(), this.getY() + 1.0D, this.getZ(), count, 1.2D, 1.0D, 1.2D, 0.05D);
     }
 
-    private void build(ServerLevel level) {
-        for (Piece piece : this.shape()) {
+    private void build(ServerLevel level, int step) {
+        List<Piece> shape = this.shape();
+        int until = Math.min(shape.size(), Mth.ceil(shape.size() * (step / (float) BUILD_TICKS)));
+        if (this.buildCursor >= until) {
+            return;
+        }
+        boolean griefing = AntzillaEntity.canBreakBlocks(level);
+        AABB span = null;
+        for (int i = this.buildCursor; i < until; i++) {
+            AABB block = new AABB(shape.get(i).pos());
+            span = span == null ? block : span.minmax(block);
+        }
+        List<LivingEntity> inside = level.getEntitiesOfClass(LivingEntity.class, span);
+        for (; this.buildCursor < until; this.buildCursor++) {
+            Piece piece = shape.get(this.buildCursor);
             BlockPos pos = piece.pos();
-            BlockState there = level.getBlockState(pos);
-            if (!level.isLoaded(pos) || (!there.isAir() && !(there.canBeReplaced() && there.getFluidState().isEmpty()))) {
+            if (!level.isLoaded(pos)) {
                 continue;
             }
-            if (!level.getEntitiesOfClass(LivingEntity.class, new AABB(pos)).isEmpty() || !piece.state().canSurvive(level, pos)) {
+            BlockState there = level.getBlockState(pos);
+            boolean air = there.isAir();
+            if (!air && (!griefing || !there.canBeReplaced() || !there.getFluidState().isEmpty())) {
                 continue;
+            }
+            if (blocked(inside, pos) || !piece.state().canSurvive(level, pos)) {
+                continue;
+            }
+            BlockPos kept = pos.immutable();
+            if (!air && !there.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)) {
+                this.replaced.put(kept, there);
             }
             level.setBlock(pos, piece.state(), Block.UPDATE_ALL);
-            BlockPos kept = pos.immutable();
             this.placed.add(kept);
             this.owned.add(kept);
         }
     }
 
+    private static boolean blocked(List<LivingEntity> inside, BlockPos pos) {
+        if (inside.isEmpty()) {
+            return false;
+        }
+        AABB block = new AABB(pos);
+        for (LivingEntity entity : inside) {
+            if (entity.getBoundingBox().intersects(block)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     private void takeAllBack(ServerLevel level) {
+        this.buildCursor = Integer.MAX_VALUE;
         for (int i = this.placed.size() - 1; i >= 0; i--) {
             BlockPos pos = this.placed.get(i);
             BlockState there = level.getBlockState(pos);
@@ -273,11 +371,16 @@ public class AntzillaRibEntity extends Entity {
                 if (i % 4 == 0) {
                     level.levelEvent(2001, pos, Block.getId(there));
                 }
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
+                BlockState original = this.replaced.get(pos);
+                if (original == null || !original.canSurvive(level, pos)) {
+                    original = Blocks.AIR.defaultBlockState();
+                }
+                level.setBlock(pos, original, Block.UPDATE_ALL);
             }
         }
         this.placed.clear();
         this.owned.clear();
+        this.replaced.clear();
     }
 
     @Override
@@ -290,7 +393,8 @@ public class AntzillaRibEntity extends Entity {
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        return this.getBoundingBox().inflate(CURL + 3.0D, 0.0D, CURL + 3.0D).expandTowards(0.0D, this.height(), 0.0D);
+        return this.getBoundingBox().inflate(CURL + 3.0D, 0.0D, CURL + 3.0D).expandTowards(0.0D, this.height(), 0.0D)
+                .expandTowards(0.0D, Math.min(0, this.bottom() - Mth.floor(this.getY())), 0.0D);
     }
 
     @Override
@@ -311,10 +415,26 @@ public class AntzillaRibEntity extends Entity {
         }
         this.placed.clear();
         this.owned.clear();
+        this.replaced.clear();
         for (long packed : tag.getLongArray("Placed")) {
             BlockPos pos = BlockPos.of(packed);
             this.placed.add(pos);
             this.owned.add(pos);
+        }
+        for (Tag entry : tag.getList("Replaced", Tag.TAG_COMPOUND)) {
+            CompoundTag replaced = (CompoundTag) entry;
+            BlockPos pos = BlockPos.of(replaced.getLong("Pos"));
+            if (this.owned.contains(pos)) {
+                this.replaced.put(pos, NbtUtils.readBlockState(this.level().holderLookup(Registries.BLOCK), replaced.getCompound("State")));
+            }
+        }
+        if (tag.contains("BuildCursor")) {
+            this.buildCursor = tag.getInt("BuildCursor");
+        } else if (this.entityData.get(RISEN) > RISE_TICKS) {
+            this.buildCursor = Integer.MAX_VALUE;
+            this.entityData.set(RISEN, RISE_TICKS + BUILD_TICKS + 1);
+        } else {
+            this.buildCursor = 0;
         }
     }
 
@@ -323,5 +443,14 @@ public class AntzillaRibEntity extends Entity {
         tag.putInt("Risen", this.entityData.get(RISEN));
         tag.putBoolean("Crumbling", !this.standing());
         tag.putLongArray("Placed", this.placed.stream().mapToLong(BlockPos::asLong).toArray());
+        ListTag replaced = new ListTag();
+        this.replaced.forEach((pos, state) -> {
+            CompoundTag entry = new CompoundTag();
+            entry.putLong("Pos", pos.asLong());
+            entry.put("State", NbtUtils.writeBlockState(state));
+            replaced.add(entry);
+        });
+        tag.put("Replaced", replaced);
+        tag.putInt("BuildCursor", this.buildCursor);
     }
 }

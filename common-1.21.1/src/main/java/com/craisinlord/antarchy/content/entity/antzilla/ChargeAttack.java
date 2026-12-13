@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.world.phys.Vec3;
 
 final class ChargeAttack extends AntzillaAttack {
@@ -63,7 +63,7 @@ final class ChargeAttack extends AntzillaAttack {
         Vec3 start = AntzillaFight.off(here, angle, -BEHIND);
         Vec3 end = this.fight.advance(here, angle, run);
         GroundMark mark = this.lane(start, angle, HALF, run + BEHIND + 6.0D, this.time(), HIT, HOLD);
-        this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.CHARGE, () -> this.boss.shake(0.3F, 30)));
+        this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.CHARGE, () -> this.boss.shake(0.3F, 30)).unmarked());
         this.at(3.0D, () -> this.glide(3.0D, RUN_ENDS, end, MotionPath.Ease.SMOOTH));
         this.at(RUN_ENDS, () -> {
             this.hold();

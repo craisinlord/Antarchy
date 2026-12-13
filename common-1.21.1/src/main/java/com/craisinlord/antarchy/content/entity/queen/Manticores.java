@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import java.util.Comparator;
@@ -30,7 +29,7 @@ final class Manticores extends QueenHeadAttack {
     }
 
     private int room() {
-        int alive = ManticoreEntity.countSummonedBy(this.fight.level(), this.boss.getUUID());
+        int alive = this.fight.manticores();
         return Math.min(MOST_AT_ONCE, this.boss.manticoreCap() - alive);
     }
 
@@ -56,6 +55,7 @@ final class Manticores extends QueenHeadAttack {
         two.linkTo(one);
         this.fight.level().addFreshEntity(one);
         this.fight.level().addFreshEntity(two);
+        this.fight.recountManticores();
         this.shoot(0.0D);
         this.until(QueenMove.SHOOT.length());
     }

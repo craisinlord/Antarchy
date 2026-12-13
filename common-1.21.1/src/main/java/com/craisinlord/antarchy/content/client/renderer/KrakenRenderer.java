@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.KrakenModel;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenAction;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;

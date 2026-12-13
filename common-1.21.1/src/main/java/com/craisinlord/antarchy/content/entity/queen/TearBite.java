@@ -23,7 +23,8 @@ final class TearBite extends QueenHeadAttack {
 
     @Override
     protected void script() {
-        Vec3 aim = this.aim();
+        Vec3 led = this.aim().add(this.fight.habits().lead(this.target, this.span(TELL)));
+        Vec3 aim = this.fight.onFloor(led) ? this.ground(led) : this.aim();
         Vec3 mouth = this.mouth(this.head);
         double side = this.fight.random().nextBoolean() ? 1.0D : -1.0D;
         Vec3 toward = QueenFight.flat(this.boss.position(), aim);

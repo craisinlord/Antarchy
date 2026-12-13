@@ -30,7 +30,8 @@ public class AntennaeBlockEntity extends BlockEntity {
     public static final double RETRACT_RANGE = 2.0D;
     private static final double SENSE_RANGE = 6.0D;
     private static final int SIGNAL_HOLD_TICKS = 10;
-    private static final int ATTENTION_COOLDOWN = 20 * 10;
+    /** How long an antenna waits after reporting. Its nerve stays dimly lit for this long (NervePulses). */
+    public static final int ATTENTION_COOLDOWN = 20 * 10;
     private static final int FLICK_COOLDOWN = 30;
     private static final int REPORT_EVENT = 1;
     private static final DustParticleOptions REPORT_DUST = new DustParticleOptions(new Vector3f(0.84F, 0.2F, 0.12F), 1.2F);
@@ -100,16 +101,18 @@ public class AntennaeBlockEntity extends BlockEntity {
                             && level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), Vec3.atCenterOf(pos),
                                     net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player))
                                     .getType() == net.minecraft.world.phys.HitResult.Type.MISS) {
-                        var manager = com.craisinlord.antarchy.content.brood.BroodEncounterManager.get(level);
-                        var report = manager.report(level, pos);
+                        // a nerve carries what it hears to its womb (NervePulses); an antenna never on a nerve calls the horde
+                        var start = com.craisinlord.antarchy.content.brood.NervePulses.start(level, pos, player);
                         this.attentionCooldown = ATTENTION_COOLDOWN;
-                        if (report == com.craisinlord.antarchy.content.brood.BroodEncounterManager.Report.COOLDOWN) {
-                            break;
+                        boolean unlinked = start == com.craisinlord.antarchy.content.brood.NervePulses.Start.UNLINKED;
+                        if (unlinked) {
+                            CavarynHordeManager.addActionAttention(player, 1);
                         }
-                        CavarynHordeManager.addActionAttention(player, 1);
-                        level.blockEvent(pos, state.getBlock(), REPORT_EVENT, report == com.craisinlord.antarchy.content.brood.BroodEncounterManager.Report.UNLINKED ? 1 : 0);
-                        level.playSound(null, pos, SoundEvents.SCULK_CLICKING, SoundSource.BLOCKS, 1.2F, 0.55F);
-                        level.playSound(null, pos, SoundEvents.SILVERFISH_AMBIENT, SoundSource.BLOCKS, 0.7F, 0.6F);
+                        level.blockEvent(pos, state.getBlock(), REPORT_EVENT, unlinked ? 1 : 0);
+                        // the report has its own wet snap, so it can't be mistaken for the sculk-like twitch
+                        // (the clicking below, which any moving creature sets off)
+                        level.playSound(null, pos, SoundEvents.SLIME_SQUISH_SMALL, SoundSource.BLOCKS, 1.1F, 0.55F);
+                        level.playSound(null, pos, SoundEvents.SILVERFISH_AMBIENT, SoundSource.BLOCKS, 0.8F, 0.6F);
                         break;
                     }
                 }

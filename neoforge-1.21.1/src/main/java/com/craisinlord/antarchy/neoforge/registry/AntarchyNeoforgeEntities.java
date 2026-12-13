@@ -78,7 +78,6 @@ import com.craisinlord.antarchy.content.entity.kraken.TentacleEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidBoltEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidEyeProjectileEntity;
-import com.craisinlord.antarchy.content.entity.nightmare.NightmareBiteEntity;
 import com.craisinlord.antarchy.content.entity.nightmare.NightmareEntity;
 import com.craisinlord.antarchy.content.entity.nightmare.NightmarePortalEntity;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
@@ -99,7 +98,6 @@ import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalAssailantBlackHoleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBlackHoleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBoltEntity;
-import com.craisinlord.antarchy.content.entity.royal.RoyalElementalProjectileEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalIceSpikeEntity;
 import com.craisinlord.antarchy.content.entity.stratoshark.StratosharkEntity;
 import com.craisinlord.antarchy.content.entity.vortex.VortexChargeProjectileEntity;
@@ -394,12 +392,6 @@ public final class AntarchyNeoforgeEntities {
                     .clientTrackingRange(8)
                     .updateInterval(1)
                     .build("portal_gun_projectile"));
-    public static final DeferredHolder<EntityType<?>, EntityType<NightmareBiteEntity>> NIGHTMARE_BITE = ENTITY_TYPES.register("nightmare_bite",
-            () -> EntityType.Builder.of(NightmareBiteEntity::new, MobCategory.MISC)
-                    .sized(2.5F, 2.0F)
-                    .clientTrackingRange(10)
-                    .updateInterval(1)
-                    .build("nightmare_bite"));
     public static final DeferredHolder<EntityType<?>, EntityType<LucidEntity>> LUCID = ENTITY_TYPES.register("lucid",
             () -> EntityType.Builder.of(LucidEntity::new, MobCategory.MONSTER)
                     .sized(2.0F, 2.0F)
@@ -774,9 +766,6 @@ public final class AntarchyNeoforgeEntities {
     public static final DeferredHolder<EntityType<?>, EntityType<RoyalBoltEntity>> ROYAL_BOLT = ENTITY_TYPES.register("royal_bolt",
             () -> EntityType.Builder.<RoyalBoltEntity>of(RoyalBoltEntity::new, MobCategory.MISC)
                     .sized(0.4F, 0.4F).clientTrackingRange(8).updateInterval(1).fireImmune().build("royal_bolt"));
-    public static final DeferredHolder<EntityType<?>, EntityType<RoyalElementalProjectileEntity>> ROYAL_ELEMENTAL_PROJECTILE = ENTITY_TYPES.register("royal_elemental_projectile",
-            () -> EntityType.Builder.<RoyalElementalProjectileEntity>of(RoyalElementalProjectileEntity::new, MobCategory.MISC)
-                    .sized(1.0F, 1.0F).clientTrackingRange(16).updateInterval(1).fireImmune().build("royal_elemental_projectile"));
     public static final DeferredHolder<EntityType<?>, EntityType<RoyalIceSpikeEntity>> ROYAL_ICE_SPIKE = ENTITY_TYPES.register("royal_ice_spike",
             () -> EntityType.Builder.<RoyalIceSpikeEntity>of(RoyalIceSpikeEntity::new, MobCategory.MISC)
                     .sized(2.0F, 4.0F).clientTrackingRange(16).updateInterval(1).fireImmune().build("royal_ice_spike"));

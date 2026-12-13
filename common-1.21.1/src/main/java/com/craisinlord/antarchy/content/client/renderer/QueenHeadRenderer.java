@@ -1,6 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.QueenModel;
 import com.craisinlord.antarchy.content.entity.queen.QueenHead;
 import com.craisinlord.antarchy.content.entity.queen.QueenHeadEntity;

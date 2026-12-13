@@ -1,8 +1,9 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.MotionPath;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import it.unimi.dsi.fastutil.longs.Long2ByteOpenHashMap;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -37,6 +38,8 @@ public final class KingTree {
     private static final int MELT_BLOCKS_PER_TICK = 48;
     private static final int CLIMB_LIMIT_TICKS = 20 * 40;
     private static final double UP_THERE = 6.0D;
+    private static final int ROOM_CELLS = 49;
+    private static final int ROOM_NEEDED = 34;
 
     private final KingFight fight;
     @Nullable
@@ -130,10 +133,14 @@ public final class KingTree {
         ServerLevel level = this.fight.level();
         int top = (int) (this.base + band[1]);
         int bottom = (int) (this.base + band[0]);
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        Emptiness empty = new Emptiness(level);
         Vec3 best = null;
         double bestScore = 0.0D;
         for (double radius = 4.0D; radius <= SEARCH_REACH; radius += 4.0D) {
+            double penalty = radius * 0.15D;
+            if (best != null && ROOM_CELLS - penalty <= bestScore) {
+                break;
+            }
             int count = Math.max(6, (int) (radius * 1.5D));
             for (int i = 0; i < count; i++) {
                 double angle = Mth.TWO_PI * i / count;
@@ -145,29 +152,32 @@ public final class KingTree {
                 int feet = Integer.MIN_VALUE;
                 int clear = 0;
                 for (int y = top + 1; y >= bottom - 1; y--) {
-                    boolean empty = level.getBlockState(pos.set(x, y, z)).getCollisionShape(level, pos).isEmpty();
-                    if (!empty && clear >= 2 && y + 1 <= top) {
+                    boolean open = empty.at(x, y, z);
+                    if (!open && clear >= 2 && y + 1 <= top) {
                         feet = y + 1;
                         break;
                     }
-                    clear = empty ? clear + 1 : 0;
+                    clear = open ? clear + 1 : 0;
                 }
-                if (feet != Integer.MIN_VALUE) {
-                    int y = feet;
-                    int room = 0;
-                    for (int dx = -3; dx <= 3 && room + (4 - dx) * 7 >= 34; dx++) {
-                        for (int dz = -3; dz <= 3; dz++) {
-                            if (stand(level, pos.set(x + dx, y, z + dz)) || stand(level, pos.set(x + dx, y - 1, z + dz))
-                                    || stand(level, pos.set(x + dx, y + 1, z + dz))) {
-                                room++;
-                            }
+                if (feet == Integer.MIN_VALUE) {
+                    continue;
+                }
+                int y = feet;
+                int need = Math.max(ROOM_NEEDED, (int) Math.floor(bestScore + penalty) + 1);
+                int room = 0;
+                int left = ROOM_CELLS;
+                for (int dx = -3; dx <= 3 && room + left >= need; dx++) {
+                    for (int dz = -3; dz <= 3 && room + left >= need; dz++) {
+                        left--;
+                        if (stand(empty, x + dx, y, z + dz) || stand(empty, x + dx, y - 1, z + dz) || stand(empty, x + dx, y + 1, z + dz)) {
+                            room++;
                         }
                     }
-                    double score = room - radius * 0.15D;
-                    if (room >= 34 && score > bestScore) {
-                        bestScore = score;
-                        best = new Vec3(x + 0.5D, y, z + 0.5D);
-                    }
+                }
+                double score = room - penalty;
+                if (left == 0 && room >= ROOM_NEEDED && score > bestScore) {
+                    bestScore = score;
+                    best = new Vec3(x + 0.5D, y, z + 0.5D);
                 }
             }
             if (best != null && bestScore > 40.0D) {
@@ -177,11 +187,29 @@ public final class KingTree {
         return best;
     }
 
-    private static boolean stand(ServerLevel level, BlockPos feet) {
-        BlockState floor = level.getBlockState(feet.below());
-        return !floor.getCollisionShape(level, feet.below()).isEmpty()
-                && level.getBlockState(feet).getCollisionShape(level, feet).isEmpty()
-                && level.getBlockState(feet.above()).getCollisionShape(level, feet.above()).isEmpty();
+    private static boolean stand(Emptiness empty, int x, int feet, int z) {
+        return !empty.at(x, feet - 1, z) && empty.at(x, feet, z) && empty.at(x, feet + 1, z);
+    }
+
+    private static final class Emptiness {
+        private final ServerLevel level;
+        private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        private final Long2ByteOpenHashMap known = new Long2ByteOpenHashMap();
+
+        Emptiness(ServerLevel level) {
+            this.level = level;
+        }
+
+        boolean at(int x, int y, int z) {
+            long key = BlockPos.asLong(x, y, z);
+            byte seen = this.known.get(key);
+            if (seen != 0) {
+                return seen > 0;
+            }
+            boolean open = this.level.getBlockState(this.pos.set(x, y, z)).getCollisionShape(this.level, this.pos).isEmpty();
+            this.known.put(key, open ? (byte) 1 : (byte) -1);
+            return open;
+        }
     }
 
     private void buildStair(BlockPos from, BlockPos to) {
@@ -266,10 +294,15 @@ public final class KingTree {
         ServerLevel level = this.fight.level();
         Block cloud = AntarchyObjects.CLOUD_BLOCK.get();
         this.meltSoon();
+        List<BlockPos> waiting = new ArrayList<>();
         int i = 0;
         while (!this.melting.isEmpty()) {
-            this.meltOne(level, cloud, this.melting.removeFirst(), i++);
+            BlockPos pos = this.melting.removeFirst();
+            if (!this.meltOne(level, cloud, pos, i++)) {
+                waiting.add(pos);
+            }
         }
+        this.melting.addAll(waiting);
     }
 
     public void tickMelting() {
@@ -278,18 +311,26 @@ public final class KingTree {
         }
         ServerLevel level = this.fight.level();
         Block cloud = AntarchyObjects.CLOUD_BLOCK.get();
-        for (int i = 0; i < MELT_BLOCKS_PER_TICK && !this.melting.isEmpty(); i++) {
-            this.meltOne(level, cloud, this.melting.removeFirst(), i);
+        int tries = Math.min(MELT_BLOCKS_PER_TICK, this.melting.size());
+        for (int i = 0; i < tries; i++) {
+            BlockPos pos = this.melting.removeFirst();
+            if (!this.meltOne(level, cloud, pos, i)) {
+                this.melting.addLast(pos);
+            }
         }
     }
 
-    private void meltOne(ServerLevel level, Block cloud, BlockPos pos, int i) {
-        if (level.isLoaded(pos) && level.getBlockState(pos).is(cloud)) {
+    private boolean meltOne(ServerLevel level, Block cloud, BlockPos pos, int i) {
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        if (level.getBlockState(pos).is(cloud)) {
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             if (i % 5 == 0) {
                 level.sendParticles(ParticleTypes.CLOUD, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 2, 0.3D, 0.2D, 0.3D, 0.01D);
             }
         }
+        return true;
     }
 
     @Nullable

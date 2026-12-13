@@ -66,6 +66,8 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
     private static final int HIT_SETBACK = REQUIRED_PROGRESS / 20;
     private static final RawAnimation GROWING_ANIM = RawAnimation.begin().thenLoop("brood_womb_growing");
     private static final RawAnimation READY_ANIM = RawAnimation.begin().thenLoop("brood_womb_ready");
+    private static final String REACTION_CONTROLLER = "reaction_controller";
+    private static final String FLINCH_TRIGGER = "flinch";
 
     @Nullable
     private com.craisinlord.antarchy.content.brood.BroodEncounterController encounter;
@@ -534,6 +536,11 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         return this.phase() == Phase.GROWING;
     }
 
+    /** The womb flinches when a nerve's pulse reaches it: the ready clip, played once. */
+    public void flinch() {
+        this.triggerAnim(REACTION_CONTROLLER, FLINCH_TRIGGER);
+    }
+
     public boolean hear(ServerLevel level, BlockPos antenna) {
         long now = level.getGameTime();
         if (this.encounter != null || this.phase() != Phase.GROWING || now < this.alarmedUntil) {
@@ -541,12 +548,6 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         }
         this.alarmedUntil = now + 200;
         this.huntUntil = now + 600;
-        Vec3 from = Vec3.atCenterOf(antenna);
-        Vec3 to = Vec3.atCenterOf(this.worldPosition).add(0, 0.5, 0);
-        for (int i = 0; i <= 12; i++) {
-            Vec3 at = from.lerp(to, i / 12.0);
-            level.sendParticles(net.minecraft.core.particles.DustParticleOptions.REDSTONE, at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        }
         level.playSound(null, this.worldPosition, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_WARNING.get(), SoundSource.BLOCKS, 0.6F, 1.2F);
         CavarynHordeManager.addAttentionNear(level, this.worldPosition, HORDE_RADIUS, 1);
         return true;
@@ -719,6 +720,8 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
             case EMPTY -> PlayState.STOP;
             };
         }));
+        controllers.add(new AnimationController<>(this, REACTION_CONTROLLER, state -> PlayState.STOP)
+                .triggerableAnim(FLINCH_TRIGGER, RawAnimation.begin().thenPlay("brood_womb_ready")));
     }
 
     @Override

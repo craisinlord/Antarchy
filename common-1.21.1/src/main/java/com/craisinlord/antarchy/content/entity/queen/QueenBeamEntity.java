@@ -1,31 +1,26 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 
-public class QueenBeamEntity extends Entity implements GlimmerEcho {
+public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
     public static final int FADE_TICKS = 3;
     private static final EntityDataAccessor<Vector3f> FROM = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> TO = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> HEAD = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> UNTIL = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.BOOLEAN);
     private static final int MAX_LIFE_TICKS = 20 * 30;
     private static final double RETARGET_TICKS = 2.0D;
 
@@ -122,74 +117,16 @@ public class QueenBeamEntity extends Entity implements GlimmerEcho {
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        return false;
-    }
-
-    @Override
-    public boolean isPickable() {
-        return false;
-    }
-
-    @Override
-    public boolean canBeCollidedWith() {
-        return false;
-    }
-
-    @Override
-    public boolean isPushable() {
-        return false;
-    }
-
-    @Override
-    public PushReaction getPistonPushReaction() {
-        return PushReaction.IGNORE;
-    }
-
-    @Override
-    public boolean fireImmune() {
-        return true;
-    }
-
-    @Override
-    public boolean shouldBeSaved() {
-        return false;
-    }
-
-    @Override
-    public boolean shouldRenderAtSqrDistance(double distance) {
-        return true;
-    }
-
-    @Override
     public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
     }
 
     @Override
-    public boolean isGlimmerEcho() {
-        return this.entityData.get(GLIMMER);
-    }
-
-    @Override
-    public void setGlimmerEcho(boolean glimmerEcho) {
-        this.entityData.set(GLIMMER, glimmerEcho);
-    }
-
-    @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
         builder.define(FROM, new Vector3f());
         builder.define(TO, new Vector3f());
         builder.define(HEAD, 0);
         builder.define(START, 0L);
         builder.define(UNTIL, 0L);
-        builder.define(GLIMMER, false);
-    }
-
-    @Override
-    protected void readAdditionalSaveData(CompoundTag tag) {
-    }
-
-    @Override
-    protected void addAdditionalSaveData(CompoundTag tag) {
     }
 }

@@ -21,8 +21,39 @@ import org.jetbrains.annotations.Nullable;
 
 final class HeadAttacks {
     static final double SHOT_RADIUS = 2.2D;
+    static final double FAIR_PACE = 1.1D;
+    private static final double MOST_LEAD = 4.0D;
+    private static final double FAVOURITE_SHIFT = 2.5D;
+    private static final double DODGE_SEEN = 6.0D;
+    private static final double TRAIL_STEP = 0.1D;
 
     private HeadAttacks() {
+    }
+
+    static double fairPace(KingFight fight) {
+        return Math.min(fight.speed(), FAIR_PACE);
+    }
+
+    static Vec3 aimFor(KingAttack attack, KingHead head, @Nullable LivingEntity target, double seconds) {
+        if (target == null) {
+            return attack.aim();
+        }
+        KingFight fight = attack.fight;
+        KingRead read = fight.read();
+        Vec3 at = switch (head) {
+            case FIRE -> {
+                Vec3 lead = read.lead(target, attack.span(seconds), MOST_LEAD);
+                int favourite = read.favourite(target);
+                if (favourite != 0) {
+                    Vec3 way = KingFight.flat(fight.boss().position(), target.position());
+                    lead = lead.add(new Vec3(-way.z, 0.0D, way.x).scale(favourite * FAVOURITE_SHIFT));
+                }
+                yield lead;
+            }
+            case CROWN -> read.landing(target);
+            case ICE -> target.position();
+        };
+        return attack.ground(at);
     }
 
     abstract static class Single extends KingAttack {
@@ -64,6 +95,11 @@ final class HeadAttacks {
         }
 
         @Override
+        protected double pace() {
+            return fairPace(this.fight);
+        }
+
+        @Override
         double warning() {
             return SNAP_AT;
         }
@@ -95,6 +131,11 @@ final class HeadAttacks {
         }
 
         @Override
+        protected double pace() {
+            return fairPace(this.fight);
+        }
+
+        @Override
         double warning() {
             return LANDS;
         }
@@ -106,7 +147,7 @@ final class HeadAttacks {
 
         @Override
         protected void script() {
-            Vec3 at = this.aim();
+            Vec3 at = aimFor(this, this.head, this.target, LANDS);
             this.face(at);
             this.play(KingTrack.of(this.head), KingMove.SHOOT, 0.0D);
             throwAt(this, this.head, at, 0.0D, LANDS);
@@ -127,6 +168,11 @@ final class HeadAttacks {
             if (head == KingHead.CROWN) {
                 attack.sound(AntarchySoundEvents.KING_BEAM_SHOOT.get(), mouth, 3.0F, 1.2F);
                 fight.effects().sparks(mouth, 6, 0.5D);
+                Vec3 target = at.add(0.0D, 0.6D, 0.0D);
+                for (double t = launch + TRAIL_STEP; t < lands; t += TRAIL_STEP) {
+                    double share = (t - launch) / (lands - launch);
+                    attack.at(t, () -> fight.effects().sparks(mouth.lerp(target, share), 4, 0.15D));
+                }
             } else {
                 attack.prop(KingShotEntity.fire(fight.level(), mouth, at.add(0.0D, 0.6D, 0.0D), attack.tick(launch), attack.tick(lands),
                         head == KingHead.ICE, fight.boss().isGlimmerEcho()));
@@ -134,6 +180,12 @@ final class HeadAttacks {
             }
         });
         attack.strike(attack.circle(at, SHOT_RADIUS, from, lands, 0.0D), hit, () -> {
+            Vec3 source = fight.boss().position();
+            for (Player player : fight.players()) {
+                if (player.position().distanceTo(at) < DODGE_SEEN) {
+                    fight.read().dodged(player, source, at);
+                }
+            }
             switch (head) {
                 case FIRE -> {
                     fight.effects().flames(at.add(0.0D, 0.5D, 0.0D), 20, 1.2D);
@@ -198,6 +250,7 @@ final class HeadAttacks {
     static final class IceWall extends Single {
         private static final double FIRE = 0.95D;
         private static final double BEHIND = 3.5D;
+        private static final double AHEAD = 6.0D;
         private static final double HALF_LENGTH = 9.0D;
         private static final double SPACING = 1.6D;
         private static final double STAYS = 6.0D;
@@ -223,19 +276,94 @@ final class HeadAttacks {
             this.play(KingTrack.ICE, KingMove.SHOOT, FIRE - KingMove.WHIP);
             Vec3 away = KingFight.flat(this.boss.position(), at);
             Vec3 across = new Vec3(-away.z, 0.0D, away.x);
-            Vec3 middle = at.add(away.scale(BEHIND));
-            Vec3 a = this.ground(middle.add(across.scale(-HALF_LENGTH)));
-            Vec3 b = middle.add(across.scale(HALF_LENGTH));
+            KingRead read = this.fight.read();
+            int strafe = read.backpedalling(this.target) ? 0 : read.strafing(this.target);
+            Vec3 middle = strafe != 0 ? at.add(across.scale(strafe * AHEAD)) : at.add(away.scale(BEHIND));
+            Vec3 wall = strafe != 0 ? away : across;
+            Vec3 a = this.ground(middle.add(wall.scale(-HALF_LENGTH)));
+            Vec3 b = middle.add(wall.scale(HALF_LENGTH));
             this.strike(this.lane(a, b, 0.9D, 0.0D, FIRE, STAYS), KingHit.WALL, () -> this.sound(AntarchySoundEvents.KING_ICE_SPIKES.get(), middle, 3.0F, 0.8F));
             ServerLevel level = this.fight.level();
             boolean glimmer = this.boss.isGlimmerEcho();
             this.at(FIRE - 0.25D, () -> {
                 for (double s = -HALF_LENGTH; s <= HALF_LENGTH; s += SPACING) {
-                    KingSpikeEntity spike = KingSpikeEntity.spike(level, this.ground(middle.add(across.scale(s))), this.tick(FIRE) - KingSpikeEntity.RISE_TICKS + 1,
+                    KingSpikeEntity spike = KingSpikeEntity.spike(level, this.ground(middle.add(wall.scale(s))), this.tick(FIRE) - KingSpikeEntity.RISE_TICKS + 1,
                             this.span(STAYS), 1.0F, glimmer);
                     this.fight.leave(spike);
                 }
             });
+            this.until(FIRE + 0.6D);
+        }
+    }
+
+    static final class ExitWall extends Single {
+        private static final double FIRE = 0.95D;
+        private static final double OUT = KingDecree.NO_CLOSER_RADIUS + 3.0D;
+        private static final double HALF_ARC = Math.PI / 4.0D;
+        private static final double SPACING = 1.6D;
+        private static final double STAYS = 4.0D;
+
+        @Nullable
+        private Vec3 way;
+
+        ExitWall(KingFight fight, LivingEntity target) {
+            super(fight, target, KingHead.ICE);
+        }
+
+        @Override
+        protected double pace() {
+            return fairPace(this.fight);
+        }
+
+        @Override
+        double warning() {
+            return FIRE;
+        }
+
+        @Override
+        boolean fits() {
+            if (!super.fits() || this.fight.law().active() != KingDecree.COME_NO_CLOSER) {
+                return false;
+            }
+            Vec3 center = this.fight.law().center();
+            Vec3 sum = Vec3.ZERO;
+            for (Player player : this.fight.players()) {
+                if (player.position().subtract(center).horizontalDistance() < KingDecree.NO_CLOSER_RADIUS) {
+                    sum = sum.add(KingFight.flat(center, player.position()));
+                }
+            }
+            if (sum.lengthSqr() < 1.0E-4D) {
+                return false;
+            }
+            this.way = sum.normalize();
+            return true;
+        }
+
+        @Override
+        protected void script() {
+            Vec3 center = this.fight.law().center();
+            Vec3 way = this.way != null ? this.way : this.boss.facing();
+            double base = Math.atan2(way.x, way.z);
+            Vec3 middle = center.add(way.scale(OUT));
+            this.face(middle);
+            this.play(KingTrack.ICE, KingMove.SHOOT, FIRE - KingMove.WHIP);
+            ServerLevel level = this.fight.level();
+            boolean glimmer = this.boss.isGlimmerEcho();
+            double step = SPACING / OUT;
+            for (double turn = -HALF_ARC; turn <= HALF_ARC + 1.0E-6D; turn += step) {
+                Vec3 heading = KingFight.heading(base + turn);
+                Vec3 spot = center.add(heading.scale(OUT));
+                if (!this.fight.onFloor(spot)) {
+                    continue;
+                }
+                Vec3 floor = this.ground(spot);
+                Vec3 tangent = new Vec3(heading.z, 0.0D, -heading.x);
+                Vec3 back = floor.add(tangent.scale(-SPACING * 0.5D));
+                this.strike(this.lane(back, back.add(tangent.scale(SPACING)), 0.9D, 0.0D, FIRE, STAYS), KingHit.WALL, null);
+                this.at(FIRE - 0.25D, () -> this.fight.leave(KingSpikeEntity.spike(level, floor, this.tick(FIRE) - KingSpikeEntity.RISE_TICKS + 1,
+                        this.span(STAYS), 1.0F, glimmer)));
+            }
+            this.at(FIRE, () -> this.sound(AntarchySoundEvents.KING_ICE_SPIKES.get(), middle, 3.0F, 0.8F));
             this.until(FIRE + 0.6D);
         }
     }
@@ -250,6 +378,11 @@ final class HeadAttacks {
         }
 
         @Override
+        protected double pace() {
+            return fairPace(this.fight);
+        }
+
+        @Override
         double warning() {
             return FIRE;
         }
@@ -261,7 +394,7 @@ final class HeadAttacks {
 
         @Override
         protected void script() {
-            Vec3 at = this.aim();
+            Vec3 at = aimFor(this, KingHead.CROWN, this.target, FIRE);
             this.face(at);
             this.play(KingTrack.CROWN, KingMove.SHOOT, FIRE - KingMove.WHIP);
             this.at(0.0D, () -> this.effects().sparks(this.fight.mouth(KingHead.CROWN), 10, 1.0D));
@@ -270,14 +403,18 @@ final class HeadAttacks {
                 this.sound(SoundEvents.LIGHTNING_BOLT_IMPACT, at, 2.5F, 1.1F);
                 this.effects().sparks(at.add(0.0D, 0.5D, 0.0D), 14, 0.8D);
             });
-            this.at(FIRE + 0.3D, () -> {
-                for (Player player : this.fight.players()) {
-                    if (player != this.target && player.position().distanceTo(at) < JUMP) {
-                        this.prop(KingPropEntity.bolt(this.fight.level(), at.add(0.0D, 1.0D, 0.0D), player.position().add(0.0D, 1.0D, 0.0D), this.tick(FIRE + 0.55D)));
-                        this.fight.hurt(player, KingHit.JUMP, Vec3.ZERO);
+            for (Player player : this.fight.players()) {
+                if (player != this.target && player.position().distanceTo(at) < JUMP) {
+                    Vec3 spot = this.ground(player.position());
+                    for (double t = 0.0D; t < FIRE; t += 0.2D) {
+                        this.at(t, () -> this.effects().sparks(player.position().add(0.0D, 2.4D, 0.0D), 4, 0.3D));
                     }
+                    this.strike(this.circle(spot, 1.8D, 0.0D, FIRE, 0.0D), KingHit.JUMP, () -> {
+                        this.prop(KingPropEntity.bolt(this.fight.level(), at.add(0.0D, 1.0D, 0.0D), spot.add(0.0D, 1.0D, 0.0D), this.tick(FIRE + 0.25D)));
+                        this.effects().sparks(spot.add(0.0D, 0.5D, 0.0D), 10, 0.6D);
+                    });
                 }
-            });
+            }
             this.until(FIRE + 0.7D);
         }
     }
@@ -287,6 +424,11 @@ final class HeadAttacks {
 
         Answer(KingFight fight, LivingEntity breaker) {
             super(fight, breaker);
+        }
+
+        @Override
+        protected double pace() {
+            return fairPace(this.fight);
         }
 
         @Override
@@ -311,7 +453,7 @@ final class HeadAttacks {
 
         @Override
         protected void script() {
-            Vec3 at = this.aim();
+            Vec3 at = aimFor(this, KingHead.CROWN, this.target, FIRE);
             if (!this.fight.busy(KingTrack.CROWN)) {
                 this.play(KingTrack.CROWN, KingMove.SHOOT, FIRE - KingMove.WHIP);
             }
@@ -351,7 +493,7 @@ final class HeadAttacks {
 
         @Override
         protected void script() {
-            Vec3 at = this.aim();
+            Vec3 at = aimFor(this, KingHead.CROWN, this.target, FIRE);
             Vec3 cloud = this.cloud != null ? this.cloud : at.add(0.0D, 30.0D, 0.0D);
             this.play(KingTrack.CROWN, KingMove.SHOOT, 0.0D);
             for (double t = 0.0D; t < FIRE; t += 0.2D) {
@@ -377,6 +519,11 @@ final class HeadAttacks {
 
         Burn(KingFight fight, LivingEntity target) {
             super(fight, target, KingHead.FIRE);
+        }
+
+        @Override
+        protected double pace() {
+            return fairPace(this.fight);
         }
 
         @Override
@@ -445,7 +592,7 @@ final class HeadAttacks {
             }
             this.at(ROOF_BURNS, () -> this.sound(SoundEvents.FIRECHARGE_USE, roofAt, 2.5F, 0.7F));
             this.at(SECOND_FROM, () -> {
-                Vec3 at = this.aim();
+                Vec3 at = aimFor(this, KingHead.FIRE, this.target, Shot.LANDS);
                 this.play(KingTrack.FIRE, KingMove.SHOOT, SECOND_FROM);
                 this.face(at);
                 throwAt(this, KingHead.FIRE, at, SECOND_FROM, SECOND_FROM + Shot.LANDS);
@@ -458,6 +605,11 @@ final class HeadAttacks {
         private static final double GAP = 0.9D;
         private static final double REACH = 48.0D;
         private final List<KingHead> heads = new ArrayList<>();
+
+        @Override
+        protected double pace() {
+            return fairPace(this.fight);
+        }
 
         Barrage(KingFight fight, LivingEntity target) {
             super(fight, target);
@@ -493,7 +645,7 @@ final class HeadAttacks {
                 KingHead head = this.heads.get(i);
                 double from = i * GAP;
                 this.at(from, () -> {
-                    Vec3 at = this.aim();
+                    Vec3 at = aimFor(this, head, this.target, Shot.LANDS);
                     this.face(at);
                     this.play(KingTrack.of(head), KingMove.SHOOT, from);
                     throwAt(this, head, at, from, from + Shot.LANDS);

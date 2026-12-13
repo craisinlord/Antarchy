@@ -37,6 +37,11 @@ public class ClawWallEntity extends Entity {
     }
 
     @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
     public boolean canBeCollidedWith() {
         return true;
     }

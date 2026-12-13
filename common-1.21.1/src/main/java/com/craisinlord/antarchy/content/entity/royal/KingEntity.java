@@ -3,13 +3,13 @@ package com.craisinlord.antarchy.content.entity.royal;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.boss.BossClock;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
-import com.craisinlord.antarchy.content.boss.MotionPath;
-import com.craisinlord.antarchy.content.boss.ground.GroundMark;
-import com.craisinlord.antarchy.content.boss.ground.GroundMarkSource;
-import com.craisinlord.antarchy.content.boss.ground.GroundMarks;
-import com.craisinlord.antarchy.content.boss.ground.GroundSurface;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMarkSource;
+import com.craisinlord.anthology.boss.ground.GroundMarks;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.king.KingAnimationController;
 import com.craisinlord.antarchy.content.entity.king.KingDecree;
 import com.craisinlord.antarchy.content.entity.king.KingDefeat;
@@ -120,6 +120,9 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     private static final int SETTLE_REACH = 48;
     private static final double SETTLE_GAP = 0.02D;
     private static final double FALL_ACCELERATION = 0.08D;
+    private static final int SETTLE_RETRY_TICKS = 10;
+    private static final int FOOTPRINT_POINTS = 8;
+    private static final double FOOTPRINT_RING = GAMEPLAY_WIDTH * 0.25D;
     private static final double LOOT_CREDIT_RANGE = 128.0D;
     private static final String HELD_LOOT_KEY = "HeldLoot";
     private static final int[] HEAD_PARTS = {-1, KingHead.FIRE.ordinal(), KingHead.CROWN.ordinal(), KingHead.ICE.ordinal(), -1, -1};
@@ -144,6 +147,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     private boolean engaged;
     private int disengageTicks;
     private int glimmerAbandonTicks;
+    private int settleRetryAt;
     private boolean glimmerHealthApplied;
     private boolean holdingLoot;
     private boolean killedByPlayer;
@@ -413,11 +417,13 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             this.stopPath();
             this.setPos(end);
         }
-        if (this.path != null || this.isDeadOrDying() || this.isFlying()) {
+        if (this.path != null || this.isDeadOrDying() || this.isFlying() || this.tickCount < this.settleRetryAt) {
             return;
         }
-        double floor = this.floorBelow();
+        double floor = this.footprintFloor(this.getX(), this.getY(), this.getZ());
         if (Double.isNaN(floor)) {
+            this.settleRetryAt = this.tickCount + SETTLE_RETRY_TICKS;
+            this.fallWithoutFloor();
             return;
         }
         double drop = Math.abs(this.getY() - floor);
@@ -431,14 +437,45 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
                 .to(ticks, new Vec3(this.getX(), floor, this.getZ()), MotionPath.Ease.IN).build());
     }
 
-    private double floorBelow() {
-        int x = Mth.floor(this.getX());
-        int z = Mth.floor(this.getZ());
-        double near = GroundSurface.height(this.level(), x, z, this.getY(), false);
+    private void fallWithoutFloor() {
+        if (!this.level().hasChunk(Mth.floor(this.getX()) >> 4, Mth.floor(this.getZ()) >> 4)) {
+            return;
+        }
+        double target = this.getY() - SETTLE_REACH;
+        if (target > this.level().getMinBuildHeight() + 1) {
+            long ticks = Math.max(1L, Math.round(Math.sqrt(2.0D * SETTLE_REACH / FALL_ACCELERATION)));
+            this.followPath(MotionPath.from(BossClock.now(this.level()), this.position())
+                    .to(ticks, new Vec3(this.getX(), target, this.getZ()), MotionPath.Ease.IN).build());
+            return;
+        }
+        BlockPos home = this.encounterHome;
+        if (home != null && this.level().hasChunkAt(home)) {
+            this.puff();
+            Vec3 destination = Vec3.atBottomCenterOf(home);
+            this.moveTo(destination.x, destination.y, destination.z, this.getYRot(), this.getXRot());
+            this.setDeltaMovement(Vec3.ZERO);
+            this.puff();
+        }
+    }
+
+    private double footprintFloor(double x, double y, double z) {
+        double best = this.columnFloor(Mth.floor(x), Mth.floor(z), y);
+        for (int i = 0; i < FOOTPRINT_POINTS; i++) {
+            double angle = Mth.TWO_PI * i / FOOTPRINT_POINTS;
+            double height = this.columnFloor(Mth.floor(x + Math.sin(angle) * FOOTPRINT_RING), Mth.floor(z + Math.cos(angle) * FOOTPRINT_RING), y);
+            if (!Double.isNaN(height) && (Double.isNaN(best) || height > best)) {
+                best = height;
+            }
+        }
+        return best;
+    }
+
+    private double columnFloor(int x, int z, double fromY) {
+        double near = GroundSurface.height(this.level(), x, z, fromY, false);
         if (!Double.isNaN(near) || !this.level().hasChunk(x >> 4, z >> 4)) {
             return near;
         }
-        int from = Mth.floor(this.getY());
+        int from = Mth.floor(fromY);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int drop = GroundSurface.REACH_DOWN + 1; drop <= SETTLE_REACH; drop++) {
             VoxelShape shape = GroundSurface.shape(this.level(), pos.set(x, from - drop, z));
@@ -475,19 +512,17 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     }
 
     public Vec3 footing(Vec3 at) {
+        double height = this.footprintFloor(at.x, at.y, at.z);
+        if (Double.isNaN(height)) {
+            height = GroundSurface.height(this.level(), Mth.floor(at.x), Mth.floor(at.z), this.getY(), false);
+        }
+        return new Vec3(at.x, Double.isNaN(height) ? at.y : height, at.z);
+    }
+
+    public Vec3 groundAt(Vec3 at) {
         int x = Mth.floor(at.x);
         int z = Mth.floor(at.z);
-        double height = GroundSurface.height(this.level(), x, z, at.y, false);
-        if (Double.isNaN(height) && this.level().hasChunk(x >> 4, z >> 4)) {
-            int from = Mth.floor(at.y);
-            BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-            for (int drop = GroundSurface.REACH_DOWN + 1; drop <= SETTLE_REACH && Double.isNaN(height); drop++) {
-                VoxelShape shape = GroundSurface.shape(this.level(), pos.set(x, from - drop, z));
-                if (!shape.isEmpty()) {
-                    height = pos.getY() + shape.max(Direction.Axis.Y);
-                }
-            }
-        }
+        double height = this.columnFloor(x, z, at.y);
         if (Double.isNaN(height)) {
             height = GroundSurface.height(this.level(), x, z, this.getY(), false);
         }
@@ -990,6 +1025,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         this.heads.save(tag);
         if (this.fight != null) {
             this.fight.tree().save(tag);
+            this.fight.law().save(tag);
         }
         if (this.holdingLoot) {
             CompoundTag loot = new CompoundTag();
@@ -1016,6 +1052,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         this.heads.show(this.engaged);
         if (this.fight != null) {
             this.fight.tree().load(tag);
+            this.fight.law().load(tag);
         }
         if (tag.contains(HELD_LOOT_KEY, Tag.TAG_COMPOUND)) {
             CompoundTag loot = tag.getCompound(HELD_LOOT_KEY);
