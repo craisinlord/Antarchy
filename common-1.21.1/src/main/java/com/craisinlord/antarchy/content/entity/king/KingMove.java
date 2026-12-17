@@ -61,12 +61,9 @@ public enum KingMove {
     private final KingHead only;
 
     private enum Ends {
-        /** Plays once. */
         OVER,
-        /** Stops on its last frame. */
         STAYS,
         LOOPS,
-        /** Goes into a pose, then keeps moving in it. */
         HELD
     }
 
@@ -114,12 +111,10 @@ public enum KingMove {
         return this.clip;
     }
 
-    /** Whether this move decides where the head looks. The other heads keep watching you while one of them shoots or bites. */
     public boolean drives(KingHead head) {
         return this != NONE && !this.isStance() && (this.only == null || this.only == head);
     }
 
-    /** Whether it puts him on the floor. */
     public boolean floors() {
         return switch (this) {
             case KNEEL, DRAGGED, STUCK_FIRE, STUCK_CROWN, STUCK_ICE, DEFEAT -> true;
@@ -131,7 +126,6 @@ public enum KingMove {
         return this.length;
     }
 
-    /** Walking and flying are how he stands, so everything else plays on top of them. */
     public boolean isStance() {
         return this == FLY || this == WALK;
     }

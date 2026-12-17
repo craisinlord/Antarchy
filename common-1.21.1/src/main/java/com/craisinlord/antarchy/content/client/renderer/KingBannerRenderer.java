@@ -66,7 +66,6 @@ public class KingBannerRenderer extends GeoEntityRenderer<KingBannerEntity> {
         float flight = banner.flight(BossClock.renderTime(partialTick));
         Player carrier = banner.carrier();
         if (carrier != null) {
-            // Held in the right hand, a little ahead, so its cloth stays above what you look at.
             float yaw = Mth.rotLerp(partialTick, carrier.yRotO, carrier.getYRot());
             Vec3 at = carrier.getPosition(partialTick).subtract(banner.getPosition(partialTick));
             poseStack.translate(at.x, at.y, at.z);

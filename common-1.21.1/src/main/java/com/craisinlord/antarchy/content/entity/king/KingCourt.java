@@ -5,7 +5,6 @@ import java.util.List;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** The eight-sided floor he fights on. Away from his tree it is only a shape on the ground. */
 public record KingCourt(Vec3 centre, boolean wild) {
     public static final double HALF = 38.0D;
     private static final double PERCH = 47.0D;
@@ -13,7 +12,6 @@ public record KingCourt(Vec3 centre, boolean wild) {
     private static final Vec3 TRUNK = new Vec3(-0.83D, 0.0D, -0.56D);
     private static final double TRUNK_SIDE = 0.75D;
 
-    /** How far out a spot is, measured so that every edge of the floor is equally far. */
     public static double out(double x, double z) {
         double across = Math.abs(x);
         double along = Math.abs(z);
@@ -34,7 +32,6 @@ public record KingCourt(Vec3 centre, boolean wild) {
         return new Vec3(this.centre.x + (at.x - this.centre.x) * share, at.y, this.centre.z + (at.z - this.centre.z) * share);
     }
 
-    /** Where he can stand: round the outside, but not where the trunk is. */
     List<Vec3> perches() {
         List<Vec3> perches = new ArrayList<>();
         for (int i = 0; i < 8; i++) {

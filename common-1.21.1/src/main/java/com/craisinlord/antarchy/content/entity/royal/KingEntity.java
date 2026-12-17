@@ -28,7 +28,6 @@ import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
 import com.craisinlord.anthology.multipart.PassableParts;
-import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -297,7 +296,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
         }
     }
 
-    /** Where the mouth is in what he is doing right now. x is how far ahead of his feet, y how high and z how far to his right. */
     public Vec3 mouth(KingHead head, double time) {
         for (KingTrack track : ACTS) {
             KingMove move = this.move(track);
@@ -464,7 +462,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
         return this.entityData.get(STAGE);
     }
 
-    /** Only his own law can finish him, so his crown head keeps this much until he kneels under it. */
     public boolean atLastLaw() {
         return this.stage() >= LAST_STAGE && this.broken(KingHead.FIRE) && this.broken(KingHead.ICE)
                 && this.heads.health(KingHead.CROWN) <= this.getMaxHealth() * LAST_LAW + 0.01F;
@@ -959,7 +956,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
         }
     }
 
-    /** What his own law does to him. */
     public void lawful(float share, @Nullable KingHead head) {
         if (this.fight == null || this.isDeadOrDying()) {
             return;
@@ -968,7 +964,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
         this.lose(head == null || this.broken(head) ? this.heads.inPlay() : head, this.getHealth(), this.getMaxHealth() * share);
     }
 
-    /** His heads share one pool of health until the last act, and an act can't be skipped. After that each head has its own. */
     private void lose(@Nullable KingHead head, float before, float lost) {
         int stage = this.stage();
         if (stage < LAST_STAGE) {

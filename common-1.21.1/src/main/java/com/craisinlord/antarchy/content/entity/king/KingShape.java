@@ -4,8 +4,6 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
-/** Where an attack hurts. The server asks this who was hit and the client draws the same thing, so what you see is what hits you.
-    Spots are measured from the middle of the attack, up is how high above the floor you are, and age is in seconds. */
 public abstract sealed class KingShape {
     public static final double FOREVER = 600.0D;
 
@@ -59,7 +57,6 @@ public abstract sealed class KingShape {
         return Math.abs(Mth.positiveModulo(to - from + Math.PI, Math.PI * 2.0D) - Math.PI);
     }
 
-    /** Rolls out along the floor. The rings of COME NO CLOSER are taller and have gaps to walk through. */
     public static final class Ring extends KingShape {
         private static final double LAW_FROM = 3.0D;
         private static final double INNERMOST = 2.5D;
@@ -123,7 +120,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** APPROACH. Everything burns except round the banner, and that shrinks. */
     public static final class Fire extends KingShape {
         private static final double FROM = 46.0D;
         private static final double CLOSES = 4.4D;
@@ -144,7 +140,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** Walls of fire that cross the whole court. Only his ice stops them, and each piece of ice stops one. */
     public static final class Wall extends KingShape {
         public static final double SPEED = 40.0D;
         public static final double CROSSES = 2.3D;
@@ -172,7 +167,6 @@ public abstract sealed class KingShape {
             return z * this.way.x - x * this.way.z;
         }
 
-        /** How far one wave has come, or less than nothing before it starts. */
         public double edge(int wave, double age) {
             return age < this.waves[wave] ? -1.0D : STARTS + (age - this.waves[wave]) * SPEED;
         }
@@ -212,7 +206,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** Five small crowns. Lightning draws a star between them, then closes the outside while the middle is struck. */
     public static final class Star extends KingShape {
         public static final int CROWNS = 5;
         public static final double HEART = 4.2D;
@@ -302,7 +295,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** Three walls of lightning that turn round the middle of the court, slow down and turn back. */
     public static final class Wheel extends KingShape {
         public static final int ARMS = 3;
         public static final double WARM = 1.5D;
@@ -351,7 +343,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** Rows of lightning that march across the court, with one gap in each. */
     public static final class Ranks extends KingShape {
         public static final double SHOWS = 0.95D;
         public static final double GAP = 4.2D;
@@ -398,7 +389,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** What a fireball or an ice ball leaves where it lands. */
     public static final class Patch extends KingShape {
         public static final double WIDE = 2.5D;
         private static final double LASTS = 2.6D;
@@ -425,7 +415,6 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** Lightning from a planted banner to the heads it drags down. It hurts nobody. */
     public static final class Chains extends Harmless {
         private final double lasts;
 
@@ -444,11 +433,9 @@ public abstract sealed class KingShape {
         }
     }
 
-    /** HOLD YOUR GROUND on him: he can't leave. */
     public static final class Cage extends Harmless {
     }
 
-    /** COME NO CLOSER on him: the line he breaks. */
     public static final class Frost extends Harmless {
         public static final double WIDE = 8.0D;
     }

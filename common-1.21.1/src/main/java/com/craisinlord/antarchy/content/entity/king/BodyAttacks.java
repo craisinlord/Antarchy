@@ -7,7 +7,6 @@ import java.util.List;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Everything he does with his whole body: flying between his perches, biting, slamming down and passing low over you. */
 final class BodyAttacks {
     private static final double CLIMBS = 27.0D;
     private static final double FALLS = 0.36D;
@@ -25,7 +24,6 @@ final class BodyAttacks {
         this.fight = fight;
     }
 
-    /** Round the outside of the court to another perch, with his heads to the middle the whole way. */
     void flyTo(KingScript script, Vec3 perch, double seconds) {
         Vec3 from = this.fight.boss().position();
         Vec3 middle = this.fight.place().middle();
@@ -81,7 +79,6 @@ final class BodyAttacks {
         }).hold(0.35D);
     }
 
-    /** He climbs over you, hangs there and drops. Run out from under him, then jump what comes off the floor. */
     void slam(KingScript script, int rings) {
         double pace = this.fight.pace();
         this.fight.play(KingMove.TAKEOFF, pace);
@@ -145,7 +142,6 @@ final class BodyAttacks {
         this.fight.effects().sound(AntarchySoundEvents.KING_STOMP.get(), at, 5.0F, 0.8F);
     }
 
-    /** One low pass straight across the court, over whoever he is after. */
     void pass(KingScript script) {
         Vec3 from = this.fight.boss().position();
         Vec3 way = KingFight.flat(from, this.fight.aim());

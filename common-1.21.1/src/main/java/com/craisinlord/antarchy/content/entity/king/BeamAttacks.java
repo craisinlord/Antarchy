@@ -21,7 +21,6 @@ final class BeamAttacks {
         this.fight.hazard(new KingHazard.Beam(this.fight, hit, head, warm, lasts, half, low, aim));
     }
 
-    /** He takes one long step sideways, settles, and every head fires straight ahead. Stand between the heads. */
     void march(KingScript script, int beats) {
         double pace = this.fight.pace() * 1.1D;
         script.hold(0.15D);
@@ -53,7 +52,6 @@ final class BeamAttacks {
         }).hold(1.74D / pace);
     }
 
-    /** Fire and ice swing shut on both sides of you, then the crown fires down the middle as they go out. */
     void gate(KingScript script) {
         double pace = 0.85D;
         this.fight.play(KingMove.GATE, pace);
@@ -75,7 +73,6 @@ final class BeamAttacks {
         });
     }
 
-    /** Two low beams swing in from both sides and cross where you stand. Jump as they cross, then jump the ring. */
     void cross(KingScript script, int times) {
         for (int i = 0; i < times; i++) {
             script.then(() -> this.crossing(script));
@@ -103,13 +100,11 @@ final class BeamAttacks {
         }).hold(lasts * 0.38D + 0.9D);
     }
 
-    /** A ring that rolls out along the floor. Jump it. */
     void ring(KingHead head, Vec3 at, double wait, double speed, double reach, KingHit hit) {
         this.fight.hazard(new KingHazard.Shaped(this.fight, hit, this.fight.ground(at), new KingShape.Ring(head, wait, speed, reach, false)));
         this.fight.effects().sound(head == KingHead.ICE ? SoundEvents.GLASS_BREAK : AntarchySoundEvents.KING_BEAM_SHOOT.get(), at, 2.5F, 0.7F);
     }
 
-    /** One low beam along the floor, across the court and back again. The crown joins in near the end. */
     void sweep(KingScript script, int times) {
         Vec3 way = this.fight.forward();
         double angle = Math.atan2(way.x, way.z);
@@ -122,7 +117,6 @@ final class BeamAttacks {
             double side = i % 2 == 0 ? 1.0D : -1.0D;
             script.then(() -> {
                 this.fight.play(side > 0.0D ? KingMove.SWEEP_LEFT : KingMove.SWEEP_RIGHT, pace);
-                // His body swings with the beam, so it follows a point that crosses the floor evenly instead of an angle from his mouth.
                 this.beam(head, KingHit.BEAM, warm, lasts, LOW_HALF, true, (age, mouth) -> KingFight.flat(mouth,
                         hub.add(KingFight.heading(angle + side * Mth.lerp(Mth.clamp((age - warm) / lasts, 0.0D, 1.0D), -1.1D, 1.1D)).scale(34.0D))));
             });

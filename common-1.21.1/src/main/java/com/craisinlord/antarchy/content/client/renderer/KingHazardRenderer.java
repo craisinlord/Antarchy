@@ -31,7 +31,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.phys.Vec3;
 
-/** Draws every KingShape exactly where it hurts. */
 public class KingHazardRenderer extends EntityRenderer<KingHazardEntity> {
     private static final ResourceLocation RING = Antarchy.id("textures/entity/king/ring.png");
     private static final ResourceLocation[] ICE = {block("packed_ice"), block("blue_ice")};
@@ -78,7 +77,6 @@ public class KingHazardRenderer extends EntityRenderer<KingHazardEntity> {
         new Drawing(entity, floor, poseStack, buffers, time, partialTick, strength).draw(entity.shape());
     }
 
-    /** How high the floor is in each column, from the middle of the attack. */
     private static final class Floor {
         private final KingHazardEntity entity;
         private final Long2FloatOpenHashMap known = new Long2FloatOpenHashMap();
@@ -158,7 +156,6 @@ public class KingHazardRenderer extends EntityRenderer<KingHazardEntity> {
             return new KingSpikes(this.poseStack.last(), this.buffers, this.floor.light);
         }
 
-        /** Every block of the floor between these distances from the middle. */
         private void columns(double from, double to, Column column) {
             int middleX = Mth.floor(this.entity.getX());
             int middleZ = Mth.floor(this.entity.getZ());

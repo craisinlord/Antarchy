@@ -13,7 +13,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Where his mouths are in every frame of his moves. x is how far ahead of his feet, y how high and z how far to his right. */
 public final class KingMouths {
     private static final String TABLE = "/data/antarchy/king/mouths.json";
     private static final double FRAMES = 20.0D;
@@ -42,7 +41,6 @@ public final class KingMouths {
         return new Vec3(head.mouthAhead(), head.mouthUp(), head.mouthOut());
     }
 
-    /** A neck turns a little in each of its joints, so the mouth swings round with it. The angle is to his left. */
     static Vec3 turned(Vec3 mouth, double angle) {
         double ahead = mouth.x;
         double out = mouth.z;

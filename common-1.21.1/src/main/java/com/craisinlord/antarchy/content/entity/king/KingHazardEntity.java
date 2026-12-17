@@ -14,7 +14,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Shows one KingShape. KingHazard does the hurting. */
 public class KingHazardEntity extends KingProp {
     private static final double FADE_TICKS = 7.0D;
     private static final double TALL = 46.0D;

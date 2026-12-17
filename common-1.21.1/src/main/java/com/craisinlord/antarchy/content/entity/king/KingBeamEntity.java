@@ -17,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 
-/** A beam out of one of his mouths, from the first spark of its charge until it has faded. */
 public class KingBeamEntity extends KingProp {
     private static final double GROW_TICKS = 2.0D;
     private static final double FADE_TICKS = 3.0D;

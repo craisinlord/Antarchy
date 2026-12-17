@@ -20,7 +20,6 @@ final class StormAttacks {
         this.fight = fight;
     }
 
-    /** Each head throws in turn, and the ground stays dangerous where it lands. */
     void volley(KingScript script, int shots) {
         double pace = this.fight.pace();
         for (int i = 0; i < shots; i++) {
@@ -35,7 +34,6 @@ final class StormAttacks {
         script.hold(0.6D);
     }
 
-    /** Five small crowns, with lightning jumping from one to the next. Stand in the middle of the star, then step off it. */
     void chain(KingScript script, int rounds) {
         boolean late = this.fight.boss().stage() >= KingFight.LAST_ACT;
         double pace = this.fight.pace();
@@ -76,7 +74,6 @@ final class StormAttacks {
         }).hold(star.lasts()).then(this.fight::stand).hold(0.25D);
     }
 
-    /** The ice head raises three great spikes, then the fire head breathes walls of fire across the court. Only the ice stops them. */
     void cover(KingScript script, int waves) {
         Vec3 way = this.fight.forward();
         Vec3 origin = this.fight.boss().position();
@@ -120,7 +117,6 @@ final class StormAttacks {
         });
     }
 
-    /** Rows of lightning march across the court. Find the gap in each. */
     void ranks(KingScript script) {
         Vec3 way = this.fight.forward();
         Vec3 origin = this.fight.boss().position();
@@ -146,7 +142,6 @@ final class StormAttacks {
         script.hold(ranks.lasts()).then(this.fight::stand).hold(0.2D);
     }
 
-    /** Three walls of lightning turn round the middle of the court, slow down and turn back. Run with them. */
     void wheel(KingScript script) {
         Vec3 middle = this.fight.ground(this.fight.place().middle());
         KingShape.Wheel wheel = new KingShape.Wheel(KingFight.angleTo(middle, this.fight.aim()) + Math.PI / 3.0D, this.fight.random().nextBoolean() ? 1.0D : -1.0D);

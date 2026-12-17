@@ -13,7 +13,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** He speaks a law and throws its banner. Until you reach the banner the law is on you. Plant it, and the law is on him. */
 final class KingLaws {
     static final double REACH = 20.0D;
     private static final double FLIES = 0.65D;
@@ -76,7 +75,6 @@ final class KingLaws {
         this.boss().finish(false);
     }
 
-    /** Whether he is close enough for this banner's law to reach him. */
     boolean reaches(KingDecree decree, Vec3 at) {
         if (decree == KingDecree.APPROACH || decree == KingDecree.COME_NO_CLOSER) {
             return true;
@@ -124,8 +122,6 @@ final class KingLaws {
         }
         return this.fight.ground(this.fight.place().middle());
     }
-
-    // What each law does to you
 
     private void rule(KingScript script, KingDecree decree) {
         if (this.banner == null) {
@@ -229,7 +225,6 @@ final class KingLaws {
         script.hold(0.9D);
     }
 
-    /** You have his banner. He comes for it, and any hit knocks it out of your hands. */
     private void hunt(KingScript script) {
         if (!this.takenFromHim()) {
             return;
@@ -255,8 +250,6 @@ final class KingLaws {
         script.then(() -> this.hunt(script));
     }
 
-    // What each law does to him
-
     private void obey(KingScript script, KingDecree decree) {
         Vec3 at = this.banner.position();
         this.fight.effects().sound(AntarchySoundEvents.KING_JUDGEMENT.get(), at, 6.0F, 1.2F);
@@ -276,7 +269,6 @@ final class KingLaws {
         this.law = this.fight.hazard(new KingHazard.Shaped(this.fight, KingHit.FROST, at, shape));
     }
 
-    /** Where he has to stand for his heads to be at the banner. */
     private Vec3 headsAt(Vec3 banner, Vec3 way, double off, double side) {
         Vec3 at = KingFight.spot(banner, way, -off, -side);
         return this.fight.place().onTree() ? new Vec3(at.x, this.fight.place().middle().y, at.z) : this.boss().footing(at);
@@ -360,8 +352,8 @@ final class KingLaws {
             script.then(() -> this.fight.play(KingMove.shoot(this.fight.anyHead()), 0.8D)).hold(0.75D).then(() -> {
                 Vec3 side = KingFight.spot(Vec3.ZERO, this.fight.forward(), 0.0D, 4.0D);
                 this.fight.effects().bolt(this.fight.ground(this.fight.mouth(KingHead.CROWN)), true);
-                this.fight.effects().distantBolt(boss.add(side), false, false);
-                this.fight.effects().distantBolt(boss.subtract(side), false, false);
+                this.fight.effects().distantBolt(boss.add(side), false);
+                this.fight.effects().distantBolt(boss.subtract(side), false);
                 this.fight.effects().shake(0.7F, 10);
                 this.fight.effects().sound(AntarchySoundEvents.KING_HURT.get(), boss, 5.0F, 0.9F);
                 this.fight.play(KingMove.KNEEL, 1.3D);
@@ -380,7 +372,6 @@ final class KingLaws {
         script.then(() -> this.boss().open(opening, this.fight.tick(seconds))).hold(seconds);
     }
 
-    /** He gets back up, and the gust off his wings throws you clear. */
     private void getUp(KingScript script) {
         if (this.law != null) {
             this.fight.stop(this.law);

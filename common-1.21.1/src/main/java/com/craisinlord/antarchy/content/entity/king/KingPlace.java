@@ -24,7 +24,6 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** Where the fight is: the court in his tree, or open ground. Brings back whoever falls off the court, and lets nobody change it. */
 public final class KingPlace {
     private static final String SAVE_KEY = "KingPlace";
     private static final TicketType<ChunkPos> TICKET = TicketType.create("antarchy_king_court", Comparator.comparingLong(ChunkPos::toLong), 100);
@@ -66,7 +65,6 @@ public final class KingPlace {
         this.fight = fight;
     }
 
-    /** Whether a fight keeps this block as it is. */
     public static boolean guards(Level level, BlockPos pos) {
         if (level.isClientSide || COURTS.isEmpty()) {
             return false;
@@ -122,7 +120,6 @@ public final class KingPlace {
         return this.ground(this.court == null ? at : this.court.inside(at, margin));
     }
 
-    /** He stands on the perches round the court, and those have no blocks under all of his feet. */
     public boolean carries(Vec3 at) {
         return this.onTree() && this.court.out(at) < STANDS && Math.abs(at.y - this.court.centre().y) < 1.0D;
     }
@@ -175,7 +172,6 @@ public final class KingPlace {
                 || this.fight.foes().stream().anyMatch(foe -> this.court.out(foe.position()) < KingCourt.HALF + RAILING && Math.abs(foe.getY() - this.court.centre().y) < STRAY_UP);
     }
 
-    /** Away from his tree the fight moves along with whoever he fights. */
     boolean leftBehind() {
         return this.court == null || this.court.wild() == this.fight.tree().here() || this.court.wild() && this.court.out(this.fight.aim()) > KingCourt.HALF + WANDERED;
     }
@@ -311,7 +307,6 @@ public final class KingPlace {
         tag.put(SAVE_KEY, place);
     }
 
-    /** A fight that was saved on the old boughs starts over on the court. */
     public void load(CompoundTag tag) {
         this.saved = tag.contains(SAVE_KEY) && !tag.getCompound(SAVE_KEY).contains("Act") ? tag.getCompound(SAVE_KEY) : null;
     }

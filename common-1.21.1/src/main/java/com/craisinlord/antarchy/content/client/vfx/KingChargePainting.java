@@ -15,7 +15,6 @@ import java.util.Locale;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.phys.Vec3;
 
-/** What gathers in one of his mouths before its beam, and the flash when it fires. */
 public final class KingChargePainting implements VfxPainting {
     private static final double SIZE = 0.75D;
     private static final double BIGGER = 0.18D;

@@ -116,7 +116,6 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity> {
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
     }
 
-    /** Where this mouth was in the last frame, or null if he wasn't drawn. */
     @Nullable
     public static Vec3 throat(@Nullable KingEntity king, KingHead head, double time) {
         Throats throats = king == null ? null : THROATS.get(king);

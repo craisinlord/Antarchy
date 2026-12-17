@@ -12,7 +12,6 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class KingGaze {
-    /** How far a head turns to fire to the side. */
     static final double MOST_AIM = 70.0D;
     private static final double AIM_SECONDS = 0.16D;
     private static final double[] AIM_SHARE = {0.35D, 0.0D, 0.3D, 0.4D};
@@ -45,7 +44,6 @@ public final class KingGaze {
         }
     }
 
-    /** This head points along its beam until the beam is over. */
     void fires(KingBeamEntity beam) {
         this.heads.get(beam.head()).beam = beam;
     }
@@ -245,7 +243,6 @@ public final class KingGaze {
             this.aimed += (want - this.aimed) * (dt <= 0.0D ? 0.0D : 1.0D - Math.exp(-dt / AIM_SECONDS));
         }
 
-        /** How far this joint turns to the right to point along the beam. */
         public double aimDegrees(int part) {
             return AIM_SHARE[part] * this.aimed;
         }

@@ -12,9 +12,7 @@ import net.minecraft.world.level.levelgen.structure.templatesystem.BlockIgnorePr
 import net.minecraft.world.level.levelgen.structure.templatesystem.LiquidSettings;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
 
-/** The court he fights in, in nine pieces on the boughs of his tree. */
 public final class KingsCourtStructure {
-    /** The middle of the floor, from the bottom of the tree. */
     public static final BlockPos CENTRE = new BlockPos(46, 176, 31);
     private static final int SIZE = 45;
     private static final int TALL = 31;
@@ -37,7 +35,6 @@ public final class KingsCourtStructure {
         return PIECES.size();
     }
 
-    /** Trees from before he had a court don't have one yet. */
     public static boolean missing(ServerLevel level, BlockPos treeBottom) {
         for (int[] at : FLOOR) {
             if (level.getBlockState(treeBottom.offset(CENTRE).offset(at[0], -1, at[1])).isAir()) {

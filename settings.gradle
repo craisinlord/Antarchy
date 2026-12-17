@@ -20,7 +20,9 @@ plugins {
 include("common-1.21.1")
 include("fabric-1.21.1")
 include("neoforge-1.21.1")
-include("test-suite")
+if (file("test-suite").isDirectory()) {
+    include("test-suite")
+}
 
 include("common-1.20.1")
 

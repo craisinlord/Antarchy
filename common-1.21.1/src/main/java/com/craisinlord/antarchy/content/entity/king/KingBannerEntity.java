@@ -38,7 +38,6 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.model.GeoModel;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-/** The banner of one of his laws. Take it, carry it to him and plant it, and the law is on him. */
 public class KingBannerEntity extends KingProp implements GeoEntity {
     public static final float TALL = 7.0F;
     public static final int WHOLE = 0;
@@ -90,7 +89,6 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
         return banner;
     }
 
-    /** Plants the banner this player carries. False when there is none, or when he is still too far away for it. */
     public static boolean plant(Player player, boolean onGround) {
         for (KingBannerEntity banner : player.level().getEntitiesOfClass(KingBannerEntity.class, player.getBoundingBox().inflate(TAKE_REACH), banner -> banner.carrier() == player)) {
             return banner.plantBy(player, onGround);
@@ -145,7 +143,6 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
         return this.state() == State.STANDS && !this.isRemoved();
     }
 
-    /** Somebody has taken it from him, and it is still whole. */
     boolean loose() {
         return (this.state() == State.CARRIED || this.state() == State.DROPPED) && !this.isRemoved();
     }

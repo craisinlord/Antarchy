@@ -11,7 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
-/** Jagged lightning: a white core in a coloured glow, with forks. It jumps to a new shape every tick. */
 final class KingLightning {
     private static final double PIECE = 1.5D;
     private static final int MOST_PIECES = 22;
@@ -44,7 +43,6 @@ final class KingLightning {
         return Mth.frac(Math.sin(seed * 127.1D + 311.7D) * 43758.5453D);
     }
 
-    /** Whether something that flickers is there in this tick. */
     boolean flickers(int seed, double share) {
         return random(this.tick * 3.1D + seed * 17.0D) < share;
     }
@@ -76,7 +74,6 @@ final class KingLightning {
         return bent.y < this.floor ? new Vec3(bent.x, this.floor, bent.z) : bent;
     }
 
-    /** Draws everything added since the last time. The core goes first, because the glow around it hides what is drawn behind it. */
     void draw(PoseStack.Pose pose, MultiBufferSource buffers, float[] glow, float strength) {
         if (strength <= 0.01F || this.drawn == this.rods.size()) {
             return;

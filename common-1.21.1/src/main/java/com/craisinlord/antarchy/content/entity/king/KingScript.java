@@ -7,7 +7,6 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.DoubleConsumer;
 
-/** What he does, one step after another. Steps that are added while a step runs come right after that step. */
 final class KingScript {
     private final Deque<Step> steps = new ArrayDeque<>();
     private final List<Step> added = new ArrayList<>();

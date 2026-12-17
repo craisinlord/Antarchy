@@ -116,15 +116,9 @@ public final class KingFight {
         return PACES[Mth.clamp(this.boss.stage(), 1, PACES.length) - 1];
     }
 
-    double up() {
-        return 1.0D;
-    }
-
     Vec3 ground(Vec3 at) {
         return this.place.ground(at);
     }
-
-    // Where things are
 
     Vec3 forward() {
         return this.boss.facing();
@@ -144,7 +138,6 @@ public final class KingFight {
         return this.body(at.x, at.y, at.z);
     }
 
-    /** Where the mouth is once that head has turned to fire this way. */
     Vec3 mouth(KingHead head, Vec3 way) {
         Vec3 forward = this.forward();
         double angle = Mth.wrapDegrees(Math.toDegrees(Math.atan2(way.x, way.z) - Math.atan2(forward.x, forward.z)));
@@ -209,8 +202,6 @@ public final class KingFight {
         return this.heads().stream().filter(head -> head != KingHead.CROWN).findFirst().orElse(KingHead.CROWN);
     }
 
-    // What he does
-
     void play(KingMove move, double rate) {
         this.boss.startMove(KingTrack.CROWN, move, this.now(), (float) rate);
     }
@@ -238,7 +229,6 @@ public final class KingFight {
         this.side().during(seconds, share -> this.boss.turnTo(from + by * smooth(share), 360.0F));
     }
 
-    /** Something he does at the same time as the rest. */
     KingScript side() {
         KingScript script = new KingScript(this.seconds());
         this.sides.add(script);
@@ -296,7 +286,6 @@ public final class KingFight {
         this.leftovers.removeIf(Entity::isRemoved);
     }
 
-    /** Ends everything that is going on. He stays where he is. */
     public void cancel() {
         this.sides.clear();
         for (KingHazard hazard : this.hazards) {
@@ -319,7 +308,6 @@ public final class KingFight {
         this.place.end();
     }
 
-    /** They stay on the floor after he dies, but not when he starts over. */
     public void clearHeads() {
         this.tornHeads.forEach(Entity::discard);
         this.tornHeads.clear();
@@ -359,8 +347,6 @@ public final class KingFight {
         this.effects.shake(0.8F, 16);
     }
 
-    // Who he fights
-
     @Nullable
     LivingEntity target() {
         LivingEntity target = this.watched();
@@ -371,13 +357,11 @@ public final class KingFight {
         return target;
     }
 
-    /** Where the one he fights stands, or the middle of the court while nobody is there. */
     Vec3 aim() {
         LivingEntity target = this.target();
         return target == null ? this.place.middle() : target.position();
     }
 
-    /** With several players, the next attack goes for another one. */
     void pickTarget() {
         List<Player> players = this.players();
         if (players.size() > 1) {
@@ -426,7 +410,6 @@ public final class KingFight {
         return foes;
     }
 
-    /** The mouth a foe is closest to, if there is one this near. */
     @Nullable
     KingHead mouthNear(double reach) {
         KingHead nearest = null;

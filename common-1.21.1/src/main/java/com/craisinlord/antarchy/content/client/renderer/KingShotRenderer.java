@@ -68,7 +68,6 @@ public class KingShotRenderer extends GeoEntityRenderer<KingShotEntity> {
         }
         Vec3 offset = animatable.at(BossClock.renderTime(partialTick)).subtract(animatable.getPosition(partialTick));
         poseStack.translate(offset.x, offset.y, offset.z);
-        // The models fly towards -z and their middle is half a block up.
         Vec3 way = animatable.way();
         poseStack.mulPose(Axis.YP.rotation((float) Math.atan2(-way.x, -way.z)));
         poseStack.mulPose(Axis.XP.rotation((float) Math.asin(way.y)));

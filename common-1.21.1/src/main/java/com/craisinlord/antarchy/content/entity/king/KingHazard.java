@@ -11,7 +11,6 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 
-/** Something that hurts whoever it touches, for as long as it lasts. */
 abstract class KingHazard {
     protected final KingFight fight;
     private final KingHit hit;
@@ -52,7 +51,6 @@ abstract class KingHazard {
         return false;
     }
 
-    /** Anything the client draws from a KingShape. */
     static class Shaped extends KingHazard {
         protected final Vec3 centre;
         protected final KingHazardEntity shown;
@@ -87,7 +85,6 @@ abstract class KingHazard {
     }
 
     interface Aim {
-        /** Which way the beam points at this age, from where the mouth is now. */
         Vec3 way(double age, Vec3 mouth);
     }
 
@@ -163,7 +160,6 @@ abstract class KingHazard {
         }
     }
 
-    /** A fireball, an ice ball or a bolt, thrown at where you are or where you are going. */
     static final class Shot extends KingHazard {
         private static final double SPEED = 38.0D;
         private static final double SLOWEST = 0.85D;
@@ -226,7 +222,6 @@ abstract class KingHazard {
         }
     }
 
-    /** He lands on you. */
     static final class Landing extends KingHazard {
         private static final double WIDE = 6.5D;
         private static final double STAYS = 0.15D;
@@ -245,7 +240,6 @@ abstract class KingHazard {
         }
     }
 
-    /** KNEEL. He flies over, low. Whoever crouches is under him. */
     static final class Pass extends KingHazard {
         private static final double HALF = 16.0D;
         private static final double BEHIND = -7.0D;
@@ -276,7 +270,6 @@ abstract class KingHazard {
         }
     }
 
-    /** Walls of fire, and the ice that stops them. A piece of ice breaks after it has sheltered someone. */
     static final class Walls extends Shaped {
         private static final double PASSED = 13.0D;
         private static final double NEAR = 6.0D;
@@ -380,7 +373,6 @@ abstract class KingHazard {
         }
     }
 
-    /** HOLD YOUR GROUND. Moving gathers lightning on you until it strikes. */
     static final class Charge extends KingHazard {
         private static final double STARTS = 0.6D;
         private static final double FILLS = 1.25D;
@@ -421,7 +413,7 @@ abstract class KingHazard {
                 double angle = this.fight.random().nextDouble() * Math.PI * 2.0D;
                 Vec3 spot = middle.add(KingFight.heading(angle).scale(Math.sqrt(this.fight.random().nextDouble()) * KingCourt.HALF));
                 if (this.fight.foes().stream().allMatch(foe -> KingFight.apart(foe.position(), spot) > CLEAR)) {
-                    effects.distantBolt(this.fight.ground(spot), this.fight.random().nextInt(3) == 0, false);
+                    effects.distantBolt(this.fight.ground(spot), this.fight.random().nextInt(3) == 0);
                 }
             }
         }

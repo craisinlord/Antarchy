@@ -17,6 +17,8 @@ def javaSources = files(overlay.collect { root ->
         exclude 'com/craisinlord/antarchy/fabric/AntarchyFabricDispenserBehaviors.java'
         exclude 'com/craisinlord/antarchy/neoforge/AntarchyNeoForgeFluidTypes.java'
         exclude 'com/craisinlord/antarchy/neoforge/content/fluid/AntiwaterFluidType.java'
+        exclude 'com/craisinlord/antarchy/mixins/ElythiaSurfaceSystemMixin.java'
+        exclude 'com/craisinlord/antarchy/mixins/SurfaceRulesContextAccessor.java'
         exclude { entry ->
             !entry.directory && higherPriority.any { new File(it, entry.path).isFile() }
         }

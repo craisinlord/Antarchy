@@ -19,7 +19,6 @@ import software.bernie.geckolib.cache.object.GeoQuad;
 import software.bernie.geckolib.cache.object.GeoVertex;
 import software.bernie.geckolib.util.RenderUtil;
 
-/** Many of his ice spikes at once. Only the big pieces of the model are drawn, because there can be hundreds of them. */
 final class KingSpikes {
     private static final ResourceLocation GEOMETRY = Antarchy.id("geo/ice_spike.geo.json");
     private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/king/ice_spike.png");

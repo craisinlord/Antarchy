@@ -13,7 +13,6 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-/** The order of the fight. He attacks, rests, and then speaks one of his laws. His health decides when a new act starts and when a head comes off. */
 public final class KingFlow {
     private static final double[] RESTS = {2.8D, 2.5D, 2.2D};
     private static final double STROLL = 3.6D;
@@ -79,18 +78,15 @@ public final class KingFlow {
         this.script = null;
     }
 
-    /** He has lost enough for the next act. */
     public void nextAct() {
         this.newAct = true;
         this.restart();
     }
 
-    /** One of his side heads has nothing left. */
     public void cutOff() {
         this.restart();
     }
 
-    /** His crown head is almost gone, and only his own law can finish him. */
     public void lastLaw() {
         if (!this.fight.laws().last()) {
             this.restart();
@@ -208,7 +204,6 @@ public final class KingFlow {
         return laws.get(this.lawsSpoken++ % laws.size());
     }
 
-    /** Between attacks nothing happens. He walks a few steps and stands there with his heads on you. */
     private void rest(KingScript script) {
         double rests = RESTS[Mth.clamp(this.boss().stage(), 1, RESTS.length) - 1];
         double walks = Math.min(2.0D, rests * 0.7D);
@@ -223,7 +218,6 @@ public final class KingFlow {
         script.hold(walks).then(this.fight::stand).hold(rests - walks);
     }
 
-    /** Puts him back on a perch when something ended while he was in the air. */
     private void comeDown(KingScript script) {
         Vec3 at = this.boss().position();
         Vec3 floor = this.fight.place().onTree() ? this.fight.ground(at) : this.boss().footing(at);
@@ -238,7 +232,6 @@ public final class KingFlow {
         script.hold(takes + 0.05D).then(this.body::alight);
     }
 
-    /** He flies to the court and waits there until someone has come. */
     private void arrive(KingScript script) {
         KingPlace place = this.fight.place();
         place.take(this.fight.aim());
@@ -278,7 +271,6 @@ public final class KingFlow {
         });
     }
 
-    /** A new act. He loses nothing, he only stops holding back. */
     private void enrage(KingScript script) {
         this.deck.clear();
         this.roar(0.8F);
@@ -295,7 +287,6 @@ public final class KingFlow {
         }).hold(0.95D);
     }
 
-    /** One shot out of this head, now. */
     void shoot(KingHead head, double lead, boolean patch) {
         if (this.boss().broken(head)) {
             return;
