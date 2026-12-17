@@ -11,6 +11,7 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.BiomeColors;
 import net.minecraft.client.renderer.LevelRenderer;
@@ -29,6 +30,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 final class KrakenWaterRenderer {
     private static final ResourceLocation STILL = ResourceLocation.withDefaultNamespace("block/water_still");
@@ -59,11 +61,10 @@ final class KrakenWaterRenderer {
         long now = (long) Math.floor(time);
         TextureAtlas atlas = Minecraft.getInstance().getModelManager().getAtlas(TextureAtlas.LOCATION_BLOCKS);
         VertexConsumer buffer = buffers.getBuffer(RenderType.entityTranslucent(TextureAtlas.LOCATION_BLOCKS));
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
         Vec3 origin = new Vec3(Mth.lerp(partialTick, kraken.xo, kraken.getX()), Mth.lerp(partialTick, kraken.yo, kraken.getY()), Mth.lerp(partialTick, kraken.zo, kraken.getZ()));
-        // Tinted with the water colour of the sea it was taken from, so it reads as the same water
         int tint = BiomeColors.getAverageWaterColor(level, BlockPos.containing(origin)) & 0xFFFFFF;
-        Painter painter = new Painter(poseStack.last(), buffer, origin, camera, atlas.getSprite(STILL), atlas.getSprite(FLOWING), tint);
+        Painter painter = new Painter(poseStack.last(), buffer, origin, camera.getPosition(), camera.getLookVector(), atlas.getSprite(STILL), atlas.getSprite(FLOWING), tint);
         Cache cache = CACHES.computeIfAbsent(kraken, key -> new Cache());
         long bodyKey = bodyKey(water, now);
         if (cache.body == null || cache.bodyKey != bodyKey || now - cache.bodyBuilt >= RELIGHT_TICKS || now < cache.bodyBuilt) {
@@ -92,7 +93,7 @@ final class KrakenWaterRenderer {
     private static long bodyKey(KrakenWater water, long now) {
         long key = water.pools().size() * 7919L + water.streams().size() * 104729L + water.spouts().size() * 1299709L;
         for (KrakenWater.Pool pool : water.pools()) {
-            key = key * 31L + Math.round(pool.fill(now) * GROWTH_STEPS);
+            key = (key * 31L + pool.center.hashCode()) * 31L + Math.round(pool.fill(now) * GROWTH_STEPS);
         }
         for (KrakenWater.Spout spout : water.spouts()) {
             key = key * 31L + Math.round(spout.growth.fill(now) * GROWTH_STEPS);
@@ -138,7 +139,6 @@ final class KrakenWaterRenderer {
         return cells;
     }
 
-    /** The top half of an ellipsoid sitting on the sea, only where there's no water already. */
     private static void mound(Level level, LongOpenHashSet cells, Vec3 center, double radius, double height) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int x = Mth.floor(center.x - radius); x <= Mth.floor(center.x + radius); x++) {
@@ -230,7 +230,7 @@ final class KrakenWaterRenderer {
             if (cy > center.y - 1.0D + height) {
                 continue;
             }
-            double ring = whirl.wall * (1.0D + 0.25D * (cy - center.y) / spread);
+            double ring = whirl.wall * (1.0D + KrakenWater.Whirl.FLARE * (cy - center.y) / spread);
             double inner = ring - 0.5D;
             double outer = ring + 0.5D;
             for (int x = Mth.floor(center.x - reach); x <= Mth.floor(center.x + reach); x++) {
@@ -313,6 +313,7 @@ final class KrakenWaterRenderer {
         private final float eyeX;
         private final float eyeY;
         private final float eyeZ;
+        private final Vector3f look;
         private final TextureAtlasSprite still;
         private final TextureAtlasSprite flowing;
         private final int water;
@@ -320,7 +321,7 @@ final class KrakenWaterRenderer {
         private int blockLight;
         private int skyLight;
 
-        private Painter(PoseStack.Pose pose, VertexConsumer buffer, Vec3 origin, Vec3 camera, TextureAtlasSprite still, TextureAtlasSprite flowing, int water) {
+        private Painter(PoseStack.Pose pose, VertexConsumer buffer, Vec3 origin, Vec3 camera, Vector3f look, TextureAtlasSprite still, TextureAtlasSprite flowing, int water) {
             this.pose = pose;
             this.matrix = pose.pose();
             this.buffer = buffer;
@@ -330,6 +331,7 @@ final class KrakenWaterRenderer {
             this.eyeX = (float) (camera.x - origin.x);
             this.eyeY = (float) (camera.y - origin.y);
             this.eyeZ = (float) (camera.z - origin.z);
+            this.look = look;
             this.still = still;
             this.flowing = flowing;
             this.water = water;
@@ -339,11 +341,21 @@ final class KrakenWaterRenderer {
             this.alpha = Mth.clamp(alpha, 0, 255);
             int[] faces = mesh.faces.elements();
             for (int i = 0; i < mesh.faces.size(); i += Mesh.STRIDE) {
+                if (this.behindCamera(faces[i], faces[i + 1], faces[i + 2])) {
+                    continue;
+                }
                 int light = faces[i + 5];
                 this.blockLight = LightTexture.block(light);
                 this.skyLight = LightTexture.sky(light);
                 this.face(faces[i], faces[i + 1], faces[i + 2], DIRECTIONS[faces[i + 3]], (faces[i + 4] & Mesh.CAPPED) != 0);
             }
+        }
+
+        private boolean behindCamera(int bx, int by, int bz) {
+            double x = bx + 0.5D - this.ox - this.eyeX;
+            double y = by + 0.5D - this.oy - this.eyeY;
+            double z = bz + 0.5D - this.oz - this.eyeZ;
+            return x * this.look.x() + y * this.look.y() + z * this.look.z() < -1.0D;
         }
 
         private void face(int bx, int by, int bz, Direction direction, boolean capped) {

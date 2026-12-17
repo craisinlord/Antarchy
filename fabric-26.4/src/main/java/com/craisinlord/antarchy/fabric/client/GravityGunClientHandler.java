@@ -11,12 +11,10 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.InputQuirks;
-import net.minecraft.util.Mth;
 
 public final class GravityGunClientHandler {
     private static final double SCROLL_STEP_DISTANCE = 0.75D;
     private static boolean lastAttackDown;
-    private static double scrollAccumulator;
 
     private GravityGunClientHandler() {
     }

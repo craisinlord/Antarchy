@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/template_four_turtle_eggs",
+  "textures": {
+    "all": "antarchy:block/caterkiller_egg_very_cracked",
+    "particle": "antarchy:block/caterkiller_egg_very_cracked"
+  }
+}

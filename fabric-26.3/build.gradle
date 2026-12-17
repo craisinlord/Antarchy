@@ -33,6 +33,19 @@ sourceSets {
     }
 }
 
+def common26SharedRoot = rootProject.file('common-26-shared/src/main/java').canonicalFile
+def common263Root = rootProject.file('common-26.3/src/main/java').canonicalFile
+def javaSources = files(sourceSets.main.java.srcDirs.collect { root ->
+    fileTree(root) {
+        if (root.canonicalFile == common26SharedRoot) {
+            exclude { entry -> !entry.directory && new File(common263Root, entry.path).isFile() }
+        }
+    }
+})
+tasks.named('compileJava') {
+    source = javaSources
+}
+
 dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version_26_3}"
 

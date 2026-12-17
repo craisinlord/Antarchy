@@ -84,6 +84,16 @@ public final class BossCombatUtil {
         return state.accumulated;
     }
 
+    public static float cappedMagicBurst(LivingEntity boss, DamageSource source, float amount) {
+        if (!boss.is(AntarchyTags.Entities.SPELL_RESISTANT_BOSS) || !isMagicBurstSource(source)) {
+            return amount;
+        }
+        float maxHealth = boss.getMaxHealth();
+        float perHitCap = maxHealth * (float) AntarchySettings.bossMagicPerHitCapFraction();
+        float budget = remainingWindowBudget(boss, maxHealth * (float) AntarchySettings.bossMagicWindowCapFraction());
+        return Math.min(amount, Math.min(perHitCap, budget));
+    }
+
     public static float remainingWindowBudget(LivingEntity boss, float windowCap) {
         MagicWindowState state = MAGIC_WINDOWS.get(boss.getUUID());
         if (state == null) {

@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.client;
 
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.util.Mth;
 
 public final class BrutalflyElytraClientState {
     private static final Map<Integer, AnimationState> ACTIVE_ANIMATIONS = new ConcurrentHashMap<>();

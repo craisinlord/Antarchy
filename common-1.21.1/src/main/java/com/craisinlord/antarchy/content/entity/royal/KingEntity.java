@@ -5,21 +5,21 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.anthology.boss.MotionPath;
-import com.craisinlord.anthology.boss.ground.GroundMark;
-import com.craisinlord.anthology.boss.ground.GroundMarkSource;
-import com.craisinlord.anthology.boss.ground.GroundMarks;
 import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.king.KingAnimationController;
 import com.craisinlord.antarchy.content.entity.king.KingDecree;
 import com.craisinlord.antarchy.content.entity.king.KingDefeat;
 import com.craisinlord.antarchy.content.entity.king.KingFight;
+import com.craisinlord.antarchy.content.entity.king.KingGaze;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.king.KingHeads;
+import com.craisinlord.antarchy.content.entity.king.KingMouths;
 import com.craisinlord.antarchy.content.entity.king.KingMove;
+import com.craisinlord.antarchy.content.entity.king.KingMultipartLayout;
 import com.craisinlord.antarchy.content.entity.king.KingOpening;
 import com.craisinlord.antarchy.content.entity.king.KingTrack;
-import com.craisinlord.antarchy.content.entity.royal.decree.RoyalDecree;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerSite;
@@ -27,6 +27,7 @@ import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
+import com.craisinlord.anthology.multipart.PassableParts;
 import java.util.List;
 import java.util.Locale;
 import java.util.UUID;
@@ -62,11 +63,13 @@ import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -75,7 +78,7 @@ import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, GroundMarkSource, MultipartEntityOwner {
+public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, MultipartEntityOwner, PassableParts {
     private static final EntityDataAccessor<Integer> BODY_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FIRE_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CROWN_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
@@ -89,7 +92,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     private static final EntityDataAccessor<Float> CROWN_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ICE_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<CompoundTag> MOTION = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.COMPOUND_TAG);
-    private static final EntityDataAccessor<CompoundTag> MARKS = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
@@ -98,21 +100,32 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> STRIDING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> FIRE_GAZE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> CROWN_GAZE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ICE_GAZE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
 
     public static final int LAST_STAGE = 3;
     public static final float GAMEPLAY_WIDTH = 28.0F;
     public static final float GAMEPLAY_HEIGHT = 15.0F;
-    private static final float OPENING_DAMAGE_MULTIPLIER = 3.0F;
+    private static final float OPENING_DAMAGE_MULTIPLIER = 2.5F;
+    private static final float[] ACT_ENDS = {0.7F, 0.35F};
+    private static final float LAST_LAW = 0.05F;
     private static final double KING_DAMAGE_MULTIPLIER = 1.5D;
     private static final double KING_FOLLOW_RANGE = 96.0D;
     private static final float CLIENT_TURN_STEP = 12.0F;
+    private static final int SETTLE_RECHECK_TICKS = 10;
+    private static final double CULL_OUT = 22.0D;
+    private static final double CULL_UP = 24.0D;
+    private static final double STARS_BACK = 3.0D;
+    private static final double STARS_UP = 4.0D;
     private static final int FEEDBACK_INTERVAL_TICKS = 10;
     private static final int BASE_XP_REWARD = 600;
     private static final int GLIMMER_XP_REWARD = BASE_XP_REWARD * 5;
     private static final double LEASH_RADIUS = 96.0D;
     private static final double TREE_LEASH_RADIUS = 300.0D;
     private static final double HOME_REACHED = 4.0D;
-    private static final double RESET_PARTICIPANT_RADIUS = 64.0D;
+    private static final double RESET_PARTICIPANT_RADIUS = 96.0D;
+    private static final double WAKE_RANGE = 64.0D;
     private static final int RESET_DELAY_TICKS = 240;
     private static final double GLIMMER_ABANDON_RANGE = 64.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
@@ -125,16 +138,19 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     private static final double FOOTPRINT_RING = GAMEPLAY_WIDTH * 0.25D;
     private static final double LOOT_CREDIT_RANGE = 128.0D;
     private static final String HELD_LOOT_KEY = "HeldLoot";
-    private static final int[] HEAD_PARTS = {-1, KingHead.FIRE.ordinal(), KingHead.CROWN.ordinal(), KingHead.ICE.ordinal(), -1, -1};
+    private static final KingTrack[] ACTS = {KingTrack.CROWN, KingTrack.BODY};
+    private static final int[] HEAD_PARTS = {-1, KingHead.FIRE.ordinal(), KingHead.CROWN.ordinal(), KingHead.ICE.ordinal(), -1, -1, -1, -1};
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Antarchy.id("entities/king_glimmer"));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final KingHeads heads = new KingHeads(this);
+    private final KingGaze gaze = new KingGaze();
+    private Vec3 settledAt = Vec3.ZERO;
+    private int settledTick;
     @Nullable
     private final KingFight fight;
     @Nullable
     private Entity[] multipartParts;
-    private List<GroundMark> marks = List.of();
     @Nullable
     private MotionPath path;
     @Nullable
@@ -145,6 +161,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     @Nullable
     private BlockPos encounterHome;
     private boolean engaged;
+    private boolean finishing;
     private int disengageTicks;
     private int glimmerAbandonTicks;
     private int settleRetryAt;
@@ -191,7 +208,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         builder.define(CROWN_SPEED, 1.0F);
         builder.define(ICE_SPEED, 1.0F);
         builder.define(MOTION, new CompoundTag());
-        builder.define(MARKS, new CompoundTag());
         builder.define(FACING, 0.0F);
         builder.define(STAGE, 1);
         builder.define(BROKEN, 0);
@@ -200,6 +216,9 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         builder.define(FLYING, false);
         builder.define(STRIDING, false);
         builder.define(GLIMMER_ECHO, false);
+        builder.define(FIRE_GAZE, -1);
+        builder.define(CROWN_GAZE, -1);
+        builder.define(ICE_GAZE, -1);
     }
 
     @Override
@@ -208,9 +227,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         if (!this.level().isClientSide) {
             return;
         }
-        if (MARKS.equals(key)) {
-            this.marks = GroundMarks.load(this.entityData.get(MARKS));
-        } else if (MOTION.equals(key)) {
+        if (MOTION.equals(key)) {
             this.path = MotionPath.load(this.entityData.get(MOTION));
             this.noPhysics = this.path != null;
             if (this.path == null && this.skippedPosition != null) {
@@ -224,14 +241,21 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     @Override
     protected void registerGoals() {
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, this::canTargetEntity));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, this::canTargetEntity) {
+            {
+                this.targetConditions = TargetingConditions.forCombat().range(WAKE_RANGE).ignoreLineOfSight().selector(KingEntity.this::canTargetEntity);
+            }
+        });
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::canTargetEntity));
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        for (KingTrack track : KingTrack.ALL) {
-            controllers.add(new KingAnimationController(this, track));
-        }
+        controllers.add(new KingAnimationController(this, null));
+        controllers.add(new KingAnimationController(this, KingTrack.BODY));
+        controllers.add(new KingAnimationController(this, KingTrack.CROWN));
+        controllers.add(new KingAnimationController(this, KingTrack.FIRE));
+        controllers.add(new KingAnimationController(this, KingTrack.ICE));
     }
 
     @Override
@@ -241,7 +265,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
 
     @Override
     public MultipartLayout anthology$getMultipartLayout() {
-        return RoyalBossMultipartLayout.INSTANCE;
+        return KingMultipartLayout.INSTANCE;
     }
 
     @Override
@@ -253,6 +277,42 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     @Override
     public void anthology$setMultipartParts(@Nullable Entity[] parts) {
         this.multipartParts = parts;
+    }
+
+    @Override
+    public void anthology$syncMultipartParts() {
+        MultipartEntityOwner.super.anthology$syncMultipartParts();
+        Entity[] parts = this.multipartParts;
+        if (parts == null) {
+            return;
+        }
+        double time = BossClock.now(this.level());
+        for (int i = 0; i < parts.length && i < HEAD_PARTS.length; i++) {
+            if (HEAD_PARTS[i] >= 0) {
+                KingHead head = KingHead.byId(HEAD_PARTS[i]);
+                Vec3 moved = this.mouth(head, time).subtract(KingMouths.resting(head));
+                Vec3 at = this.beside(parts[i].position(), moved.x, moved.y, moved.z);
+                parts[i].setPos(at.x, Math.max(at.y, Math.min(this.getY(), parts[i].getY())), at.z);
+            }
+        }
+    }
+
+    /** Where the mouth is in what he is doing right now. x is how far ahead of his feet, y how high and z how far to his right. */
+    public Vec3 mouth(KingHead head, double time) {
+        for (KingTrack track : ACTS) {
+            KingMove move = this.move(track);
+            double at = this.moveTime(track, time);
+            Vec3 mouth = move.playing(at) ? KingMouths.at(move.clip(), head, move.frame(at)) : null;
+            if (mouth != null) {
+                return mouth;
+            }
+        }
+        return KingMouths.resting(head);
+    }
+
+    private Vec3 beside(Vec3 from, double ahead, double up, double out) {
+        Vec3 forward = this.facing();
+        return from.add(forward.x * ahead - forward.z * out, up, forward.z * ahead + forward.x * out);
     }
 
     @Override
@@ -279,6 +339,10 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
 
     public KingMove move(KingTrack track) {
         return KingMove.byId(this.entityData.get(moveKey(track)));
+    }
+
+    public long moveStart(KingTrack track) {
+        return this.entityData.get(startKey(track));
     }
 
     public double moveTime(KingTrack track, double time) {
@@ -354,6 +418,34 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         return this.heads;
     }
 
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(CULL_OUT, 0.0D, CULL_OUT).expandTowards(0.0D, CULL_UP, 0.0D);
+    }
+
+    private Vec3 starsOver(KingHead head) {
+        Vec3 mouth = this.mouth(head, BossClock.now(this.level()));
+        return this.beside(this.position(), mouth.x - STARS_BACK, mouth.y + STARS_UP, mouth.z);
+    }
+
+    public KingGaze gaze() {
+        return this.gaze;
+    }
+
+    @Nullable
+    public Entity gazeTarget(KingHead head) {
+        int id = this.entityData.get(gazeKey(head));
+        return id < 0 ? null : this.level().getEntity(id);
+    }
+
+    private static EntityDataAccessor<Integer> gazeKey(KingHead head) {
+        return switch (head) {
+            case FIRE -> FIRE_GAZE;
+            case CROWN -> CROWN_GAZE;
+            case ICE -> ICE_GAZE;
+        };
+    }
+
     @Nullable
     public KingFight fight() {
         return this.fight;
@@ -372,15 +464,14 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         return this.entityData.get(STAGE);
     }
 
-    public void raiseStage() {
-        int stage = 1;
-        if (this.broken(KingHead.FIRE)) {
-            stage++;
-        }
-        if (this.broken(KingHead.ICE)) {
-            stage++;
-        }
-        this.entityData.set(STAGE, Mth.clamp(stage, 1, LAST_STAGE));
+    /** Only his own law can finish him, so his crown head keeps this much until he kneels under it. */
+    public boolean atLastLaw() {
+        return this.stage() >= LAST_STAGE && this.broken(KingHead.FIRE) && this.broken(KingHead.ICE)
+                && this.heads.health(KingHead.CROWN) <= this.getMaxHealth() * LAST_LAW + 0.01F;
+    }
+
+    public void finish(boolean finishing) {
+        this.finishing = finishing;
     }
 
     public boolean engaged() {
@@ -417,7 +508,10 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             this.stopPath();
             this.setPos(end);
         }
-        if (this.path != null || this.isDeadOrDying() || this.isFlying() || this.tickCount < this.settleRetryAt) {
+        if (this.path != null || this.isDeadOrDying() || this.isFlying() || this.tickCount < this.settleRetryAt || this.fight != null && this.fight.place().carries(this.position())) {
+            return;
+        }
+        if (this.onGround() && this.position().equals(this.settledAt) && this.tickCount - this.settledTick < SETTLE_RECHECK_TICKS) {
             return;
         }
         double floor = this.footprintFloor(this.getX(), this.getY(), this.getZ());
@@ -428,8 +522,12 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         }
         double drop = Math.abs(this.getY() - floor);
         if (drop < SETTLE_GAP) {
-            this.setPos(this.getX(), floor, this.getZ());
+            if (this.getY() != floor) {
+                this.setPos(this.getX(), floor, this.getZ());
+            }
             this.setOnGround(true);
+            this.settledAt = this.position();
+            this.settledTick = this.tickCount;
             return;
         }
         long ticks = Math.max(1L, Math.round(Math.sqrt(2.0D * drop / FALL_ACCELERATION)));
@@ -491,16 +589,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         return true;
     }
 
-    public void showMarks(List<GroundMark> marks) {
-        this.marks = List.copyOf(marks);
-        this.entityData.set(MARKS, GroundMarks.save(marks));
-    }
-
-    @Override
-    public List<GroundMark> groundMarks() {
-        return this.marks;
-    }
-
     public void turnTo(double angle, float maxDegrees) {
         float desired = (float) -Math.toDegrees(angle);
         this.entityData.set(FACING, Mth.wrapDegrees(Mth.approachDegrees(this.entityData.get(FACING), desired, maxDegrees)));
@@ -559,6 +647,9 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     }
 
     public boolean withinLeash(Entity entity) {
+        if (this.fight != null && this.fight.place().active()) {
+            return this.fight.place().near(entity);
+        }
         if (this.fight != null && this.fight.tree().hasHome()) {
             return entity.distanceTo(this) < TREE_LEASH_RADIUS;
         }
@@ -579,6 +670,9 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             this.resetFallDistance();
         }
         this.holdFacing();
+        KingOpening opening = this.openingAt(this.level().getGameTime());
+        KingHead stunned = opening == KingOpening.ALL ? KingHead.CROWN : opening.head();
+        BossVfx.stunStars(this, stunned != null, stunned == null ? this.position() : this.starsOver(stunned));
     }
 
     private void holdFacing() {
@@ -604,11 +698,14 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             }
         }
         this.tickEncounter();
-        this.fight.tree().tickMelting();
         if (this.engaged) {
             this.fight.tick();
         } else if (this.fight.tree().hasHome()) {
             this.fight.tree().patrol(BossClock.now(this.level()));
+        }
+        for (KingHead head : KingHead.values()) {
+            LivingEntity watched = this.fight.gazeFor(head);
+            this.entityData.set(gazeKey(head), watched == null ? -1 : watched.getId());
         }
         this.getNavigation().stop();
     }
@@ -622,12 +719,20 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             this.setTarget(null);
             target = null;
         }
+        if (target == null && this.engaged && this.fight != null) {
+            target = this.fight.place().someone();
+            if (target != null) {
+                this.setTarget(target);
+            }
+        }
         if (target != null) {
             if (!this.engaged) {
                 this.engaged = true;
                 this.heads.fill(this.getHealth());
                 this.heads.show(true);
-                this.stopPath();
+                if (this.fight == null || !this.fight.tree().hasHome()) {
+                    this.stopPath();
+                }
                 this.playSound(AntarchySoundEvents.KING_ROAR.get(), 5.0F, 1.0F);
             }
             this.disengageTicks = 0;
@@ -659,8 +764,9 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             return;
         }
         this.fight.cancel();
-        this.fight.chooser().reset();
+        this.fight.flow().reset();
         this.fight.clearLeftovers();
+        this.fight.clearHeads();
         for (KingTrack track : KingTrack.ALL) {
             this.endMove(track);
         }
@@ -708,6 +814,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         if (this.fight != null) {
             this.fight.cancel();
             this.fight.clearLeftovers();
+            this.fight.clearHeads();
         }
         GlimmerEchoes.fadeAway(this);
         return true;
@@ -795,20 +902,26 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         this.heads.fill(this.getHealth());
         KingHead head = this.struckHead;
         KingOpening opening = this.openingAt(this.level().getGameTime());
-        KingHead inPlay = this.heads.inPlay();
-        if (opening == KingOpening.CHEST) {
-            head = inPlay;
-            amount *= OPENING_DAMAGE_MULTIPLIER;
-        } else if (opening != KingOpening.NONE && opening.head() != null && !this.broken(opening.head())) {
+        if (opening.head() != null && !this.broken(opening.head())) {
             head = opening.head();
+        }
+        if (opening == KingOpening.ALL || opening.head() != null) {
             amount *= OPENING_DAMAGE_MULTIPLIER;
         } else if (head == null) {
-            head = inPlay;
             amount = this.heads.bodyShare(amount);
         }
-        if (head == null || this.broken(head) || this.heads.shielded(head)) {
-            this.glance();
-            return false;
+        if (this.stage() >= LAST_STAGE) {
+            if (head != null && this.heads.shielded(head) && opening == KingOpening.NONE) {
+                this.glance();
+                amount = this.heads.bodyShare(amount);
+            }
+            if (head == null || this.heads.shielded(head)) {
+                head = this.heads.inPlay();
+            }
+            if (head == null || this.heads.health(head) <= 0.0F || this.atLastLaw() && !this.finishing) {
+                this.glance();
+                return false;
+            }
         }
         KingHead struck = this.struckHead;
         this.struckHead = head;
@@ -831,22 +944,57 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         if (this.fight == null) {
             return;
         }
+        float lost = before - this.getHealth();
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            KingHead inPlay = this.heads.inPlay();
-            if (inPlay != null) {
-                this.heads.wound(inPlay, before - this.getHealth());
+            if (this.stage() < LAST_STAGE) {
+                this.heads.pool(this.getHealth());
+            } else if (this.heads.inPlay() != null) {
+                this.heads.wound(this.heads.inPlay(), lost);
             }
             return;
         }
-        KingHead head = this.struckHead;
-        if (head == null) {
+        this.lose(this.struckHead, before, lost);
+        if (this.struckHead != null && lost > 0.0F && !this.isDeadOrDying()) {
+            this.fight.flinch(this.struckHead);
+        }
+    }
+
+    /** What his own law does to him. */
+    public void lawful(float share, @Nullable KingHead head) {
+        if (this.fight == null || this.isDeadOrDying()) {
             return;
         }
-        float lost = before - this.getHealth();
+        this.heads.fill(this.getHealth());
+        this.lose(head == null || this.broken(head) ? this.heads.inPlay() : head, this.getHealth(), this.getMaxHealth() * share);
+    }
+
+    /** His heads share one pool of health until the last act, and an act can't be skipped. After that each head has its own. */
+    private void lose(@Nullable KingHead head, float before, float lost) {
+        int stage = this.stage();
+        if (stage < LAST_STAGE) {
+            float end = this.getMaxHealth() * ACT_ENDS[stage - 1];
+            float left = Math.max(Math.min(before, end), before - lost);
+            this.setHealth(left);
+            this.heads.pool(left);
+            if (left <= end) {
+                this.entityData.set(STAGE, stage + 1);
+                this.fight.flow().nextAct();
+            }
+            return;
+        }
+        if (head == null) {
+            this.setHealth(before);
+            return;
+        }
+        if (head == KingHead.CROWN && !this.finishing) {
+            lost = Math.min(lost, Math.max(0.0F, this.heads.health(head) - this.getMaxHealth() * LAST_LAW));
+        }
         boolean gone = this.heads.wound(head, lost);
         this.setHealth(head == KingHead.CROWN && gone ? 0.0F : Math.max(1.0F, this.heads.total()));
-        if (gone) {
-            this.fight.breakHead(head);
+        if (gone && head != KingHead.CROWN) {
+            this.fight.flow().cutOff();
+        } else if (this.atLastLaw() && !this.finishing) {
+            this.fight.flow().lastLaw();
         }
     }
 
@@ -912,9 +1060,10 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
     @Override
     public void die(DamageSource damageSource) {
         if (!this.dead && this.fight != null && !this.level().isClientSide) {
+            boolean down = this.finishing;
             this.fight.cancel();
+            this.fight.defeat().begin(down);
             this.fight.clearLeftovers();
-            this.fight.defeat().begin();
         }
         super.die(damageSource);
     }
@@ -1025,7 +1174,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         this.heads.save(tag);
         if (this.fight != null) {
             this.fight.tree().save(tag);
-            this.fight.law().save(tag);
+            this.fight.place().save(tag);
         }
         if (this.holdingLoot) {
             CompoundTag loot = new CompoundTag();
@@ -1052,7 +1201,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         this.heads.show(this.engaged);
         if (this.fight != null) {
             this.fight.tree().load(tag);
-            this.fight.law().load(tag);
+            this.fight.place().load(tag);
         }
         if (tag.contains(HELD_LOOT_KEY, Tag.TAG_COMPOUND)) {
             CompoundTag loot = tag.getCompound(HELD_LOOT_KEY);
@@ -1060,43 +1209,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
             this.killedByPlayer = loot.getBoolean("KilledByPlayer");
             this.killer = loot.hasUUID("Killer") ? loot.getUUID("Killer") : null;
         }
-    }
-
-    public enum Behavior {
-        AIRBORNE, SPRINTING, RETREATING, HUGGING, RANGED, KEEPING_FAR
-    }
-
-    public int behaviorScore(Behavior behavior) {
-        return 0;
-    }
-
-    public double comeNoCloserRadius() {
-        return KingDecree.NO_CLOSER_RADIUS;
-    }
-
-    public void requestCloseQuartersAssault(LivingEntity target) {
-    }
-
-    public RoyalDecree.Evaluation evaluateCloseQuarters(LivingEntity target) {
-        return RoyalDecree.Evaluation.COMPLIANT;
-    }
-
-    public int closeQuartersCountdownTicks(LivingEntity target) {
-        return 0;
-    }
-
-    public void onCloseQuartersWarned(LivingEntity target) {
-    }
-
-    public void resetDecreeDamageClock(LivingEntity target) {
-    }
-
-    public long ticksSincePlayerDamage(LivingEntity target) {
-        return 0L;
-    }
-
-    public static boolean blocksHealingAround(LivingEntity target) {
-        return false;
     }
 
     public boolean debugActivateDecree(String id, ServerPlayer target) {
@@ -1111,10 +1223,6 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Groun
         }
         this.setTarget(target);
         this.tickEncounter();
-        return this.fight.chooser().speak(decree, target);
-    }
-
-    public boolean debugTriggerPunishment(RoyalPunishmentType type, ServerPlayer target) {
-        return false;
+        return this.fight.flow().order(decree);
     }
 }

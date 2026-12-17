@@ -5,7 +5,6 @@ import net.minecraft.client.gui.GuiPipeline;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 

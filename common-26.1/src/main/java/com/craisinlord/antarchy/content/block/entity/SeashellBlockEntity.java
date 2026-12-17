@@ -192,10 +192,6 @@ public final class SeashellBlockEntity extends RandomizableContainerBlockEntity 
         }
     }
 
-    public boolean isVisualOpen() {
-        return this.visualOpen;
-    }
-
     public List<DisplayedStack> getDisplayedStacks() {
         List<ItemStack> inserted = new ArrayList<>();
         for (ItemStack stack : this.items) {

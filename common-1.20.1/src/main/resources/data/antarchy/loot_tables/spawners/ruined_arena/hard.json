@@ -30,7 +30,7 @@
                 "min": 24.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -46,7 +46,7 @@
                 "min": 24.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -62,7 +62,7 @@
                 "min": 24.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -161,7 +161,7 @@
                 "min": 24.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -258,7 +258,7 @@
                 "min": 24.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -274,7 +274,7 @@
                 "min": 24.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -290,7 +290,7 @@
                 "min": 25.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },

@@ -22,7 +22,6 @@ public class KingSpikeRenderer extends GeoEntityRenderer<KingSpikeEntity> {
     private static final ResourceLocation GEOMETRY = Antarchy.id("geo/ice_spike.geo.json");
     private static final ResourceLocation ANIMATIONS = Antarchy.id("animations/ice_spike.animation.json");
     private static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/king/ice_spike.png");
-    private static final ResourceLocation POST_TEXTURE = Antarchy.id("textures/entity/king/decree_post.png");
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("king_ice_spike");
     private static final Set<String> DRAWN = Set.of("bb_main", "group", "ice_spike");
     private static final float HEIGHT = 80.0F / 16.0F;
@@ -89,7 +88,7 @@ public class KingSpikeRenderer extends GeoEntityRenderer<KingSpikeEntity> {
 
         @Override
         public ResourceLocation getTextureResource(KingSpikeEntity animatable) {
-            return animatable.glimmer() ? GLIMMER_TEXTURE : animatable.post() ? POST_TEXTURE : TEXTURE;
+            return animatable.glimmer() ? GLIMMER_TEXTURE : TEXTURE;
         }
 
         @Override

@@ -11,7 +11,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -53,7 +52,7 @@ public record CavarynEggPatchFeature() implements Feature {
             int x = origin.getX() + random.nextInt(SEARCH_RADIUS * 2 + 1) - SEARCH_RADIUS;
             int z = origin.getZ() + random.nextInt(SEARCH_RADIUS * 2 + 1) - SEARCH_RADIUS;
             int y = origin.getY() + random.nextInt(VERTICAL_SCAN * 2 + 1) - VERTICAL_SCAN;
-            y = Mth.clamp(y, level.getMinY() + MAX_RADIUS_Y + 2, level.getMaxY() + 1 - MAX_RADIUS_Y - 2);
+            y = Math.clamp(y, level.getMinY() + MAX_RADIUS_Y + 2, level.getMaxY() + 1 - MAX_RADIUS_Y - 2);
 
             mutable.set(x, y, z);
             if (isSolidEnoughForCavity(level, mutable)) {

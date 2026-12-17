@@ -123,7 +123,7 @@ public class PrinceEntity extends RoyalMountEntity {
         double radius = this.commandRadius();
         return this.level().getEntitiesOfClass(Mob.class, this.getBoundingBox().inflate(radius), mob ->
                 mob != this && mob.isAlive() && mob instanceof Enemy && !mob.isAlliedTo(this)
-                        && !(mob instanceof RoyalBossEntity) && RoyalEffectEligibility.canApplyCommanded(mob)
+                        && !(mob instanceof KingEntity) && !(mob instanceof QueenEntity) && RoyalEffectEligibility.canApplyCommanded(mob)
                         && RoyalEffectHooks.commandedHolder() != null
                         && !mob.hasEffect(RoyalEffectHooks.commandedHolder())
                         && mob.distanceToSqr(center) <= radius * radius);

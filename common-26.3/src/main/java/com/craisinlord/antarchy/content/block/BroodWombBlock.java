@@ -2,9 +2,11 @@ package com.craisinlord.antarchy.content.block;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.WorldlyContainer;
@@ -14,13 +16,17 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Explosion;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.BaseEntityBlock;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.RenderShape;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -35,16 +41,15 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerHolder {
-    public static final net.minecraft.world.level.block.state.properties.EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final EnumProperty<DoubleBlockHalf> HALF = BlockStateProperties.DOUBLE_BLOCK_HALF;
-    private static final VoxelShape LOWER_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 32.0D, 15.0D);
-    private static final VoxelShape UPPER_SHAPE = Block.box(1.0D, -16.0D, 1.0D, 15.0D, 16.0D, 15.0D);
+    private static final VoxelShape LOWER_SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 24.0D, 15.0D);
+    private static final VoxelShape UPPER_SHAPE = Block.box(1.0D, -16.0D, 1.0D, 15.0D, 8.0D, 15.0D);
 
     public BroodWombBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(HALF, DoubleBlockHalf.LOWER).setValue(FACING, Direction.NORTH));
     }
-
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
@@ -52,12 +57,12 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     }
 
     @Override
-    protected BlockState rotate(BlockState state, net.minecraft.world.level.block.Rotation rotation) {
+    protected BlockState rotate(BlockState state, Rotation rotation) {
         return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
     }
 
     @Override
-    protected BlockState mirror(BlockState state, net.minecraft.world.level.block.Mirror mirror) {
+    protected BlockState mirror(BlockState state, Mirror mirror) {
         return state.rotate(mirror.getRotation(state.getValue(FACING)));
     }
 
@@ -93,7 +98,7 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     public BlockState getStateForPlacement(BlockPlaceContext context) {
         BlockPos pos = context.getClickedPos();
         Level level = context.getLevel();
-        if (pos.getY() < level.getMaxY() - 1 && level.getBlockState(pos.above()).canBeReplaced(context)) {
+        if (pos.getY() < level.getMaxY() && level.getBlockState(pos.above()).canBeReplaced(context)) {
             return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite());
         }
         return null;
@@ -114,7 +119,7 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     }
 
     @Override
-    protected BlockState updateShape(BlockState state, LevelReader level, net.minecraft.world.level.ScheduledTickAccess tickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor, net.minecraft.util.RandomSource random) {
+    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess tickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighbor, RandomSource random) {
         DoubleBlockHalf half = state.getValue(HALF);
         if (direction.getAxis() == Direction.Axis.Y && (half == DoubleBlockHalf.LOWER) == (direction == Direction.UP)) {
             if (!neighbor.is(this) || neighbor.getValue(HALF) == half) {
@@ -125,10 +130,20 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     }
 
     @Override
+    protected float getDestroyProgress(BlockState state, Player player, BlockGetter level, BlockPos pos) {
+        return hostileAt(level, pos, state) ? 0.0F : super.getDestroyProgress(state, player, level, pos);
+    }
+
+    private static boolean hostileAt(BlockGetter level, BlockPos pos, BlockState state) {
+        BroodWombBlockEntity womb = wombAt(level, pos, state);
+        return womb != null && womb.hostile();
+    }
+
+    @Override
     protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
         if (level instanceof ServerLevel serverLevel && !player.isCreative()) {
             BroodWombBlockEntity womb = wombAt(level, pos, state);
-            if (womb != null && womb.encounter() != null) {
+            if (womb != null && womb.hostile()) {
                 womb.encounter().wake(serverLevel);
                 womb.warnEncounter(serverLevel);
             }
@@ -138,12 +153,6 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (level instanceof ServerLevel serverLevel) {
-            BroodWombBlockEntity womb = wombAt(level, pos, state);
-            if (womb != null) {
-                womb.extractEncounter(serverLevel, player.isCreative());
-            }
-        }
         if (!level.isClientSide() && player.isCreative() && state.getValue(HALF) == DoubleBlockHalf.UPPER) {
             BlockPos below = pos.below();
             BlockState lower = level.getBlockState(below);
@@ -156,16 +165,11 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
     }
 
     @Override
-    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, net.minecraft.world.level.Explosion explosion,
-            java.util.function.BiConsumer<ItemStack, BlockPos> drops) {
-        if ((explosion.getBlockInteraction() == net.minecraft.world.level.Explosion.BlockInteraction.DESTROY
-                || explosion.getBlockInteraction() == net.minecraft.world.level.Explosion.BlockInteraction.DESTROY_WITH_DECAY)) {
-            BroodWombBlockEntity womb = wombAt(level, pos, state);
-            if (womb != null) {
-                womb.extractEncounter(level, false);
-            }
+    protected void onExplosionHit(BlockState state, ServerLevel level, BlockPos pos, Explosion explosion,
+            BiConsumer<ItemStack, BlockPos> drops) {
+        if (!hostileAt(level, pos, state)) {
+            super.onExplosionHit(state, level, pos, explosion, drops);
         }
-        super.onExplosionHit(state, level, pos, explosion, drops);
     }
 
     @Override
@@ -185,7 +189,7 @@ public class BroodWombBlock extends BaseEntityBlock implements WorldlyContainerH
             return InteractionResult.PASS;
         }
         if (!level.isClientSide()) {
-            if (womb.encounter() != null && level instanceof ServerLevel serverLevel) {
+            if (womb.hostile() && level instanceof ServerLevel serverLevel) {
                 womb.encounter().wake(serverLevel);
             } else {
                 womb.poke();

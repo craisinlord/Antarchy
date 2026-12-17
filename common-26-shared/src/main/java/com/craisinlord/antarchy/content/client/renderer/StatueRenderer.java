@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.content.block.entity.StatueBones;
 import com.craisinlord.antarchy.content.block.entity.StatuePose;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;

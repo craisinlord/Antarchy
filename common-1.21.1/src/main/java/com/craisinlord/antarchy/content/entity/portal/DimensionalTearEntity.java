@@ -117,12 +117,6 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
         return tear;
     }
 
-    public static DimensionalTearEntity createGauntletVisual(ServerLevel level, Vec3 pos, float yaw, int lifetimeTicks) {
-        DimensionalTearEntity tear = create(level, pos, yaw, lifetimeTicks);
-        tear.gauntletVisualOnly = true;
-        return tear;
-    }
-
     public static DimensionalTearEntity createQueenManticoreTear(ServerLevel level, Vec3 pos, float yaw,
                                                                   int lifetimeTicks, UUID queenId, int count) {
         DimensionalTearEntity tear = create(level, pos, yaw, lifetimeTicks);
@@ -276,7 +270,7 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
             return;
         }
         LivingEntity target = queen.getTarget();
-        double up = queen.upsideDown() ? -1.0D : 1.0D;
+        double up = queen.sideAt(this.getY());
         for (int i = 0; i < this.queenManticoreCount; i++) {
             if (ManticoreEntity.countSummonedBy(level, queen.getUUID()) >= queen.manticoreCap()) {
                 break;
@@ -287,7 +281,9 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
             }
             Vec3 exit = this.exitPosition().add(0.0D, (0.8D + i * 0.35D) * up, 0.0D);
             manticore.moveTo(exit.x, exit.y, exit.z, this.getYRot(), 0.0F);
-            queen.shareGravity(manticore);
+            if (up < 0.0D) {
+                QueenEntity.hangFromCeiling(manticore);
+            }
             AABB body = manticore.getType().getDimensions().makeBoundingBox(exit);
             if (up < 0.0D) {
                 body = body.move(0.0D, -body.getYsize(), 0.0D);

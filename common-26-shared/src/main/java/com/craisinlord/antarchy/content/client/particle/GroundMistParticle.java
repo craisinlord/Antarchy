@@ -55,8 +55,8 @@ public final class GroundMistParticle extends SingleQuadParticle {
         double bob = Mth.sin(this.age * 0.03F + this.bobPhase) * 0.0025D;
         this.move(this.xd, bob, this.zd);
 
-        float fadeIn = Mth.clamp(progress / 0.25F, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp((1.0F - progress) / 0.35F, 0.0F, 1.0F);
+        float fadeIn = Math.clamp(progress / 0.25F, 0.0F, 1.0F);
+        float fadeOut = Math.clamp((1.0F - progress) / 0.35F, 0.0F, 1.0F);
         float fade = Math.min(fadeIn, fadeOut);
         this.setAlpha(this.peakAlpha * fade * fade * (3.0F - 2.0F * fade));
     }

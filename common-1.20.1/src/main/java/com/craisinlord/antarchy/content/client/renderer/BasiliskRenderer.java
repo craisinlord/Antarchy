@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.model.BasiliskModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,17 +20,24 @@ import software.bernie.geckolib.core.object.Color;
 
 public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity> {
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("basilisk");
+    private static final ResourceLocation STARE_EYES = Antarchy.id("textures/entity/basilisk_emissive_stare.png");
 
     public BasiliskRenderer(EntityRendererProvider.Context context) {
         super(context, new BasiliskModel());
         this.shadowRadius = 1.0F;
         this.addRenderLayer(new BasiliskEmissiveLayer(this));
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, GlimmerEchoRendering.emissiveTexture("basilisk")));
+        this.addRenderLayer(BladeStreaks.basilisk(this));
+    }
+
+    private static boolean stone(BasiliskEntity basilisk) {
+        return basilisk.isDeadOrDying() && basilisk.deathTime >= BasiliskEntity.STONE_TICK && !basilisk.isGlimmerEcho();
     }
 
     @Override
     public ResourceLocation getTextureLocation(BasiliskEntity animatable) {
-        return GlimmerEchoRendering.textureLocation(animatable, GLIMMER_TEXTURE, super.getTextureLocation(animatable));
+        ResourceLocation base = GlimmerEchoRendering.textureLocation(animatable, GLIMMER_TEXTURE, super.getTextureLocation(animatable));
+        return stone(animatable) ? StatueStoneTextures.petrified(base).orElse(base) : base;
     }
 
     @Override
@@ -46,7 +55,7 @@ public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity> {
                           @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer,
                           boolean isReRender, float partialTick, int packedLight, int packedOverlay, float red, float green, float blue, float alpha) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, red, green, blue, alpha);
-        if (animatable.isDeadOrDying()) {
+        if (animatable.isDeadOrDying() || animatable.isDeadStatue()) {
             poseStack.translate(0.0D, -0.35D, 0.0D);
         }
     }
@@ -65,10 +74,10 @@ public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity> {
         public void render(PoseStack poseStack, BasiliskEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
                            int packedLight, int packedOverlay) {
-            if (GlimmerEchoes.isGlimmerEcho(animatable)) {
+            if (GlimmerEchoes.isGlimmerEcho(animatable) || stone(animatable) || animatable.isDeadStatue()) {
                 return;
             }
-            RenderType emissiveType = RenderType.eyes(BasiliskModel.EMISSIVE_TEXTURE);
+            RenderType emissiveType = RenderType.eyes(animatable.eyesBurning() ? STARE_EYES : BasiliskModel.EMISSIVE_TEXTURE);
             VertexConsumer emissiveBuffer = bufferSource.getBuffer(emissiveType);
             this.getRenderer().reRender(
                     bakedModel,

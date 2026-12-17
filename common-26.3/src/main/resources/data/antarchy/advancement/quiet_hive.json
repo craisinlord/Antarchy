@@ -1,0 +1,37 @@
+{
+  "parent": "antarchy:visit_cavaryn",
+  "criteria": {
+    "kill_antzilla": {
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "antarchy:antzilla"
+          }
+        }
+      },
+      "trigger": "minecraft:player_killed_entity"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.antarchy.quiet_hive.description"
+    },
+    "frame": "challenge",
+    "icon": {
+      "id": "antarchy:fission_heart"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.antarchy.quiet_hive.title"
+    }
+  },
+  "requirements": [
+    [
+      "kill_antzilla"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

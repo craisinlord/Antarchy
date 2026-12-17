@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.item.ultimate;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.item.AntarchyItemProperties;
+import com.craisinlord.antarchy.content.item.LateToolAttributes;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import net.minecraft.core.BlockPos;
@@ -26,6 +28,8 @@ public class UltimateHoeItem extends HoeItem {
 
     public UltimateHoeItem(ToolMaterial material, Item.Properties properties, DoubleSupplier attackDamage, float attackSpeed) {
         super(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.ultimateHoeAttackSpeed(), properties);
+        LateToolAttributes.register(properties,
+                () -> AntarchyItemProperties.toolAttributes(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.ultimateHoeAttackSpeed()));
         this.material = material;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;

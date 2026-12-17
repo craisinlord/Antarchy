@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.content.client.ElythiaEchoes;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
+import com.craisinlord.antarchy.content.client.hive.FissionHeartPulse;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
@@ -39,6 +40,7 @@ public final class HerculesBeetleClientHandler {
         HerculesBeetleImpactShakeClientState.tick();
         KingJudgmentFlashClientState.tick();
         HordeClientState.tick();
+        FissionHeartPulse.tick();
         ThrowbackClientState.tick();
             ElythiaEventClient.tick();
             ThoraxisEventClient.tick();
@@ -70,7 +72,7 @@ public final class HerculesBeetleClientHandler {
 
         boolean charging = AntarchyKeyBindings.MOUNT_SPECIAL.isDown();
         if (charging != wasCharging) {
-            AntarchyForgeNetworkCore.sendToServer(new HerculesBeetleMountedChargePayload(charging));
+            AntarchyForgeNetworkCore.sendToServer(new HerculesBeetleMountedChargePayload(charging, false));
         }
         wasCharging = charging;
 
@@ -82,10 +84,13 @@ public final class HerculesBeetleClientHandler {
     }
 
     private static void resetAll() {
-        if (wasPressingJump) {
+        if (wasPressingJump && Minecraft.getInstance().getConnection() != null) {
             AntarchyForgeNetworkCore.sendToServer(new HerculesBeetleJumpInputPayload(false));
-            wasPressingJump = false;
         }
+        if (wasCharging && Minecraft.getInstance().getConnection() != null) {
+            AntarchyForgeNetworkCore.sendToServer(new HerculesBeetleMountedChargePayload(false, true));
+        }
+        wasPressingJump = false;
         wasPressingAttack = false;
         wasCharging = false;
         wasPressingFlightToggle = false;

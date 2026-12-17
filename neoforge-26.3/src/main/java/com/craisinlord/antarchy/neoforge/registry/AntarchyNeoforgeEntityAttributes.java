@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.neoforge.registry;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.CrawlingBlightEntity;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
@@ -8,6 +9,7 @@ import com.craisinlord.antarchy.content.entity.SkulkingFrightEntity;
 import com.craisinlord.antarchy.content.entity.ToreterrorEntity;
 import com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity;
+import com.craisinlord.antarchy.content.entity.brutalfly.CaterkillerEntity;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
@@ -44,6 +46,7 @@ public class AntarchyNeoforgeEntityAttributes {
         event.put(AntarchyNeoforgeEntities.BUTTERFLY.get(), ButterflyEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.REVERIE.get(), ReverieEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.BRUTALFLY.get(), BrutalflyEntity.createAttributes().build());
+        event.put(AntarchyNeoforgeEntities.CATERKILLER.get(), CaterkillerEntity.createAttributes().build());
 
         AttributeSupplier cowAttributes = Cow.createAttributes().build();
         event.put(AntarchyNeoforgeEntities.APPLE_COW.get(), cowAttributes);
@@ -81,6 +84,7 @@ public class AntarchyNeoforgeEntityAttributes {
         event.put(AntarchyNeoforgeEntities.SKULKING_FRIGHT.get(), SkulkingFrightEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.MANTICORE.get(), ManticoreEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.JERRY.get(), JerryEntity.createAttributes().build());
+        event.put(AntarchyNeoforgeEntities.ANTZILLA.get(), AntzillaEntity.createAttributes().build());
 
         AttributeSupplier redAntAttributes = buildAntAttributes(AntarchySettings.redAntHealth(), AntarchySettings.redAntMovementSpeed(), AntarchySettings.redAntAttackDamage()).build();
         AttributeSupplier brownAntAttributes = buildAntAttributes(AntarchySettings.brownAntHealth(), AntarchySettings.brownAntMovementSpeed(), AntarchySettings.brownAntAttackDamage()).build();

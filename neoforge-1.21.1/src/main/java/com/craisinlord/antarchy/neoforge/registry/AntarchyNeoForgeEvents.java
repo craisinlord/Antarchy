@@ -8,7 +8,6 @@ import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.bloodglass.BloodglassAccess;
-import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.dispenser.AntimetalMinecartDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.AnvilCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.BugSprayDispenseBehavior;
@@ -20,7 +19,6 @@ import com.craisinlord.antarchy.content.dispenser.VortexChargeDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.enchantment.AntarchyEnchantments;
 import com.craisinlord.antarchy.content.entity.*;
-import com.craisinlord.antarchy.content.entity.ReverieInversionSync;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
@@ -35,7 +33,6 @@ import com.craisinlord.antarchy.content.entity.trades.DrTrayaurusTradeManager;
 import com.craisinlord.antarchy.content.entity.trades.PestControlTradeManager;
 import com.craisinlord.antarchy.content.entity.vortex.VortexChargeProjectileEntity;
 import com.craisinlord.antarchy.content.entity.vortex.VortexEntity;
-import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
 import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
@@ -47,6 +44,12 @@ import com.craisinlord.antarchy.content.network.BloodglassStatePayload;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
 import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.recipe.CustomBrewingRecipes;
+import com.craisinlord.antarchy.content.rules.AntiwaterRules;
+import com.craisinlord.antarchy.content.rules.DreadSleepRules;
+import com.craisinlord.antarchy.content.rules.EffectRules;
+import com.craisinlord.antarchy.content.rules.FallenKingCrownRules;
+import com.craisinlord.antarchy.content.rules.IncomingDamageRules;
+import com.craisinlord.antarchy.content.rules.PlayerActionRules;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageController;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageSync;
@@ -55,36 +58,34 @@ import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.antarchy.neoforge.AntarchyNeoForgeFluidTypes;
 import com.craisinlord.anthology.effect.AnthologyEffects;
 import com.craisinlord.anthology.gravity.GravityApi;
-import com.craisinlord.anthology.gravity.MountedGravityHelper;
 import java.util.ArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
-import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
-import net.minecraft.world.entity.animal.Rabbit;
-import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.item.alchemy.Potions;
+import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.trading.ItemCost;
 import net.minecraft.world.item.trading.MerchantOffer;
@@ -92,7 +93,6 @@ import net.minecraft.world.level.block.ComposterBlock;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
@@ -103,6 +103,7 @@ import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.common.brewing.BrewingRecipe;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
+import net.neoforged.neoforge.event.ItemAttributeModifierEvent;
 import net.neoforged.neoforge.event.LootTableLoadEvent;
 import net.neoforged.neoforge.event.TagsUpdatedEvent;
 import net.neoforged.neoforge.event.brewing.RegisterBrewingRecipesEvent;
@@ -138,15 +139,15 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, AntarchyNeoForgeEvents::keepEnvironmentInversion);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onInvertedEffectRemoved);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onInvertedEffectExpired);
-        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleUltimateBowDamage);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleUltimateCrossbowDamage);
-        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleNightmareArmorDoubleDamage);
-        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleBossMagicBurstMitigation);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGH, AntarchyNeoForgeEvents::restoreItemAttributes);
+        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleIncomingDamage);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipAttackEntity);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleAttitudeAdjusterAttackEntity);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handlePortalGunAttackEntity);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handlePortalGunLeftClickBlock);
+        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleQueenLatchLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipRightClickBlock);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipRightClickItem);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleGiantFryingPanRightClickItem);
@@ -289,15 +290,9 @@ public final class AntarchyNeoForgeEvents {
     }
 
     public static void onLivingBreathe(LivingBreatheEvent event) {
-        if (!(event.getEntity() instanceof Player)) {
-            return;
+        if (event.getEntity().getEyeInFluidType() == AntarchyNeoForgeFluidTypes.ANTIWATER_TYPE.get()) {
+            event.setConsumeAirAmount(AntiwaterRules.airUse(event.getEntity(), event.getConsumeAirAmount()));
         }
-
-        if (event.getEntity().getEyeInFluidType() != AntarchyNeoForgeFluidTypes.ANTIWATER_TYPE.get()) {
-            return;
-        }
-
-        event.setConsumeAirAmount(event.getConsumeAirAmount() * 2);
     }
 
     static void registerReloadListeners(AddReloadListenerEvent event) {
@@ -354,37 +349,15 @@ public final class AntarchyNeoForgeEvents {
         }
     }
 
-    private static final String DREAD_BED_BUG_NEXT_SPAWN_KEY = Antarchy.MODID + ":dread_bed_bug_next_spawn";
-    private static final int DREAD_BED_BUG_SPAWN_COOLDOWN_TICKS = 6000;
     static void handleDreadBedSleep(CanPlayerSleepEvent event) {
-        if (!event.getEntity().hasEffect(AntarchyNeoforgeMisc.DREAD)) {
+        Player player = event.getEntity();
+        if (!DreadSleepRules.preventsSleep(player)) {
             return;
-        }
-        if (event.getEntity() instanceof Player player) {
-            player.displayClientMessage(Component.translatable("message.antarchy.dread_too_scared_to_sleep"), true);
         }
         event.setProblem(Player.BedSleepingProblem.OTHER_PROBLEM);
-
-        ServerLevel level = (ServerLevel) event.getLevel();
-        Player player = event.getEntity();
-        long gameTime = level.getGameTime();
-        long nextSpawnTime = player.getPersistentData().getLong(DREAD_BED_BUG_NEXT_SPAWN_KEY);
-        if (nextSpawnTime > gameTime) {
-            return;
-        }
-
-        BlockPos bedPos = event.getPos();
-        BedBugEntity bedBug = AntarchyObjects.BED_BUG.get().create(level);
-        if (bedBug == null) {
-            return;
-        }
-
-        player.getPersistentData().putLong(DREAD_BED_BUG_NEXT_SPAWN_KEY, gameTime + DREAD_BED_BUG_SPAWN_COOLDOWN_TICKS);
-        bedBug.moveTo(bedPos.getX() + 0.5D, bedPos.getY() + 0.5D, bedPos.getZ() + 0.5D,
-                level.random.nextFloat() * 360.0F, 0.0F);
-        bedBug.finalizeSpawn(level, level.getCurrentDifficultyAt(bedPos),
-                MobSpawnType.EVENT, null);
-        level.addFreshEntity(bedBug);
+        DreadSleepRules.onSleepRefused((ServerLevel) event.getLevel(), player, event.getPos(),
+                player.getPersistentData().getLong(DreadSleepRules.NEXT_BED_BUG_KEY),
+                time -> player.getPersistentData().putLong(DreadSleepRules.NEXT_BED_BUG_KEY, time));
     }
 
     static void handleDreadDeath(LivingDeathEvent event) {
@@ -397,20 +370,7 @@ public final class AntarchyNeoForgeEvents {
     }
 
     static void handleFallenKingCrownKill(LivingDeathEvent event) {
-        if (!(event.getEntity() instanceof Enemy)) {
-            return;
-        }
-
-        Entity attacker = event.getSource().getEntity();
-        if (!(attacker instanceof Player player) || player.level().isClientSide()) {
-            return;
-        }
-
-        if (!player.getItemBySlot(EquipmentSlot.HEAD).is(AntarchyNeoforgeItems.FALLEN_KING_CROWN.get())) {
-            return;
-        }
-
-        player.addEffect(new MobEffectInstance(MobEffects.HERO_OF_THE_VILLAGE, 6000, 0, false, true, true));
+        FallenKingCrownRules.onKill(event.getEntity(), event.getSource());
     }
 
     private static final int ANTIMETAL_INVERTED_REFRESH_TICKS = 20;
@@ -806,20 +766,16 @@ public final class AntarchyNeoForgeEvents {
 
         syncBloodglass((ServerPlayer) player);
     }
-    static void handleUltimateBowDamage(LivingIncomingDamageEvent event) {
-        if (!UltimateGearHelper.isUltimateBowArrow(event.getSource().getDirectEntity())) {
+    private static void restoreItemAttributes(ItemAttributeModifierEvent event) {
+        ItemStack stack = event.getItemStack();
+        if (!BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals(Antarchy.MODID)
+                || stack.getComponentsPatch().get(DataComponents.ATTRIBUTE_MODIFIERS) != null
+                || stack.getOrDefault(DataComponents.ATTRIBUTE_MODIFIERS, ItemAttributeModifiers.EMPTY).modifiers().isEmpty()) {
             return;
         }
-
-        LivingEntity target = event.getEntity();
-        if (target instanceof Player player) {
-            event.setAmount(0.0F);
-            event.setInvulnerabilityTicks(0);
-            player.clearFire();
-            player.heal((float) AntarchySettings.ultimateBowPlayerHeal());
-            return;
+        for (ItemAttributeModifiers.Entry entry : stack.getItem().getDefaultAttributeModifiers(stack).modifiers()) {
+            event.addModifier(entry.attribute(), entry.modifier(), entry.slot());
         }
-
     }
 
     static void handleUltimateCrossbowDamage(LivingIncomingDamageEvent event) {
@@ -828,99 +784,22 @@ public final class AntarchyNeoForgeEvents {
         }
     }
 
-    static void handleNightmareArmorDoubleDamage(LivingIncomingDamageEvent event) {
-        if (RoyalGuardianSwordAbilities.isApplyingSecondaryDamage()) {
-            return;
+    static void handleIncomingDamage(LivingIncomingDamageEvent event) {
+        event.setAmount(IncomingDamageRules.adjust(event.getEntity(), event.getSource(), event.getAmount()));
+        if (IncomingDamageRules.isUltimateBowHeal(event.getEntity(), event.getSource())) {
+            event.setInvulnerabilityTicks(0);
         }
-        DamageSource source = event.getSource();
-        if (!(source.getEntity() instanceof LivingEntity attacker)) {
-            return;
-        }
-        if (!attacker.getAttributes().hasAttribute(AntarchyNeoforgeMisc.DOUBLE_DAMAGE_CHANCE)) {
-            return;
-        }
-        double chance = attacker.getAttributeValue(AntarchyNeoforgeMisc.DOUBLE_DAMAGE_CHANCE);
-        if (chance <= 0.0D) {
-            return;
-        }
-        if (attacker.getRandom().nextDouble() < chance) {
-            event.setAmount(event.getAmount() * 2.0F);
-            LivingEntity victim = event.getEntity();
-            if (victim.level() instanceof ServerLevel serverLevel) {
-                serverLevel.playSound(null, victim.blockPosition(),
-                        AntarchySoundEvents.NIGHTMARE_BITE.get(),
-                        SoundSource.PLAYERS, 0.9F, 0.85F + victim.getRandom().nextFloat() * 0.3F);
-                serverLevel.sendParticles(
-                        new DustParticleOptions(new Vector3f(0.55F, 0.0F, 0.05F), 1.4F),
-                        victim.getX(), victim.getY() + victim.getBbHeight() * 0.5D, victim.getZ(),
-                        30, 0.4D, 0.5D, 0.4D, 0.15D);
-            }
-        }
-    }
-
-    static void handleBossMagicBurstMitigation(LivingIncomingDamageEvent event) {
-        LivingEntity boss = event.getEntity();
-        if (!boss.getType().is(AntarchyTags.Entities.SPELL_RESISTANT_BOSS)) {
-            return;
-        }
-        if (!BossCombatUtil.isMagicBurstSource(event.getSource())) {
-            return;
-        }
-
-        float maxHealth = boss.getMaxHealth();
-        float amount = event.getAmount();
-
-        float perHitCap = maxHealth * (float) AntarchySettings.bossMagicPerHitCapFraction();
-        if (amount > perHitCap) {
-            amount = perHitCap;
-        }
-
-        float windowCap = maxHealth * (float) AntarchySettings.bossMagicWindowCapFraction();
-        float remainingBudget = BossCombatUtil.remainingWindowBudget(boss, windowCap);
-        boolean breachedWindow = amount > remainingBudget;
-        if (breachedWindow) {
-            amount = Math.max(0.0F, remainingBudget);
-        }
-
-        BossCombatUtil.trackMagicBurstWindow(boss, amount, AntarchySettings.bossMagicWindowTicks());
-
-        if (breachedWindow) {
-            int breaches = BossCombatUtil.recordMagicWindowBreach(boss);
-            if (breaches >= AntarchySettings.bossMagicWardTriggerBreaches()) {
-                BossCombatUtil.triggerMagicWard(boss, AntarchySettings.bossMagicWardDurationTicks());
-            }
-        }
-
-        event.setAmount(amount);
     }
 
     static void handleAntiwaterDamage(LivingIncomingDamageEvent event) {
-        if (!event.getSource().is(DamageTypes.FALL)) {
-            return;
+        if (AntiwaterRules.cancelsDamage(event.getEntity(), event.getSource())) {
+            event.setCanceled(true);
         }
-
-        LivingEntity livingEntity = event.getEntity();
-        if (!intersectsAntiwater(livingEntity, livingEntity.getBoundingBox().inflate(0.05D))) {
-            return;
-        }
-
-        event.setCanceled(true);
     }
 
     static void handleScorpionWhipAttackEntity(AttackEntityEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-
-        if (!(player.getMainHandItem().getItem() instanceof ScorpionWhipItem) || !(event.getTarget() instanceof LivingEntity target)) {
-            return;
-        }
-
-        if (ScorpionWhipTetherManager.hasTether(player)) {
+        if (PlayerActionRules.whipStopsAttack(event.getEntity(), event.getTarget())) {
             event.setCanceled(true);
-            if (ScorpionWhipTetherManager.isTetheredTo(player, target)) {
-                player.resetAttackStrengthTicker();
-            }
         }
     }
 
@@ -942,13 +821,15 @@ public final class AntarchyNeoForgeEvents {
     }
 
     static void handleScorpionWhipLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
+        if (PlayerActionRules.whipStopsBlockHit(event.getEntity())) {
+            event.setCanceled(true);
         }
-        if (!(player.getMainHandItem().getItem() instanceof ScorpionWhipItem) || !ScorpionWhipTetherManager.hasTether(player)) {
-            return;
+    }
+
+    static void handleQueenLatchLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
+        if (event.getEntity() instanceof ServerPlayer player && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
+            QueenCagePlates.struck(player, event.getPos());
         }
-        event.setCanceled(true);
     }
 
     static void handlePortalGunLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
@@ -969,16 +850,7 @@ public final class AntarchyNeoForgeEvents {
     }
 
     static void handleScorpionWhipRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (!(player.getMainHandItem().getItem() instanceof ScorpionWhipItem)) {
-            return;
-        }
-        if (!ScorpionWhipTetherManager.hasTether(player)) {
-            return;
-        }
-        if (ScorpionWhipTetherManager.pullAndDetach(player)) {
+        if (PlayerActionRules.pullWhip(event.getEntity())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }
@@ -993,42 +865,33 @@ public final class AntarchyNeoForgeEvents {
     }
 
     static void handleScorpionWhipRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) {
-            return;
-        }
-        if (!(player.getMainHandItem().getItem() instanceof ScorpionWhipItem)) {
-            return;
-        }
-        if (!ScorpionWhipTetherManager.hasTether(player)) {
-            return;
-        }
-        if (ScorpionWhipTetherManager.pullAndDetach(player)) {
+        if (PlayerActionRules.pullWhip(event.getEntity())) {
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
         }
     }
 
     static void handleParalyzedAttackEntity(AttackEntityEvent event) {
-        if (isParalyzed(event.getEntity())) {
+        if (PlayerActionRules.isParalyzed(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
     static void handleParalyzedLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (isParalyzed(event.getEntity())) {
+        if (PlayerActionRules.isParalyzed(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
     static void handleParalyzedRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
-        if (isParalyzed(event.getEntity())) {
+        if (PlayerActionRules.isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }
     }
 
     static void handleParalyzedRightClickItem(PlayerInteractEvent.RightClickItem event) {
-        if (isParalyzed(event.getEntity())) {
+        if (PlayerActionRules.isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }
@@ -1043,21 +906,17 @@ public final class AntarchyNeoForgeEvents {
     }
 
     static void handleParalyzedEntityInteract(PlayerInteractEvent.EntityInteract event) {
-        if (isParalyzed(event.getEntity())) {
+        if (PlayerActionRules.isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }
     }
 
     static void handleParalyzedEntityInteractSpecific(PlayerInteractEvent.EntityInteractSpecific event) {
-        if (isParalyzed(event.getEntity())) {
+        if (PlayerActionRules.isParalyzed(event.getEntity())) {
             event.setCancellationResult(InteractionResult.FAIL);
             event.setCanceled(true);
         }
-    }
-
-    private static boolean isParalyzed(Player player) {
-        return player.hasEffect(AntarchyNeoforgeMisc.PARALYZED);
     }
 
     static void tickDreadAndIchor(PlayerTickEvent.Post event) {
@@ -1089,43 +948,14 @@ public final class AntarchyNeoForgeEvents {
     }
 
     static void handleAntiwaterFall(LivingFallEvent event) {
-        LivingEntity livingEntity = event.getEntity();
-        if (intersectsAntiwater(livingEntity, livingEntity.getBoundingBox().inflate(0.05D))) {
+        if (AntiwaterRules.cancelsFall(event.getEntity())) {
             event.setCanceled(true);
         }
     }
 
-    private static boolean intersectsAntiwater(Entity entity, AABB box) {
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        BlockPos min = BlockPos.containing(box.minX, box.minY, box.minZ);
-        BlockPos max = BlockPos.containing(box.maxX, box.maxY, box.maxZ);
-        for (int x = min.getX(); x <= max.getX(); x++) {
-            for (int y = min.getY(); y <= max.getY(); y++) {
-                for (int z = min.getZ(); z <= max.getZ(); z++) {
-                    cursor.set(x, y, z);
-                    FluidState fluidState = entity.level().getFluidState(cursor);
-                    if (AntarchyFluidChecks.isAntiwater(fluidState)) {
-                        return true;
-                    }
-                }
-            }
-        }
-        return false;
-    }
-
     static void onInvertedEffectExpired(MobEffectEvent.Expired event) {
-        if (event.getEffectInstance() == null) {
-            return;
-        }
-        if (!event.getEffectInstance().is(AnthologyEffects.inverted())) {
-            return;
-        }
-        LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide()) {
-            MountedGravityHelper.syncConnectedStackIgnoring(entity, entity);
-            if (entity instanceof Player player) {
-                ReverieInversionSync.notifyNearby(player);
-            }
+        if (event.getEffectInstance() != null && event.getEffectInstance().is(AnthologyEffects.inverted())) {
+            EffectRules.onInvertedEnded(event.getEntity());
         }
     }
 
@@ -1206,64 +1036,22 @@ public final class AntarchyNeoForgeEvents {
         if (event.getEffectInstance() == null) {
             return;
         }
-
-        if (event.getEffectInstance().is(AntarchyNeoforgeMisc.DREAD) && !(event.getEntity() instanceof Player)) {
+        if (EffectRules.blocks(event.getEntity(), event.getEffectInstance())) {
             event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
             return;
         }
-
-        if (event.getEntity().getType().is(AntarchyTags.Entities.INVERTED_IMMUNE)
-                && event.getEffectInstance().is(AnthologyEffects.inverted())) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-
-        if (event.getEntity().getType().is(AntarchyTags.Entities.SIZE_CHANGING_IMMUNE)
-                && (event.getEffectInstance().is(AntarchyNeoforgeMisc.SHRINKING_EFFECT) || event.getEffectInstance().is(AntarchyNeoforgeMisc.GROWTH_EFFECT))) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-
-        if (event.getEntity().getType().is(AntarchyTags.Entities.PARALYSIS_IMMUNE)
-                && event.getEffectInstance().is(AntarchyNeoforgeMisc.PARALYZED)) {
-            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
-            return;
-        }
-
-        if (event.getEntity() instanceof Player player
-                && event.getEffectInstance().is(AnthologyEffects.inverted())
-                && !player.hasEffect(AnthologyEffects.inverted())) {
-            ReverieInversionSync.notifyNearby(player);
-        }
+        EffectRules.onInvertedStarting(event.getEntity(), event.getEffectInstance());
     }
 
-    /**
-     * The Underside, overhead antimetal, inverted rails and Royal Assailant armor all keep re-adding an invisible
-     * inverted effect. If milk, a totem, a hero healing factor or any other cure strips it, the source puts it straight
-     * back and the player's gravity and camera flip every tick. Those environment instances are never particle-visible
-     * (potions, Lucid Bolts and tears are), so cure-based removal of an invisible inverted effect is refused. Antarchy's
-     * own removals go through removeEffect, which has no cure, and still work.
-     */
     static void keepEnvironmentInversion(MobEffectEvent.Remove event) {
-        MobEffectInstance instance = event.getEffectInstance();
-        if (event.getCure() != null && instance != null && !instance.isVisible() && instance.is(AnthologyEffects.inverted())) {
+        if (event.getCure() != null && event.getEffectInstance() != null && EffectRules.keepsWhenCured(event.getEffectInstance())) {
             event.setCanceled(true);
         }
     }
 
     static void onInvertedEffectRemoved(MobEffectEvent.Remove event) {
-        if (event.isCanceled()) {
-            return;
-        }
-        if (!event.getEffect().is(AnthologyEffects.inverted())) {
-            return;
-        }
-        LivingEntity entity = event.getEntity();
-        if (!entity.level().isClientSide()) {
-            MountedGravityHelper.syncConnectedStackIgnoring(entity, entity);
-            if (entity instanceof Player player) {
-                ReverieInversionSync.notifyNearby(player);
-            }
+        if (!event.isCanceled() && event.getEffect().is(AnthologyEffects.inverted())) {
+            EffectRules.onInvertedEnded(event.getEntity());
         }
     }
 

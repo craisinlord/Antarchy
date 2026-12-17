@@ -150,7 +150,7 @@
                 "min": 8.0,
                 "max": 20.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },

@@ -1,12 +1,13 @@
 package com.craisinlord.antarchy.content.entity.kraken;
 
 import com.craisinlord.antarchy.Antarchy;
-import com.craisinlord.antarchy.compat.geckolib.AutoPlayingSoundKeyframeHandlerCompat;
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
-import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
+import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageTypes;
 import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
 import com.craisinlord.antarchy.content.entity.OctopusBombEntity;
@@ -14,17 +15,15 @@ import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
-import java.nio.charset.StandardCharsets;
+import com.craisinlord.anthology.shake.CameraShakeSync;
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -50,197 +49,96 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
-import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.SpawnGroupData;
-import net.minecraft.world.entity.ai.attributes.AttributeInstance;
-import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
-import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
-import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
-import net.minecraft.world.entity.ai.navigation.PathNavigation;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.core.animation.AnimatableManager;
-import software.bernie.geckolib.core.animation.AnimationController;
-import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
-import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityOwner, GlimmerEcho {
+    private static final int KILLER_REMEMBERED_TICKS = 100;
+    private static final double KILLER_STAND_IN_RANGE = 96.0D;
+    private static final double SUMMON_DEPTH = 30.0D;
+    private static final double EGG_USER_RANGE = 16.0D;
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> ATTACK_STATE = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> ROARING = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> PHASE_TWO = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Integer> ANIMATION_STATE = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.INT);
-
-    private static final String ATTACK_COOLDOWN_KEY = "AttackCooldown";
-    private static final String PHASE_TRANSITION_TICKS_KEY = "PhaseTransitionTicks";
-    private static final String PHASE_SUMMON_COOLDOWN_KEY = "PhaseSummonCooldown";
-    private static final String LAST_ATTACK_STATE_KEY = "LastAttackState";
-    private static final String AGGRO_TRIGGERED_KEY = "AggroTriggered";
-    private static final String WATER_ANCHOR_KEY = "WaterAnchor";
-
-    private static final int ATTACK_NONE = 0;
-    static final int ATTACK_GRAB = 1;
-    private static final int ATTACK_SWING_LEFT = 2;
-    private static final int ATTACK_SWING_RIGHT = 3;
-    private static final int ATTACK_SLAM = 4;
-    private static final int ATTACK_BREACH = 5;
-
-    private static final int ANIM_NONE = 0;
-    private static final int ANIM_CRY = 1;
-    private static final int ANIM_GRAB = 2;
-    private static final int ANIM_SWING_LEFT = 3;
-    private static final int ANIM_SWING_RIGHT = 4;
-    private static final int ANIM_SLAM = 5;
-    private static final int ANIM_DEATH = 6;
-
-    private static final int DEATH_ANIM_TICKS = 60;
+    private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ACTION = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> ACTION_START = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> ACTION_SPEED = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<CompoundTag> MOTION = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<CompoundTag> WATER = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.COMPOUND_TAG);
 
     private static final int BASE_XP_REWARD = 60;
     private static final int GLIMMER_XP_REWARD = BASE_XP_REWARD * 5;
-    private static final int ATTACK_SELECTION_RETRY_TICKS = 5;
-    private static final int GLIMMER_RING_DELAY_TICKS = 15;
-    private static final double GLIMMER_RING_RADIUS = 20.0D;
-    private static final float GLIMMER_RING_DAMAGE_FRACTION = 0.5F;
-
-    private static final int ROAR_TICKS = 60;
-    private static final int PHASE_TRANSITION_TOTAL_TICKS = 60;
-    private static final int PHASE_MINION_TICK = 40;
-    private static final int COMBAT_GRACE_TICKS = 200;
-    private static final int TARGET_SWITCH_HOLD_TICKS = 100;
-
-    private static final double STRIKE_BAND_BELOW = 4.0D;
-    static final double STRIKE_BAND_ABOVE = 30.0D;
-    private static final double GRAB_REACH = 9.0D;
-    private static final double SWING_REACH = 11.0D;
-    private static final double SLAM_RADIUS = 16.0D;
-    private static final double SLAM_BAND_ABOVE = 22.0D;
-    private static final double SWING_ACROSS_MIDLINE = -0.1D;
-    private static final double SWING_REAR_LIMIT = -0.35D;
-
-    private static final int SWING_TOTAL_TICKS = 40;
-    private static final int SWING_LOCK_TICK = 35;
-    private static final int SWING_STRIKE_TICK = 24;
-    private static final int SLAM_TOTAL_TICKS = 40;
-    private static final int SLAM_LOCK_TICK = 28;
-    private static final int SLAM_STRIKE_TICK = 20;
-
-    static final int GRAB_TOTAL_TICKS = 64;
-    private static final int GRAB_CLIP_DELAY = 4;
-    private static final float GRAB_BREAK_HEALTH_FRACTION = 0.04F;
-    private static final int GRAB_WHIFF_EXTRA_COOLDOWN = 20;
-
-    private static final int BREACH_TOTAL_TICKS = 40;
-    private static final int BREACH_COMMIT_ELAPSED = 14;
-    private static final int BREACH_ACTIVE_TICKS = 12;
-    private static final double BREACH_MAX_SPEED = 2.2D;
-    private static final double BREACH_OVERSHOOT = 6.0D;
-    static final double BREACH_MIN_EDGE = 14.0D;
-    private static final double BREACH_MAX_EDGE = 30.0D;
-    private static final int BREACH_KITE_TICKS = 60;
-    private static final int BREACH_COOLDOWN_TICKS = 300;
-    private static final int BREACH_BLOCKED_RETRY_TICKS = 40;
-    private static final int BREACH_RECOVERY_COOLDOWN = 30;
-    private static final int BREACH_TERRAIN_EXTRA_COOLDOWN = 40;
-
-    private static final float COMBAT_TURN_RATE = 6.0F;
-    private static final float PATROL_TURN_RATE = 3.0F;
-    private static final float MAX_BODY_PITCH = 15.0F;
-
-    private static final double WATER_LEASH_RANGE = 64.0D;
-    private static final double WATER_ACQUIRE_RANGE = 56.0D;
-    private static final double FOLLOW_RANGE_LEEWAY = 1.25D;
-
+    private static final float RISE_AT = 0.6F;
+    private static final float FACING_STEP = 0.5F;
+    private static final long ARM_HIT_COOLDOWN_TICKS = 10L;
+    private static final float LAST_AT = 0.25F;
     private static final double DAMAGE_RANGE_FALLOFF_SPAN = 45.0D;
     private static final double HITBOX_CREST_HEIGHT = 8.0D;
     private static final int RANGE_FEEDBACK_INTERVAL = 20;
-
+    private static final double BODY_BOTTOM = 22.0D;
+    private static final double BODY_TOP = 40.0D;
+    private static final double BODY_RADIUS = 4.5D;
+    private static final double BODY_STEP = 0.5D;
+    private static final double SOUND_HEIGHT = 26.0D;
+    private static final float SHAKE_RADIUS = 96.0F;
+    private static final float CLIENT_TURN_STEP = 6.0F;
+    private static final int LEAVE_TICKS = 70;
+    private static final int LOOT_FALLBACK_TICKS = 3;
     private static final double GLIMMER_ABANDON_RANGE = 80.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final ResourceLocation GLIMMER_LOOT_TABLE = Antarchy.id("entities/kraken_glimmer");
 
-    private static final UUID PHASE_TWO_SPEED_ID = UUID.nameUUIDFromBytes((Antarchy.MODID + ":kraken_phase_two_speed").getBytes(StandardCharsets.UTF_8));
-    private static final UUID PHASE_TWO_FLYING_SPEED_ID = UUID.nameUUIDFromBytes((Antarchy.MODID + ":kraken_phase_two_flying_speed").getBytes(StandardCharsets.UTF_8));
-    private static final UUID PHASE_TWO_DAMAGE_ID = UUID.nameUUIDFromBytes((Antarchy.MODID + ":kraken_phase_two_damage").getBytes(StandardCharsets.UTF_8));
-    private static final double PHASE_TWO_SPEED_BONUS = 0.15D;
-    private static final double PHASE_TWO_DAMAGE_BONUS = 4.0D;
-    private static final AttributeModifier PHASE_TWO_SPEED = new AttributeModifier(PHASE_TWO_SPEED_ID, "kraken_phase_two_speed", PHASE_TWO_SPEED_BONUS, AttributeModifier.Operation.MULTIPLY_BASE);
-    private static final AttributeModifier PHASE_TWO_FLYING_SPEED = new AttributeModifier(PHASE_TWO_FLYING_SPEED_ID, "kraken_phase_two_flying_speed", PHASE_TWO_SPEED_BONUS, AttributeModifier.Operation.MULTIPLY_BASE);
-    private static final AttributeModifier PHASE_TWO_DAMAGE = new AttributeModifier(PHASE_TWO_DAMAGE_ID, "kraken_phase_two_damage", PHASE_TWO_DAMAGE_BONUS, AttributeModifier.Operation.ADDITION);
-
-    private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
-    private static final RawAnimation CRY_ANIM = RawAnimation.begin().thenPlay("cry");
-    private static final RawAnimation GRAB_ANIM = RawAnimation.begin().thenPlay("grab");
-    private static final RawAnimation SWING_LEFT_ANIM = RawAnimation.begin().thenPlay("swing_left");
-    private static final RawAnimation SWING_RIGHT_ANIM = RawAnimation.begin().thenPlay("swing_right");
-    private static final RawAnimation SLAM_ANIM = RawAnimation.begin().thenPlay("attack");
-    private static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlay("death");
-
     private final ServerBossEvent bossEvent = new EntityLinkedServerBossEvent(this, Component.translatable("entity.antarchy.kraken"), BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
-    boolean orbitInitialized;
-    @Nullable
-    Vec3 combatDestination;
-    @Nullable
-    BlockPos waterAnchor;
-    private int noTargetTicks;
-    private int lastTargetSwitchTick;
-    private int rangeFeedbackTick;
-    boolean yawLocked;
-    private boolean chainedSwing;
-    int grabCooldown;
-    boolean grabCaptured;
-    float grabBreakDamage;
-    @Nullable
-    Vec3 grabPoint;
-    private int lungeCooldown;
-    int kiteTicks;
-    private boolean lungeBlocked;
-    private Vec3 lungeVelocity = Vec3.ZERO;
-    private final Set<Integer> lungeHitIds = new HashSet<>();
-    final List<MarkedStrike> markedStrikes = new ArrayList<>();
-    private int attackCooldown;
-    int actionTicks;
-    private int phaseTransitionTicks;
-    int phaseSummonCooldown;
-    private int lastAttackState;
-    private boolean aggroTriggered;
-    int grabbedTargetId = -1;
-    private boolean spawnedPhaseMinions;
-    int lightningStrikeCooldown;
-    int lightningAmbientCooldown;
-    boolean stormActive;
-    private int glimmerRingTicks;
-    private int glimmerAbandonTicks;
-
     @Nullable
     private Entity[] multipartParts;
-    private final KrakenStorm storm = new KrakenStorm(this);
-    private final KrakenMinionSpawner minionSpawner = new KrakenMinionSpawner(this);
-    private final KrakenGrabAttack grabAttack = new KrakenGrabAttack(this);
-    private final KrakenMovement movement = new KrakenMovement(this);
+    @Nullable
+    private KrakenFight fight;
+    @Nullable
+    private CompoundTag savedFight;
+    @Nullable
+    private MotionPath path;
+    private KrakenWater water = new KrakenWater();
+    @Nullable
+    private Vec3 base;
+    @Nullable
+    private Summons summons;
+    private boolean freshSummons;
+    private boolean started;
+    @Nullable
+    private DamageSource defeatSource;
+    @Nullable
+    private UUID defeatKiller;
+    private boolean killedByPlayer;
+    private long armHitAt = Long.MIN_VALUE / 2L;
+    private boolean lootDropped;
+    private boolean finished;
+    private boolean loadedFromSave;
+    private long leaveAt = Long.MAX_VALUE;
+    private int rangeFeedbackTick;
+    private int glimmerAbandonTicks;
 
     public KrakenEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new KrakenMoveControl(this);
         this.xpReward = BASE_XP_REWARD;
         this.bossEvent.setDarkenScreen(false);
+        this.noPhysics = true;
+        this.setNoGravity(true);
+        this.noCulling = true;
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -257,6 +155,32 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     public static boolean canSpawn(EntityType<KrakenEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnReason, BlockPos pos, RandomSource random) {
         return level.getFluidState(pos).is(FluidTags.WATER) && level.getFluidState(pos.above()).is(FluidTags.WATER);
+    }
+
+    static boolean summon(ServerLevel level, BlockPos altar, int ink, @Nullable UUID summoner, boolean whirlpool) {
+        KrakenEntity kraken = AntarchyObjects.KRAKEN.get().create(level);
+        if (kraken == null) {
+            return false;
+        }
+        kraken.callUp(altar, ink, summoner, whirlpool);
+        kraken.finalizeSpawn(level, level.getCurrentDifficultyAt(altar), MobSpawnType.TRIGGERED, null, null);
+        return level.addFreshEntity(kraken);
+    }
+
+    private void callUp(BlockPos altar, int ink, @Nullable UUID summoner, boolean whirlpool) {
+        this.moveTo(altar.getX() + 0.5D, altar.getY() - SUMMON_DEPTH, altar.getZ() + 0.5D, this.random.nextFloat() * 360.0F, 0.0F);
+        this.summons = new Summons(altar, ink, summoner, whirlpool);
+        this.freshSummons = true;
+        this.entityData.set(STAGE, KrakenStage.SUMMONING.ordinal());
+        this.setPersistenceRequired();
+    }
+
+    private void callUpFromEgg(ServerLevel level) {
+        BlockPos spot = this.blockPosition();
+        Player user = level.getNearestPlayer(this, EGG_USER_RANGE);
+        int surface = level.getHeight(Heightmap.Types.WORLD_SURFACE, spot.getX(), spot.getZ());
+        boolean sea = level.getFluidState(new BlockPos(spot.getX(), surface - 1, spot.getZ())).is(FluidTags.WATER);
+        this.callUp(spot, 0, user == null ? null : user.getUUID(), sea && AntarchySettings.krakenWhirlpoolEnabled());
     }
 
     @Override
@@ -278,58 +202,41 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
-        this.entityData.define(ATTACK_STATE, ATTACK_NONE);
-        this.entityData.define(ROARING, false);
-        this.entityData.define(PHASE_TWO, false);
-        this.entityData.define(ANIMATION_STATE, ANIM_NONE);
         this.entityData.define(GLIMMER_ECHO, false);
+        this.entityData.define(STAGE, KrakenStage.SEA.ordinal());
+        this.entityData.define(ACTION, KrakenAction.NONE.ordinal());
+        this.entityData.define(ACTION_START, 0L);
+        this.entityData.define(ACTION_SPEED, 1.0F);
+        this.entityData.define(MOTION, new CompoundTag());
+        this.entityData.define(FACING, 0.0F);
+        this.entityData.define(WATER, new CompoundTag());
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!this.level().isClientSide) {
+            return;
+        }
+        if (MOTION.equals(key)) {
+            this.path = MotionPath.load(this.entityData.get(MOTION));
+        } else if (WATER.equals(key)) {
+            this.water = KrakenWater.load(this.entityData.get(WATER));
+            if (this.water.isEmpty()) {
+                KrakenWaters.remove(this);
+            } else {
+                KrakenWaters.add(this);
+            }
+        }
     }
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 20.0F));
-        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
-
-        HurtByTargetGoal hurtByTargetGoal = new HurtByTargetGoal(this) {
-            @Override
-            public boolean canUse() {
-                return KrakenEntity.this.canSwitchTargetFromHurt() && super.canUse();
-            }
-        };
-        hurtByTargetGoal.setAlertOthers(MissileSquidEntity.class);
-        hurtByTargetGoal.setUnseenMemoryTicks(COMBAT_GRACE_TICKS);
-        this.targetSelector.addGoal(1, hurtByTargetGoal);
-        NearestAttackableTargetGoal<Player> playerGoal = new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::isWithinAcquireLeash);
-        playerGoal.setUnseenMemoryTicks(COMBAT_GRACE_TICKS);
-        this.targetSelector.addGoal(2, playerGoal);
     }
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "idle_controller", 0, state -> {
-            if (this.getAnimationState() == ANIM_DEATH) {
-                return PlayState.STOP;
-            }
-            state.setAndContinue(IDLE_ANIM);
-            return PlayState.CONTINUE;
-        }).setSoundKeyframeHandler(AutoPlayingSoundKeyframeHandlerCompat.create()));
-        controllers.add(new AnimationController<>(this, "action_controller", 0, this::actionAnimController)
-                .setSoundKeyframeHandler(AutoPlayingSoundKeyframeHandlerCompat.create()));
-    }
-
-    private PlayState actionAnimController(AnimationState<KrakenEntity> state) {
-        return switch (this.getAnimationState()) {
-            case ANIM_CRY -> state.setAndContinue(CRY_ANIM);
-            case ANIM_GRAB -> state.setAndContinue(GRAB_ANIM);
-            case ANIM_SWING_LEFT -> state.setAndContinue(SWING_LEFT_ANIM);
-            case ANIM_SWING_RIGHT -> state.setAndContinue(SWING_RIGHT_ANIM);
-            case ANIM_SLAM -> state.setAndContinue(SLAM_ANIM);
-            case ANIM_DEATH -> state.setAndContinue(DEATH_ANIM);
-            default -> {
-                state.getController().forceAnimationReset();
-                yield PlayState.STOP;
-            }
-        };
+        controllers.add(KrakenAnimationController.idle(this), new KrakenAnimationController(this));
     }
 
     @Override
@@ -338,16 +245,12 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     }
 
     @Override
-    protected PathNavigation createNavigation(Level level) {
-        FlyingPathNavigation navigation = new FlyingPathNavigation(this, level);
-        navigation.setCanOpenDoors(false);
-        navigation.setCanFloat(true);
-        navigation.setCanPassDoors(true);
-        return navigation;
+    public double getBoneResetTime() {
+        return KrakenAnimationController.FADE_TICKS;
     }
 
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnReason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnReason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
         double health = AntarchySettings.krakenHealth();
         double attackDamage = AntarchySettings.krakenAttackDamage();
         if (this.isGlimmerEcho()) {
@@ -357,264 +260,354 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         Objects.requireNonNull(this.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(health);
         this.setHealth((float) health);
         Objects.requireNonNull(this.getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(attackDamage);
-        this.playSound(AntarchySoundEvents.KRAKEN_SUMMON.get(), 2.2F, 0.9F + this.random.nextFloat() * 0.08F);
-        return super.finalizeSpawn(level, difficulty, spawnReason, spawnData, dataTag);
+        if ((spawnReason == MobSpawnType.SPAWN_EGG || spawnReason == MobSpawnType.DISPENSER) && this.summons == null && !this.isGlimmerEcho()) {
+            this.callUpFromEgg(level.getLevel());
+        }
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnData, tag);
+    }
+
+    public KrakenStage stage() {
+        return KrakenStage.byId(this.entityData.get(STAGE));
+    }
+
+    void setStage(KrakenStage stage) {
+        this.entityData.set(STAGE, stage.ordinal());
+    }
+
+    public KrakenAction action() {
+        return KrakenAction.byId(this.entityData.get(ACTION));
+    }
+
+    public double actionTime(double time) {
+        return (time - this.entityData.get(ACTION_START)) / KrakenFight.TICKS * this.entityData.get(ACTION_SPEED);
+    }
+
+    public long actionStart() {
+        return this.entityData.get(ACTION_START);
+    }
+
+    void startAction(KrakenAction action, long start, float speed) {
+        this.entityData.set(ACTION_START, start);
+        this.entityData.set(ACTION_SPEED, speed);
+        this.entityData.set(ACTION, action.ordinal());
+    }
+
+    void endAction() {
+        if (this.action() != KrakenAction.DEFEAT) {
+            this.entityData.set(ACTION, KrakenAction.NONE.ordinal());
+        }
+    }
+
+    public KrakenAction.Glow glowAt(double time) {
+        return this.action().glowAt(this.actionTime(time));
+    }
+
+    public KrakenAction.Glow openAt(double time) {
+        return this.action().openAt(this.actionTime(time));
+    }
+
+    void followPath(MotionPath path) {
+        this.path = path;
+        this.entityData.set(MOTION, path.save());
+    }
+
+    @Nullable
+    MotionPath path() {
+        return this.path;
+    }
+
+    Vec3 base() {
+        return this.base != null ? this.base : this.position();
+    }
+
+    public float facingYaw() {
+        return this.entityData.get(FACING);
+    }
+
+    void turnTo(float yaw, float maxDegrees) {
+        float facing = this.facingYaw();
+        float next = Mth.wrapDegrees(Mth.approachDegrees(facing, yaw, maxDegrees));
+        if (Math.abs(Mth.wrapDegrees(next - facing)) < FACING_STEP && Math.abs(Mth.wrapDegrees(yaw - next)) > 1.0E-3F) {
+            return;
+        }
+        this.entityData.set(FACING, next);
+    }
+
+    public KrakenWater water() {
+        return this.water;
+    }
+
+    void waterChanged() {
+        this.entityData.set(WATER, this.water.save());
+        if (this.water.isEmpty()) {
+            KrakenWaters.remove(this);
+        } else {
+            KrakenWaters.add(this);
+        }
+    }
+
+    public Vec3 hand(long now) {
+        double time = this.actionTime(now);
+        KrakenAction.Cut cut = this.action().cutAt(time);
+        KrakenArms.Clip clip = KrakenArms.Clip.IDLE_LEFT;
+        double seconds = this.tickCount / KrakenFight.TICKS;
+        if (cut != null && cut.clip() != null) {
+            switch (cut.clip()) {
+                case "grab" -> clip = KrakenArms.Clip.GRAB;
+                case "swing_left" -> clip = KrakenArms.Clip.SWING_LEFT;
+                case "swing_right" -> clip = KrakenArms.Clip.SWING_RIGHT;
+                default -> {
+                }
+            }
+            if (clip != KrakenArms.Clip.IDLE_LEFT) {
+                seconds = cut.clipTime(time);
+            }
+        }
+        return KrakenArms.world(clip, seconds, this.position(), this.facingYaw())[KrakenArms.HAND];
+    }
+
+    double bodyAlong(Vec3 from, Vec3 to, double margin) {
+        Vec3 bottom = this.position().add(0.0D, BODY_BOTTOM, 0.0D);
+        Vec3 top = this.position().add(0.0D, BODY_TOP, 0.0D);
+        double length = from.distanceTo(to);
+        int steps = Math.max(1, (int) Math.ceil(length / BODY_STEP));
+        for (int i = 0; i <= steps; i++) {
+            Vec3 at = from.lerp(to, i / (double) steps);
+            if (KrakenWater.distanceToSegment(at.x, at.y, at.z, bottom, top) < BODY_RADIUS + margin) {
+                return length * i / steps;
+            }
+        }
+        return Double.MAX_VALUE;
+    }
+
+    void sound(SoundEvent sound, float volume, float pitch) {
+        this.level().playSound(null, this.getX(), this.getY() + SOUND_HEIGHT, this.getZ(), sound, SoundSource.HOSTILE, volume, pitch);
+    }
+
+    void shake(float strength, int ticks) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            CameraShakeSync.sendNearby(serverLevel, this.position(), strength, ticks, SHAKE_RADIUS);
+        }
+    }
+
+    int scaledCooldown(int ticks) {
+        if (!this.isGlimmerEcho()) {
+            return ticks;
+        }
+        return Math.max(10, (int) Math.round(ticks * AntarchySettings.glimmerKrakenCooldownMultiplier()));
+    }
+
+    @Nullable
+    KrakenFight fight() {
+        return this.fight;
     }
 
     @Override
     public void tick() {
         if (!this.level().isClientSide && this.level().getDifficulty() == Difficulty.PEACEFUL) {
-            this.remove(Entity.RemovalReason.DISCARDED);
+            this.giveBackInk();
+            this.discard();
             return;
         }
-
         super.tick();
         this.setAirSupply(this.getMaxAirSupply());
-        this.setNoGravity(true);
-
+        this.setDeltaMovement(Vec3.ZERO);
+        this.resetFallDistance();
+        this.placeParts();
+        if (!this.level().isClientSide) {
+            this.tickServer();
+        }
+        long now = BossClock.now(this.level());
+        if (this.path != null) {
+            this.base = this.path.at(now);
+        }
+        if (this.base != null) {
+            Vec3 sway = this.stage().fighting() && !this.isDeadOrDying() ? KrakenMotion.sway(now, this.facingYaw()) : Vec3.ZERO;
+            this.setPos(this.base.add(sway));
+        }
+        this.holdFacing();
         if (this.level().isClientSide) {
-            this.tickClientParticles();
-            this.yBodyRot = this.getYRot();
-            this.yHeadRot = this.getYRot();
-            return;
+            KrakenSpray.tick(this, now);
         }
+    }
 
-        if (this.isDeadOrDying()) {
-            this.setDeltaMovement(Vec3.ZERO);
-            this.bossEvent.setProgress(0.0F);
-            this.updateAnimationState();
-            return;
+    private void tickServer() {
+        ServerLevel level = (ServerLevel) this.level();
+        if (this.base == null) {
+            this.base = this.position();
         }
-
-        if (this.isGlimmerEcho()) {
-            GlimmerEchoes.tickAmbient(this, 4, 8);
-            if (this.tickGlimmerAbandonment()) {
+        if (this.fight == null) {
+            this.fight = new KrakenFight(this, level);
+            if (this.savedFight != null) {
+                this.fight.load(this.savedFight);
+                this.savedFight = null;
+            }
+        }
+        if (!this.started) {
+            this.started = true;
+            if (!this.begin()) {
                 return;
             }
-            this.tickGlimmerRing();
         }
-
-        this.updateBossBarPlayers();
-        this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-        this.movement.tickWaterAnchor();
-
-        if (this.attackCooldown > 0) {
-            this.attackCooldown--;
-        }
-        if (this.phaseSummonCooldown > 0) {
-            this.phaseSummonCooldown--;
-        }
-        if (this.grabCooldown > 0) {
-            this.grabCooldown--;
-        }
-        if (this.lungeCooldown > 0) {
-            this.lungeCooldown--;
-        }
-
-        LivingEntity target = this.resolveCombatTarget();
-        this.storm.tickLightning(target);
-
-        if (!this.isPhaseTwo() && this.phaseTransitionTicks <= 0 && this.getHealth() <= this.getMaxHealth() * 0.5F) {
-            this.startPhaseTransition();
-        }
-
-        if (this.phaseTransitionTicks > 0) {
-            this.tickPhaseTransition(target);
-            this.finishServerTick(target);
+        this.fight.tick();
+        if (this.isRemoved()) {
             return;
         }
-
-        if (target == null) {
-            this.noTargetTicks++;
-            if (this.getAttackState() != ATTACK_NONE || this.isRoaring()) {
-                this.cancelCurrentAction();
-            }
-            if (this.noTargetTicks >= COMBAT_GRACE_TICKS) {
-                this.resetCombatState();
-            }
-            this.movement.tickPatrolMovement();
-            this.finishServerTick(null);
+        this.checkStage();
+        if (this.isVehicle() && !this.fight.running(SkippingStoneAttack.class)) {
+            this.ejectPassengers();
+        }
+        if (BossClock.now(level) >= this.leaveAt) {
+            this.discard();
             return;
         }
-
-        this.noTargetTicks = 0;
-        this.getLookControl().setLookAt(target, 25.0F, 20.0F);
-        this.storm.tickStormOwnership(target);
-
-        if (!this.aggroTriggered) {
-            this.startAggroRoar();
+        this.updateBossBar();
+        if (this.isGlimmerEcho() && !this.isDeadOrDying()) {
+            GlimmerEchoes.tickAmbient(this, 4, 8);
+            this.tickGlimmerAbandonment();
         }
-
-        if (this.isRoaring()) {
-            this.tickRoarState(target);
-            this.finishServerTick(target);
-            return;
-        }
-
-        if (this.getAttackState() != ATTACK_NONE) {
-            this.tickCurrentAttack(target);
-            this.finishServerTick(target);
-            return;
-        }
-
-        this.minionSpawner.tickPhaseTwoPressure(target);
-        this.movement.tickPursuitMovement(target);
-
-        if (this.attackCooldown <= 0) {
-            int nextAttack = this.chooseNextAttack(target);
-            if (nextAttack != ATTACK_NONE) {
-                this.startAttack(nextAttack, target);
-            } else {
-                this.attackCooldown = ATTACK_SELECTION_RETRY_TICKS;
-            }
-        }
-
-        this.finishServerTick(target);
     }
 
-    private void finishServerTick(@Nullable LivingEntity target) {
-        this.updateBodyRotation(target);
-        this.updateAnimationState();
-    }
-
-    @Nullable
-    private LivingEntity resolveCombatTarget() {
-        LivingEntity target = this.getTarget();
-        if (target != null && (!target.isAlive() || (this.tickCount % 10 == 0 && !this.isValidCombatTarget(target)))) {
-            this.setTarget(null);
-            target = null;
-        }
-        if (target == null && this.tickCount % 10 == 0) {
-            target = this.findVisibleNearbyPlayer();
-            if (target != null) {
-                this.setTarget(target);
+    private boolean begin() {
+        KrakenStage stage = this.stage();
+        this.fight.site().settle(this.position());
+        if (stage == KrakenStage.SUMMONING) {
+            if (!this.freshSummons || this.summons == null) {
+                this.giveBackInk();
+                this.discard();
+                return false;
             }
+            this.fight.start(new KrakenSummoning(this.fight, this.summons.altar(), this.summons.ink(), this.summons.summoner(), this.summons.whirlpool()));
+            return true;
         }
-        return target;
+        if (stage == KrakenStage.RISING) {
+            this.fight.beginStage(KrakenStage.SKY);
+        } else if (!this.loadedFromSave && !this.isDeadOrDying()) {
+            this.fight.beginStage(this.fight.site().sea() ? KrakenStage.SEA : KrakenStage.SKY);
+            this.fight.start(new KrakenArrival(this.fight));
+        }
+        return true;
     }
 
-    private boolean isValidCombatTarget(LivingEntity target) {
-        if (!target.isAlive() || target.level() != this.level() || !this.canAttack(target)) {
+    private void giveBackInk() {
+        if (this.summons != null && this.level() instanceof ServerLevel level) {
+            KrakenSummoning.refund(level, this.summons.altar(), this.summons.ink());
+            this.summons = null;
+        }
+    }
+
+    private void placeParts() {
+        boolean hidden = this.stage().hidden();
+        if (hidden && this.multipartParts != null) {
+            this.anthology$discardMultipartParts();
+        } else if (!hidden && this.multipartParts == null && !this.isRemoved()) {
+            this.anthology$spawnMultipartParts();
+        }
+    }
+
+    private void holdFacing() {
+        float facing = this.facingYaw();
+        float yaw = this.level().isClientSide ? Mth.approachDegrees(this.yBodyRot, facing, CLIENT_TURN_STEP) : facing;
+        this.setYRot(yaw);
+        this.yBodyRot = yaw;
+        this.setYHeadRot(yaw);
+    }
+
+    void sinkAway(double depth) {
+        Vec3 from = this.base();
+        long now = BossClock.now(this.level());
+        this.followPath(MotionPath.from(now, from).to(LEAVE_TICKS, from.add(0.0D, -depth, 0.0D), MotionPath.Ease.IN).build());
+        this.water.burstAll(now, 3.0D);
+        this.waterChanged();
+        this.leaveAt = now + LEAVE_TICKS;
+    }
+
+    void emerged() {
+        this.summons = null;
+    }
+
+    void bombBurstInHand() {
+        if (this.fight != null && this.fight.running(BombThrowAttack.class) && this.stage().fighting()) {
+            this.fight.replace(new BombThrowAttack.Recoil(this.fight));
+        }
+    }
+
+    void hurtByOwn(Entity cause, float amount) {
+        DamageSource source = cause instanceof Player player ? this.damageSources().playerAttack(player) : this.damageSources().explosion(cause, cause);
+        this.takeHit(source, amount);
+    }
+
+    boolean hurtThroughArm(DamageSource source, float amount) {
+        long now = BossClock.now(this.level());
+        if (now - this.armHitAt < ARM_HIT_COOLDOWN_TICKS) {
             return false;
         }
-        if (target instanceof Player player && (player.isCreative() || player.isSpectator())) {
+        this.armHitAt = now;
+        return this.takeHit(source, amount);
+    }
+
+    private boolean takeHit(DamageSource source, float amount) {
+        if (!this.stage().fighting() || this.isDeadOrDying()) {
             return false;
         }
-        double followRange = this.getAttributeValue(Attributes.FOLLOW_RANGE) * FOLLOW_RANGE_LEEWAY;
-        if (this.horizontalDistanceToSqr(target) > followRange * followRange) {
-            return false;
-        }
-        return this.anchorDistanceSqr(target) <= WATER_LEASH_RANGE * WATER_LEASH_RANGE;
-    }
-
-    private boolean isWithinAcquireLeash(LivingEntity entity) {
-        return this.anchorDistanceSqr(entity) <= WATER_ACQUIRE_RANGE * WATER_ACQUIRE_RANGE;
-    }
-
-    double anchorDistanceSqr(Entity entity) {
-        if (this.waterAnchor == null) {
-            return 0.0D;
-        }
-        double dx = entity.getX() - (this.waterAnchor.getX() + 0.5D);
-        double dz = entity.getZ() - (this.waterAnchor.getZ() + 0.5D);
-        return dx * dx + dz * dz;
-    }
-
-    private boolean canSwitchTargetFromHurt() {
-        LivingEntity attacker = this.getLastHurtByMob();
-        if (attacker != null && this.anchorDistanceSqr(attacker) > WATER_LEASH_RANGE * WATER_LEASH_RANGE) {
-            return false;
-        }
-        return this.getTarget() == null || this.tickCount - this.lastTargetSwitchTick >= TARGET_SWITCH_HOLD_TICKS;
-    }
-
-    @Override
-    public void setTarget(@Nullable LivingEntity target) {
-        if (target != this.getTarget()) {
-            this.lastTargetSwitchTick = this.tickCount;
-            this.orbitInitialized = false;
-            this.combatDestination = null;
-            this.kiteTicks = 0;
-        }
-        super.setTarget(target);
-    }
-
-    @Nullable
-    private Player findVisibleNearbyPlayer() {
-        Player nearbyPlayer = null;
-        double nearestHorizontalDistanceSqr = Double.MAX_VALUE;
-        for (Player player : this.level().players()) {
-            if (!player.isAlive() || !this.isWithinBossBarRange(player) || !this.isValidCombatTarget(player) || !this.isWithinAcquireLeash(player)) {
-                continue;
-            }
-            double horizontalDistanceSqr = this.horizontalDistanceToSqr(player);
-            if (horizontalDistanceSqr < nearestHorizontalDistanceSqr && this.hasLineOfSight(player)) {
-                nearestHorizontalDistanceSqr = horizontalDistanceSqr;
-                nearbyPlayer = player;
-            }
-        }
-        return nearbyPlayer;
-    }
-
-    @Override
-    public void travel(Vec3 travelVector) {
-        if (this.isEffectiveAi()) {
-            this.moveRelative(this.getSpeed(), travelVector);
-            this.move(MoverType.SELF, this.getDeltaMovement());
-            this.setDeltaMovement(this.getDeltaMovement().scale(this.isInWater() ? 0.92D : 0.91D));
-            return;
-        }
-
-        super.travel(travelVector);
+        this.invulnerableTime = 0;
+        return super.hurt(source, amount);
     }
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        boolean bypasses = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
+        if (!bypasses && !this.stage().fighting()) {
+            return false;
+        }
+        if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)
+                || source.is(DamageTypes.LIGHTNING_BOLT) || source.is(AntarchyDamageTypes.KRAKEN_LIGHTNING)
+                || source.getEntity() instanceof KrakenEntity || source.getDirectEntity() instanceof KrakenProp
+                || source.getEntity() instanceof MissileSquidEntity || source.getEntity() instanceof OctopusBombEntity) {
+            return false;
+        }
         if (BossCombatUtil.isMagicWarded(this) && BossCombatUtil.isMagicBurstSource(source)) {
-            amount *= (1.0F - (float) AntarchySettings.bossMagicWardReductionFraction());
+            amount *= 1.0F - (float) AntarchySettings.bossMagicWardReductionFraction();
         }
-        if (source.is(DamageTypeTags.IS_FIRE)
-                || source.is(DamageTypes.IN_WALL)
-                || source.is(DamageTypes.LIGHTNING_BOLT)
-                || source.is(AntarchyDamageTypes.KRAKEN_LIGHTNING)
-                || source.getEntity() instanceof MissileSquidEntity
-                || source.getEntity() instanceof OctopusBombEntity) {
-            return false;
-        }
-        boolean bypassesInvulnerability = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
-        if (this.phaseTransitionTicks > 0 && !bypassesInvulnerability) {
-            return false;
-        }
-
-        if (!bypassesInvulnerability) {
-            float rangeMultiplier = this.damageRangeMultiplier(source);
-            if (rangeMultiplier < 1.0F) {
+        if (!bypasses) {
+            float range = this.damageRangeMultiplier(source);
+            if (range < 1.0F) {
                 this.playRangeFeedback(source);
             }
-            if (rangeMultiplier <= 0.0F) {
+            if (range <= 0.0F) {
                 return false;
             }
-            amount *= rangeMultiplier;
+            amount *= range;
         }
-
-        float preHealth = this.getHealth();
-        boolean hurt = super.hurt(source, amount);
-        if (hurt && this.grabbedTargetId >= 0) {
-            this.grabBreakDamage += Math.max(0.0F, preHealth - this.getHealth());
-            if (this.grabBreakDamage >= this.getMaxHealth() * GRAB_BREAK_HEALTH_FRACTION) {
-                this.grabAttack.breakGrab();
-            }
-        }
-        return hurt;
+        return super.hurt(source, amount);
     }
 
     @Override
     protected void actuallyHurt(DamageSource source, float amount) {
-        float preHealth = this.getHealth();
+        float before = this.getHealth();
         super.actuallyHurt(source, amount);
-        float halfHealth = this.getMaxHealth() * 0.5F;
-        if (!this.isPhaseTwo() && preHealth > halfHealth && this.getHealth() < halfHealth && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            this.setHealth(halfHealth);
+        if (this.fight == null) {
+            return;
+        }
+        float rise = this.getMaxHealth() * RISE_AT;
+        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.stage() == KrakenStage.SEA && before > rise && this.getHealth() > 0.0F) {
+            this.setHealth(Math.max(this.getHealth(), rise));
+        }
+        this.checkStage();
+    }
+
+    private void checkStage() {
+        if (this.fight == null || this.isDeadOrDying()) {
+            return;
+        }
+        float max = this.getMaxHealth();
+        KrakenStage stage = this.stage();
+        if (stage == KrakenStage.SEA && this.getHealth() <= max * RISE_AT) {
+            this.fight.cancel();
+            this.fight.beginStage(KrakenStage.RISING);
+            this.fight.start(new KrakenRise(this.fight));
+        } else if (stage == KrakenStage.SKY && this.getHealth() <= max * LAST_AT) {
+            this.fight.beginStage(KrakenStage.LAST);
         }
     }
 
@@ -654,6 +647,151 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     }
 
     @Override
+    public void die(DamageSource source) {
+        if (this.fight != null && !this.dead && !this.isRemoved() && this.stage() != KrakenStage.DEFEATED) {
+            this.fight.cancel();
+            if (this.isRemoved()) {
+                return;
+            }
+            this.fight.beginStage(KrakenStage.DEFEATED);
+            this.fight.start(new KrakenDefeat(this.fight));
+            this.bossEvent.setProgress(0.0F);
+        }
+        super.die(source);
+    }
+
+    @Override
+    protected void dropAllDeathLoot(DamageSource source) {
+        if (this.fight != null && this.stage() == KrakenStage.DEFEATED && this.defeatSource == null && !this.lootDropped) {
+            this.defeatSource = source;
+            this.killedByPlayer = this.lastHurtByPlayer != null && this.lastHurtByPlayerTime > 0;
+            this.defeatKiller = this.killedByPlayer ? this.lastHurtByPlayer.getUUID() : null;
+            return;
+        }
+        super.dropAllDeathLoot(source);
+    }
+
+    void dropDefeatLoot(Vec3 at) {
+        if (this.lootDropped || !(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        this.lootDropped = true;
+        DamageSource source = this.defeatSource != null ? this.defeatSource : this.damageSources().generic();
+        Vec3 here = this.position();
+        if (this.killedByPlayer) {
+            Player killer = this.defeatKiller != null ? level.getPlayerByUUID(this.defeatKiller) : null;
+            if (killer == null) {
+                killer = level.getNearestPlayer(this, KILLER_STAND_IN_RANGE);
+            }
+            if (killer != null) {
+                this.lastHurtByPlayer = killer;
+                this.lastHurtByPlayerTime = KILLER_REMEMBERED_TICKS;
+            }
+        }
+        this.setPosRaw(at.x, at.y + 1.0D, at.z);
+        super.dropAllDeathLoot(source);
+        this.setPosRaw(here.x, here.y, here.z);
+    }
+
+    void finishDefeat(Vec3 at) {
+        if (this.finished || this.isRemoved()) {
+            return;
+        }
+        this.finished = true;
+        this.dropDefeatLoot(at);
+        this.water.clear();
+        this.waterChanged();
+        if (this.level() instanceof ServerLevel level) {
+            KrakenEffects.weather(level, 12000, 0, false, false);
+        }
+        this.remove(RemovalReason.KILLED);
+    }
+
+    @Override
+    protected void tickDeath() {
+        this.deathTime++;
+        if (this.level().isClientSide) {
+            return;
+        }
+        boolean defeating = this.fight != null && this.fight.running(KrakenDefeat.class);
+        if (!defeating && this.deathTime >= LOOT_FALLBACK_TICKS) {
+            this.finishDefeat(this.position());
+        }
+    }
+
+    @Override
+    public void travel(Vec3 travelVector) {
+    }
+
+    @Override
+    public boolean hasExactlyOnePlayerPassenger() {
+        return false;
+    }
+
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
+    }
+
+    @Override
+    protected boolean updateInWaterStateAndDoFluidPushing() {
+        return false;
+    }
+
+    @Override
+    protected void pushEntities() {
+    }
+
+    @Override
+    protected void checkInsideBlocks() {
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+    }
+
+    @Override
+    public boolean canBeCollidedWith() {
+        return false;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !this.stage().hidden() && super.isPickable();
+    }
+
+    @Override
+    public boolean isInvisible() {
+        return this.stage().hidden() || super.isInvisible();
+    }
+
+    @Override
+    public boolean isAttackable() {
+        return !this.stage().hidden();
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return this.getPassengers().isEmpty() && passenger instanceof LivingEntity;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+        Vec3 hand = this.hand(BossClock.now(this.level()));
+        move.accept(passenger, hand.x, hand.y - passenger.getBbHeight() * 0.5D, hand.z);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return passenger.position();
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
     }
@@ -675,8 +813,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     }
 
     @Override
+    @Nullable
     protected SoundEvent getDeathSound() {
-        return AntarchySoundEvents.KRAKEN_DEATH.get();
+        return null;
     }
 
     @Override
@@ -687,51 +826,52 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt(ATTACK_COOLDOWN_KEY, this.attackCooldown);
-        tag.putInt(PHASE_TRANSITION_TICKS_KEY, this.phaseTransitionTicks);
-        tag.putInt(PHASE_SUMMON_COOLDOWN_KEY, this.phaseSummonCooldown);
-        tag.putInt(LAST_ATTACK_STATE_KEY, this.lastAttackState);
-        tag.putBoolean(AGGRO_TRIGGERED_KEY, this.aggroTriggered);
-        tag.putBoolean("PhaseTwo", this.isPhaseTwo());
-        tag.putBoolean("SpawnedPhaseMinions", this.spawnedPhaseMinions);
-        tag.putInt("LightningStrikeCooldown", this.lightningStrikeCooldown);
-        tag.putInt("LightningAmbientCooldown", this.lightningAmbientCooldown);
-        if (this.waterAnchor != null) {
-            tag.putLong(WATER_ANCHOR_KEY, this.waterAnchor.asLong());
-        }
         tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
+        tag.putInt("Stage", this.stage().ordinal());
+        tag.putBoolean("KilledByPlayer", this.killedByPlayer);
+        tag.putBoolean("LootDropped", this.lootDropped);
+        if (this.defeatKiller != null) {
+            tag.putUUID("DefeatKiller", this.defeatKiller);
+        }
+        tag.putFloat("Facing", this.facingYaw());
+        Vec3 base = this.base();
+        tag.putDouble("BaseX", base.x);
+        tag.putDouble("BaseY", base.y);
+        tag.putDouble("BaseZ", base.z);
+        if (this.summons != null) {
+            tag.put("Altar", NbtUtils.writeBlockPos(this.summons.altar()));
+            tag.putInt("Ink", this.summons.ink());
+        }
+        CompoundTag fight = new CompoundTag();
+        if (this.fight != null) {
+            this.fight.save(fight);
+        } else if (this.savedFight != null) {
+            fight = this.savedFight.copy();
+        }
+        tag.put("Fight", fight);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
+        this.loadedFromSave = true;
         this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
-        this.attackCooldown = tag.getInt(ATTACK_COOLDOWN_KEY);
-        this.actionTicks = 0;
-        boolean transitionWasRunning = tag.getInt(PHASE_TRANSITION_TICKS_KEY) > 0;
-        this.phaseTransitionTicks = 0;
-        this.phaseSummonCooldown = tag.getInt(PHASE_SUMMON_COOLDOWN_KEY);
-        this.lastAttackState = tag.contains(LAST_ATTACK_STATE_KEY) ? tag.getInt(LAST_ATTACK_STATE_KEY) : ATTACK_NONE;
-        this.aggroTriggered = tag.getBoolean(AGGRO_TRIGGERED_KEY);
-        this.grabbedTargetId = -1;
-        this.yawLocked = false;
-        this.spawnedPhaseMinions = tag.getBoolean("SpawnedPhaseMinions") || transitionWasRunning;
-        this.waterAnchor = tag.contains(WATER_ANCHOR_KEY) ? BlockPos.of(tag.getLong(WATER_ANCHOR_KEY)) : null;
-        this.entityData.set(ROARING, false);
-        this.entityData.set(ATTACK_STATE, ATTACK_NONE);
-        this.entityData.set(PHASE_TWO, tag.getBoolean("PhaseTwo") || transitionWasRunning);
-        this.entityData.set(ANIMATION_STATE, ANIM_NONE);
-        this.lightningStrikeCooldown = tag.getInt("LightningStrikeCooldown");
-        this.lightningAmbientCooldown = tag.getInt("LightningAmbientCooldown");
-        this.stormActive = false;
-        if (this.isPhaseTwo()) {
-            this.applyPhaseTwoBuffs();
+        if (tag.contains("Stage")) {
+            this.setStage(KrakenStage.byId(tag.getInt("Stage")));
+        } else {
+            this.setStage(this.getHealth() <= this.getMaxHealth() * RISE_AT ? KrakenStage.RISING : KrakenStage.SEA);
         }
-    }
-
-    @Override
-    public void startSeenByPlayer(ServerPlayer player) {
-        super.startSeenByPlayer(player);
+        this.killedByPlayer = tag.getBoolean("KilledByPlayer");
+        this.lootDropped = tag.getBoolean("LootDropped");
+        this.defeatKiller = tag.hasUUID("DefeatKiller") ? tag.getUUID("DefeatKiller") : null;
+        this.entityData.set(FACING, tag.getFloat("Facing"));
+        if (tag.contains("BaseX")) {
+            this.base = new Vec3(tag.getDouble("BaseX"), tag.getDouble("BaseY"), tag.getDouble("BaseZ"));
+        }
+        this.summons = tag.contains("Altar") ? new Summons(NbtUtils.readBlockPos(tag.getCompound("Altar")), tag.getInt("Ink"), null, false) : null;
+        this.freshSummons = false;
+        this.savedFight = tag.getCompound("Fight");
+        this.entityData.set(ACTION, KrakenAction.NONE.ordinal());
     }
 
     @Override
@@ -742,10 +882,19 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     @Override
     public void remove(Entity.RemovalReason reason) {
-        this.storm.clearKrakenStorm();
-        this.markedStrikes.clear();
+        if (this.fight != null && !this.level().isClientSide) {
+            this.fight.cancel();
+        }
+        this.ejectPassengers();
+        KrakenWaters.remove(this);
         super.remove(reason);
         this.bossEvent.removeAllPlayers();
+    }
+
+    @Override
+    public void onClientRemoval() {
+        super.onClientRemoval();
+        KrakenWaters.remove(this);
     }
 
     @Override
@@ -775,739 +924,52 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return this.isGlimmerEcho() ? GLIMMER_LOOT_TABLE : super.getDefaultLootTable();
     }
 
-    int scaledCooldown(int ticks) {
-        if (!this.isGlimmerEcho()) {
-            return ticks;
-        }
-        return Math.max(10, (int) Math.round(ticks * AntarchySettings.glimmerKrakenCooldownMultiplier()));
-    }
-
-    private boolean tickGlimmerAbandonment() {
+    private void tickGlimmerAbandonment() {
         if (this.tickCount % 20 != 0) {
-            return false;
+            return;
         }
         LivingEntity target = this.getTarget();
-        if ((target != null && target.isAlive()) || GlimmerEchoes.hasPlayerWithin(this, GLIMMER_ABANDON_RANGE)) {
+        if (target != null && target.isAlive() || GlimmerEchoes.hasPlayerWithin(this, GLIMMER_ABANDON_RANGE)) {
             this.glimmerAbandonTicks = 0;
-            return false;
+            return;
         }
         this.glimmerAbandonTicks += 20;
-        if (this.glimmerAbandonTicks < GLIMMER_ABANDON_TICKS) {
-            return false;
+        if (this.glimmerAbandonTicks >= GLIMMER_ABANDON_TICKS) {
+            GlimmerEchoes.fadeAway(this);
         }
-        GlimmerEchoes.fadeAway(this);
-        return true;
     }
 
-    private void tickGlimmerRing() {
-        if (this.glimmerRingTicks <= 0) {
+    private void updateBossBar() {
+        this.bossEvent.setProgress(this.isDeadOrDying() ? 0.0F : this.getHealth() / this.getMaxHealth());
+        if (this.tickCount % 20 != 0 || !(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        this.glimmerRingTicks--;
-        LivingEntity target = this.getTarget();
-        double centerY = target != null ? target.getY() : this.getY() + this.getBbHeight() * 0.3D;
-        Vec3 center = new Vec3(this.getX(), centerY, this.getZ());
-        if (this.level() instanceof ServerLevel serverLevel && this.glimmerRingTicks % 5 == 0) {
-            double progress = 1.0D - this.glimmerRingTicks / (double) GLIMMER_RING_DELAY_TICKS;
-            GlimmerEchoes.ring(serverLevel, center, 2.0D + GLIMMER_RING_RADIUS * progress, 40);
-        }
-        if (this.glimmerRingTicks == 0) {
-            this.applyGlimmerRing(center);
-        }
-    }
-
-    private void applyGlimmerRing(Vec3 center) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        double rangeSqr = GLIMMER_RING_RADIUS * GLIMMER_RING_RADIUS;
-        AABB ringArea = this.getBoundingBox().inflate(GLIMMER_RING_RADIUS);
-        List<Player> players = serverLevel.getEntitiesOfClass(Player.class, ringArea,
-                player -> player.isAlive() && !player.isSpectator() && this.isWithinStrikeBand(player, SLAM_BAND_ABOVE) && this.horizontalDistanceToSqr(player) <= rangeSqr);
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * GLIMMER_RING_DAMAGE_FRACTION;
-        for (Player player : players) {
-            if (player.hurt(AntarchyDamageSources.krakenMauling(serverLevel, this), damage)) {
-                this.knockAway(player, 1.2D, 0.45D);
-            }
-        }
-        GlimmerEchoes.ring(serverLevel, center, GLIMMER_RING_RADIUS + 1.0D, 56);
-        this.playSound(SoundEvents.AMETHYST_BLOCK_RESONATE, 2.5F, 0.6F);
-    }
-
-    public boolean isRoaring() {
-        return this.entityData.get(ROARING);
-    }
-
-    public boolean isPhaseTwo() {
-        return this.entityData.get(PHASE_TWO);
-    }
-
-    public int getAttackState() {
-        return this.entityData.get(ATTACK_STATE);
-    }
-
-    public int getAnimationState() {
-        return this.entityData.get(ANIMATION_STATE);
-    }
-
-    private void setRoaring(boolean roaring) {
-        this.entityData.set(ROARING, roaring);
-    }
-
-    private void setPhaseTwo(boolean phaseTwo) {
-        this.entityData.set(PHASE_TWO, phaseTwo);
-    }
-
-    private void setAttackState(int attackState) {
-        this.entityData.set(ATTACK_STATE, attackState);
-    }
-
-    private void setAnimationState(int animationState) {
-        if (this.entityData.get(ANIMATION_STATE) != animationState) {
-            this.entityData.set(ANIMATION_STATE, animationState);
-        }
-    }
-
-    private void startAggroRoar() {
-        this.aggroTriggered = true;
-        this.actionTicks = ROAR_TICKS;
-        this.lightningStrikeCooldown = Math.min(this.lightningStrikeCooldown, 30);
-        this.setRoaring(true);
-        this.playSound(AntarchySoundEvents.KRAKEN_ROAR.get(), 1.8F, 0.78F);
-        this.getNavigation().stop();
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.2D));
-        this.updateAnimationState();
-    }
-
-    private void tickRoarState(LivingEntity target) {
-        this.getNavigation().stop();
-        this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0D);
-        this.getLookControl().setLookAt(target, 25.0F, 20.0F);
-
-        if (--this.actionTicks <= 0) {
-            this.actionTicks = 0;
-            this.setRoaring(false);
-            this.attackCooldown = this.scaledCooldown(18);
-        }
-    }
-
-    private void startPhaseTransition() {
-        this.cancelCurrentAction();
-        this.phaseTransitionTicks = PHASE_TRANSITION_TOTAL_TICKS;
-        this.spawnedPhaseMinions = false;
-        this.phaseSummonCooldown = 0;
-        this.playSound(AntarchySoundEvents.KRAKEN_ROAR.get(), 2.0F, 0.82F);
-        this.getNavigation().stop();
-        this.updateAnimationState();
-    }
-
-    private void tickPhaseTransition(@Nullable LivingEntity target) {
-        this.getNavigation().stop();
-        this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0D);
-        if (target != null) {
-            this.getLookControl().setLookAt(target, 25.0F, 20.0F);
-        }
-
-        if (!this.spawnedPhaseMinions && this.phaseTransitionTicks <= PHASE_MINION_TICK) {
-            int room = this.minionSpawner.minionRoom();
-            if (room > 0) {
-                this.minionSpawner.spawnMinions(Math.min(room, 1 + this.random.nextInt(2)), target);
-            }
-            this.spawnedPhaseMinions = true;
-        }
-
-        if (this.phaseTransitionTicks % 8 == 0 && this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SQUID_INK),this.getX(), this.getY() + 1.0D, this.getZ(), 12, 1.0D, 0.7D, 1.0D, 0.02D);
-        }
-
-        if (--this.phaseTransitionTicks <= 0) {
-            this.phaseTransitionTicks = 0;
-            this.setPhaseTwo(true);
-            this.applyPhaseTwoBuffs();
-            this.attackCooldown = this.scaledCooldown(25);
-            this.playSound(AntarchySoundEvents.KRAKEN_ROAR.get(), 2.0F, 0.72F);
-        }
-    }
-
-    private void tickCurrentAttack(LivingEntity target) {
-        this.getNavigation().stop();
-        this.getLookControl().setLookAt(target, 30.0F, 25.0F);
-
-        switch (this.getAttackState()) {
-            case ATTACK_GRAB -> {
-                this.dampMovement();
-                this.grabAttack.tickGrabAttack(target);
-            }
-            case ATTACK_SWING_LEFT -> {
-                this.dampMovement();
-                this.tickSwingAttack(target, false);
-            }
-            case ATTACK_SWING_RIGHT -> {
-                this.dampMovement();
-                this.tickSwingAttack(target, true);
-            }
-            case ATTACK_SLAM -> {
-                this.dampMovement();
-                this.tickSlamAttack();
-            }
-            case ATTACK_BREACH -> this.tickBreachAttack(target);
-            default -> this.finishAttack(target);
-        }
-    }
-
-    private void dampMovement() {
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.8D));
-    }
-
-    private void startAttack(int attackState, LivingEntity target) {
-        this.setAttackState(attackState);
-        this.grabbedTargetId = -1;
-        this.yawLocked = false;
-
-        if (attackState == ATTACK_GRAB) {
-            this.actionTicks = GRAB_TOTAL_TICKS;
-            this.grabPoint = target.position();
-            this.grabCaptured = false;
-            this.grabBreakDamage = 0.0F;
-            this.playSound(AntarchySoundEvents.KRAKEN_ATTACK.get(), 1.45F, 0.9F);
-        } else if (attackState == ATTACK_SLAM) {
-            this.actionTicks = SLAM_TOTAL_TICKS;
-            this.playSound(AntarchySoundEvents.KRAKEN_ATTACK.get(), 1.55F, this.isPhaseTwo() ? 0.78F : 0.84F);
-        } else if (attackState == ATTACK_SWING_LEFT || attackState == ATTACK_SWING_RIGHT) {
-            this.actionTicks = SWING_TOTAL_TICKS;
-            this.playSound(AntarchySoundEvents.KRAKEN_SPIN.get(), 1.3F, 0.95F);
-        } else if (attackState == ATTACK_BREACH) {
-            this.actionTicks = BREACH_TOTAL_TICKS;
-            this.lungeBlocked = false;
-            this.lungeVelocity = Vec3.ZERO;
-            this.lungeHitIds.clear();
-            this.playSound(AntarchySoundEvents.KRAKEN_FLYING_LOOP.get(), 2.5F, 0.7F);
-        }
-    }
-
-    private void tickSwingAttack(LivingEntity target, boolean swingRight) {
-        if (this.actionTicks == SWING_LOCK_TICK) {
-            this.yawLocked = true;
-        }
-        if (this.actionTicks == SWING_STRIKE_TICK) {
-            this.performSwing(swingRight);
-        }
-
-        if (--this.actionTicks <= 0) {
-            this.finishAttack(target);
-        }
-    }
-
-    private void tickSlamAttack() {
-        if (this.actionTicks == SLAM_LOCK_TICK) {
-            this.yawLocked = true;
-        }
-        if (this.actionTicks == SLAM_STRIKE_TICK) {
-            this.performSlam();
-        }
-
-        if (--this.actionTicks <= 0) {
-            this.finishAttack(this.getTarget());
-        }
-    }
-
-    private void tickBreachAttack(LivingEntity target) {
-        int elapsed = BREACH_TOTAL_TICKS - this.actionTicks;
-        if (elapsed == BREACH_COMMIT_ELAPSED) {
-            this.commitBreach(target);
-        }
-        boolean active = elapsed >= BREACH_COMMIT_ELAPSED && elapsed < BREACH_COMMIT_ELAPSED + BREACH_ACTIVE_TICKS && !this.lungeBlocked;
-        if (active) {
-            if (elapsed > BREACH_COMMIT_ELAPSED && this.horizontalCollision) {
-                this.lungeBlocked = true;
-                this.setDeltaMovement(Vec3.ZERO);
-                this.playSound(AntarchySoundEvents.KRAKEN_HURT.get(), 2.0F, 0.6F);
-                if (this.level() instanceof ServerLevel serverLevel) {
-                    serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SPLASH), this.getX(), this.getY() + 1.0D, this.getZ(), 40, 3.0D, 1.0D, 3.0D, 0.12D);
-                }
-            } else {
-                this.setDeltaMovement(this.lungeVelocity);
-                this.sweepBreachHits();
-            }
-        } else {
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.75D));
-        }
-
-        if (--this.actionTicks <= 0) {
-            this.finishAttack(target);
-        }
-    }
-
-    private void commitBreach(LivingEntity target) {
-        Vec3 flat = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
-        if (flat.lengthSqr() < 1.0E-4D) {
-            flat = this.bodyForward();
-        }
-        Vec3 direction = flat.normalize();
-        double travel = this.edgeDistance(target) + BREACH_OVERSHOOT;
-        double speed = Math.min(BREACH_MAX_SPEED, travel / BREACH_ACTIVE_TICKS);
-        double verticalSpeed = Mth.clamp((this.movement.combatHeight(target.getX(), target.getZ(), target) - this.getY()) / BREACH_ACTIVE_TICKS, -0.3D, 0.3D);
-        this.lungeVelocity = new Vec3(direction.x * speed, verticalSpeed, direction.z * speed);
-        this.yawLocked = true;
-        this.playSound(AntarchySoundEvents.KRAKEN_ROAR.get(), 2.0F, 0.9F);
-    }
-
-    private void sweepBreachHits() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        AABB sweep = this.getBoundingBox().expandTowards(this.lungeVelocity).inflate(1.5D, 1.0D, 1.5D);
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.2F;
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, sweep, this::isStrikeCandidate)) {
-            if (!this.lungeHitIds.add(victim.getId())) {
-                continue;
-            }
-            if (victim.hurt(AntarchyDamageSources.krakenMauling(serverLevel, this), damage)) {
-                victim.push(this.lungeVelocity.x * 1.2D, 0.6D, this.lungeVelocity.z * 1.2D);
-                victim.hurtMarked = true;
-            }
-        }
-    }
-
-    private void cancelCurrentAction() {
-        this.grabAttack.releaseGrab(false);
-        this.setAttackState(ATTACK_NONE);
-        this.setRoaring(false);
-        this.actionTicks = 0;
-        this.yawLocked = false;
-        this.chainedSwing = false;
-    }
-
-    void finishAttack(@Nullable LivingEntity target) {
-        int finished = this.getAttackState();
-        this.grabAttack.releaseGrab(false);
-        this.yawLocked = false;
-        this.actionTicks = 0;
-        this.lastAttackState = finished;
-
-        if (this.isSwingAttack(finished) && !this.chainedSwing && this.isPhaseTwo() && target != null && this.random.nextBoolean()
-                && this.edgeDistance(target) <= SWING_REACH + 2.0D && this.isWithinStrikeBand(target, STRIKE_BAND_ABOVE)) {
-            this.chainedSwing = true;
-            this.startAttack(finished == ATTACK_SWING_LEFT ? ATTACK_SWING_RIGHT : ATTACK_SWING_LEFT, target);
-            return;
-        }
-        this.chainedSwing = false;
-
-        this.setAttackState(ATTACK_NONE);
-        int cooldown = this.isPhaseTwo() ? 12 : 18;
-        if (finished == ATTACK_GRAB && !this.grabCaptured) {
-            cooldown += GRAB_WHIFF_EXTRA_COOLDOWN;
-        }
-        if (finished == ATTACK_BREACH) {
-            cooldown = BREACH_RECOVERY_COOLDOWN + (this.lungeBlocked ? BREACH_TERRAIN_EXTRA_COOLDOWN : 0);
-            this.lungeCooldown = this.scaledCooldown(BREACH_COOLDOWN_TICKS);
-            this.kiteTicks = 0;
-        }
-        this.attackCooldown = this.scaledCooldown(cooldown);
-        this.updateAnimationState();
-    }
-
-    private void resetCombatState() {
-        this.cancelCurrentAction();
-        this.aggroTriggered = false;
-        this.spawnedPhaseMinions = this.isPhaseTwo();
-        this.kiteTicks = 0;
-        this.markedStrikes.clear();
-        this.storm.clearKrakenStorm();
-    }
-
-    double edgeDistance(Entity entity) {
-        return Math.max(0.0D, Math.sqrt(this.horizontalDistanceToSqr(entity)) - this.getBbWidth() * 0.5D);
-    }
-
-    private boolean isWithinStrikeBand(Entity entity, double above) {
-        double relativeY = entity.getY() - this.getY();
-        return relativeY >= -STRIKE_BAND_BELOW && relativeY <= above;
-    }
-
-    boolean isStrikeCandidate(LivingEntity entity) {
-        if (entity == this || !entity.isAlive() || entity instanceof MissileSquidEntity || entity instanceof OctopusBombEntity) {
-            return false;
-        }
-        if (entity instanceof Player player) {
-            return !player.isCreative() && !player.isSpectator();
-        }
-        return entity == this.getTarget();
-    }
-
-    boolean hasClearStrike(LivingEntity entity) {
-        Vec3 to = entity.getEyePosition();
-        Vec3 flat = new Vec3(to.x - this.getX(), 0.0D, to.z - this.getZ());
-        if (flat.lengthSqr() < 1.0E-4D) {
-            return true;
-        }
-        Vec3 direction = flat.normalize();
-        double halfWidth = this.getBbWidth() * 0.5D;
-        double fromY = Mth.clamp(to.y, this.getY() + 1.0D, this.getY() + this.getBbHeight() - 1.0D);
-        Vec3 from = new Vec3(this.getX() + direction.x * halfWidth, fromY, this.getZ() + direction.z * halfWidth);
-        return this.level().clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this)).getType() == HitResult.Type.MISS;
-    }
-
-    private Vec3 bodyForward() {
-        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
-        return new Vec3(-Mth.sin(yaw), 0.0D, Mth.cos(yaw));
-    }
-
-    private Vec3 bodyRight() {
-        float yaw = this.yBodyRot * Mth.DEG_TO_RAD;
-        return new Vec3(-Mth.cos(yaw), 0.0D, -Mth.sin(yaw));
-    }
-
-    private int chooseNextAttack(LivingEntity target) {
-        double edge = this.edgeDistance(target);
-        if (this.lungeCooldown <= 0 && this.kiteTicks >= BREACH_KITE_TICKS && edge >= BREACH_MIN_EDGE && edge <= BREACH_MAX_EDGE) {
-            if (this.isBreachLaneClear(target)) {
-                return ATTACK_BREACH;
-            }
-            this.lungeCooldown = BREACH_BLOCKED_RETRY_TICKS;
-        }
-        if (!this.isWithinStrikeBand(target, STRIKE_BAND_ABOVE) || !this.hasClearStrike(target)) {
-            return ATTACK_NONE;
-        }
-
-        boolean canGrab = edge <= GRAB_REACH && this.grabCooldown <= 0 && this.grabAttack.canBeGrabbed(target);
-        boolean canSwing = edge <= SWING_REACH;
-        boolean canSlam = Math.sqrt(this.horizontalDistanceToSqr(target)) <= SLAM_RADIUS && this.isWithinStrikeBand(target, SLAM_BAND_ABOVE);
-
-        int grabWeight = canGrab ? (this.lastAttackState == ATTACK_GRAB ? 1 : 4) : 0;
-        int swingWeight = canSwing ? (this.isSwingAttack(this.lastAttackState) ? 1 : 5) : 0;
-        int slamWeight = canSlam ? (this.lastAttackState == ATTACK_SLAM ? 1 : 3) : 0;
-        int total = grabWeight + swingWeight + slamWeight;
-        if (total == 0) {
-            return ATTACK_NONE;
-        }
-
-        int roll = this.random.nextInt(total);
-        if (roll < grabWeight) {
-            return ATTACK_GRAB;
-        }
-        roll -= grabWeight;
-        if (roll < slamWeight) {
-            return ATTACK_SLAM;
-        }
-        return this.resolveSwingDirection(target);
-    }
-
-    private boolean isBreachLaneClear(LivingEntity target) {
-        Vec3 flat = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
-        if (flat.lengthSqr() < 1.0E-4D) {
-            return false;
-        }
-        Vec3 direction = flat.normalize();
-        double travel = Math.min(this.edgeDistance(target) + BREACH_OVERSHOOT, BREACH_MAX_SPEED * BREACH_ACTIVE_TICKS);
-        for (int sample = 1; sample <= 4; sample++) {
-            Vec3 point = this.position().add(direction.scale(travel * sample / 4.0D));
-            if (!this.movement.isBodyClearAt(point.x, point.y, point.z)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private boolean isSwingAttack(int attackState) {
-        return attackState == ATTACK_SWING_LEFT || attackState == ATTACK_SWING_RIGHT;
-    }
-
-    private int resolveSwingDirection(LivingEntity target) {
-        Vec3 toTarget = new Vec3(target.getX() - this.getX(), 0.0D, target.getZ() - this.getZ());
-        if (toTarget.lengthSqr() < 1.0E-4D) {
-            return this.random.nextBoolean() ? ATTACK_SWING_RIGHT : ATTACK_SWING_LEFT;
-        }
-        double side = this.bodyRight().dot(toTarget.normalize());
-        if (Math.abs(side) < 0.2D) {
-            return this.random.nextBoolean() ? ATTACK_SWING_RIGHT : ATTACK_SWING_LEFT;
-        }
-        return side > 0.0D ? ATTACK_SWING_RIGHT : ATTACK_SWING_LEFT;
-    }
-
-    private void performSwing(boolean swingRight) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        Vec3 forward = this.bodyForward();
-        Vec3 right = this.bodyRight();
-        double sideSign = swingRight ? 1.0D : -1.0D;
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-        Vec3 knockDir = right.scale(-sideSign);
-
-        AABB area = this.getBoundingBox().inflate(SWING_REACH, STRIKE_BAND_BELOW, SWING_REACH);
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, area, this::isStrikeCandidate)) {
-            if (this.edgeDistance(victim) > SWING_REACH || !this.isWithinStrikeBand(victim, STRIKE_BAND_ABOVE)) {
-                continue;
-            }
-            Vec3 toVictim = new Vec3(victim.getX() - this.getX(), 0.0D, victim.getZ() - this.getZ());
-            if (toVictim.lengthSqr() > 1.0E-4D) {
-                Vec3 normal = toVictim.normalize();
-                if (right.dot(normal) * sideSign < SWING_ACROSS_MIDLINE || forward.dot(normal) < SWING_REAR_LIMIT) {
-                    continue;
+        double range = Math.max(40.0D, AntarchySettings.krakenBossBarRange());
+        List<ServerPlayer> nearby = new ArrayList<>();
+        if (!this.stage().hidden()) {
+            for (ServerPlayer player : serverLevel.players()) {
+                double dx = player.getX() - this.getX();
+                double dz = player.getZ() - this.getZ();
+                if (player.isAlive() && !player.isSpectator() && (dx * dx + dz * dz <= range * range || player == this.getTarget())) {
+                    nearby.add(player);
                 }
             }
-            if (!this.hasClearStrike(victim) || !victim.hurt(AntarchyDamageSources.krakenMauling(serverLevel, this), damage)) {
-                continue;
-            }
-            victim.push(knockDir.x * 1.75D, 0.4D, knockDir.z * 1.75D);
-            victim.hurtMarked = true;
         }
-
-        double originDistance = this.getBbWidth() * 0.5D + SWING_REACH * 0.5D;
-        Vec3 origin = this.position().add(right.scale(sideSign * originDistance));
-        double originY = this.getTarget() != null ? this.getTarget().getY() : this.getY() + 0.8D;
-        serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SPLASH), origin.x, originY, origin.z, 24, 2.4D, 0.4D, 2.4D, 0.08D);
-        this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.2F, 0.5F);
-    }
-
-    private void performSlam() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        AABB area = this.getBoundingBox().inflate(SLAM_RADIUS, STRIKE_BAND_BELOW, SLAM_RADIUS);
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * 1.4F;
-        double radiusSqr = SLAM_RADIUS * SLAM_RADIUS;
-
-        for (LivingEntity victim : serverLevel.getEntitiesOfClass(LivingEntity.class, area, this::isStrikeCandidate)) {
-            if (this.horizontalDistanceToSqr(victim) > radiusSqr || !this.isWithinStrikeBand(victim, SLAM_BAND_ABOVE) || !this.hasClearStrike(victim)) {
-                continue;
-            }
-            if (!victim.hurt(AntarchyDamageSources.krakenMauling(serverLevel, this), damage)) {
-                continue;
-            }
-            this.knockAway(victim, 3.2D, 0.75D);
-        }
-
-        LivingEntity target = this.getTarget();
-        double effectY = target != null ? target.getY() : this.getY() + 0.8D;
-        serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SPLASH), this.getX(), effectY, this.getZ(), 40, 6.0D, 0.8D, 6.0D, 0.12D);
-        serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.BUBBLE), this.getX(), effectY, this.getZ(), 30, 5.0D, 0.6D, 5.0D, 0.05D);
-        this.playSound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 3.0F, 0.5F);
-
-        if (this.isGlimmerEcho()) {
-            this.glimmerRingTicks = GLIMMER_RING_DELAY_TICKS;
-        }
-    }
-
-    void sendRing(ServerLevel serverLevel, Vec3 center, double radius, ParticleOptions particle) {
-        for (int point = 0; point < 8; point++) {
-            double angle = point * Mth.TWO_PI / 8.0D;
-            serverLevel.sendParticles(particle, center.x + Math.cos(angle) * radius, center.y + 0.2D, center.z + Math.sin(angle) * radius, 1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    void knockAway(LivingEntity target, double horizontalStrength, double verticalStrength) {
-        Vec3 direction = target.position().subtract(this.position());
-        Vec3 horizontal = new Vec3(direction.x, 0.0D, direction.z);
-        if (horizontal.lengthSqr() < 1.0E-4D) {
-            horizontal = this.getViewVector(1.0F).multiply(1.0D, 0.0D, 1.0D);
-        }
-        if (horizontal.lengthSqr() < 1.0E-4D) {
-            horizontal = new Vec3(1.0D, 0.0D, 0.0D);
-        }
-
-        horizontal = horizontal.normalize().scale(horizontalStrength);
-        target.push(horizontal.x, verticalStrength, horizontal.z);
-        target.hurtMarked = true;
-    }
-
-    private void updateBossBarPlayers() {
-        if (this.tickCount % 20 != 0) {
-            return;
-        }
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        double bossBarRange = this.getBossBarRange();
-        AABB bossBarArea = this.getBoundingBox().inflate(bossBarRange, 192.0D, bossBarRange);
-        List<ServerPlayer> nearbyPlayers = new ArrayList<>();
-        for (ServerPlayer player : serverLevel.players()) {
-            boolean inRange = bossBarArea.intersects(player.getBoundingBox()) && this.isWithinBossBarRange(player);
-            if (player.isAlive() && !player.isSpectator() && (inRange || player == this.getTarget())) {
-                nearbyPlayers.add(player);
-            }
-        }
-
         for (ServerPlayer player : List.copyOf(this.bossEvent.getPlayers())) {
-            if (!nearbyPlayers.contains(player)) {
+            if (!nearby.contains(player)) {
                 this.bossEvent.removePlayer(player);
             }
         }
-
-        for (ServerPlayer player : nearbyPlayers) {
-            if (!this.bossEvent.getPlayers().contains(player)) {
-                this.bossEvent.addPlayer(player);
-            }
+        for (ServerPlayer player : nearby) {
+            this.bossEvent.addPlayer(player);
         }
-    }
-
-    private double getBossBarRange() {
-        return Math.max(40.0D, AntarchySettings.krakenBossBarRange());
-    }
-
-    private boolean isWithinBossBarRange(Entity entity) {
-        double bossBarRange = this.getBossBarRange();
-        return this.horizontalDistanceToSqr(entity) <= bossBarRange * bossBarRange;
-    }
-
-    private double horizontalDistanceToSqr(Entity entity) {
-        double dx = this.getX() - entity.getX();
-        double dz = this.getZ() - entity.getZ();
-        return dx * dx + dz * dz;
-    }
-
-    private void applyPhaseTwoBuffs() {
-        AttributeInstance movementSpeed = this.getAttribute(Attributes.MOVEMENT_SPEED);
-        if (movementSpeed != null && movementSpeed.getModifier(PHASE_TWO_SPEED_ID) == null) {
-            movementSpeed.addPermanentModifier(PHASE_TWO_SPEED);
-        }
-
-        AttributeInstance flyingSpeed = this.getAttribute(Attributes.FLYING_SPEED);
-        if (flyingSpeed != null && flyingSpeed.getModifier(PHASE_TWO_FLYING_SPEED_ID) == null) {
-            flyingSpeed.addPermanentModifier(PHASE_TWO_FLYING_SPEED);
-        }
-
-        AttributeInstance attackDamage = this.getAttribute(Attributes.ATTACK_DAMAGE);
-        if (attackDamage != null && attackDamage.getModifier(PHASE_TWO_DAMAGE_ID) == null) {
-            attackDamage.addPermanentModifier(this.isGlimmerEcho()
-                    ? new AttributeModifier(PHASE_TWO_DAMAGE_ID, "kraken_phase_two_damage", PHASE_TWO_DAMAGE_BONUS * this.glimmerEchoDamageMultiplier(), AttributeModifier.Operation.ADDITION)
-                    : PHASE_TWO_DAMAGE);
-        }
-    }
-
-    private void tickClientParticles() {
-        if (this.isRoaring() || this.getAnimationState() == ANIM_CRY || this.getAttackState() != ATTACK_NONE) {
-            if (this.tickCount % 3 == 0) {
-                this.level().addParticle(
-                        GlimmerEchoes.particle(this, ParticleTypes.BUBBLE),
-                        this.getX() + (this.random.nextDouble() - 0.5D) * this.getBbWidth(),
-                        this.getY() + 0.8D + this.random.nextDouble() * 0.6D,
-                        this.getZ() + (this.random.nextDouble() - 0.5D) * this.getBbWidth(),
-                        0.0D,
-                        0.02D,
-                        0.0D
-                );
-            }
-        }
-    }
-
-    private void updateBodyRotation(@Nullable LivingEntity target) {
-        float yaw = this.getYRot();
-        if (!this.yawLocked) {
-            if (target != null) {
-                double dx = target.getX() - this.getX();
-                double dz = target.getZ() - this.getZ();
-                if (dx * dx + dz * dz > 1.0E-4D) {
-                    float targetYaw = (float) (Mth.atan2(dz, dx) * (180.0D / Math.PI)) - 90.0F;
-                    yaw = Mth.approachDegrees(yaw, targetYaw, COMBAT_TURN_RATE);
-                }
-            } else {
-                Vec3 velocity = this.getDeltaMovement();
-                if (velocity.horizontalDistanceSqr() > 1.0E-3D) {
-                    float targetYaw = (float) (Mth.atan2(velocity.z, velocity.x) * (180.0D / Math.PI)) - 90.0F;
-                    yaw = Mth.approachDegrees(yaw, targetYaw, PATROL_TURN_RATE);
-                }
-            }
-        }
-        this.setYRot(yaw);
-        this.yBodyRot = yaw;
-        this.yHeadRot = yaw;
-
-        Vec3 velocity = this.getDeltaMovement();
-        float targetPitch = 0.0F;
-        if (velocity.lengthSqr() > 1.0E-3D) {
-            targetPitch = Mth.clamp((float) (-(Mth.atan2(velocity.y, velocity.horizontalDistance()) * (180.0D / Math.PI))), -MAX_BODY_PITCH, MAX_BODY_PITCH);
-        }
-        this.setXRot(Mth.approachDegrees(this.getXRot(), targetPitch, 2.0F));
     }
 
     @Override
-    public void die(DamageSource damageSource) {
-        if (!this.level().isClientSide) {
-            this.setAnimationState(ANIM_DEATH);
-            this.actionTicks = 0;
-            this.attackCooldown = 0;
-            this.phaseTransitionTicks = 0;
-            this.yawLocked = false;
-            this.grabbedTargetId = -1;
-            this.setAttackState(ATTACK_NONE);
-            this.setRoaring(false);
-            this.setTarget(null);
-            this.markedStrikes.clear();
-            this.storm.clearKrakenStorm();
-            this.setDeltaMovement(Vec3.ZERO);
-            this.getNavigation().stop();
-        }
-        super.die(damageSource);
+    public boolean fireImmune() {
+        return true;
     }
 
-    @Override
-    protected void tickDeath() {
-        this.deathTime++;
-
-        if (this.deathTime == 1) {
-            this.setAnimationState(ANIM_DEATH);
-        }
-
-        if (this.deathTime >= DEATH_ANIM_TICKS) {
-            this.remove(RemovalReason.KILLED);
-        }
-    }
-
-    private void updateAnimationState() {
-        if (this.isDeadOrDying()) {
-            this.setAnimationState(ANIM_DEATH);
-            return;
-        }
-
-        if (this.isRoaring()) {
-            this.setAnimationState(ANIM_CRY);
-            return;
-        }
-
-        if (this.phaseTransitionTicks > 0) {
-            this.setAnimationState(ANIM_CRY);
-            return;
-        }
-
-        switch (this.getAttackState()) {
-            case ATTACK_GRAB -> {
-                this.setAnimationState(GRAB_TOTAL_TICKS - this.actionTicks >= GRAB_CLIP_DELAY ? ANIM_GRAB : ANIM_NONE);
-                return;
-            }
-            case ATTACK_BREACH -> {
-                this.setAnimationState(ANIM_SLAM);
-                return;
-            }
-            case ATTACK_SWING_LEFT -> {
-                this.setAnimationState(ANIM_SWING_LEFT);
-                return;
-            }
-            case ATTACK_SWING_RIGHT -> {
-                this.setAnimationState(ANIM_SWING_RIGHT);
-                return;
-            }
-            case ATTACK_SLAM -> {
-                this.setAnimationState(ANIM_SLAM);
-                return;
-            }
-            default -> {
-            }
-        }
-
-        this.setAnimationState(ANIM_NONE);
-    }
-
-    static final class MarkedStrike {
-        final Vec3 position;
-        int ticks;
-
-        MarkedStrike(Vec3 position, int ticks) {
-            this.position = position;
-            this.ticks = ticks;
-        }
+    private record Summons(BlockPos altar, int ink, @Nullable UUID summoner, boolean whirlpool) {
     }
 }

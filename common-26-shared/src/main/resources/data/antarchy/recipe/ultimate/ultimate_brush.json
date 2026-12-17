@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " U ",
+    "TBT",
+    " T "
+  ],
+  "key": {
+    "U": "antarchy:uranium_nugget",
+    "T": "antarchy:titanium_nugget",
+    "B": "minecraft:brush"
+  },
+  "result": {
+    "id": "antarchy:ultimate_brush"
+  }
+}

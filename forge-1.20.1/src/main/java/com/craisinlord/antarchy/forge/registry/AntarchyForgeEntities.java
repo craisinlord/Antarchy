@@ -1,5 +1,13 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.entity.swarm.AntSwarmEntity;
+import com.craisinlord.antarchy.content.entity.swarm.AntBridgeEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.HiveOfferingEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaRibEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaHiveEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaMissileEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCarcassEntity;
 import com.craisinlord.antarchy.content.block.ultimatetrial.UltimateOminousItemSpawner;
 
 import com.craisinlord.antarchy.Antarchy;
@@ -24,12 +32,14 @@ import com.craisinlord.antarchy.content.entity.ElkaEntity;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
 import com.craisinlord.antarchy.content.entity.FlytrapEntity;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
+import com.craisinlord.antarchy.content.entity.hercules.HerculesRockEntity;
 import com.craisinlord.antarchy.content.entity.HoverboardEntity;
 import com.craisinlord.antarchy.content.entity.HushProjectileEntity;
 import com.craisinlord.antarchy.content.entity.JerryEntity;
 import com.craisinlord.antarchy.content.entity.LaunchedAnvilEntity;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.MantisEntity;
+import com.craisinlord.antarchy.content.entity.mantis.AlphaMantisPartEntity;
 import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
 import com.craisinlord.antarchy.content.entity.MolevoreEntity;
 import com.craisinlord.antarchy.content.entity.MolewormEntity;
@@ -57,19 +67,36 @@ import com.craisinlord.antarchy.content.entity.ant.RedAntEntity;
 import com.craisinlord.antarchy.content.entity.ant.TermiteEntity;
 import com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity;
+import com.craisinlord.antarchy.content.entity.brutalfly.CaterkillerEntity;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyOrbEntity;
+import com.craisinlord.antarchy.content.entity.emperor.ClawWallEntity;
+import com.craisinlord.antarchy.content.entity.emperor.EmptyShellEntity;
+import com.craisinlord.antarchy.content.entity.emperor.VenomGlobEntity;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
+import com.craisinlord.antarchy.content.entity.king.KingHeadEntity;
+import com.craisinlord.antarchy.content.entity.king.KingPropEntity;
+import com.craisinlord.antarchy.content.entity.king.KingShotEntity;
+import com.craisinlord.antarchy.content.entity.king.KingSpikeEntity;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenBomb;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenLimb;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenMissile;
 import com.craisinlord.antarchy.content.entity.kraken.KrakensGraspThrownTrident;
 import com.craisinlord.antarchy.content.entity.kraken.TentacleEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidBoltEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidEntity;
 import com.craisinlord.antarchy.content.entity.lucid.LucidEyeProjectileEntity;
-import com.craisinlord.antarchy.content.entity.nightmare.NightmareBiteEntity;
 import com.craisinlord.antarchy.content.entity.nightmare.NightmareEntity;
 import com.craisinlord.antarchy.content.entity.nightmare.NightmarePortalEntity;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenBeamEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenFireballEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenHeadEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenJawsEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenMarksEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenShellEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenTearEntity;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.antarchy.content.entity.royal.PrinceEntity;
 import com.craisinlord.antarchy.content.entity.royal.PrincessEntity;
@@ -77,8 +104,6 @@ import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalAssailantBlackHoleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBlackHoleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBoltEntity;
-import com.craisinlord.antarchy.content.entity.royal.RoyalBossEntity;
-import com.craisinlord.antarchy.content.entity.royal.RoyalElementalProjectileEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalIceSpikeEntity;
 import com.craisinlord.antarchy.content.entity.stratoshark.StratosharkEntity;
 import com.craisinlord.antarchy.content.entity.vortex.VortexChargeProjectileEntity;
@@ -116,12 +141,12 @@ public final class AntarchyForgeEntities {
                     .build("worm"));
     public static final RegistryObject<EntityType<MantisEntity>> MANTIS = ENTITY_TYPES.register("mantis",
             () -> EntityType.Builder.of(MantisEntity::new, MobCategory.MONSTER)
-                    .sized(3.125F, 2.5F)
+                    .sized(2.0F, 3.6F)
                     .clientTrackingRange(8)
                     .build("mantis"));
     public static final RegistryObject<EntityType<AlphaMantisEntity>> ALPHA_MANTIS = ENTITY_TYPES.register("alpha_mantis",
             () -> EntityType.Builder.of(AlphaMantisEntity::new, MobCategory.MONSTER)
-                    .sized(4.25F, 3.35F)
+                    .sized(4.25F, 12.3F)
                     .clientTrackingRange(10)
                     .build("alpha_mantis"));
     public static final RegistryObject<EntityType<RollyPollyEntity>> ROLLY_POLLY = ENTITY_TYPES.register("rolly_polly",
@@ -289,9 +314,86 @@ public final class AntarchyForgeEntities {
                     .build("reverie"));
     public static final RegistryObject<EntityType<BrutalflyEntity>> BRUTALFLY = ENTITY_TYPES.register("brutalfly",
             () -> EntityType.Builder.of(BrutalflyEntity::new, MobCategory.MONSTER)
-                    .sized(2.4F, 2.1F)
-                    .clientTrackingRange(12)
+                    .sized(6.0F, 6.0F)
+                    .clientTrackingRange(16)
                     .build("brutalfly"));
+    public static final RegistryObject<EntityType<AntzillaEntity>> ANTZILLA = ENTITY_TYPES.register("antzilla",
+            () -> EntityType.Builder.of(AntzillaEntity::new, MobCategory.MONSTER)
+                    .sized(4.5F, 6.0F)
+                    .clientTrackingRange(16)
+                    .fireImmune()
+                    .build("antzilla"));
+
+    public static final RegistryObject<EntityType<AntzillaMissileEntity>> ANTZILLA_MISSILE = ENTITY_TYPES.register("antzilla_missile",
+            () -> EntityType.Builder.<AntzillaMissileEntity>of(AntzillaMissileEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 1.2F)
+                    .clientTrackingRange(16)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("antzilla_missile"));
+
+    public static final RegistryObject<EntityType<AntzillaHiveEntity>> ANTZILLA_HIVE = ENTITY_TYPES.register("antzilla_hive",
+            () -> EntityType.Builder.<AntzillaHiveEntity>of(AntzillaHiveEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build("antzilla_hive"));
+
+    public static final RegistryObject<EntityType<HiveOfferingEntity>> HIVE_OFFERING = ENTITY_TYPES.register("hive_offering",
+            () -> EntityType.Builder.<HiveOfferingEntity>of(HiveOfferingEntity::new, MobCategory.MISC)
+                    .sized(3.4F, 2.7F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("hive_offering"));
+
+    public static final RegistryObject<EntityType<AntzillaRibEntity>> ANTZILLA_RIB = ENTITY_TYPES.register("antzilla_rib",
+            () -> EntityType.Builder.<AntzillaRibEntity>of(AntzillaRibEntity::new, MobCategory.MISC)
+                    .sized(2.4F, 14.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build("antzilla_rib"));
+
+    public static final RegistryObject<EntityType<AntzillaCarcassEntity>> ANTZILLA_CARCASS = ENTITY_TYPES.register("antzilla_carcass",
+            () -> EntityType.Builder.<AntzillaCarcassEntity>of(AntzillaCarcassEntity::new, MobCategory.MISC)
+                    .sized(19.0F, 5.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build("antzilla_carcass"));
+
+    public static final RegistryObject<EntityType<AntSwarmEntity>> ANT_SWARM = ENTITY_TYPES.register("ant_swarm",
+            () -> EntityType.Builder.<AntSwarmEntity>of(AntSwarmEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 0.4F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("ant_swarm"));
+
+    public static final RegistryObject<EntityType<AntBridgeEntity>> ANT_BRIDGE = ENTITY_TYPES.register("ant_bridge",
+            () -> EntityType.Builder.<AntBridgeEntity>of(AntBridgeEntity::new, MobCategory.MISC)
+                    .sized(1.0F, AntBridgeEntity.THICKNESS)
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("ant_bridge"));
+
+    public static final RegistryObject<EntityType<CaterkillerEntity>> CATERKILLER = ENTITY_TYPES.register("caterkiller",
+            () -> EntityType.Builder.of(CaterkillerEntity::new, MobCategory.MONSTER)
+                    .sized(1.1F, 0.8F)
+                    .clientTrackingRange(10)
+                    .build("caterkiller"));
     public static final RegistryObject<EntityType<AppleCow>> APPLE_COW = ENTITY_TYPES.register("apple_cow",
             () -> buildCowType(AppleCow::new, "apple_cow"));
     public static final RegistryObject<EntityType<GoldenAppleCow>> GOLDEN_APPLE_COW = ENTITY_TYPES.register("golden_apple_cow",
@@ -313,6 +415,30 @@ public final class AntarchyForgeEntities {
                     .sized(11.4F, 39.0F)
                     .clientTrackingRange(12)
                     .build("kraken"));
+    public static final RegistryObject<EntityType<KrakenLimb>> KRAKEN_LIMB = ENTITY_TYPES.register("kraken_limb",
+            () -> EntityType.Builder.<KrakenLimb>of(KrakenLimb::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("kraken_limb"));
+    public static final RegistryObject<EntityType<KrakenMissile>> KRAKEN_MISSILE = ENTITY_TYPES.register("kraken_missile",
+            () -> EntityType.Builder.<KrakenMissile>of(KrakenMissile::new, MobCategory.MISC)
+                    .sized(1.6F, 1.6F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("kraken_missile"));
+    public static final RegistryObject<EntityType<KrakenBomb>> KRAKEN_BOMB = ENTITY_TYPES.register("kraken_bomb",
+            () -> EntityType.Builder.<KrakenBomb>of(KrakenBomb::new, MobCategory.MISC)
+                    .sized(1.6F, 1.6F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("kraken_bomb"));
     public static final RegistryObject<EntityType<MissileSquidEntity>> MISSILE_SQUID = ENTITY_TYPES.register("missile_squid",
             () -> EntityType.Builder.of(MissileSquidEntity::new, MobCategory.MONSTER)
                     .sized(1.62F, 3.18F)
@@ -353,12 +479,6 @@ public final class AntarchyForgeEntities {
                     .clientTrackingRange(8)
                     .updateInterval(1)
                     .build("portal_gun_projectile"));
-    public static final RegistryObject<EntityType<NightmareBiteEntity>> NIGHTMARE_BITE = ENTITY_TYPES.register("nightmare_bite",
-            () -> EntityType.Builder.of(NightmareBiteEntity::new, MobCategory.MISC)
-                    .sized(2.5F, 2.0F)
-                    .clientTrackingRange(10)
-                    .updateInterval(1)
-                    .build("nightmare_bite"));
     public static final RegistryObject<EntityType<LucidEntity>> LUCID = ENTITY_TYPES.register("lucid",
             () -> EntityType.Builder.of(LucidEntity::new, MobCategory.MONSTER)
                     .sized(2.0F, 2.0F)
@@ -429,6 +549,30 @@ public final class AntarchyForgeEntities {
                     .clientTrackingRange(12)
                     .fireImmune()
                     .build("emperor_scorpion"));
+    public static final RegistryObject<EntityType<ClawWallEntity>> EMPEROR_SCORPION_CLAW = ENTITY_TYPES.register("emperor_scorpion_claw",
+            () -> EntityType.Builder.<ClawWallEntity>of(ClawWallEntity::new, MobCategory.MISC)
+                    .sized(0.75F, 1.0F)
+                    .clientTrackingRange(12)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("emperor_scorpion_claw"));
+    public static final RegistryObject<EntityType<VenomGlobEntity>> EMPEROR_SCORPION_VENOM = ENTITY_TYPES.register("emperor_scorpion_venom",
+            () -> EntityType.Builder.<VenomGlobEntity>of(VenomGlobEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(12)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("emperor_scorpion_venom"));
+    public static final RegistryObject<EntityType<EmptyShellEntity>> EMPEROR_SCORPION_SHELL = ENTITY_TYPES.register("emperor_scorpion_shell",
+            () -> EntityType.Builder.<EmptyShellEntity>of(EmptyShellEntity::new, MobCategory.MISC)
+                    .sized(4.4F, 2.2F)
+                    .clientTrackingRange(12)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build("emperor_scorpion_shell"));
     public static final RegistryObject<EntityType<LucidEyeProjectileEntity>> LUCID_PEARL_PROJECTILE = ENTITY_TYPES.register("lucid_pearl_projectile",
             () -> EntityType.Builder.<LucidEyeProjectileEntity>of(LucidEyeProjectileEntity::new, MobCategory.MISC)
                     .sized(0.25F, 0.25F)
@@ -518,6 +662,22 @@ public final class AntarchyForgeEntities {
                     .sized(3.0F, 4.0F)
                     .clientTrackingRange(12)
                     .build("hercules_beetle"));
+    public static final RegistryObject<EntityType<HerculesRockEntity>> HERCULES_ROCK = ENTITY_TYPES.register("hercules_rock",
+            () -> EntityType.Builder.<HerculesRockEntity>of(HerculesRockEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("hercules_rock"));
+    public static final RegistryObject<EntityType<AlphaMantisPartEntity>> ALPHA_MANTIS_PART = ENTITY_TYPES.register("alpha_mantis_part",
+            () -> EntityType.Builder.<AlphaMantisPartEntity>of(AlphaMantisPartEntity::new, MobCategory.MISC)
+                    .sized(3.2F, 3.2F)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("alpha_mantis_part"));
     public static final RegistryObject<EntityType<PrinceEntity>> PRINCE = ENTITY_TYPES.register("prince",
             () -> EntityType.Builder.of(PrinceEntity::new, MobCategory.CREATURE)
                     .sized(2.2F, 1.5F).clientTrackingRange(10).updateInterval(3).fireImmune().build("prince"));
@@ -526,24 +686,126 @@ public final class AntarchyForgeEntities {
                     .sized(2.2F, 1.5F).clientTrackingRange(10).updateInterval(3).fireImmune().build("princess"));
     public static final RegistryObject<EntityType<KingEntity>> KING = ENTITY_TYPES.register("king",
             () -> EntityType.Builder.of(KingEntity::new, MobCategory.MONSTER)
-                    .sized(RoyalBossEntity.GAMEPLAY_WIDTH, RoyalBossEntity.GAMEPLAY_HEIGHT)
+                    .sized(KingEntity.GAMEPLAY_WIDTH, KingEntity.GAMEPLAY_HEIGHT)
                     .clientTrackingRange(16)
                     .updateInterval(3)
                     .fireImmune()
                     .build("king"));
     public static final RegistryObject<EntityType<QueenEntity>> QUEEN = ENTITY_TYPES.register("queen",
             () -> EntityType.Builder.of(QueenEntity::new, MobCategory.MONSTER)
-                    .sized(RoyalBossEntity.GAMEPLAY_WIDTH, RoyalBossEntity.GAMEPLAY_HEIGHT)
+                    .sized(QueenEntity.GAMEPLAY_WIDTH, QueenEntity.GAMEPLAY_HEIGHT)
                     .clientTrackingRange(16)
                     .updateInterval(3)
                     .fireImmune()
                     .build("queen"));
+    public static final RegistryObject<EntityType<QueenShellEntity>> QUEEN_SHELL = ENTITY_TYPES.register("queen_shell",
+            () -> EntityType.Builder.<QueenShellEntity>of(QueenShellEntity::new, MobCategory.MISC)
+                    .sized(1.2F, 1.2F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_shell"));
+
+    public static final RegistryObject<EntityType<QueenTearEntity>> QUEEN_TEAR = ENTITY_TYPES.register("queen_tear",
+            () -> EntityType.Builder.<QueenTearEntity>of(QueenTearEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_tear"));
+
+    public static final RegistryObject<EntityType<QueenBeamEntity>> QUEEN_BEAM = ENTITY_TYPES.register("queen_beam",
+            () -> EntityType.Builder.<QueenBeamEntity>of(QueenBeamEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_beam"));
+
+    public static final RegistryObject<EntityType<QueenJawsEntity>> QUEEN_JAWS = ENTITY_TYPES.register("queen_jaws",
+            () -> EntityType.Builder.<QueenJawsEntity>of(QueenJawsEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_jaws"));
+
+    public static final RegistryObject<EntityType<QueenMarksEntity>> QUEEN_MARKS = ENTITY_TYPES.register("queen_marks",
+            () -> EntityType.Builder.<QueenMarksEntity>of(QueenMarksEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_marks"));
+
+    public static final RegistryObject<EntityType<QueenFireballEntity>> QUEEN_FIREBALL = ENTITY_TYPES.register("queen_fireball",
+            () -> EntityType.Builder.<QueenFireballEntity>of(QueenFireballEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_fireball"));
+
+    public static final RegistryObject<EntityType<QueenHeadEntity>> QUEEN_HEAD = ENTITY_TYPES.register("queen_head",
+            () -> EntityType.Builder.<QueenHeadEntity>of(QueenHeadEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_head"));
+    public static final RegistryObject<EntityType<KingHeadEntity>> KING_HEAD = ENTITY_TYPES.register("king_head",
+            () -> EntityType.Builder.<KingHeadEntity>of(KingHeadEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_head"));
+    public static final RegistryObject<EntityType<KingSpikeEntity>> KING_SPIKE = ENTITY_TYPES.register("king_spike",
+            () -> EntityType.Builder.<KingSpikeEntity>of(KingSpikeEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 3.0F)
+                    .clientTrackingRange(8)
+                    .updateInterval(1)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_spike"));
+    public static final RegistryObject<EntityType<KingShotEntity>> KING_SHOT = ENTITY_TYPES.register("king_shot",
+            () -> EntityType.Builder.<KingShotEntity>of(KingShotEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_shot"));
+    public static final RegistryObject<EntityType<KingPropEntity>> KING_PROP = ENTITY_TYPES.register("king_prop",
+            () -> EntityType.Builder.<KingPropEntity>of(KingPropEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_prop"));
     public static final RegistryObject<EntityType<RoyalBoltEntity>> ROYAL_BOLT = ENTITY_TYPES.register("royal_bolt",
             () -> EntityType.Builder.<RoyalBoltEntity>of(RoyalBoltEntity::new, MobCategory.MISC)
                     .sized(0.4F, 0.4F).clientTrackingRange(8).updateInterval(1).fireImmune().build("royal_bolt"));
-    public static final RegistryObject<EntityType<RoyalElementalProjectileEntity>> ROYAL_ELEMENTAL_PROJECTILE = ENTITY_TYPES.register("royal_elemental_projectile",
-            () -> EntityType.Builder.<RoyalElementalProjectileEntity>of(RoyalElementalProjectileEntity::new, MobCategory.MISC)
-                    .sized(1.0F, 1.0F).clientTrackingRange(16).updateInterval(1).fireImmune().build("royal_elemental_projectile"));
     public static final RegistryObject<EntityType<RoyalIceSpikeEntity>> ROYAL_ICE_SPIKE = ENTITY_TYPES.register("royal_ice_spike",
             () -> EntityType.Builder.<RoyalIceSpikeEntity>of(RoyalIceSpikeEntity::new, MobCategory.MISC)
                     .sized(2.0F, 4.0F).clientTrackingRange(16).updateInterval(1).fireImmune().build("royal_ice_spike"));

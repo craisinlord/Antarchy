@@ -110,7 +110,7 @@
                 "min": 18.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },

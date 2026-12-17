@@ -18,8 +18,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class AntzillaArmorGlowLayer<T extends LivingEntity, M extends HumanoidModel<T>> extends RenderLayer<T, M> {
-    private static final ResourceLocation INNER = Antarchy.id("textures/models/armor/antzilla_layer_2_emissive.png");
-    private static final ResourceLocation OUTER = Antarchy.id("textures/models/armor/antzilla_layer_1_emissive.png");
+    private static final ResourceLocation INNER = Antarchy.id("textures/models/armor/radiant_layer_2_emissive.png");
+    private static final ResourceLocation OUTER = Antarchy.id("textures/models/armor/radiant_layer_1_emissive.png");
 
     private final HumanoidModel<T> innerModel;
     private final HumanoidModel<T> outerModel;

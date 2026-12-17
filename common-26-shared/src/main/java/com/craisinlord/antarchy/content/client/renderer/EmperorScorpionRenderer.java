@@ -1,17 +1,20 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.EmperorScorpionModel;
-import com.craisinlord.antarchy.content.client.renderer.GlimmerEchoRendering;
+import com.craisinlord.antarchy.content.client.model.EmperorTailAim;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
-import com.geckolib.constant.dataticket.DataTicket;
+import com.craisinlord.antarchy.content.entity.emperor.EmperorAction;
+import com.craisinlord.antarchy.content.entity.emperor.EmperorSkin;
+import com.craisinlord.anthology.boss.BossClock;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
-import com.mojang.blaze3d.vertex.PoseStack;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.List;
+import java.util.Set;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -19,32 +22,46 @@ import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import org.joml.Vector2f;
 
-public class EmperorScorpionRenderer extends GeoEntityRenderer<EmperorScorpionEntity, LivingEntityRenderState> {
-    public static final DataTicket<Float> HARDEN_ALPHA = DataTicket.create("antarchy_emperor_scorpion_harden_alpha", Float.class);
-    private static final int CROSSFADE_TICKS = 12;
-    private final Map<Integer, HardenTransitionState> transitions = new HashMap<>();
+public class EmperorScorpionRenderer extends GeoEntityRenderer<EmperorScorpionEntity, EmperorScorpionRenderer.EmperorRenderState> {
+    private static final float HARDEN_TICKS = 11.0F;
+    private static final Set<String> HEAD = Set.of("head", "right_mandibule", "left_mandibule");
+    private static final Set<String> BODY = Set.of("head", "right_mandibule", "left_mandibule", "torso", "tail_base");
 
     public EmperorScorpionRenderer(EntityRendererProvider.Context context) {
         super(context, new EmperorScorpionModel());
         this.shadowRadius = 3.0F;
-        this.withRenderLayer(new EmperorScorpionHardenLayer(this));
-        this.withRenderLayer(new EmperorScorpionEmissiveLayer(this));
+        this.withRenderLayer(new SkinLayer(this));
+        this.withRenderLayer(new EmperorRidersLayer(this));
+        this.withRenderLayer(BladeStreaks.emperor(this));
     }
 
     @Override
-    public void addRenderData(EmperorScorpionEntity animatable, Void relatedObject, LivingEntityRenderState renderState, float partialTick) {
-        super.addRenderData(animatable, relatedObject, renderState, partialTick);
-        this.updateTransition(animatable);
-        renderState.addGeckolibData(HARDEN_ALPHA, this.getHardenAlpha(animatable, partialTick));
+    public EmperorRenderState createRenderState(EmperorScorpionEntity entity, Void relatedObject) {
+        return new EmperorRenderState();
     }
 
     @Override
-    public RenderType getRenderType(LivingEntityRenderState renderState, Identifier texture) {
-        if (renderState.getOrDefaultGeckolibData(EmperorScorpionModel.GLIMMER_ECHO, false)) {
-            return RenderTypes.entityTranslucent(texture);
-        }
-        return RenderTypes.entityCutout(texture);
+    public void addRenderData(EmperorScorpionEntity entity, Void relatedObject, EmperorRenderState state, float partialTick) {
+        super.addRenderData(entity, relatedObject, state, partialTick);
+        state.clockTime = BossClock.renderTime(partialTick);
+        state.opening = entity.openingAt(state.clockTime);
+        state.glimmer = entity.isGlimmerEcho();
+        state.skin = entity.skin();
+        state.skinBefore = entity.skinBefore();
+        state.skinAge = entity.skinAge(partialTick);
+        state.tailAim = entity.tailAim(partialTick);
+        state.tick = entity.tickCount + partialTick;
+        state.riders = EmperorRidersLayer.riders(entity, partialTick);
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<EmperorRenderState> pass, BoneSnapshots snapshots) {
+        super.adjustModelBonesForRender(pass, snapshots);
+        EmperorTailAim.bend(snapshots, pass.renderState().tailAim);
     }
 
     @Override
@@ -53,104 +70,64 @@ public class EmperorScorpionRenderer extends GeoEntityRenderer<EmperorScorpionEn
     }
 
     @Override
-    protected float getDeathMaxRotation(GeoRenderState renderState) {
+    public int getPackedOverlay(EmperorScorpionEntity animatable, Void relatedObject, float u, float partialTick) {
+        return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(animatable.hurtTime > 0));
+    }
+
+    @Override
+    public RenderType getRenderType(EmperorRenderState state, Identifier texture) {
+        return state.glimmer ? RenderTypes.entityTranslucent(texture) : RenderTypes.entityCutout(texture);
+    }
+
+    @Override
+    protected boolean affectedByCulling(EmperorScorpionEntity entity) {
+        return false;
+    }
+
+    @Override
+    protected float getDeathMaxRotation(GeoRenderState state) {
         return 0.0F;
     }
 
-    private static void submitModelCopy(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks,
-                                        RenderType renderType, int light, int overlay, int colour) {
-        PoseStack poseStack = renderPassInfo.poseStack();
-        renderTasks.order(1).submitCustomGeometry(poseStack, renderType, (pose, buffer) -> {
-            poseStack.pushPose();
-            poseStack.last().set(pose);
-            renderPassInfo.renderPosed(() -> renderPassInfo.model().render(renderPassInfo, buffer, light, overlay, colour));
-            poseStack.popPose();
-        });
-    }
-
-    private static final class EmperorScorpionEmissiveLayer extends GeoRenderLayer<EmperorScorpionEntity, Void, LivingEntityRenderState> {
-        private EmperorScorpionEmissiveLayer(GeoRenderer<EmperorScorpionEntity, Void, LivingEntityRenderState> renderer) {
+    private static final class SkinLayer extends GeoRenderLayer<EmperorScorpionEntity, Void, EmperorRenderState> {
+        private SkinLayer(GeoRenderer<EmperorScorpionEntity, Void, EmperorRenderState> renderer) {
             super(renderer);
         }
 
         @Override
-        public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks) {
-            if (!renderPassInfo.willRender()) {
+        public void submitRenderTask(RenderPassInfo<EmperorRenderState> pass, SubmitNodeCollector collector) {
+            if (!pass.willRender()) {
                 return;
             }
-
-            Identifier emissiveTexture = renderPassInfo.getOrDefaultGeckolibData(EmperorScorpionModel.GLIMMER_ECHO, false)
-                    ? EmperorScorpionModel.GLIMMER_EMISSIVE_TEXTURE
-                    : EmperorScorpionModel.EMISSIVE_TEXTURE;
-            submitModelCopy(renderPassInfo, renderTasks, RenderTypes.eyes(emissiveTexture),
-                    0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
-        }
-    }
-
-    private void updateTransition(EmperorScorpionEntity entity) {
-        int phase = entity.getHardenPhaseIndex();
-        HardenTransitionState state = this.transitions.computeIfAbsent(entity.getId(), ignored ->
-                new HardenTransitionState(phase, entity.tickCount));
-
-        if (state.currentPhase != phase) {
-            state.currentPhase = phase;
-            state.transitionStartTick = entity.tickCount;
-        } else if (phase == 0
-                && entity.tickCount - state.transitionStartTick > CROSSFADE_TICKS) {
-            this.transitions.remove(entity.getId());
-        }
-    }
-
-    private float getHardenAlpha(EmperorScorpionEntity entity, float partialTick) {
-        HardenTransitionState state = this.transitions.get(entity.getId());
-        if (state == null) {
-            return 0.0F;
-        }
-
-        float elapsed = (entity.tickCount - state.transitionStartTick) + partialTick;
-        return switch (state.currentPhase) {
-            case 2 -> Math.max(0.0F, Math.min(1.0F, elapsed / 11.0F));
-            case 3 -> 1.0F;
-            case 4 -> Math.max(0.0F, Math.min(1.0F, 1.0F - (elapsed / 20.0F)));
-            default -> 0.0F;
-        };
-    }
-
-    private static final class HardenTransitionState {
-        private int currentPhase;
-        private int transitionStartTick;
-
-        private HardenTransitionState(int currentPhase, int transitionStartTick) {
-            this.currentPhase = currentPhase;
-            this.transitionStartTick = transitionStartTick;
-        }
-    }
-
-    private static final class EmperorScorpionHardenLayer extends GeoRenderLayer<EmperorScorpionEntity, Void, LivingEntityRenderState> {
-        private EmperorScorpionHardenLayer(GeoRenderer<EmperorScorpionEntity, Void, LivingEntityRenderState> renderer) {
-            super(renderer);
-        }
-
-        @Override
-        public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks) {
-            if (!renderPassInfo.willRender()) {
-                return;
+            EmperorRenderState state = pass.renderState();
+            float left = 1.0F - state.skinAge / HARDEN_TICKS;
+            if (left > 0.0F && state.skin == EmperorSkin.STONE && !state.skinBefore.stone()) {
+                float alpha = Math.clamp(left, 0.0F, 1.0F) * (state.glimmer ? GlimmerEchoRendering.ALPHA : 1.0F);
+                BoneSubmits.model(pass, collector, RenderTypes.entityTranslucent(EmperorScorpionModel.texture(state.skinBefore, state.glimmer)), 1,
+                        pass.packedLight(), pass.packedOverlay(), ARGB.color(Mth.floor(alpha * 255.0F), 0xFFFFFF));
             }
-
-            float alpha = renderPassInfo.getOrDefaultGeckolibData(HARDEN_ALPHA, 0.0F);
-            if (alpha <= 0.0F) {
-                return;
+            if (state.glimmer) {
+                BoneSubmits.model(pass, collector, RenderTypes.eyes(GlimmerEchoRendering.emissiveTexture("emperor_scorpion")), 1, 0xF000F0,
+                        OverlayTexture.NO_OVERLAY, GlimmerEchoRendering.emissiveColor());
+            } else if (!state.skin.stone()) {
+                BoneSubmits.model(pass, collector, RenderTypes.eyes(EmperorScorpionModel.EMISSIVE_TEXTURE), 1, 0xF000F0, OverlayTexture.NO_OVERLAY, -1);
             }
-
-            boolean glimmerEcho = renderPassInfo.getOrDefaultGeckolibData(EmperorScorpionModel.GLIMMER_ECHO, false);
-            if (glimmerEcho) {
-                alpha *= GlimmerEchoRendering.ALPHA;
+            if (state.opening != EmperorAction.Opening.NONE) {
+                Set<String> open = state.opening == EmperorAction.Opening.HEAD ? HEAD : BODY;
+                BoneSubmits.bones(pass, collector, OpeningGlow.TYPE, 1, bone -> open.contains(bone.name()), OpeningGlow.gold(state.clockTime));
             }
-
-            int color = ((Math.max(0, Math.min(255, Math.round(alpha * 255.0F))) & 0xFF) << 24) | 0x00FFFFFF;
-            Identifier hardenTexture = glimmerEcho ? EmperorScorpionModel.GLIMMER_HARDEN_TEXTURE : EmperorScorpionModel.HARDEN_TEXTURE;
-            submitModelCopy(renderPassInfo, renderTasks, RenderTypes.entityTranslucent(hardenTexture),
-                    renderPassInfo.packedLight(), renderPassInfo.packedOverlay(), color);
         }
+    }
+
+    public static final class EmperorRenderState extends LivingEntityRenderState {
+        private EmperorAction.Opening opening = EmperorAction.Opening.NONE;
+        private EmperorSkin skin = EmperorSkin.NORMAL;
+        private EmperorSkin skinBefore = EmperorSkin.NORMAL;
+        private Vector2f tailAim = new Vector2f();
+        private double clockTime;
+        private float skinAge;
+        private boolean glimmer;
+        float tick;
+        List<EmperorRidersLayer.Rider> riders = List.of();
     }
 }

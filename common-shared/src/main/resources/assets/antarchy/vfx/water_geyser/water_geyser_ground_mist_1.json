@@ -1,0 +1,75 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:water_geyser_ground_mist_1",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "vfx/water_geyser/foam_mist_1"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 2.45
+      },
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": true
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 1.55
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "(0.60+(2.1+1.6*variable.particle_random_2)*(variable.particle_age/variable.particle_lifetime))*math.cos(360*variable.particle_random_1+0)",
+          "-(0.24+(0.50+0.70*variable.particle_random_3)*(variable.particle_age/variable.particle_lifetime))",
+          "(0.60+(2.1+1.6*variable.particle_random_2)*(variable.particle_age/variable.particle_lifetime))*math.sin(360*variable.particle_random_1+0)"
+        ]
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.55+0.50*variable.particle_random_4)*(0.6+0.65*(variable.particle_age/variable.particle_lifetime))",
+          "(0.38+0.32*variable.particle_random_4)*(0.6+0.65*(variable.particle_age/variable.particle_lifetime))"
+        ],
+        "facing_camera_mode": "rotate_xyz",
+        "uv": {
+          "texture_width": 32,
+          "texture_height": 24,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            32,
+            24
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "0.32*math.clamp(variable.particle_age/0.18,0,1)*math.clamp((1.55-variable.particle_age)/0.65,0,1)"
+        ]
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": 18,
+        "max_particles": 36
+      }
+    }
+  }
+}

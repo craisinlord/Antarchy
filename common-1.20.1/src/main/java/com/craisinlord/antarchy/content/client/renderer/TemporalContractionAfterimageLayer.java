@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.effect.RoyalEffectHooks;
 import com.craisinlord.anthology.time.client.ContractionAfterimages;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -18,7 +17,6 @@ import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
 public final class TemporalContractionAfterimageLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    private static final int RGB = 0x8FE6B4;
     private static final float BASE_ALPHA = 0.42F;
 
     public TemporalContractionAfterimageLayer(RenderLayerParent<T, M> renderer) {
@@ -29,7 +27,7 @@ public final class TemporalContractionAfterimageLayer<T extends LivingEntity, M 
     public void render(PoseStack poseStack, MultiBufferSource buffer, int packedLight, T entity,
                        float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
                        float netHeadYaw, float headPitch) {
-        if (entity.isSpectator() || entity.isInvisible() || !entity.hasEffect(RoyalEffectHooks.contractedHolder())) {
+        if (entity.isSpectator() || !ContractionAfterimages.isActive(entity)) {
             return;
         }
         Deque<ContractionAfterimages.Sample> samples = ContractionAfterimages.samples(entity);
@@ -57,7 +55,7 @@ public final class TemporalContractionAfterimageLayer<T extends LivingEntity, M 
                 continue;
             }
             Vector3f local = inverse.transformDirection(new Vector3f((float) dx, (float) dy, (float) dz));
-            int color = ((int) (BASE_ALPHA * fade * 255.0F) & 0xFF) << 24 | RGB;
+            int color = ((int) (BASE_ALPHA * fade * 255.0F) & 0xFF) << 24 | ContractionAfterimages.colorFor(entity);
             model.setupAnim(entity, sample.limbPos, sample.limbSpeed, sample.ageInTicks,
                     sample.headYaw - sample.bodyYaw, sample.xRot);
             poseStack.pushPose(); poseStack.translate(local.x, local.y, local.z);

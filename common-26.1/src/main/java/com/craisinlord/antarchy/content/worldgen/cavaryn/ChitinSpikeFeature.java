@@ -102,7 +102,7 @@ public final class ChitinSpikeFeature extends Feature<ChitinSpikeConfiguration> 
         }
         if (floor.isPresent()) {
             if (downLength > 0) {
-                upLength = Mth.clamp(
+                upLength = Math.clamp(
                         downLength + Mth.randomBetweenInclusive(random, -config.maxHeightDifference(), config.maxHeightDifference()),
                         0,
                         maxHeight
@@ -235,7 +235,7 @@ public final class ChitinSpikeFeature extends Feature<ChitinSpikeConfiguration> 
                 1.0D
         );
         int sampled = Math.round((float) (mean + random.nextGaussian() * Math.max(1, Math.min(maxHeight, heightDeviation))));
-        return Mth.clamp(sampled, 1, maxHeight);
+        return Math.clamp(sampled, 1, maxHeight);
     }
 
     private double getChanceOfColumn(int radius, int dx, int dz, ChitinSpikeConfiguration config) {

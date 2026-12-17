@@ -35,7 +35,7 @@ public final class AlphaColony {
     private static final double DART_NEAREST = 3.5D;
     private static final double DART_FARTHEST = 9.5D;
     private static final double DART_BODY = 2.6D;
-    private static final int DART_TELL = 23;
+    private static final int DART_TELL = 24;
     private static final int DART_HOLD = 6;
     private static final int DART_SPACING = 27;
     private static final int RETRY = 6;
@@ -83,7 +83,7 @@ public final class AlphaColony {
     }
 
     boolean wantsCall() {
-        return this.boss.stage() == 2 && this.cap() > 0 && this.members().size() <= 1;
+        return this.boss.stage() < 3 && this.cap() > 0 && this.members().size() <= 1;
     }
 
     void gather() {
@@ -167,7 +167,7 @@ public final class AlphaColony {
         if (run < 2.0D || !this.fight.staysFair(mark)) {
             return false;
         }
-        AlphaStrike strike = this.fight.strike(mark, (float) mantis.getAttributeValue(Attributes.ATTACK_DAMAGE), 0.4D, null);
+        AlphaStrike strike = this.fight.strike(mark, (float) mantis.getAttributeValue(Attributes.ATTACK_DAMAGE), 0.4D, null).unmarked();
         strike.source = mantis;
         strike.reaching(victim -> mantis.isAlive() && mantis.action() == MantisAction.MINI_LUNGE
                 && Math.abs(mark.along(victim.getX(), victim.getZ()) - mark.along(mantis.getX(), mantis.getZ())) < DART_BODY);
@@ -178,7 +178,7 @@ public final class AlphaColony {
     void cutDown(MantisEntity mantis, Vec3 away) {
         Vec3 from = mantis.position();
         Vec3 land = this.fight.stepToward(from, Math.atan2(away.x, away.z), KNOCK_REACH);
-        mantis.follower().knock(this.fight.floor().onGround(land.x, land.z), true, mantis::dismissFromAlpha);
+        mantis.follower().knock(this.fight.floor().onGround(land.x, land.z), true, mantis::dieWhereItLies);
         this.fight.effects().crit(from.add(0.0D, 1.2D, 0.0D));
     }
 
@@ -190,6 +190,6 @@ public final class AlphaColony {
 
     void drop(MantisEntity mantis) {
         Vec3 at = mantis.position();
-        mantis.follower().knock(this.fight.floor().onGround(at.x, at.z), true, mantis::dismissFromAlpha);
+        mantis.follower().knock(this.fight.floor().onGround(at.x, at.z), true, mantis::dieWhereItLies);
     }
 }

@@ -1,10 +1,14 @@
 package com.craisinlord.antarchy.content.block;
 
+import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
 import com.craisinlord.antarchy.content.block.entity.CrystallizedAmberBlockEntity;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.ItemTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
@@ -79,10 +83,10 @@ public class CrystallizedAmberBlock extends BaseEntityBlock {
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
         if (level instanceof ServerLevel serverLevel && level.getBlockEntity(pos) instanceof CrystallizedAmberBlockEntity amber) {
-            if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer && !player.isCreative()
-                    && !player.isSpectator() && player.getMainHandItem().is(net.minecraft.tags.ItemTags.PICKAXES)) {
-                com.craisinlord.antarchy.content.advancement.AntarchyAdvancements.award(serverPlayer,
-                        com.craisinlord.antarchy.Antarchy.id("heavy_hand"));
+            if (player instanceof ServerPlayer serverPlayer && !player.isCreative()
+                    && !player.isSpectator() && player.getMainHandItem().is(ItemTags.PICKAXES)) {
+                AntarchyAdvancements.award(serverPlayer,
+                        Antarchy.id("heavy_hand"));
             }
             amber.shatter(serverLevel, player);
         }

@@ -5,10 +5,10 @@ import org.jetbrains.annotations.Nullable;
 
 public enum KingOpening {
     NONE(null),
-    CHEST(null),
     FIRE(KingHead.FIRE),
     CROWN(KingHead.CROWN),
-    ICE(KingHead.ICE);
+    ICE(KingHead.ICE),
+    ALL(null);
 
     private static final KingOpening[] VALUES = values();
 

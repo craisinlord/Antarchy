@@ -48,6 +48,15 @@ public final class AntarchyToolTiers {
             AntarchyRepairTags.ROYAL_ASSAILANT
     );
 
+    public static final ToolMaterial ANTZILLA = SimpleToolTier.of(
+            AntarchySettings.royalWeaponDurability(),
+            12.0F,
+            0.0F,
+            BlockTags.INCORRECT_FOR_NETHERITE_TOOL,
+            AntarchySettings.royalWeaponEnchantability(),
+            AntarchyRepairTags.ANTZILLA
+    );
+
     private AntarchyToolTiers() {
     }
 }

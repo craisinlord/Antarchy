@@ -1,0 +1,38 @@
+{
+ "length": 1.95,
+ "loop": false,
+ "keys": [
+  [
+   0.05,
+   "massive_water_wave/toreterror_medium_wave_body"
+  ],
+  [
+   0.1,
+   "massive_water_wave/toreterror_medium_wave_lip"
+  ],
+  [
+   0.15,
+   "massive_water_wave/toreterror_medium_wave_wave_face"
+  ],
+  [
+   0.2,
+   "massive_water_wave/toreterror_medium_wave_wave_face_alt"
+  ],
+  [
+   0.25,
+   "massive_water_wave/toreterror_medium_wave_spray"
+  ],
+  [
+   0.3,
+   "massive_water_wave/toreterror_medium_wave_foam"
+  ],
+  [
+   0.35,
+   "massive_water_wave/toreterror_medium_wave_impact_splash"
+  ],
+  [
+   0.4,
+   "massive_water_wave/toreterror_medium_wave_mist"
+  ]
+ ]
+}

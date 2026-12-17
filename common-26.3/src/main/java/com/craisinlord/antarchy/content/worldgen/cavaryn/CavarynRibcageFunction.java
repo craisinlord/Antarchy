@@ -5,7 +5,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Interval;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
@@ -66,10 +65,10 @@ public record CavarynRibcageFunction(Part part, Holder<NormalNoise> noise, Cavar
         public float sampleValue(SamplerContext context, int blockX, int blockY, int blockZ) {
             if (this.part == Part.BONES) {
                 double distance = this.grid.boneDistance(blockX, blockY, blockZ);
-                return distance == Double.MAX_VALUE ? -1.0F : (float) Mth.clamp(-distance * SCALE, -1.0D, 1.0D);
+                return distance == Double.MAX_VALUE ? -1.0F : (float) Math.clamp(-distance * SCALE, -1.0D, 1.0D);
             }
             double distance = this.grid.trenchDistance(blockX, blockY, blockZ);
-            return distance == Double.MAX_VALUE ? 1.0F : (float) Mth.clamp(distance * SCALE, -1.0D, 1.0D);
+            return distance == Double.MAX_VALUE ? 1.0F : (float) Math.clamp(distance * SCALE, -1.0D, 1.0D);
         }
     }
 

@@ -493,7 +493,7 @@ public class FlytrapEntity extends Monster implements GeoEntity {
     }
 
     private float rotateTowards(float currentYaw, float targetYaw, float maxStep) {
-        return currentYaw + Mth.clamp(Mth.wrapDegrees(targetYaw - currentYaw), -maxStep, maxStep);
+        return currentYaw + Math.clamp(Mth.wrapDegrees(targetYaw - currentYaw), -maxStep, maxStep);
     }
 
     private void scanForPrey() {

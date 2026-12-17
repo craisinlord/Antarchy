@@ -71,6 +71,10 @@ public abstract class KrakenProp extends Entity implements GeoEntity, GlimmerEch
     protected abstract void move(long now);
 
     @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+    }
+
+    @Override
     public boolean shouldBeSaved() {
         return false;
     }

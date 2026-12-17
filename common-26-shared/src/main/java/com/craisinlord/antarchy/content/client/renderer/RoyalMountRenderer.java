@@ -38,8 +38,8 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity, Livi
     private static final Identifier KING_ICE_END_2 = Antarchy.id("textures/entity/king/ice_beam_end_2.png");
     private static final DataTicket<Float> GROWTH_SCALE = DataTicket.create("antarchy_royal_mount_growth_scale", Float.class);
     private static final DataTicket<Integer> BEAM_HEAD = DataTicket.create("antarchy_royal_mount_beam_head", Integer.class);
-    private static final DataTicket<RoyalBossRenderer.BeamSlot> BEAM =
-            DataTicket.create("antarchy_royal_mount_beam", RoyalBossRenderer.BeamSlot.class);
+    private static final DataTicket<BeamSubmits.BeamSlot> BEAM =
+            DataTicket.create("antarchy_royal_mount_beam", BeamSubmits.BeamSlot.class);
 
     public RoyalMountRenderer(EntityRendererProvider.Context context) {
         super(context, new RoyalMountModel());
@@ -66,7 +66,7 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity, Livi
         renderState.addGeckolibData(BEAM, extractBeam(entity, partialTick));
     }
 
-    private static RoyalBossRenderer.BeamSlot extractBeam(RoyalMountEntity entity, float partialTick) {
+    private static BeamSubmits.BeamSlot extractBeam(RoyalMountEntity entity, float partialTick) {
         Vec3 end = entity.getBeamEndPosition();
         if (!entity.isFiringBeam() || end == null) {
             return null;
@@ -86,7 +86,7 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity, Livi
         }
         float time = entity.tickCount + partialTick;
         Identifier endTexture = endTextures[(entity.tickCount / 2) % endTextures.length];
-        return new RoyalBossRenderer.BeamSlot(new RoyalBossRenderer.BeamAnchor(), entity.beamShootFrom(), end,
+        return new BeamSubmits.BeamSlot(new BeamSubmits.BeamAnchor(), entity.beamShootFrom(), end,
                 new Vec3(x, y, z), inner, outer, endTexture, -time * 0.25F * 0.5F, -time * 0.25F);
     }
 
@@ -95,10 +95,10 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity, Livi
         super.preRenderPass(renderPassInfo, renderTasks);
         float scale = renderPassInfo.getOrDefaultGeckolibData(GROWTH_SCALE, 1.0F);
         renderPassInfo.poseStack().scale(scale, scale, scale);
-        RoyalBossRenderer.BeamSlot beam = renderPassInfo.getGeckolibData(BEAM);
+        BeamSubmits.BeamSlot beam = renderPassInfo.getGeckolibData(BEAM);
         int head = renderPassInfo.getOrDefaultGeckolibData(BEAM_HEAD, -1);
         if (beam != null && head >= 0 && head < RoyalMountModel.HEADS.length) {
-            RoyalBossRenderer.BeamAnchor anchor = beam.anchor();
+            BeamSubmits.BeamAnchor anchor = beam.anchor();
             renderPassInfo.addBonePositionListener(RoyalMountModel.HEADS[head],
                     (worldPos, modelPos, localPos) -> anchor.offer(worldPos));
         }
@@ -114,9 +114,9 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity, Livi
     public void submit(LivingEntityRenderState renderState, PoseStack poseStack, SubmitNodeCollector renderTasks,
                        CameraRenderState cameraState) {
         super.submit(renderState, poseStack, renderTasks, cameraState);
-        RoyalBossRenderer.BeamSlot beam = renderState.getGeckolibData(BEAM);
+        BeamSubmits.BeamSlot beam = renderState.getGeckolibData(BEAM);
         if (beam != null) {
-            RoyalBossRenderer.submitBeam(poseStack, renderTasks, beam, 0.375F, 0.44F, 0.375F);
+            BeamSubmits.submitBeam(poseStack, renderTasks, beam, 0.375F, 0.44F, 0.375F);
         }
     }
 }

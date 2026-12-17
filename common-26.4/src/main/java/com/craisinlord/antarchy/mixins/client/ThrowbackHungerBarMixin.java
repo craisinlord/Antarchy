@@ -2,7 +2,7 @@ package com.craisinlord.antarchy.mixins.client;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.Hud;
@@ -23,8 +23,8 @@ public abstract class ThrowbackHungerBarMixin {
         }
     }
 
-    @Redirect(method = "extractFood", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
-    private void antarchy$fadeHungerSprites(GuiGraphicsExtractor graphics, RenderPipeline pipeline, Identifier sprite,
+    @Redirect(method = "extractFood", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lnet/minecraft/client/gui/GuiPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+    private void antarchy$fadeHungerSprites(GuiGraphicsExtractor graphics, GuiPipeline pipeline, Identifier sprite,
                                              int x, int y, int width, int height) {
         float hidden = AntarchySettings.throwbackClassicFood() ? antarchy$hiddenAmount() : 0.0F;
         if (hidden >= 0.99F) {

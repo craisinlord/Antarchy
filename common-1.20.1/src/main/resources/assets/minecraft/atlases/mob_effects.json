@@ -9,6 +9,11 @@
       "type": "single",
       "resource": "antarchy:mob_effect/sauced",
       "sprite": "antarchy:sauced"
+    },
+    {
+      "type": "single",
+      "resource": "antarchy:mob_effect/lumen_soaked",
+      "sprite": "antarchy:lumen_soaked"
     }
   ]
 }

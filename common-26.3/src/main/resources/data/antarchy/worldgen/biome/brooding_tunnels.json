@@ -14,21 +14,16 @@
       "antarchy:cavaryn_glowcap_grotto_dressing",
       "antarchy:cavaryn_moleworm_warren_dressing",
       "antarchy:cavaryn_carapace_rift_dressing",
-      "antarchy:cavaryn_biowart_gut_dressing"
+      "antarchy:cavaryn_biowart_gut_dressing",
+      "antarchy:cavaryn_gut_fixtures"
     ],
     [],
     [],
     [
       "antarchy:broodstone_uranium_ore",
       "antarchy:broodstone_titanium_ore",
-      "antarchy:broodstone_copper_ore",
-      "antarchy:broodstone_iron_ore",
-      "antarchy:broodstone_gold_ore",
-      "antarchy:broodstone_redstone_ore",
-      "antarchy:broodstone_lapis_ore",
-      "antarchy:broodstone_diamond_ore",
-      "antarchy:broodstone_emerald_ore",
-      "antarchy:broodstone_fossil"
+      "antarchy:crystallized_amber_lump_rich",
+      "antarchy:amber_specimen_rich"
     ],
     [],
     [
@@ -43,8 +38,7 @@
       "antarchy:ground_molting_vines",
       "antarchy:springbug_egg_ceiling",
       "antarchy:spit_bug_egg_patch",
-      "antarchy:brood_womb_nursery",
-      "antarchy:cavaryn_antennae"
+      "antarchy:brood_womb_nursery"
     ]
   ],
   "attributes": {

@@ -3,7 +3,9 @@ package com.craisinlord.antarchy.content.block.entity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
 import com.craisinlord.antarchy.content.block.CrystallizedAmberBlock;
+import com.craisinlord.antarchy.content.brood.BroodCathedralMap;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.Vec3i;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
@@ -24,13 +27,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -191,8 +194,8 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
 
     private static void awardBrushing(Player player) {
         if (player instanceof ServerPlayer serverPlayer && !player.isCreative() && !player.isSpectator()) {
-            com.craisinlord.antarchy.content.advancement.AntarchyAdvancements.award(serverPlayer,
-                    com.craisinlord.antarchy.Antarchy.id("delicate_touch"));
+            AntarchyAdvancements.award(serverPlayer,
+                    Antarchy.id("delicate_touch"));
         }
     }
 
@@ -285,7 +288,7 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
         if (this.holdsCreature()) {
             this.spawnCreature(level, face, player, true);
         } else {
-            ItemEntity item = new ItemEntity(level, face.x, face.y - 0.2D, face.z, this.contents.copy());
+            ItemEntity item = new ItemEntity(level, face.x, face.y - 0.2D, face.z, this.freedItem(level));
             item.setDeltaMovement(direction.getStepX() * 0.08D, 0.1D, direction.getStepZ() * 0.08D);
             level.addFreshEntity(item);
             if (player instanceof ServerPlayer serverPlayer) {
@@ -297,6 +300,14 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
         level.levelEvent(2001, this.worldPosition, Block.getId(state));
         level.playSound(null, this.worldPosition, AntarchySoundEvents.AMBER_SHATTER.get(), SoundSource.BLOCKS, 1.0F, 1.0F);
         level.removeBlock(this.worldPosition, false);
+    }
+
+    private ItemStack freedItem(ServerLevel level) {
+        if (!this.contents.is(Items.MAP)) {
+            return this.contents.copy();
+        }
+        ItemStack map = BroodCathedralMap.draw(level, this.worldPosition);
+        return map == null ? new ItemStack(BuiltInRegistries.ITEM.get(Antarchy.id("tigers_eye"))) : map;
     }
 
     private void spawnCreature(ServerLevel level, Vec3 at, Player player, boolean dazed) {
@@ -408,14 +419,6 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
             this.displayEntity = egg.getType(shown).create(level);
         }
         return this.displayEntity;
-    }
-
-    private void setChangedAndSync() {
-        this.setChanged();
-        if (this.level != null) {
-            BlockState state = this.getBlockState();
-            this.level.sendBlockUpdated(this.worldPosition, state, state, Block.UPDATE_CLIENTS);
-        }
     }
 
     @Override

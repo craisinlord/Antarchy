@@ -48,15 +48,6 @@ public enum FossilType {
         return new ItemStack(this.item());
     }
 
-    public ItemStack stack(FossilRarity rarity) {
-        ItemStack stack = this.stack();
-        return this.hasRarity() ? rarity.apply(stack) : stack;
-    }
-
-    public boolean hasRarity() {
-        return false;
-    }
-
     @Nullable
     public static FossilType byName(@Nullable String name) {
         if (name == null) {

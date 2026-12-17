@@ -11,6 +11,7 @@ public final class AntarchyRepairTags {
     public static final TagKey<Item> ATTITUDE_ADJUSTER = create("repairs_attitude_adjuster");
     public static final TagKey<Item> ROYAL_GUARDIAN = create("repairs_royal_guardian_gear");
     public static final TagKey<Item> ROYAL_ASSAILANT = create("repairs_royal_assailant_gear");
+    public static final TagKey<Item> ANTZILLA = create("repairs_antzilla_gear");
     public static final TagKey<Item> NIGHTMARE = create("repairs_nightmare_gear");
     public static final TagKey<Item> PRIMORDIAL = create("repairs_primordial_armor");
     public static final TagKey<Item> TIGERS_EYE = create("repairs_tigers_eye_armor");

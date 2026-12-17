@@ -10,8 +10,10 @@ import org.jetbrains.annotations.Nullable;
 
 final class SlowShell extends QueenHeadAttack {
     private static final double GROW = 0.9D;
-    private static final double DROP = 0.5D;
+    private static final double DROP = 0.8D;
     private static final double DROP_AHEAD = 5.0D;
+    private static final double SHORT_OF_TARGET = 6.0D;
+    private static final double RISES_BEFORE = 16.0D;
     private static final double ROLL = 40.0D;
     private static final double ROLL_SPEED = 7.0D;
     private static final double BOUNCE_EVERY = 6.0D;
@@ -38,7 +40,7 @@ final class SlowShell extends QueenHeadAttack {
 
     @Override
     protected void script() {
-        this.shoot(GROW - QueenMove.WHIP);
+        this.move(QueenMove.SHELL_BLOW, GROW - QueenMove.BLOW);
         Vec3 mouth = this.mouth(this.head);
         QueenShellEntity shell = this.prop(QueenShellEntity.spawn(this.fight.level(), QueenShellEntity.Kind.SLOW, mouth, 0.1F, this.boss));
         shell.resize(RADIUS, this.fight.now(), this.tick(GROW));
@@ -52,22 +54,30 @@ final class SlowShell extends QueenHeadAttack {
 
     private void roll(QueenShellEntity shell) {
         Vec3 start = this.mouth(this.head);
-        Vec3 landing = this.ground(this.boss.position().add(this.fight.forward().scale(this.head.mouthAhead() + DROP_AHEAD)));
         Vec3 aim = this.aim();
+        Vec3 crack = this.across() ? this.fight.crack(aim.subtract(QueenFight.flat(this.boss.position(), aim).scale(RISES_BEFORE))) : null;
+        double ahead = this.head.mouthAhead() * this.boss.cageScale() + DROP_AHEAD;
+        if (this.fight.cage() == null) {
+            ahead = Math.min(ahead, Math.max(SHORT_OF_TARGET, aim.subtract(this.boss.position()).horizontalDistance() - SHORT_OF_TARGET));
+        }
+        Vec3 landing = this.ground(crack != null ? crack : this.boss.position().add(this.fight.forward().scale(ahead)));
         if (this.target != null) {
             double reaches = aim.subtract(landing).horizontalDistance() / ROLL_SPEED;
             Vec3 led = aim.add(this.fight.habits().lead(this.target, this.span(DROP + reaches)));
-            if (this.fight.onFloor(led)) {
+            if (this.onFloor(led)) {
                 aim = this.ground(led);
             }
         }
-        double angle = QueenFight.angleTo(this.boss.position(), aim);
+        double angle = QueenFight.angleTo(crack != null ? landing : this.boss.position(), aim);
         Vec3 toward = QueenFight.heading(angle);
-        double length = this.fight.floor().reach(landing, angle, ROLL);
+        double length = this.floor().reach(landing, angle, ROLL);
         Vec3 lift = new Vec3(0.0D, RADIUS * this.up(), 0.0D);
         long now = this.fight.now();
         MotionPath.Builder path = MotionPath.from(now, start);
         double dropTicks = this.tick(GROW + DROP) - now;
+        if (crack != null) {
+            path.to(dropTicks * 0.6D, crack, MotionPath.Ease.LINEAR);
+        }
         path.to(dropTicks, landing.add(lift), MotionPath.Ease.IN);
         double rollTicks = this.span(length / ROLL_SPEED);
         int bounces = Math.max(1, (int) Math.round(length / BOUNCE_EVERY));
@@ -77,7 +87,7 @@ final class SlowShell extends QueenHeadAttack {
             path.arc(dropTicks + rollTicks * part, point, MotionPath.Ease.LINEAR, BOUNCE_HEIGHT * this.up() * (1.0D - 0.5D * part));
         }
         shell.follow(path.build());
-        this.strike = this.strike(this.lane(landing, landing.add(toward.scale(length)), RADIUS, GROW + DROP, GROW + DROP, length / ROLL_SPEED),
+        this.strike = this.strike(this.lane(landing, landing.add(toward.scale(length)), RADIUS, GROW, GROW + DROP, length / ROLL_SPEED),
                 QueenHit.SHELL, null).rolling(shell::center, RADIUS);
     }
 
@@ -107,7 +117,9 @@ final class SlowShell extends QueenHeadAttack {
         }
         double reach = shell.radius(now) + 0.5D;
         for (LivingEntity victim : this.fight.level().getEntitiesOfClass(LivingEntity.class, shell.getBoundingBox().inflate(1.0D),
-                victim -> this.boss.canTargetEntity(victim) && victim.getBoundingBox().getCenter().distanceTo(shell.center()) < reach)) {
+                victim -> this.boss.canTargetEntity(victim) && this.boss.withinLeash(victim)
+                        && this.fight.upOf(victim) == this.up() && !victim.isPassenger()
+                        && victim.getBoundingBox().getCenter().distanceTo(shell.center()) < reach)) {
             victim.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, SLOWNESS_TICKS, 1, false, true, true));
         }
     }

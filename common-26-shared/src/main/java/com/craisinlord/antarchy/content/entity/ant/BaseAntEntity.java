@@ -5,6 +5,8 @@ import com.craisinlord.antarchy.content.AntarchyGameRules;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
+import com.craisinlord.antarchy.content.entity.EntityMotionSync;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaFeeding;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -24,6 +26,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -31,6 +34,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -40,7 +44,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.AgeableMob;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityReference;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -82,8 +88,10 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private static final EntityDataAccessor<ItemStack> CARRIED_FOOD = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.ITEM_STACK);
     static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> BITE_ANIM_TICKS = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<EntityReference<LivingEntity>>> COLONY_OWNER = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.OPTIONAL_LIVING_ENTITY_REFERENCE);
     private static final String HAS_FOOD = "HasFood";
     private static final String CARRIED_FOOD_TAG = "CarriedFood";
+    private static final String ANTZILLA_FEEDING = "AntzillaFeeding";
     private static final String OUTSIDE_NEST_TICKS_KEY = "OutsideNestTicks";
     private static final String NEST_X = "NestX";
     private static final String NEST_Y = "NestY";
@@ -125,9 +133,13 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     BlockPos nestPos;
     @Nullable
     BlockPos jukeboxPos;
+    private final AntzillaFeeding antzillaFeeding = new AntzillaFeeding(this);
     private int outsideNestTicks;
+    @Nullable
+    private UUID colonyOwner;
     private boolean teleportActivated;
     private boolean playerTended;
+    private boolean tucked;
     @Nullable
     UUID marchLeaderUuid;
     int marchOrder = -1;
@@ -186,6 +198,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         builder.define(CARRIED_FOOD, ItemStack.EMPTY);
         builder.define(DANCING, false);
         builder.define(BITE_ANIM_TICKS, 0);
+        builder.define(COLONY_OWNER, Optional.empty());
     }
 
     @Override
@@ -225,6 +238,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         if (!this.isAlive() || this.isRemoved()) {
             return;
         }
+        this.antzillaFeeding.tick();
 
         this.jukeboxDance.tickJukeboxDanceState();
 
@@ -241,6 +255,10 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
         if (this.getBiteAnimationTicks() > 0) {
             this.setBiteAnimationTicks(this.getBiteAnimationTicks() - 1);
+        }
+
+        if (this.colonyOwner != null) {
+            return;
         }
 
         if (this.isDancing()) {
@@ -305,6 +323,10 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack itemStack = player.getItemInHand(hand);
+        InteractionResult fed = this.antzillaFeeding.interact(player, hand);
+        if (fed != null) {
+            return fed;
+        }
         if (this.isFood(itemStack)) {
             InteractionResult result = super.mobInteract(player, hand);
             if (result.consumesAction()) {
@@ -319,6 +341,19 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (this.isDancing() && (source == this.damageSources().inWall() || source == this.damageSources().cramming())) {
+            return false;
+        }
+        if (this.tucked && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
+        if (this.colonyOwner != null && source.getEntity() != null && this.colonyOwner.equals(source.getEntity().getUUID())) {
+            Entity owner = source.getEntity();
+            EntityMotionSync.knockback(this, 0.6D, owner.getX() - this.getX(), owner.getZ() - this.getZ(), source, amount);
+            EntityMotionSync.mark(this);
+            return false;
+        }
+        if (this.colonyOwner != null && (source == this.damageSources().inWall() || source == this.damageSources().cramming()
+                || source == this.damageSources().fall())) {
             return false;
         }
 
@@ -345,6 +380,9 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
             output.store(CARRIED_FOOD_TAG, ItemStack.CODEC, this.getCarriedFood());
         }
         output.putInt(OUTSIDE_NEST_TICKS_KEY, this.outsideNestTicks);
+        CompoundTag feeding = new CompoundTag();
+        this.antzillaFeeding.save(feeding);
+        output.store(ANTZILLA_FEEDING, CompoundTag.CODEC, feeding);
         output.putBoolean(TELEPORT_ACTIVATED, this.teleportActivated);
         output.putBoolean(PLAYER_TENDED, this.playerTended);
         if (this.marchLeaderUuid != null) {
@@ -361,6 +399,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
+        input.read(ANTZILLA_FEEDING, CompoundTag.CODEC).ifPresent(this.antzillaFeeding::load);
         Optional<ItemStack> carriedFood = input.read(CARRIED_FOOD_TAG, ItemStack.CODEC);
         if (carriedFood.isPresent()) {
             this.setCarriedFood(carriedFood.get());
@@ -414,7 +453,91 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
     @Override
     public boolean requiresCustomPersistence() {
-        return this.playerTended || super.requiresCustomPersistence();
+        return this.playerTended || this.colonyOwner != null || super.requiresCustomPersistence();
+    }
+
+    public void pledge(UUID owner) {
+        this.colonyOwner = owner;
+        this.entityData.set(COLONY_OWNER, Optional.of(EntityReference.<LivingEntity>of(owner)));
+        this.blocksBuilding = false;
+        this.goalSelector.removeAllGoals(goal -> true);
+        this.targetSelector.removeAllGoals(goal -> true);
+    }
+
+    private boolean inColony() {
+        return this.entityData.get(COLONY_OWNER).isPresent();
+    }
+
+    public boolean serves(Player player) {
+        return player.getUUID().equals(this.colonyOwner);
+    }
+
+    public boolean tucked() {
+        return this.tucked;
+    }
+
+    public void tuck(boolean tucked) {
+        this.tucked = tucked;
+        this.setInvisible(tucked);
+        this.setNoGravity(tucked);
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.inColony() && super.isPushable();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return super.isPickable() && !this.underOwnersCrosshair();
+    }
+
+    private boolean underOwnersCrosshair() {
+        Optional<UUID> owner = this.level().isClientSide() ? this.entityData.get(COLONY_OWNER).map(EntityReference::getUUID) : Optional.empty();
+        Player player = owner.map(this.level()::getPlayerByUUID).orElse(null);
+        return player != null && player.isLocalPlayer() && !this.offersTravel(player.getMainHandItem());
+    }
+
+    private boolean offersTravel(ItemStack held) {
+        return !this.isInvisible() && AntTeleportHelper.isRightClickDimensionEnabled(this)
+                && (held.isEmpty() || held.is(this.activationItemsTag()));
+    }
+
+    public void colonyBite() {
+        this.setBiteAnimationTicks(8);
+        this.playSound(AntarchySoundEvents.ANT_BITE.get(), 0.35F, 0.95F + this.getRandom().nextFloat() * 0.1F);
+    }
+
+    public void colonyCarry(ItemStack stack) {
+        if (stack.isEmpty()) {
+            this.clearCarriedFood();
+        } else {
+            this.setCarriedFood(stack);
+        }
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return this.colonyOwner == null && super.shouldBeSaved();
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return this.colonyOwner == null && super.shouldDropLoot(level);
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return this.colonyOwner == null && super.shouldDropExperience();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!this.inColony()) {
+            super.pushEntities();
+        }
     }
 
     boolean canAdoptNest(AntNestBlockEntity nestBlockEntity) {
@@ -1098,7 +1221,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
             double previousMaxHealth = attributeInstance.getBaseValue();
             float healthRatio = previousMaxHealth > 0.0D ? this.getHealth() / (float) previousMaxHealth : 1.0F;
             attributeInstance.setBaseValue(desiredValue);
-            this.setHealth((float) Mth.clamp(healthRatio * desiredValue, 0.0D, desiredValue));
+            this.setHealth((float) Math.clamp(healthRatio * desiredValue, 0.0D, desiredValue));
             return;
         }
 

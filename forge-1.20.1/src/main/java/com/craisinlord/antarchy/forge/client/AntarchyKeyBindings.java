@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.forge.client;
 
+import net.minecraft.network.chat.Component;
+import com.craisinlord.antarchy.content.client.AntarchyClientKeys;
 import com.craisinlord.antarchy.Antarchy;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.KeyMapping;
@@ -66,11 +68,25 @@ public final class AntarchyKeyBindings {
             InputConstants.KEY_V,
             CATEGORY
     );
-    public static final KeyMapping ROYAL_BOUNDARY = new KeyMapping(
-            "key.antarchy.royal_boundary",
+    public static final KeyMapping ROYAL_KNEEL = new KeyMapping(
+            "key.antarchy.royal_kneel",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_B,
+            CATEGORY
+    );
+    public static final KeyMapping ANT_COMMAND = new KeyMapping(
+            "key.antarchy.ant_command",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_K,
+            CATEGORY
+    );
+    public static final KeyMapping ANT_WAVE = new KeyMapping(
+            "key.antarchy.ant_wave",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_N,
             CATEGORY
     );
     public static final KeyMapping PORTAL_GUN_ZOOM = new KeyMapping(
@@ -99,9 +115,79 @@ public final class AntarchyKeyBindings {
         event.register(MOUNT_SIGNATURE);
         event.register(TIGERS_EYE_CAMOUFLAGE);
         event.register(ROYAL_INVERSION_TOGGLE);
-        event.register(ROYAL_BOUNDARY);
+        event.register(ROYAL_KNEEL);
+        event.register(ANT_COMMAND);
+        event.register(ANT_WAVE);
         event.register(PORTAL_GUN_ZOOM);
         event.register(PORTAL_GUN_RESET);
+        AntarchyClientKeys.bind(new Source());
+    }
+
+    private static final class Source implements AntarchyClientKeys.Source {
+        @Override
+        public boolean brutalflyFlapDown() {
+            return BRUTALFLY_FLAP.isDown();
+        }
+
+        @Override
+        public Component brutalflyFlapName() {
+            return BRUTALFLY_FLAP.getTranslatedKeyMessage();
+        }
+
+        @Override
+        public boolean mountSpecialDown() {
+            return isMountSpecialPressed();
+        }
+
+        @Override
+        public boolean mountFlightToggleDown() {
+            return isMountFlightTogglePressed();
+        }
+
+        @Override
+        public boolean mountBeamDown() {
+            return isMountBeamPressed();
+        }
+
+        @Override
+        public boolean mountSignatureDown() {
+            return isMountSignaturePressed();
+        }
+
+        @Override
+        public boolean consumeTigerEyeCamouflage() {
+            return consumeTigerEyeCamouflagePressed();
+        }
+
+        @Override
+        public boolean consumeRoyalInversionToggle() {
+            return consumeRoyalInversionTogglePressed();
+        }
+
+        @Override
+        public boolean consumeRoyalKneel() {
+            return consumeRoyalKneelPressed();
+        }
+
+        @Override
+        public boolean consumePortalGunZoom() {
+            return consumePortalGunZoomPressed();
+        }
+
+        @Override
+        public boolean portalGunResetDown() {
+            return isPortalGunResetDown();
+        }
+
+        @Override
+        public boolean consumeAntCommand() {
+            return ANT_COMMAND.consumeClick();
+        }
+
+        @Override
+        public boolean consumeAntWave() {
+            return ANT_WAVE.consumeClick();
+        }
     }
 
     public static boolean isMountFlightTogglePressed() {
@@ -128,8 +214,8 @@ public final class AntarchyKeyBindings {
         return ROYAL_INVERSION_TOGGLE.consumeClick();
     }
 
-    public static boolean consumeRoyalBoundaryPressed() {
-        return ROYAL_BOUNDARY.consumeClick();
+    public static boolean consumeRoyalKneelPressed() {
+        return ROYAL_KNEEL.consumeClick();
     }
 
     public static boolean consumePortalGunZoomPressed() {

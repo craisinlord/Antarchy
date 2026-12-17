@@ -13,20 +13,16 @@ import com.craisinlord.anthology.effect.AnthologyEffects;
 import net.minecraft.core.registries.Registries;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
-import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(Antarchy.MODID)
 public class AntarchyNeoforge {
-    public static IEventBus modEventBusTempHolder = null;
-
     public AntarchyNeoforge(IEventBus modEventBus, ModContainer modContainer) {
-        modEventBusTempHolder = modEventBus;
         modEventBus.addListener(AntarchyNeoforge::registerAdvancementTriggers);
         modEventBus.addListener(AlexsCavesPack::addPack);
         modEventBus.addListener(AntarchyNeoforge::registerGameRules);
-        AntarchyConfigModuleNeoforge.init(modContainer);
+        AntarchyConfigModuleNeoforge.init(modContainer, modEventBus);
         bindCommonObjects();
         AntarchyNeoForgeAttachments.register(modEventBus);
         AntarchyNeoForgeEvents.register(modEventBus);
@@ -79,15 +75,9 @@ public class AntarchyNeoforge {
         AntarchyObjects.setRemembranceEffect(() -> AntarchyNeoforgeMisc.REMEMBRANCE);
         AntarchyObjects.setRoyalVitalityPenaltyEffect(() -> AntarchyNeoforgeMisc.ROYAL_VITALITY_PENALTY);
         AntarchyObjects.setBleedingEffect(() -> AntarchyNeoforgeMisc.BLEEDING);
+        AntarchyObjects.setIrradiatedEffect(() -> AntarchyNeoforgeMisc.IRRADIATED);
         AntarchyObjects.setBloodMoonEffect(() -> AntarchyNeoforgeMisc.BLOOD_MOON);
         AntarchyObjects.setSaucedEffect(() -> AntarchyNeoforgeMisc.SAUCED);
-    }
-
-    private static boolean isModLoaded(String modId) {
-        try {
-            return ModList.get().isLoaded(modId);
-        } catch (Throwable ignored) {
-            return false;
-        }
+        AntarchyObjects.setEmperorVenomEffect(() -> AntarchyNeoforgeMisc.EMPEROR_VENOM);
     }
 }

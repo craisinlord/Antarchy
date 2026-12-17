@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.forge.client;
 
 import com.craisinlord.antarchy.forge.registry.AntarchyForgeBlocks;
 import net.minecraft.client.Minecraft;
+import com.craisinlord.antarchy.content.client.hud.ScreenTint;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.util.Mth;
@@ -44,6 +45,6 @@ public final class FlytrapGooHudRenderer {
         int color = (alpha << 24) | 0x003300;
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();
-        guiGraphics.fill(0, 0, width, height, color);
+        ScreenTint.fill(guiGraphics, 0, 0, width, height, color);
     }
 }

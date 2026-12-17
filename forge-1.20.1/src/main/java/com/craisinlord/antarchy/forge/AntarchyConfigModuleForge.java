@@ -29,6 +29,7 @@ public final class AntarchyConfigModuleForge {
     private AntarchyConfigModuleForge() {}
 
     public static void init() {
+        AntarchySettings.useTomlToreterrorSpinDefault();
         AntarchySettings.setPrimordialGrassSaver(() -> save(AntarchyMiscConfig.SPEC,
                 AntarchyOptions.PRIMORDIAL_GRASS_DYNAMIC, AntarchyOptions.PRIMORDIAL_GRASS_QUALITY));
         Path configDir = FMLPaths.CONFIGDIR.get().resolve("antarchy");

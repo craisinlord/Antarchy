@@ -14,6 +14,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -24,6 +25,9 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 public class AntzillaMissileEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Integer> KIND = SynchedEntityData.defineId(AntzillaMissileEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<CompoundTag> MOTION = SynchedEntityData.defineId(AntzillaMissileEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Integer> HANG = SynchedEntityData.defineId(AntzillaMissileEntity.class, EntityDataSerializers.INT);
+    public static final double ROCK_UP = 1.2D;
+    private static final double ROCK_CULL_MARGIN = 7.5D;
     private static final double SHOT_ARC = 3.0D;
     private static final double METEOR_ARC = 0.0D;
     private static final int RETURN_TICKS = 14;
@@ -50,6 +54,25 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
         return missile;
     }
 
+    static AntzillaMissileEntity dropped(Level level, Kind kind, Vec3 from, Vec3 to, int hang, int ticks) {
+        AntzillaMissileEntity missile = new AntzillaMissileEntity(AntarchyObjects.ANTZILLA_MISSILE.get(), level);
+        missile.entityData.set(KIND, kind.ordinal());
+        missile.entityData.set(HANG, hang);
+        missile.setPos(from);
+        missile.fly(MotionPath.from(BossClock.now(level), from).to(hang, from, MotionPath.Ease.LINEAR)
+                .to(ticks, to, MotionPath.Ease.IN).build());
+        return missile;
+    }
+
+    public float hanging(float partialTick) {
+        int hang = this.entityData.get(HANG);
+        if (hang <= 0 || this.path == null) {
+            return -1.0F;
+        }
+        double held = (BossClock.renderTime(partialTick) - this.path.startTime()) / hang;
+        return held < 1.0D ? (float) Math.max(held, 0.0D) : -1.0F;
+    }
+
     void returnsTo(AntzillaEntity boss) {
         this.returnsTo = boss;
     }
@@ -67,10 +90,15 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
         return this.kind() == Kind.DUD && this.path == null && !this.returning;
     }
 
+    public boolean sentBack() {
+        return this.kind() == Kind.DUD && this.path != null && this.entityData.get(HANG) == 0;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(KIND, Kind.SHOT.ordinal());
         builder.define(MOTION, new CompoundTag());
+        builder.define(HANG, 0);
     }
 
     @Override
@@ -84,6 +112,10 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (!this.level().isClientSide && this.waiting() && (this.returnsTo == null || this.returnsTo.isRemoved())) {
+            this.discard();
+            return;
+        }
         if (this.path != null) {
             double now = BossClock.now(this.level());
             Vec3 at = this.path.at(now);
@@ -95,7 +127,23 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
         }
         if (this.level().isClientSide) {
             this.trail();
+            if (this.kind() != Kind.SHOT) {
+                AntzillaEffects.follow(this);
+            }
         }
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps) {
+        if (this.path == null) {
+            super.lerpTo(x, y, z, yRot, xRot, steps);
+        }
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        AABB box = super.getBoundingBoxForCulling();
+        return this.kind().rock() ? box.inflate(ROCK_CULL_MARGIN) : box;
     }
 
     private void arrive() {
@@ -122,8 +170,9 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
             }
             return;
         }
-        this.level().addParticle(kind == Kind.METEOR || kind == Kind.DUD ? AntzillaEffects.hot() : AntzillaEffects.acid(),
-                this.getX(), this.getY() + 0.3D, this.getZ(), 0.0D, 0.0D, 0.0D);
+        if (!kind.rock()) {
+            this.level().addParticle(AntzillaEffects.acid(), this.getX(), this.getY() + 0.3D, this.getZ(), 0.0D, 0.0D, 0.0D);
+        }
     }
 
     @Override
@@ -138,11 +187,12 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
         }
         this.returning = true;
         Vec3 head = this.returnsTo.position().add(this.returnsTo.facing().scale(5.0D)).add(0.0D, HEAD_UP, 0.0D);
+        this.entityData.set(HANG, 0);
         this.fly(MotionPath.from(BossClock.now(this.level()), this.position()).arc(RETURN_TICKS, head, MotionPath.Ease.IN, 2.0D).build());
         if (this.level() instanceof ServerLevel level) {
-            level.sendParticles(AntzillaEffects.hot(), this.getX(), this.getY() + 0.5D, this.getZ(), 20, 0.4D, 0.4D, 0.4D, 0.3D);
+            new AntzillaEffects(level).broken(this.position().add(0.0D, ROCK_UP, 0.0D));
         }
-        this.playSound(AntzillaSounds.CLANG, 2.0F, 1.2F);
+        this.playSound(AntzillaSounds.CLANG.get(), 2.0F, 1.0F);
         return true;
     }
 
@@ -173,6 +223,10 @@ public class AntzillaMissileEntity extends Entity implements GeoEntity {
         BIG_SHOT,
         METEOR,
         DUD;
+
+        public boolean rock() {
+            return this == METEOR || this == DUD;
+        }
 
         public float size() {
             return switch (this) {

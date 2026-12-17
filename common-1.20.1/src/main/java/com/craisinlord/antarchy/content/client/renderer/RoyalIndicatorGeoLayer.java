@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.effect.JudgmentMarkAccess;
 import com.craisinlord.antarchy.content.effect.RoyalEffectHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -28,7 +27,6 @@ public final class RoyalIndicatorGeoLayer<T extends GeoAnimatable> extends GeoRe
         }
         RoyalIndicatorRenderer.render(poseStack, bufferSource, living,
                 RoyalEffectHooks.commandedHolder() != null && living.hasEffect(RoyalEffectHooks.commandedHolder()),
-                living instanceof JudgmentMarkAccess access && access.antarchy$isJudgmentMarked(),
                 living.tickCount + partialTick);
     }
 }

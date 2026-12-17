@@ -16,7 +16,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.village.poi.PoiManager;
@@ -119,15 +118,15 @@ public final class PermanentPortalTeleporter {
         double maxX = border.getMaxX() - margin;
         double minZ = border.getMinZ() + margin;
         double maxZ = border.getMaxZ() - margin;
-        double clampedX = minX <= maxX ? Mth.clamp(x, minX, maxX) : border.getCenterX();
-        double clampedZ = minZ <= maxZ ? Mth.clamp(z, minZ, maxZ) : border.getCenterZ();
+        double clampedX = minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+        double clampedZ = minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
         return BlockPos.containing(clampedX, y, clampedZ);
     }
 
     private static BlockPos fallbackArrivalPos(ServerLevel destination, BlockPos preferredPos, PermanentPortalType type) {
         int[] yRange = getDimensionYRange(destination, type);
         if (yRange != null) {
-            return new BlockPos(preferredPos.getX(), Mth.clamp(preferredPos.getY(), yRange[0] + 1, yRange[1] - 4), preferredPos.getZ());
+            return new BlockPos(preferredPos.getX(), Math.clamp(preferredPos.getY(), yRange[0] + 1, yRange[1] - 4), preferredPos.getZ());
         }
         BlockPos surface = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, preferredPos);
         if (destination.dimension() == ELYTHIA && surface.getY() < ELYTHIA_MIN_ARRIVAL_Y) {
@@ -294,7 +293,7 @@ public final class PermanentPortalTeleporter {
     private static Vec3 createFallbackPortal(ServerLevel destination, BlockPos preferredPos, PermanentPortalType type) {
         int minY = destination.getMinY() + 2;
         int maxY = destination.getMaxY() - 3;
-        BlockPos center = new BlockPos(preferredPos.getX(), Mth.clamp(preferredPos.getY(), minY, maxY), preferredPos.getZ());
+        BlockPos center = new BlockPos(preferredPos.getX(), Math.clamp(preferredPos.getY(), minY, maxY), preferredPos.getZ());
         BlockState platformState = type.platformBlock().defaultBlockState();
 
         for (int dx = -2; dx <= 2; dx++) {
@@ -324,7 +323,7 @@ public final class PermanentPortalTeleporter {
         BlockPos preferred = BlockPos.containing(safePos);
         int minY = destination.getMinY() + 2;
         int maxY = destination.getMaxY() - 3;
-        int startY = Mth.clamp(preferred.getY(), minY, maxY);
+        int startY = Math.clamp(preferred.getY(), minY, maxY);
 
         for (int yOff = 0; yOff <= 6; yOff++) {
             for (int y : new int[]{startY + yOff, startY - yOff}) {

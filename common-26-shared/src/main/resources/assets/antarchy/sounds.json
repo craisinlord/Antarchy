@@ -675,6 +675,93 @@
       }
     ]
   },
+  "toreterror_windup": {
+    "subtitle": "subtitles.antarchy.toreterror_spin",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/windup"
+      }
+    ]
+  },
+  "toreterror_skid": {
+    "subtitle": "subtitles.antarchy.toreterror_spin",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/skid"
+      }
+    ]
+  },
+  "toreterror_load": {
+    "subtitle": "subtitles.antarchy.water_cannon_fire",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/load1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/load2"
+      }
+    ]
+  },
+  "toreterror_splash": {
+    "subtitle": "subtitles.antarchy.water_cannon_fire",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/splash1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/splash2"
+      }
+    ]
+  },
+  "toreterror_fall": {
+    "subtitle": "subtitles.antarchy.toreterror_jump_up",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/fall"
+      }
+    ]
+  },
+  "toreterror_crash": {
+    "subtitle": "subtitles.antarchy.toreterror_jump_land",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/crash1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/crash2"
+      }
+    ]
+  },
+  "toreterror_clank": {
+    "subtitle": "subtitles.antarchy.toreterror_ricochet",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/clank1"
+      },
+      {
+        "name": "antarchy:mob/toreterror/clank2"
+      },
+      {
+        "name": "antarchy:mob/toreterror/clank3"
+      }
+    ]
+  },
+  "toreterror_sputter": {
+    "subtitle": "subtitles.antarchy.toreterror_hurt",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/sputter"
+      }
+    ]
+  },
+  "toreterror_rumble": {
+    "subtitle": "subtitles.antarchy.water_cannon_fire",
+    "sounds": [
+      {
+        "name": "antarchy:mob/toreterror/rumble"
+      }
+    ]
+  },
   "stinky_fly": {
     "subtitle": "subtitles.antarchy.stinky_fly",
     "sounds": [
@@ -1180,6 +1267,14 @@
       }
     ]
   },
+  "assimilation": {
+    "sounds": [
+      {
+        "name": "antarchy:music/game/thoraxis/assimilation",
+        "stream": true
+      }
+    ]
+  },
   "music.game.thoraxis": {
     "sounds": [
       {
@@ -1204,6 +1299,11 @@
       },
       {
         "name": "antarchy:inverted_inferno",
+        "type": "event",
+        "stream": true
+      },
+      {
+        "name": "antarchy:assimilation",
         "type": "event",
         "stream": true
       }
@@ -1262,7 +1362,17 @@
     "sounds": [
       {
         "name": "antarchy:music/game/elythia/wistful_wanderings",
-        "stream": true
+        "stream": true,
+        "weight": 9
+      }
+    ]
+  },
+  "idyll": {
+    "sounds": [
+      {
+        "name": "antarchy:music/game/elythia/idyll",
+        "stream": true,
+        "weight": 9
       }
     ]
   },
@@ -1271,8 +1381,12 @@
       {
         "name": "antarchy:wistful_wanderings",
         "type": "event",
-        "stream": true,
-        "weight": 18
+        "stream": true
+      },
+      {
+        "name": "antarchy:idyll",
+        "type": "event",
+        "stream": true
       },
       {
         "name": "minecraft:music/game/minecraft",
@@ -2923,6 +3037,38 @@
       }
     ]
   },
+  "queen_theme_loop": {
+    "sounds": [
+      {
+        "name": "antarchy:music/boss/queen_theme_loop",
+        "stream": true
+      }
+    ]
+  },
+  "brutalfly_theme_intro": {
+    "sounds": [
+      {
+        "name": "antarchy:music/boss/brutalfly_theme_intro",
+        "stream": true
+      }
+    ]
+  },
+  "brutalfly_theme_loop": {
+    "sounds": [
+      {
+        "name": "antarchy:music/boss/brutalfly_theme_loop",
+        "stream": true
+      }
+    ]
+  },
+  "brutalfly_screech": {
+    "subtitle": "subtitles.antarchy.brutalfly_screech",
+    "sounds": [
+      {
+        "name": "antarchy:mob/brutalfly/brutalfly_screech"
+      }
+    ]
+  },
   "brutalfly_spit": {
     "subtitle": "subtitles.antarchy.brutalfly_spit",
     "sounds": [
@@ -3509,10 +3655,371 @@
       }
     ]
   },
+  "amber_break": {
+    "subtitle": "subtitles.block.generic.break",
+    "sounds": [
+      {
+        "name": "antarchy:block/amber/break",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "antarchy:block/amber/break",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "antarchy:block/amber/break",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "amber_step": {
+    "subtitle": "subtitles.block.generic.footsteps",
+    "sounds": [
+      {
+        "name": "antarchy:block/amber/step",
+        "pitch": 0.85,
+        "volume": 0.7
+      },
+      {
+        "name": "antarchy:block/amber/step",
+        "pitch": 0.95,
+        "volume": 0.7
+      },
+      {
+        "name": "antarchy:block/amber/step",
+        "pitch": 1.05,
+        "volume": 0.7
+      },
+      {
+        "name": "antarchy:block/amber/step",
+        "pitch": 1.15,
+        "volume": 0.7
+      }
+    ]
+  },
+  "amber_crack": {
+    "subtitle": "subtitles.antarchy.amber_crack",
+    "sounds": [
+      {
+        "name": "antarchy:block/amber/crack",
+        "pitch": 0.9,
+        "volume": 1.0
+      },
+      {
+        "name": "antarchy:block/amber/crack",
+        "pitch": 1.0,
+        "volume": 1.0
+      },
+      {
+        "name": "antarchy:block/amber/crack",
+        "pitch": 1.1,
+        "volume": 1.0
+      }
+    ]
+  },
+  "amber_shatter": {
+    "subtitle": "subtitles.antarchy.amber_shatter",
+    "sounds": [
+      {
+        "name": "antarchy:block/amber/shatter",
+        "pitch": 0.95,
+        "volume": 1.0
+      },
+      {
+        "name": "antarchy:block/amber/shatter",
+        "pitch": 1.05,
+        "volume": 1.0
+      }
+    ]
+  },
   "brood_womb_wake": {"subtitle": "subtitles.antarchy.brood_womb_wake", "sounds": [{"name": "antarchy:block/brood_womb/wake"}]},
   "brood_womb_threshold": {"subtitle": "subtitles.antarchy.brood_womb_threshold", "sounds": [{"name": "antarchy:block/brood_womb/threshold"}]},
   "brood_womb_rupture": {"subtitle": "subtitles.antarchy.brood_womb_rupture", "sounds": [{"name": "antarchy:block/brood_womb/rupture"}]},
   "brood_womb_cleared": {"subtitle": "subtitles.antarchy.brood_womb_cleared", "sounds": [{"name": "antarchy:block/brood_womb/cleared"}]},
   "brood_womb_gulp": {"subtitle": "subtitles.antarchy.brood_womb_gulp", "sounds": [{"name": "antarchy:block/brood_womb/gulp"}]},
-  "brood_womb_warning": {"subtitle": "subtitles.antarchy.brood_womb_warning", "sounds": [{"name": "antarchy:block/brood_womb/warning"}]}
+  "brood_womb_warning": {"subtitle": "subtitles.antarchy.brood_womb_warning", "sounds": [{"name": "antarchy:block/brood_womb/warning"}]},
+  "brutalfly_hurt": {
+    "subtitle": "subtitles.antarchy.brutalfly_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_charge": {
+    "subtitle": "subtitles.antarchy.brutalfly_charge",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.jump_small",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_splat": {
+    "subtitle": "subtitles.antarchy.brutalfly_splat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.squish",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_slam": {
+    "subtitle": "subtitles.antarchy.brutalfly_slam",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.attack",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_skitter": {
+    "subtitle": "subtitles.antarchy.brutalfly_skitter",
+    "sounds": [
+      {
+        "name": "minecraft:entity.spider.step",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_rattle": {
+    "subtitle": "subtitles.antarchy.brutalfly_rattle",
+    "sounds": [
+      {
+        "name": "minecraft:item.armor.equip_elytra",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_hiss": {
+    "subtitle": "subtitles.antarchy.brutalfly_hiss",
+    "sounds": [
+      {
+        "name": "minecraft:block.sand.fall",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_tear": {
+    "subtitle": "subtitles.antarchy.brutalfly_tear",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.break",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_burst": {
+    "subtitle": "subtitles.antarchy.brutalfly_burst",
+    "sounds": [
+      {
+        "name": "minecraft:entity.turtle.egg_break",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_wings": {
+    "subtitle": "subtitles.antarchy.brutalfly_wings",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ender_dragon.flap",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_click": {
+    "subtitle": "subtitles.antarchy.brutalfly_click",
+    "sounds": [
+      {
+        "name": "minecraft:entity.evoker_fangs.attack",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_whoosh": {
+    "subtitle": "subtitles.antarchy.brutalfly_whoosh",
+    "sounds": [
+      {
+        "name": "minecraft:entity.phantom.swoop",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_whirl": {
+    "subtitle": "subtitles.antarchy.brutalfly_whirl",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.whirl",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_throw": {
+    "subtitle": "subtitles.antarchy.brutalfly_throw",
+    "sounds": [
+      {
+        "name": "minecraft:entity.breeze.shoot",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_glop": {
+    "subtitle": "subtitles.antarchy.brutalfly_glop",
+    "sounds": [
+      {
+        "name": "minecraft:block.honey_block.place",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_thump": {
+    "subtitle": "subtitles.antarchy.brutalfly_thump",
+    "sounds": [
+      {
+        "name": "minecraft:entity.ravager.step",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_heartbeat": {
+    "subtitle": "subtitles.antarchy.brutalfly_heartbeat",
+    "sounds": [
+      {
+        "name": "minecraft:entity.warden.heartbeat",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_spin": {
+    "subtitle": "subtitles.antarchy.brutalfly_spin",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.place",
+        "type": "event"
+      }
+    ]
+  },
+  "brutalfly_crack": {
+    "subtitle": "subtitles.antarchy.brutalfly_crack",
+    "sounds": [
+      {
+        "name": "minecraft:block.wool.hit",
+        "type": "event"
+      }
+    ]
+  },
+  "caterkiller_ambient": {
+    "subtitle": "subtitles.antarchy.caterkiller_ambient",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.ambient",
+        "type": "event"
+      }
+    ]
+  },
+  "caterkiller_hurt": {
+    "subtitle": "subtitles.antarchy.caterkiller_hurt",
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.hurt",
+        "type": "event"
+      }
+    ]
+  },
+  "caterkiller_death": {
+    "subtitle": "subtitles.antarchy.caterkiller_death",
+    "sounds": [
+      {
+        "name": "minecraft:entity.slime.death",
+        "type": "event"
+      }
+    ]
+  },
+  "caterkiller_step": {
+    "sounds": [
+      {
+        "name": "minecraft:entity.silverfish.step",
+        "type": "event"
+      }
+    ]
+  },
+  "caterkiller_spit": {
+    "subtitle": "subtitles.antarchy.caterkiller_spit",
+    "sounds": [
+      {
+        "name": "minecraft:entity.llama.spit",
+        "type": "event"
+      }
+    ]
+  },
+  "antzilla_step": {"subtitle": "subtitles.antarchy.antzilla_step", "sounds": [{"name": "antarchy:mob/antzilla/step1"}, {"name": "antarchy:mob/antzilla/step2"}, {"name": "antarchy:mob/antzilla/step3"}, {"name": "antarchy:mob/antzilla/step4"}]},
+  "antzilla_ambient": {"subtitle": "subtitles.antarchy.antzilla_ambient", "sounds": [{"name": "antarchy:mob/antzilla/ambient1"}, {"name": "antarchy:mob/antzilla/ambient2"}, {"name": "antarchy:mob/antzilla/ambient3"}]},
+  "antzilla_growl": {"subtitle": "subtitles.antarchy.antzilla_growl", "sounds": [{"name": "antarchy:mob/antzilla/growl"}]},
+  "antzilla_shift": {"subtitle": "subtitles.antarchy.antzilla_shift", "sounds": [{"name": "antarchy:mob/antzilla/shift"}]},
+  "antzilla_dig": {"subtitle": "subtitles.antarchy.antzilla_dig", "sounds": [{"name": "antarchy:mob/antzilla/dig1"}, {"name": "antarchy:mob/antzilla/dig2"}, {"name": "antarchy:mob/antzilla/dig3"}]},
+  "antzilla_creak": {"subtitle": "subtitles.antarchy.antzilla_creak", "sounds": [{"name": "antarchy:mob/antzilla/creak1"}, {"name": "antarchy:mob/antzilla/creak2"}]},
+  "antzilla_slam_creak": {"subtitle": "subtitles.antarchy.antzilla_slam_creak", "sounds": [{"name": "antarchy:mob/antzilla/slam_creak"}]},
+  "antzilla_swipe": {"subtitle": "subtitles.antarchy.antzilla_swipe", "sounds": [{"name": "antarchy:mob/antzilla/swipe1"}, {"name": "antarchy:mob/antzilla/swipe2"}]},
+  "antzilla_click": {"subtitle": "subtitles.antarchy.antzilla_click", "sounds": [{"name": "antarchy:mob/antzilla/click1"}, {"name": "antarchy:mob/antzilla/click2"}]},
+  "antzilla_patter": {"subtitle": "subtitles.antarchy.antzilla_patter", "sounds": [{"name": "antarchy:mob/antzilla/patter1"}, {"name": "antarchy:mob/antzilla/patter2"}, {"name": "antarchy:mob/antzilla/patter3"}, {"name": "antarchy:mob/antzilla/patter4"}]},
+  "antzilla_rattle": {"subtitle": "subtitles.antarchy.antzilla_rattle", "sounds": [{"name": "antarchy:mob/antzilla/rattle1"}, {"name": "antarchy:mob/antzilla/rattle2"}]},
+  "antzilla_pop": {"subtitle": "subtitles.antarchy.antzilla_pop", "sounds": [{"name": "antarchy:mob/antzilla/pop1"}, {"name": "antarchy:mob/antzilla/pop2"}, {"name": "antarchy:mob/antzilla/pop3"}]},
+  "antzilla_inhale": {"subtitle": "subtitles.antarchy.antzilla_inhale", "sounds": [{"name": "antarchy:mob/antzilla/inhale"}]},
+  "alpha_mantis_chatter": {"subtitle": "subtitles.antarchy.alpha_mantis_chatter", "sounds": [{"name": "antarchy:mob/mantis/alpha/chatter1"}, {"name": "antarchy:mob/mantis/alpha/chatter2"}, {"name": "antarchy:mob/mantis/alpha/chatter3"}]},
+  "alpha_mantis_tap": {"subtitle": "subtitles.antarchy.alpha_mantis_tap", "sounds": [{"name": "antarchy:mob/mantis/alpha/tap1"}, {"name": "antarchy:mob/mantis/alpha/tap2"}, {"name": "antarchy:mob/mantis/alpha/tap3"}]},
+  "alpha_mantis_step": {"subtitle": "subtitles.antarchy.alpha_mantis_step", "sounds": [{"name": "antarchy:mob/mantis/alpha/step1"}, {"name": "antarchy:mob/mantis/alpha/step2"}, {"name": "antarchy:mob/mantis/alpha/step3"}]},
+  "alpha_mantis_lock": {"subtitle": "subtitles.antarchy.alpha_mantis_lock", "sounds": [{"name": "antarchy:mob/mantis/alpha/lock"}]},
+  "alpha_mantis_slash": {"subtitle": "subtitles.antarchy.alpha_mantis_slash", "sounds": [{"name": "antarchy:mob/mantis/alpha/slash1"}, {"name": "antarchy:mob/mantis/alpha/slash2"}, {"name": "antarchy:mob/mantis/alpha/slash3"}]},
+  "alpha_mantis_wing_open": {"subtitle": "subtitles.antarchy.alpha_mantis_wing_open", "sounds": [{"name": "antarchy:mob/mantis/alpha/wing_open1"}, {"name": "antarchy:mob/mantis/alpha/wing_open2"}]},
+  "alpha_mantis_wing_cut": {"subtitle": "subtitles.antarchy.alpha_mantis_wing_cut", "sounds": [{"name": "antarchy:mob/mantis/alpha/wing_cut1"}, {"name": "antarchy:mob/mantis/alpha/wing_cut2"}, {"name": "antarchy:mob/mantis/alpha/wing_cut3"}]},
+  "alpha_mantis_lunge": {"subtitle": "subtitles.antarchy.alpha_mantis_lunge", "sounds": [{"name": "antarchy:mob/mantis/alpha/lunge"}]},
+  "alpha_mantis_snap": {"subtitle": "subtitles.antarchy.alpha_mantis_snap", "sounds": [{"name": "antarchy:mob/mantis/alpha/snap"}]},
+  "alpha_mantis_crunch": {"subtitle": "subtitles.antarchy.alpha_mantis_crunch", "sounds": [{"name": "antarchy:mob/mantis/alpha/crunch1"}, {"name": "antarchy:mob/mantis/alpha/crunch2"}, {"name": "antarchy:mob/mantis/alpha/crunch3"}]},
+  "alpha_mantis_swallow": {"subtitle": "subtitles.antarchy.alpha_mantis_swallow", "sounds": [{"name": "antarchy:mob/mantis/alpha/swallow"}]},
+  "alpha_mantis_stamp": {"subtitle": "subtitles.antarchy.alpha_mantis_stamp", "sounds": [{"name": "antarchy:mob/mantis/alpha/stamp1"}, {"name": "antarchy:mob/mantis/alpha/stamp2"}]},
+  "alpha_mantis_scream": {"subtitle": "subtitles.antarchy.alpha_mantis_scream", "sounds": [{"name": "antarchy:mob/mantis/alpha/scream"}]},
+  "alpha_mantis_call": {"subtitle": "subtitles.antarchy.alpha_mantis_call", "sounds": [{"name": "antarchy:mob/mantis/alpha/call"}]},
+  "alpha_mantis_rage": {"subtitle": "subtitles.antarchy.alpha_mantis_rage", "sounds": [{"name": "antarchy:mob/mantis/alpha/rage"}]},
+  "alpha_mantis_hurt": {"subtitle": "subtitles.antarchy.alpha_mantis_hurt", "sounds": [{"name": "antarchy:mob/mantis/alpha/hurt1"}, {"name": "antarchy:mob/mantis/alpha/hurt2"}, {"name": "antarchy:mob/mantis/alpha/hurt3"}]},
+  "alpha_mantis_hurt_open": {"subtitle": "subtitles.antarchy.alpha_mantis_hurt_open", "sounds": [{"name": "antarchy:mob/mantis/alpha/hurt_open1"}, {"name": "antarchy:mob/mantis/alpha/hurt_open2"}, {"name": "antarchy:mob/mantis/alpha/hurt_open3"}]},
+  "alpha_mantis_land": {"subtitle": "subtitles.antarchy.alpha_mantis_land", "sounds": [{"name": "antarchy:mob/mantis/alpha/land1"}, {"name": "antarchy:mob/mantis/alpha/land2"}]},
+  "alpha_mantis_skid": {"subtitle": "subtitles.antarchy.alpha_mantis_skid", "sounds": [{"name": "antarchy:mob/mantis/alpha/skid"}]},
+  "alpha_mantis_stab": {"subtitle": "subtitles.antarchy.alpha_mantis_stab", "sounds": [{"name": "antarchy:mob/mantis/alpha/stab"}]},
+  "alpha_mantis_strain": {"subtitle": "subtitles.antarchy.alpha_mantis_strain", "sounds": [{"name": "antarchy:mob/mantis/alpha/strain"}]},
+  "alpha_mantis_big_swing": {"subtitle": "subtitles.antarchy.alpha_mantis_big_swing", "sounds": [{"name": "antarchy:mob/mantis/alpha/big_swing"}]},
+  "alpha_mantis_crack": {"subtitle": "subtitles.antarchy.alpha_mantis_crack", "sounds": [{"name": "antarchy:mob/mantis/alpha/crack"}]},
+  "alpha_mantis_dive": {"subtitle": "subtitles.antarchy.alpha_mantis_dive", "sounds": [{"name": "antarchy:mob/mantis/alpha/dive"}]},
+  "alpha_mantis_wing_burst": {"subtitle": "subtitles.antarchy.alpha_mantis_wing_burst", "sounds": [{"name": "antarchy:mob/mantis/alpha/wing_burst"}]},
+  "alpha_mantis_throw": {"subtitle": "subtitles.antarchy.alpha_mantis_throw", "sounds": [{"name": "antarchy:mob/mantis/alpha/throw"}]},
+  "alpha_mantis_defeat": {"subtitle": "subtitles.antarchy.alpha_mantis_defeat", "sounds": [{"name": "antarchy:mob/mantis/alpha/defeat"}]},
+  "alpha_mantis_wings": {"subtitle": "subtitles.antarchy.alpha_mantis_wings", "sounds": [{"name": "antarchy:mob/mantis/alpha/wings"}]},
+  "mantis_wings": {"subtitle": "subtitles.antarchy.mantis_wings", "sounds": [{"name": "antarchy:mob/mantis/small/wings"}]},
+  "mantis_strike": {"subtitle": "subtitles.antarchy.mantis_strike", "sounds": [{"name": "antarchy:mob/mantis/small/strike1"}, {"name": "antarchy:mob/mantis/small/strike2"}, {"name": "antarchy:mob/mantis/small/strike3"}]},
+  "mantis_squeal": {"subtitle": "subtitles.antarchy.mantis_squeal", "sounds": [{"name": "antarchy:mob/mantis/small/hurt1"}, {"name": "antarchy:mob/mantis/small/hurt2"}, {"name": "antarchy:mob/mantis/small/hurt3"}]},
+  "mantis_death": {"subtitle": "subtitles.antarchy.mantis_death", "sounds": [{"name": "antarchy:mob/mantis/small/death"}]},
+  "antzilla_heave": {"subtitle": "subtitles.antarchy.antzilla_heave", "sounds": [{"name": "antarchy:mob/antzilla/heave"}]},
+  "antzilla_thump": {"subtitle": "subtitles.antarchy.antzilla_thump", "sounds": [{"name": "antarchy:mob/antzilla/thump1"}, {"name": "antarchy:mob/antzilla/thump2"}, {"name": "antarchy:mob/antzilla/thump3"}]},
+  "antzilla_scream": {"subtitle": "subtitles.antarchy.antzilla_scream", "sounds": [{"name": "antarchy:mob/antzilla/scream", "stream": true}]},
+  "antzilla_meteor": {"subtitle": "subtitles.antarchy.antzilla_meteor", "sounds": [{"name": "antarchy:mob/antzilla/meteor1"}, {"name": "antarchy:mob/antzilla/meteor2"}, {"name": "antarchy:mob/antzilla/meteor3"}]},
+  "antzilla_dud": {"subtitle": "subtitles.antarchy.antzilla_dud", "sounds": [{"name": "antarchy:mob/antzilla/dud"}]},
+  "antzilla_land": {"subtitle": "subtitles.antarchy.antzilla_land", "sounds": [{"name": "antarchy:mob/antzilla/land1"}, {"name": "antarchy:mob/antzilla/land2"}, {"name": "antarchy:mob/antzilla/land3"}, {"name": "antarchy:mob/antzilla/land4"}]},
+  "antzilla_fizz": {"subtitle": "subtitles.antarchy.antzilla_fizz", "sounds": [{"name": "antarchy:mob/antzilla/fizz1"}, {"name": "antarchy:mob/antzilla/fizz2"}]},
+  "antzilla_clang": {"subtitle": "subtitles.antarchy.antzilla_clang", "sounds": [{"name": "antarchy:mob/antzilla/clang"}]},
+  "antzilla_crack": {"subtitle": "subtitles.antarchy.antzilla_crack", "sounds": [{"name": "antarchy:mob/antzilla/crack1"}, {"name": "antarchy:mob/antzilla/crack2"}, {"name": "antarchy:mob/antzilla/crack3"}]},
+  "antzilla_whine": {"subtitle": "subtitles.antarchy.antzilla_whine", "sounds": [{"name": "antarchy:mob/antzilla/whine"}]},
+  "antzilla_beam": {"subtitle": "subtitles.antarchy.antzilla_beam", "sounds": [{"name": "antarchy:mob/antzilla/beam"}]},
+  "antzilla_misfire": {"subtitle": "subtitles.antarchy.antzilla_misfire", "sounds": [{"name": "antarchy:mob/antzilla/misfire"}]},
+  "antzilla_heartbeat": {"subtitle": "subtitles.antarchy.antzilla_heartbeat", "sounds": [{"name": "antarchy:mob/antzilla/heartbeat"}]},
+  "antzilla_meltdown": {"subtitle": "subtitles.antarchy.antzilla_meltdown", "sounds": [{"name": "antarchy:mob/antzilla/meltdown"}]},
+  "antzilla_roar": {"subtitle": "subtitles.antarchy.antzilla_roar", "sounds": [{"name": "antarchy:mob/antzilla/roar"}]},
+  "antzilla_hurt": {"subtitle": "subtitles.antarchy.antzilla_hurt", "sounds": [{"name": "antarchy:mob/antzilla/hurt1"}, {"name": "antarchy:mob/antzilla/hurt2"}, {"name": "antarchy:mob/antzilla/hurt3"}]},
+  "antzilla_hurt_open": {"subtitle": "subtitles.antarchy.antzilla_hurt_open", "sounds": [{"name": "antarchy:mob/antzilla/hurt_open1"}, {"name": "antarchy:mob/antzilla/hurt_open2"}, {"name": "antarchy:mob/antzilla/hurt_open3"}]},
+  "antzilla_death": {"subtitle": "subtitles.antarchy.antzilla_death", "sounds": [{"name": "antarchy:mob/antzilla/death"}]},
+  "antzilla_emerge": {"subtitle": "subtitles.antarchy.antzilla_emerge", "sounds": [{"name": "antarchy:mob/antzilla/emerge"}]},
+  "antzilla_rib_rise": {"subtitle": "subtitles.antarchy.antzilla_rib_rise", "sounds": [{"name": "antarchy:mob/antzilla/rib_rise1"}, {"name": "antarchy:mob/antzilla/rib_rise2"}, {"name": "antarchy:mob/antzilla/rib_rise3"}]},
+  "antzilla_rib_crumble": {"subtitle": "subtitles.antarchy.antzilla_rib_crumble", "sounds": [{"name": "antarchy:mob/antzilla/rib_crumble1"}, {"name": "antarchy:mob/antzilla/rib_crumble2"}]}
 }

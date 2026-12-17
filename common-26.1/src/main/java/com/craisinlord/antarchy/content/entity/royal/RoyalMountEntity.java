@@ -454,7 +454,7 @@ public abstract class RoyalMountEntity extends TamableAnimal implements GeoEntit
     }
 
     public void setGrowthProgress(float progress) {
-        float clamped = Mth.clamp(progress, 0.0F, 1.0F);
+        float clamped = Math.clamp(progress, 0.0F, 1.0F);
         if (this.getGrowthProgress() != clamped) {
             float oldHealth = this.getHealth();
             this.entityData.set(GROWTH_PROGRESS, clamped);

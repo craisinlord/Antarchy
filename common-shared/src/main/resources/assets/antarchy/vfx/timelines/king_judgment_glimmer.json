@@ -1,0 +1,31 @@
+{
+ "length": 2.2,
+ "loop": false,
+ "keys": [
+  [
+   0,
+   "king/pillar_glimmer"
+  ],
+  [
+   0,
+   "king/judgment_flash_glimmer"
+  ],
+  [
+   0,
+   "king/judgment_streaks_glimmer"
+  ],
+  [
+   0,
+   "king/bolt_2_glimmer"
+  ],
+  [
+   0.1,
+   "king/bolt_3_glimmer"
+  ],
+  [
+   0.2,
+   "king/arc_glimmer",
+   1.8
+  ]
+ ]
+}

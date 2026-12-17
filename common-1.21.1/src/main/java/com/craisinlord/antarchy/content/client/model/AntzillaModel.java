@@ -58,17 +58,17 @@ public class AntzillaModel extends GeoModel<AntzillaEntity> {
             this.hide(spike, spikesBroken);
             this.hide(spike + "_stump", !spikesBroken);
         }
-        LEGS.apply(this, this.legPose(animatable, state.getPartialTick()), 1.0F);
+        LEGS.apply(this, this.legPose(animatable, state.getPartialTick()), animatable.legWeight(state.getPartialTick()));
         this.getBone(MOUTH).ifPresent(mouth -> mouth.setTrackingMatrices(true));
         this.getBone(GRAB_ANCHOR).ifPresent(anchor -> anchor.setTrackingMatrices(true));
         this.sweepNeck(animatable, state.getPartialTick());
     }
 
     private void sweepNeck(AntzillaEntity antzilla, float partialTick) {
-        if (antzilla.beam() == null) {
+        float turn = antzilla.neckTurn(partialTick);
+        if (turn == 0.0F) {
             return;
         }
-        float turn = Mth.wrapDegrees((antzilla.beamAngle(partialTick) - (float) antzilla.facingAngle()) * Mth.RAD_TO_DEG) * Mth.DEG_TO_RAD;
         this.getBone(NECK).ifPresent(neck -> neck.setRotY(neck.getRotY() + turn));
     }
 

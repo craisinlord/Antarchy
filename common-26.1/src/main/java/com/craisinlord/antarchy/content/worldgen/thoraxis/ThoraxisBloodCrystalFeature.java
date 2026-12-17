@@ -198,7 +198,7 @@ public final class ThoraxisBloodCrystalFeature extends Feature<ThoraxisBloodCrys
     private int findFloorY(WorldGenLevel level, BlockPos origin) {
         int x = origin.getX();
         int z = origin.getZ();
-        int startY = Mth.clamp(origin.getY(), level.getMinY() + 1, level.getMaxY() - 1);
+        int startY = Math.clamp(origin.getY(), level.getMinY() + 1, level.getMaxY() - 1);
 
         int minY = Math.max(level.getMinY() + 1, startY - SURFACE_SEARCH_RANGE);
         for (int y = startY; y > minY; y--) {
@@ -219,7 +219,7 @@ public final class ThoraxisBloodCrystalFeature extends Feature<ThoraxisBloodCrys
     private int findCeilingY(WorldGenLevel level, BlockPos origin) {
         int x = origin.getX();
         int z = origin.getZ();
-        int startY = Mth.clamp(origin.getY(), level.getMinY() + 1, level.getMaxY() - 1);
+        int startY = Math.clamp(origin.getY(), level.getMinY() + 1, level.getMaxY() - 1);
 
         int maxY = Math.min(level.getMaxY() - 1, startY + SURFACE_SEARCH_RANGE);
         for (int y = startY; y < maxY; y++) {

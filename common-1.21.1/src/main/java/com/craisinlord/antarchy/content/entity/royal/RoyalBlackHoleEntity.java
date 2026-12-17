@@ -4,6 +4,8 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.entity.BlockSuction;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.gravity.GravityApi;
@@ -31,7 +33,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.item.FallingBlockEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -63,6 +67,22 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             SynchedEntityData.defineId(RoyalBlackHoleEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> INVERTED =
             SynchedEntityData.defineId(RoyalBlackHoleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> CONFINED =
+            SynchedEntityData.defineId(RoyalBlackHoleEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final float CONFINED_SIZE = 0.7F;
+    private static final double CONFINED_RISE = 0.24D;
+    private static final int CONFINED_ACTIVE_TICKS = 90;
+    private static final double CONFINED_PULL_RADIUS = 22.0D;
+    private static final double CONFINED_FIELD_RADIUS = 8.5D;
+    private static final double CONFINED_FIELD_HEIGHT = 3.5D;
+    private static final double CONFINED_PULL_SHARE = 0.6D;
+    private static final double CAST_FIELD_CORE = 0.9D;
+    private static final double CONFINED_CORE_RADIUS = 2.5D;
+    private static final int OPEN_ACTIVE_TICKS = 200;
+    private static final int CAST_COLLAPSE_TICKS = 18;
+    private static final double CAST_FIELD_SHARE = 0.55D;
+    private static final double CAST_FIELD_RATE = 0.6D;
+    private static final double FIELD_RATE = 0.18D;
     private static final double GLIMMER_COLLAPSE_RADIUS_SCALE = 1.25D;
     private static final String INVERTED_KEY = "GravityInverted";
     public static final int PLAYER_PUSH_INTERVAL_TICKS = 3;
@@ -85,6 +105,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     private static final double COLLAPSE_MIN_FALLOFF = 0.35D;
     private static final double COLLAPSE_BELOW_ANCHOR = 8.0D;
     private static final int RING_INTERVAL_TICKS = 10;
+    private static final byte RINGS_EVENT = 4;
     private static final int RING_SURFACE_SCAN_BLOCKS = 12;
     private static final String OWNER_KEY = "OwnerUuid";
     private static final String AGE_KEY = "Age";
@@ -128,6 +149,9 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     private UUID dilationFieldId;
     @Nullable
     private Vec3 destination;
+    private boolean cast;
+    @Nullable
+    private Runnable onCollapse;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public RoyalBlackHoleEntity(EntityType<? extends RoyalBlackHoleEntity> entityType, Level level) {
@@ -156,6 +180,34 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         return hole;
     }
 
+    public static RoyalBlackHoleEntity cast(ServerLevel level, Vec3 origin, Vec3 destination, UUID ownerId,
+                                            boolean confined, boolean inverted, Runnable onCollapse) {
+        RoyalBlackHoleEntity hole = createProjectile(level, origin, destination, ownerId);
+        hole.cast = true;
+        hole.onCollapse = onCollapse;
+        hole.activeTicks = confined ? CONFINED_ACTIVE_TICKS : OPEN_ACTIVE_TICKS;
+        hole.entityData.set(CONFINED, confined);
+        hole.setGravityInverted(inverted);
+        return hole;
+    }
+
+    public static int castCollapseTicks() {
+        return CAST_COLLAPSE_TICKS;
+    }
+
+    public boolean isConfined() {
+        return this.entityData.get(CONFINED);
+    }
+
+    private float fullSize() {
+        return this.isConfined() ? CONFINED_SIZE : 1.0F;
+    }
+
+    @Override
+    public boolean shouldBeSaved() {
+        return !this.cast && super.shouldBeSaved();
+    }
+
     protected final void configure(Vec3 center, double radius, int activeTicks, @Nullable UUID ownerId) {
         this.setPos(center.x, center.y, center.z);
         this.setRadius(radius > 0.0D ? radius : AntarchySettings.queenBlackHoleRadius());
@@ -171,6 +223,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         builder.define(EFFECT_RADIUS, (float) (DEFAULT_RADIUS * EFFECT_GROWTH_START));
         builder.define(GLIMMER_ECHO, false);
         builder.define(INVERTED, false);
+        builder.define(CONFINED, false);
     }
 
     public boolean isGravityInverted() {
@@ -193,13 +246,6 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         }
         this.discardAttachedDilationField();
         this.discard();
-    }
-
-    public static void discardOwnedBy(ServerLevel level, UUID ownerId, AABB bounds) {
-        for (RoyalBlackHoleEntity hole : level.getEntitiesOfClass(RoyalBlackHoleEntity.class, bounds,
-                hole -> ownerId.equals(hole.ownerId))) {
-            hole.dismiss();
-        }
     }
 
     public static void pushPlayer(ServerPlayer player, Vec3 worldImpulse, double maxSpeed) {
@@ -289,12 +335,12 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             this.applyPull();
             if (this.usesColumnEffects() && this.level() instanceof ServerLevel level) {
                 this.tickColumnDanger(level);
-                if (this.age % RING_INTERVAL_TICKS == 0) {
-                    this.spawnDangerRings(level);
+                if (!this.isConfined() && this.age % RING_INTERVAL_TICKS == 0) {
+                    level.broadcastEntityEvent(this, RINGS_EVENT);
                 }
             }
             if (this.pullsTerrainBlocks() && !this.isGlimmerEcho() && this.age % BLOCK_SUCTION_INTERVAL == 0
-                    && this.level() instanceof ServerLevel level) {
+                    && this.level() instanceof ServerLevel level && !this.sparesBlocks(level)) {
                 this.pullTerrainBlocks(level);
             }
             if (this.age >= this.activeTicks) {
@@ -304,11 +350,17 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
                     this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
                             SoundEvents.BEACON_DEACTIVATE, SoundSource.HOSTILE, 4.0F, 0.5F);
                 }
+                if (this.onCollapse != null) {
+                    this.onCollapse.run();
+                }
             }
             return;
         }
-        if (this.usesColumnEffects() && this.age % 3 == 0 && this.level() instanceof ServerLevel level) {
-            this.spawnDangerRings(level);
+        if (this.cast) {
+            this.entityData.set(VISUAL_GROWTH, this.fullSize() * Math.max(0.12F, 1.0F - this.age / (float) this.collapseDurationTicks()));
+        }
+        if (this.usesColumnEffects() && !this.isConfined() && this.age % 3 == 0 && this.level() instanceof ServerLevel level) {
+            level.broadcastEntityEvent(this, RINGS_EVENT);
         }
         if (this.age >= this.collapseDurationTicks()) {
             this.collapse();
@@ -324,14 +376,19 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             this.setPos(this.destination.x, this.destination.y, this.destination.z);
             this.travelTicksRemaining = 0;
             this.destination = null;
-            this.entityData.set(VISUAL_GROWTH, 1.0F);
+            this.entityData.set(VISUAL_GROWTH, this.fullSize());
             return;
         }
 
         this.setPos(this.position().add(remaining.scale(1.0D / this.travelTicksRemaining)));
         this.travelTicksRemaining--;
         float progress = 1.0F - this.travelTicksRemaining / (float) QUEEN_PROJECTILE_TRAVEL_TICKS;
-        this.entityData.set(VISUAL_GROWTH, Mth.lerp(progress, 0.15F, 1.0F));
+        this.entityData.set(VISUAL_GROWTH, Mth.lerp(progress, 0.15F, this.fullSize()));
+    }
+
+    private boolean sparesBlocks(ServerLevel level) {
+        return this.isConfined() || ThoraxisUndersideManager.isThoraxis(level)
+                && QueenCageLayout.touching(level, this.effectCenter(), this.pullRadius()) != null;
     }
 
     protected boolean risesWhileActive() {
@@ -343,6 +400,12 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     }
 
     protected double timeDilationRadius() {
+        if (this.isConfined()) {
+            return CONFINED_FIELD_RADIUS;
+        }
+        if (this.cast) {
+            return Math.max(2.0D, this.effectRadius() * CAST_FIELD_SHARE);
+        }
         return Math.max(2.0D, this.effectRadius() * 0.55D) * QueenEntity.TIME_FIELD_RADIUS_SCALE;
     }
 
@@ -351,7 +414,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     }
 
     protected int collapseDurationTicks() {
-        return QUEEN_COLLAPSE_TICKS;
+        return this.cast ? CAST_COLLAPSE_TICKS : QUEEN_COLLAPSE_TICKS;
     }
 
     protected boolean pullsTerrainBlocks() {
@@ -359,11 +422,11 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     }
 
     protected double pullRadius() {
-        return this.effectRadius() * QUEEN_PULL_RADIUS_SCALE;
+        return this.isConfined() ? CONFINED_PULL_RADIUS : this.effectRadius() * QUEEN_PULL_RADIUS_SCALE;
     }
 
     protected double pullStrength() {
-        return AntarchySettings.queenBlackHolePullStrength();
+        return AntarchySettings.queenBlackHolePullStrength() * (this.isConfined() ? CONFINED_PULL_SHARE : 1.0D);
     }
 
     protected int blockSuctionCap() {
@@ -372,16 +435,24 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
 
     @Override
     public Vec3 timeDilationCenter() {
-        return this.effectCenter();
+        return this.isConfined() ? this.position().add(0.0D, CONFINED_FIELD_HEIGHT * this.riseSign(), 0.0D) : this.effectCenter();
     }
 
     public Vec3 effectCenter() {
-        double animationSeconds = Math.min(CORE_RISE_END_SECONDS, this.animationAge / 20.0D);
+        double animationSeconds = Math.min(CORE_RISE_END_SECONDS, this.animationAge * this.riseSpeed() / 20.0D);
         double riseProgress = animationSeconds / CORE_RISE_END_SECONDS;
         double animatedOffset = Mth.lerp(riseProgress, CORE_START_OFFSET_Y, CORE_END_OFFSET_Y);
         double modelY = CORE_CUBE_CENTER_Y + animatedOffset;
         double worldOffsetY = (modelY - MODEL_BASELINE_Y) / 16.0D * MODEL_RENDER_SCALE;
-        return this.position().add(0.0D, worldOffsetY * this.riseSign(), 0.0D);
+        return this.position().add(0.0D, worldOffsetY * this.riseSign() * (this.isConfined() ? this.visualGrowth() : 1.0F), 0.0D);
+    }
+
+    private double riseSpeed() {
+        return this.isConfined() ? CONFINED_RISE : 1.0D;
+    }
+
+    private double dangerRadius() {
+        return this.isConfined() ? CONFINED_CORE_RADIUS : COLUMN_DANGER_RADIUS;
     }
 
     private Vec3 nearestColumnPoint(Vec3 point) {
@@ -421,17 +492,17 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         if (this.age % COLUMN_DAMAGE_INTERVAL_TICKS != 0) {
             return;
         }
-        AABB bounds = new AABB(this.position(), this.effectCenter()).inflate(COLUMN_DANGER_RADIUS);
+        AABB bounds = new AABB(this.position(), this.effectCenter()).inflate(this.dangerRadius());
         DamageSource source = this.holeDamageSource();
         for (LivingEntity living : level.getEntitiesOfClass(LivingEntity.class, bounds, LivingEntity::isAlive)) {
-            if (!this.isImmune(living) && this.horizontalDistanceToAnchor(living) <= COLUMN_DANGER_RADIUS
-                    && this.withinColumnSpan(living, COLUMN_DANGER_RADIUS)) {
+            if (!this.isImmune(living) && this.horizontalDistanceToAnchor(living) <= this.dangerRadius()
+                    && this.reaches(living) && this.withinColumnSpan(living, this.dangerRadius())) {
                 living.hurt(source, this.scaledHoleDamage(COLUMN_DAMAGE));
             }
         }
     }
 
-    private double ringSurfaceY(ServerLevel level) {
+    private double ringSurfaceY(Level level) {
         BlockPos.MutableBlockPos pos = this.blockPosition().mutable();
         if (!level.hasChunkAt(pos)) {
             return this.getY();
@@ -446,10 +517,23 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         return this.getY();
     }
 
-    private void spawnDangerRings(ServerLevel level) {
-        double y = this.ringSurfaceY(level);
-        this.spawnRing(level, y, this.collapseRadius(), 56, ParticleTypes.REVERSE_PORTAL);
-        this.spawnRing(level, y, COLUMN_DANGER_RADIUS, 20, ParticleTypes.WITCH);
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id != RINGS_EVENT) {
+            super.handleEntityEvent(id);
+            return;
+        }
+        double y = this.ringSurfaceY(this.level());
+        this.drawRing(y, this.collapseRadius(), 56, ParticleTypes.REVERSE_PORTAL);
+        this.drawRing(y, COLUMN_DANGER_RADIUS, 20, ParticleTypes.WITCH);
+    }
+
+    private void drawRing(double y, double radius, int count, ParticleOptions particle) {
+        for (int index = 0; index < count; index++) {
+            double angle = Mth.TWO_PI * index / count;
+            this.level().addParticle(GlimmerEchoes.particle(this, particle),
+                    this.getX() + Math.cos(angle) * radius, y, this.getZ() + Math.sin(angle) * radius, 0.0D, 0.0D, 0.0D);
+        }
     }
 
     private void spawnRing(ServerLevel level, double y, double radius, int count,
@@ -472,12 +556,15 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
                 : null;
         if (field == null || !field.isAlive()) {
             int remainingTicks = Math.max(1, this.activeTicks - this.age + this.collapseDurationTicks());
-            field = TimeDilationApi.createField(level, this.effectCenter(), this.timeDilationRadius(), 0.18D,
+            field = TimeDilationApi.createField(level, this.timeDilationCenter(), this.timeDilationRadius(), this.cast ? CAST_FIELD_RATE : FIELD_RATE,
                     remainingTicks, this.ownerId, this.hasVisibleTimeDilationField());
             field.attachTo(this);
+            if (this.cast) {
+                field.setFieldCore(CAST_FIELD_CORE);
+            }
             this.dilationFieldId = field.getUUID();
         } else {
-            Vec3 center = this.effectCenter();
+            Vec3 center = this.timeDilationCenter();
             field.setPos(center.x, center.y, center.z);
             field.setFieldRadius(this.timeDilationRadius());
         }
@@ -503,7 +590,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
                 ? new AABB(this.position(), center).inflate(radius)
                 : new AABB(center, center).inflate(radius);
         for (Entity entity : this.level().getEntitiesOfClass(Entity.class, bounds)) {
-            if (entity == this || entity instanceof TimeDilationFieldEntity || this.isImmune(entity)) {
+            if (entity == this || entity instanceof TimeDilationFieldEntity || this.isImmune(entity) || !this.reaches(entity)) {
                 continue;
             }
             boolean falling = entity instanceof FallingBlockEntity;
@@ -537,6 +624,15 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             }
             entity.fallDistance = 0.0F;
         }
+    }
+
+    private boolean reaches(Entity entity) {
+        if (!this.isConfined()) {
+            return true;
+        }
+        return (entity.getBoundingBox().getCenter().y - this.getY()) * this.riseSign() > 0.0D
+                && (entity instanceof LivingEntity || entity instanceof ItemEntity
+                || entity instanceof Projectile projectile && !(projectile.getOwner() instanceof QueenEntity));
     }
 
     private void pullTerrainBlocks(ServerLevel level) {
@@ -581,6 +677,9 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         if (!(this.level() instanceof ServerLevel level)) {
             return;
         }
+        if (this.isConfined()) {
+            return;
+        }
         Vec3 center = this.effectCenter();
         double radius = this.collapseRadius();
         if (this.usesColumnEffects()) {
@@ -588,7 +687,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         } else {
             this.collapseSphere(level, center, radius);
         }
-        if (!this.isGlimmerEcho() && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+        if (!this.isGlimmerEcho() && !this.sparesBlocks(level) && level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
             RoyalBlockDestruction.destroySphere(level, this, center, radius * 0.4D, 160, 60.0D, 0.1F);
         }
         level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.EXPLOSION_EMITTER),
@@ -740,7 +839,8 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "black_hole_controller", 0, this::blackHoleController));
+        controllers.add(new AnimationController<>(this, "black_hole_controller", 0, this::blackHoleController)
+                .setAnimationSpeedHandler(RoyalBlackHoleEntity::riseSpeed));
     }
 
     private PlayState blackHoleController(AnimationState<RoyalBlackHoleEntity> state) {

@@ -2,6 +2,8 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.enchantment.ImplantBond;
+import com.craisinlord.antarchy.content.enchantment.ImplantHatched;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -12,6 +14,7 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.SpawnGroupData;
@@ -43,7 +46,7 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class SkulkingFrightEntity extends Monster implements GeoEntity {
+public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantHatched {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("fly");
@@ -53,6 +56,7 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int attackAnimTicks = 0;
+    private ImplantBond implantBond;
 
     public SkulkingFrightEntity(EntityType<? extends SkulkingFrightEntity> type, Level level) {
         super(type, level);
@@ -106,6 +110,34 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity {
         nav.setCanFloat(true);
         nav.setCanPassDoors(true);
         return nav;
+    }
+
+    @Override
+    public ImplantBond implantBond() {
+        return this.implantBond;
+    }
+
+    @Override
+    public void hatch(ImplantBond bond) {
+        this.implantBond = bond;
+        ConfiguredMobSpawnUtil.applyConfiguredHealth(this, AntarchySettings.skulkingFrightHealth());
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, true));
+        ImplantBond.begin(this);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return this.implantBond == null ? super.canAttack(target) : this.implantBond.mayAttack(this, target);
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return this.implantBond == null && super.shouldDropLoot();
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return this.implantBond == null && super.shouldDropExperience();
     }
 
     @Override
@@ -186,6 +218,7 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity {
     public void tick() {
         CavarynBurrowingMobBehavior.moveOutOfBlocks(this);
         super.tick();
+        ImplantBond.tick(this, this.implantBond);
         CavarynBurrowingMobBehavior.moveOutOfBlocks(this);
         if (!this.level().isClientSide() && !this.onGround() && this.tickCount % 80 == 0) {
             this.playSound(AntarchySoundEvents.SKULKING_FRIGHT_FLY_LOOP.get(), 0.45F, 0.95F + this.random.nextFloat() * 0.1F);

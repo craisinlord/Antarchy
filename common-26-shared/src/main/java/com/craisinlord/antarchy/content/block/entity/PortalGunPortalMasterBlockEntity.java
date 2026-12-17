@@ -24,7 +24,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -398,8 +397,8 @@ public class PortalGunPortalMasterBlockEntity extends BlockEntity implements Por
             CompoundTag spot = spots.get(i);
             this.portalSpots[i] = new BlockPos(spot.getIntOr("X", 0), spot.getIntOr("Y", 0), spot.getIntOr("Z", 0));
         }
-        this.portalWidth = Mth.clamp(tag.getIntOr("PortalWidth", 0), 1, 16);
-        this.portalHeight = Mth.clamp(tag.getIntOr("PortalHeight", 0), 2, 16);
+        this.portalWidth = Math.clamp(tag.getIntOr("PortalWidth", 0), 1, 16);
+        this.portalHeight = Math.clamp(tag.getIntOr("PortalHeight", 0), 2, 16);
         Set<BlockPos> compensatedSpots = new HashSet<>();
         for (CompoundTag spot : tag.listOrEmpty("CompensatedSpots", CompoundTag.CODEC)) {
             compensatedSpots.add(new BlockPos(spot.getIntOr("X", 0), spot.getIntOr("Y", 0), spot.getIntOr("Z", 0)));

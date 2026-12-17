@@ -85,9 +85,6 @@ public final class AntarchyOptions {
     public static final BooleanOption EASTER_BUNNY_ENABLED = EASTER_BUNNY.define("easterBunnyEnabled", "enabled", true,
             "If false, Easter Bunnies stop laying spawn eggs.",
             "Blacklist tag: data/antarchy/tags/item/easter_bunny_spawn_egg_blacklist.json");
-    public static final IntOption EASTER_BUNNY_NATURAL_SPAWN_CHANCE_PERCENT = EASTER_BUNNY.defineInRange("easterBunnyNaturalSpawnChancePercent", "naturalSpawnChancePercent", 1, 0, 100,
-            "Percent chance a naturally spawned rabbit is replaced by an Easter Bunny.",
-            "Only applies to natural and chunk-generation spawns. Easter Bunnies cannot be bred.").when(AntarchyConfigVersion.EASTER_BUNNY_NATURAL_SPAWNS);
     public static final IntOption EASTER_BUNNY_MIN_LAY_COOLDOWN_SECONDS = EASTER_BUNNY.defineInRange("easterBunnyMinLayCooldownSeconds", "minLayCooldownSeconds", 180, 1, 86400,
             "Minimum seconds between spawn eggs laid by an adult Easter Bunny.").tomlOnly();
     public static final IntOption EASTER_BUNNY_MAX_LAY_COOLDOWN_SECONDS = EASTER_BUNNY.defineInRange("easterBunnyMaxLayCooldownSeconds", "maxLayCooldownSeconds", 360, 1, 86400,
@@ -100,8 +97,8 @@ public final class AntarchyOptions {
             "Base wasp speed used for both flying and movement. Vanilla bee default is 0.3, so 0.39 is 30% faster.");
 
     private static final Group BOMBER = mobs("bomber");
-    public static final DoubleOption BOMBER_HEALTH = BOMBER.defineInRange("bomberHealth", "health", 15.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(10.0D);
+    public static final DoubleOption BOMBER_HEALTH = BOMBER.defineInRange("bomberHealth", "health", 10.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption BOMBER_ATTACK_DAMAGE = BOMBER.defineInRange("bomberAttackDamage", "attackDamage", 4.0D, 0.0D, 1024.0D,
             "Direct damage dealt on contact before detonation.");
     public static final DoubleOption BOMBER_EXPLOSION_DAMAGE = BOMBER.defineInRange("bomberExplosionDamage", "explosionDamage", 8.0D, 0.0D, 1024.0D,
@@ -111,8 +108,8 @@ public final class AntarchyOptions {
 
     private static final Group SPRINGBUG = mobs("springbug");
     public static final DoubleOption SPRINGBUG_HEALTH = SPRINGBUG.defineInRange("springbugHealth", "health", 100.0D, 1.0D, 32768.0D, "Base max health.");
-    public static final DoubleOption SPRINGBUG_POUNCE_DAMAGE = SPRINGBUG.defineInRange("springbugPounceDamage", "pounceDamage", 12.0D, 0.0D, 1024.0D,
-            "Damage dealt on a successful pounce latch.").tomlDefault(2.0D);
+    public static final DoubleOption SPRINGBUG_POUNCE_DAMAGE = SPRINGBUG.defineInRange("springbugPounceDamage", "pounceDamage", 2.0D, 0.0D, 1024.0D,
+            "Damage dealt on a successful pounce latch.");
     public static final DoubleOption SPRINGBUG_CAMOUFLAGE_ALPHA = SPRINGBUG.defineInRange("springbugCamouflageAlpha", "camouflageAlpha", 0.18D, 0.01D, 1.0D,
             "Renderer alpha while camouflaged.");
 
@@ -131,26 +128,6 @@ public final class AntarchyOptions {
             "Base follow range.");
     public static final IntOption EMPEROR_SCORPION_XP_REWARD = EMPEROR_SCORPION.defineInRange("emperorScorpionXpReward", "xpReward", 25, 0, 100000,
             "Base experience reward.");
-    public static final IntOption EMPEROR_SCORPION_CLAW_ANIM_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionClawAnimTicks", "clawAnimTicks", 23, 1, 400,
-            "Ticks for the claw attack animation window.");
-    public static final IntOption EMPEROR_SCORPION_CLAW_HIT_TICK = EMPEROR_SCORPION.defineInRange("emperorScorpionClawHitTick", "clawHitTick", 6, 0, 400,
-            "Ticks remaining in the claw animation when damage is applied. Clamped to 1 through clawAnimTicks.");
-    public static final IntOption EMPEROR_SCORPION_CLAW_COOLDOWN_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionClawCooldownTicks", "clawCooldownTicks", 28, 0, 2000,
-            "Ticks between claw attacks.");
-    public static final IntOption EMPEROR_SCORPION_STING_ANIM_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionStingAnimTicks", "stingAnimTicks", 25, 1, 400,
-            "Ticks for the sting attack animation window.");
-    public static final IntOption EMPEROR_SCORPION_STING_HIT_TICK = EMPEROR_SCORPION.defineInRange("emperorScorpionStingHitTick", "stingHitTick", 9, 0, 400,
-            "Ticks remaining in the sting animation when damage is applied. Clamped to 1 through stingAnimTicks.");
-    public static final IntOption EMPEROR_SCORPION_STING_COOLDOWN_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionStingCooldownTicks", "stingCooldownTicks", 60, 0, 2000,
-            "Ticks between sting attacks.");
-    public static final IntOption EMPEROR_SCORPION_POISON_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionPoisonTicks", "poisonTicks", 300, 0, 20000,
-            "Ticks the Poison effect from a sting lasts.");
-    public static final IntOption EMPEROR_SCORPION_WEAKNESS_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionWeaknessTicks", "weaknessTicks", 120, 0, 20000,
-            "Ticks the Weakness effect from a sting lasts.");
-    public static final IntOption EMPEROR_SCORPION_SUMMON_INTERVAL_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionSummonIntervalTicks", "summonIntervalTicks", 140, 20, 72000,
-            "Ticks between minion scorpion summons while hardened.");
-    public static final IntOption EMPEROR_SCORPION_MAX_SUMMONED_SCORPIONS = EMPEROR_SCORPION.defineInRange("emperorScorpionMaxSummonedScorpions", "maxSummonedScorpions", 4, 0, 32,
-            "Maximum scorpions summoned per hardening cast.");
     public static final IntOption EMPEROR_SCORPION_MAX_NEARBY_SCORPIONS = EMPEROR_SCORPION.defineInRange("emperorScorpionMaxNearbyScorpions", "maxNearbyScorpions", 4, 0, 32,
             "Maximum owned scorpion minions allowed near this scorpion at once.");
     public static final IntOption EMPEROR_SCORPION_HARDEN_COOLDOWN_TICKS = EMPEROR_SCORPION.defineInRange("emperorScorpionHardenCooldownTicks", "hardenCooldownTicks", 1200, 0, 200000,
@@ -166,8 +143,8 @@ public final class AntarchyOptions {
     public static final DoubleOption GLIMMER_EMPEROR_SCORPION_COOLDOWN_MULTIPLIER = EMPEROR_SCORPION.defineInRange("glimmerEmperorScorpionCooldownMultiplier", "glimmerCooldownMultiplier", 0.65D, 0.05D, 10.0D,
             "Cooldown multiplier for the Glimmer Emperor Scorpion's claw, sting and venom cooldowns (lower = more often). Harden is exempt.");
 
-    private static final Group ANTZILLA = mobs("antzilla").when(AntarchyConfigVersion.ANTZILLA);
-    public static final DoubleOption ANTZILLA_HEALTH = ANTZILLA.defineInRange("antzillaHealth", "health", 3000.0D, 1.0D, 100000.0D,
+    private static final Group ANTZILLA = mobs("antzilla");
+    public static final DoubleOption ANTZILLA_HEALTH = ANTZILLA.defineInRange("antzillaHealth", "health", 3600.0D, 1.0D, 100000.0D,
             "Base max health.");
     public static final DoubleOption ANTZILLA_ATTACK_DAMAGE = ANTZILLA.defineInRange("antzillaAttackDamage", "attackDamage", 45.0D, 0.0D, 1024.0D,
             "Base attack damage. Each attack deals a share of this, from a twentieth for acid to triple for the meltdown.");
@@ -197,6 +174,12 @@ public final class AntarchyOptions {
             "Damage the swarm deals every half second to a mob it was sent to attack.");
     public static final IntOption ANTZILLA_ARMOR_BRIDGE_TICKS = ANTZILLA.defineInRange("antzillaArmorBridgeTicks", "armorBridgeTicks", 160, 20, 1200,
             "How long an ant bridge holds, in ticks.");
+    public static final DoubleOption ANTZILLA_ARMOR_WAVE_SPEED = ANTZILLA.defineInRange("antzillaArmorWaveSpeed", "armorWaveSpeed", 18.0D, 6.0D, 40.0D,
+            "Speed in blocks per second of the ant wave a full set can ride. Plain sprinting is 5.6.");
+    public static final DoubleOption ANTZILLA_ARMOR_WAVE_DAMAGE = ANTZILLA.defineInRange("antzillaArmorWaveDamage", "armorWaveDamage", 12.0D, 0.0D, 1024.0D,
+            "Damage the ant wave deals to each mob it runs over, at most twice a second.");
+    public static final BooleanOption ANTZILLA_ARMOR_WAVE_BREAKS_BLOCKS = ANTZILLA.define("antzillaArmorWaveBreaksBlocks", "armorWaveBreaksBlocks", true,
+            "If true, the ant wave smashes trees, buildings and other blocks in its path. It climbs natural ground instead. Also needs the mobGriefing game rule.");
 
     private static final Group SCORPION = mobs("scorpion");
     public static final DoubleOption SCORPION_HEALTH = SCORPION.defineInRange("scorpionHealth", "health", 30.0D, 0.1D, 32768.0D);
@@ -207,7 +190,7 @@ public final class AntarchyOptions {
 
     private static final Group KRAKEN = mobs("kraken");
     public static final DoubleOption KRAKEN_HEALTH = KRAKEN.defineInRange("krakenHealth", "health", AntarchyConfigVersion.KRAKEN_HEALTH, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(AntarchyConfigVersion.KRAKEN_HEALTH_TOML);
+            "Base max health.");
     public static final DoubleOption KRAKEN_ATTACK_DAMAGE = KRAKEN.defineInRange("krakenAttackDamage", "attackDamage", AntarchyConfigVersion.KRAKEN_ATTACK_DAMAGE, 0.0D, 1024.0D,
             "Base attack damage.");
     public static final BooleanOption KRAKEN_SQUID_SPAWN_ENABLED = KRAKEN.define("krakenSquidSpawnEnabled", "squidSpawnEnabled", true,
@@ -221,7 +204,7 @@ public final class AntarchyOptions {
     public static final IntOption KRAKEN_RITUAL_INK_COST = KRAKEN.defineInRange("krakenRitualInkCost", "ritualInkCost", 8, 1, 64,
             "Ink Sacs consumed from the held stack to begin the Kraken summoning ritual.");
     public static final BooleanOption KRAKEN_WHIRLPOOL_ENABLED = KRAKEN.define("krakenWhirlpoolEnabled", "whirlpoolEnabled", true,
-            "If true, the summoning ritual makes the players ride out a three-lap whirlpool before the Kraken comes up. If false, it comes up after a short wait.").when(AntarchyConfigVersion.BOSS_REWORK);
+            "If true, the summoning ritual makes the players ride out a three-lap whirlpool before the Kraken comes up. If false, it comes up after a short wait.");
     public static final DoubleOption KRAKEN_FOLLOW_RANGE = KRAKEN.defineInRange("krakenFollowRange", "followRange", 96.0D, 1.0D, 256.0D,
             "How far the Kraken can see/target players.");
     public static final DoubleOption KRAKEN_DAMAGE_RANGE = KRAKEN.defineInRange("krakenDamageRange", "damageRange", 35.0D, 1.0D, 256.0D,
@@ -280,27 +263,6 @@ public final class AntarchyOptions {
     public static final DoubleOption ROYAL_BOUNDARY_RADIUS = ROYAL_BOSSES.defineInRange("royalBoundaryRadius", "royalBoundaryRadius", 192.0D, 32.0D, 1024.0D);
     public static final DoubleOption ROYAL_BOUNDARY_WARNING_RADIUS = ROYAL_BOSSES.defineInRange("royalBoundaryWarningRadius", "royalBoundaryWarningRadius", 160.0D, 16.0D, 1024.0D);
     public static final IntOption ROYAL_BOUNDARY_GRACE_TICKS = ROYAL_BOSSES.defineInRange("royalBoundaryGraceTicks", "royalBoundaryGraceTicks", 60, 0, 2400);
-    public static final DoubleOption QUEEN_BEAM_DAMAGE = ROYAL_BOSSES.defineInRange("queenBeamDamage", "queenBeamDamage", AntarchyConfigVersion.QUEEN_BEAM_DAMAGE, 0.0D, 1024.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final DoubleOption QUEEN_BEAM_RANGE = ROYAL_BOSSES.defineInRange("queenBeamRange", "queenBeamRange", 100.0D, 1.0D, 256.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final DoubleOption QUEEN_BEAM_MINIMUM_RANGE = ROYAL_BOSSES.defineInRange("queenBeamMinimumRange", "queenBeamMinimumRange", 22.0D, 0.0D, 256.0D,
-            "Minimum distance from the Queen before she may begin or maintain a beam.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_DURATION_TICKS = ROYAL_BOSSES.defineInRange("queenBeamDurationTicks", "queenBeamDurationTicks", 30, 1, 1200).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_WINDUP_TICKS = ROYAL_BOSSES.defineInRange("queenBeamWindupTicks", "queenBeamWindupTicks", 20, 0, 1200,
-            "Charge time before the Queen beam actually fires.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_TRAVEL_TICKS = ROYAL_BOSSES.defineInRange("queenBeamTravelTicks", "queenBeamTravelTicks", 12, 1, 1200,
-            "Time for the Queen beam to extend from its head to its committed range.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("queenBeamCooldownTicks", "queenBeamCooldownTicks", 90, 1, 2400).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final DoubleOption QUEEN_BEAM_TRACKING = ROYAL_BOSSES.defineInRange("queenBeamTracking", "queenBeamTracking", 0.1D, 0.0D, 1.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final DoubleOption QUEEN_BEAM_TERRAIN_RADIUS = ROYAL_BOSSES.defineInRange("queenBeamTerrainRadius", "queenBeamTerrainRadius", 5.0D, 0.0D, 32.0D).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_TERRAIN_CAP = ROYAL_BOSSES.defineInRange("queenBeamTerrainCap", "queenBeamTerrainCap", 192, 0, 4096).when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_PHASE_ONE_CAP = ROYAL_BOSSES.defineInRange("queenBeamPhaseOneCap", "queenBeamPhaseOneCap", 1, 1, 3,
-            "Maximum simultaneous Queen beams in phase one.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_PHASE_TWO_CAP = ROYAL_BOSSES.defineInRange("queenBeamPhaseTwoCap", "queenBeamPhaseTwoCap", 2, 1, 3,
-            "Maximum simultaneous Queen beams in phase two.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_BEAM_PHASE_THREE_CAP = ROYAL_BOSSES.defineInRange("queenBeamPhaseThreeCap", "queenBeamPhaseThreeCap", 3, 1, 3,
-            "Maximum simultaneous Queen beams when phase three rolls a full volley.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final DoubleOption QUEEN_BEAM_PHASE_THREE_MAX_VOLLEY_CHANCE = ROYAL_BOSSES.defineInRange("queenBeamPhaseThreeMaxVolleyChance", "queenBeamPhaseThreeMaxVolleyChance", 0.2D, 0.0D, 1.0D,
-            "Chance that a new phase-three Queen beam volley may use its full configured cap; otherwise it is limited to two beams.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
     public static final DoubleOption KING_BEAM_DAMAGE = ROYAL_BOSSES.defineInRange("kingBeamDamage", "kingBeamDamage", AntarchyConfigVersion.KING_BEAM_DAMAGE, 0.0D, 1024.0D);
     public static final DoubleOption KING_BEAM_RANGE = ROYAL_BOSSES.defineInRange("kingBeamRange", "kingBeamRange", 100.0D, 1.0D, 256.0D);
     public static final DoubleOption KING_BEAM_MINIMUM_RANGE = ROYAL_BOSSES.defineInRange("kingBeamMinimumRange", "kingBeamMinimumRange", 32.0D, 0.0D, 256.0D,
@@ -312,7 +274,7 @@ public final class AntarchyOptions {
             "Time for the King beam to extend from its head to its committed range.");
     public static final IntOption KING_BEAM_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("kingBeamCooldownTicks", "kingBeamCooldownTicks", 90, 1, 2400);
     public static final IntOption KING_BEAM_VOLLEY_GAP_TICKS = ROYAL_BOSSES.defineInRange("kingBeamVolleyGapTicks", "kingBeamVolleyGapTicks", 140, 0, 2400,
-            "Quiet time shared by all three heads after a King beam volley ends, before any head may beam again. Scaled down in later phases. During the gap he closes in instead of holding beam range.").when(AntarchyConfigVersion.BEAM_VOLLEY_GAPS);
+            "Quiet time shared by all three heads after a King beam volley ends, before any head may beam again. Scaled down in later phases. During the gap he closes in instead of holding beam range.");
     public static final DoubleOption KING_BEAM_TRACKING = ROYAL_BOSSES.defineInRange("kingBeamTracking", "kingBeamTracking", 0.1D, 0.0D, 1.0D);
     public static final DoubleOption KING_BEAM_TERRAIN_RADIUS = ROYAL_BOSSES.defineInRange("kingBeamTerrainRadius", "kingBeamTerrainRadius", 5.0D, 0.0D, 32.0D);
     public static final IntOption KING_BEAM_TERRAIN_CAP = ROYAL_BOSSES.defineInRange("kingBeamTerrainCap", "kingBeamTerrainCap", 192, 0, 4096);
@@ -412,17 +374,15 @@ public final class AntarchyOptions {
             "Princess owner and target range.");
 
     private static final Group BRUTALFLY = mobs("brutalfly");
-    public static final DoubleOption BRUTALFLY_HEALTH = BRUTALFLY.defineInRange("brutalflyHealth", "health", 500.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(200.0D);
+    public static final DoubleOption BRUTALFLY_HEALTH = BRUTALFLY.defineInRange("brutalflyHealth", "health", 900.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption BRUTALFLY_SWIPE_DAMAGE = BRUTALFLY.defineInRange("brutalflySwipeDamage", "swipeDamage", 15.0D, 0.0D, 1024.0D,
             "Damage dealt by a claw swipe.");
-    public static final DoubleOption BRUTALFLY_SPIT_DAMAGE = BRUTALFLY.defineInRange("brutalflySpitDamage", "spitDamage", 5.0D, 0.0D, 1024.0D,
-            "Direct hit damage from a spit orb before lingering effect.");
     public static final DoubleOption BRUTALFLY_DAMAGE_RANGE = BRUTALFLY.defineInRange("brutalflyDamageRange", "damageRange", 25.0D, 1.0D, 256.0D,
             "Range in blocks a player must be within for the Brutalfly to be able to take damage. Prevents cheesing it from outside its aggro range.");
     public static final DoubleOption BRUTALFLY_ARMOR = BRUTALFLY.defineInRange("brutalflyArmor", "armor", 10.0D, 0.0D, 1024.0D, "Base armor value.");
-    public static final DoubleOption BRUTALFLY_ARMOR_TOUGHNESS = BRUTALFLY.defineInRange("brutalflyArmorToughness", "armorToughness", 5.0D, 0.0D, 100.0D,
-            "Base armor toughness.").tomlDefault(4.0D);
+    public static final DoubleOption BRUTALFLY_ARMOR_TOUGHNESS = BRUTALFLY.defineInRange("brutalflyArmorToughness", "armorToughness", 4.0D, 0.0D, 100.0D,
+            "Base armor toughness.");
     public static final DoubleOption BRUTALFLY_KNOCKBACK_RESISTANCE = BRUTALFLY.defineInRange("brutalflyKnockbackResistance", "knockbackResistance", 0.7D, 0.0D, 1.0D,
             "Base knockback resistance.");
     public static final DoubleOption BRUTALFLY_MOVEMENT_SPEED = BRUTALFLY.defineInRange("brutalflyMovementSpeed", "movementSpeed", 0.34D, 0.0D, 10.0D,
@@ -485,8 +445,8 @@ public final class AntarchyOptions {
             "Additional armor gained while rolled up.");
 
     private static final Group FLYTRAP = mobs("flytrap");
-    public static final DoubleOption FLYTRAP_HEALTH = FLYTRAP.defineInRange("flytrapHealth", "health", 160.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(80.0D);
+    public static final DoubleOption FLYTRAP_HEALTH = FLYTRAP.defineInRange("flytrapHealth", "health", 80.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption FLYTRAP_ATTACK_DAMAGE = FLYTRAP.defineInRange("flytrapAttackDamage", "attackDamage", 10.0D, 0.0D, 1024.0D,
             "Damage dealt by the sweep attack.");
     public static final DoubleOption FLYTRAP_GRAB_DAMAGE = FLYTRAP.defineInRange("flytrapGrabDamage", "grabDamage", 15.0D, 0.0D, 1024.0D,
@@ -564,10 +524,10 @@ public final class AntarchyOptions {
             "Ticks the Reverie stays interested after a color/state change.");
     public static final IntOption REVERIE_REBIND_COOLDOWN_TICKS = REVERIE.defineInRange("reverieRebindCooldownTicks", "rebindCooldownTicks", 100, 0, 24000,
             "Ticks the Reverie waits after unbinding before it can bind again.");
-    public static final IntOption REVERIE_DAMAGE_REACTION_DURATION_TICKS = REVERIE.defineInRange("reverieDamageReactionDurationTicks", "damageReactionDurationTicks", 60, 0, 24000,
+    public static final IntOption REVERIE_DAMAGE_REACTION_DURATION_TICKS = REVERIE.defineInRange("reverieDamageReactionDurationTicks", "damageReactionDurationTicks", 40, 0, 24000,
             "Ticks the Reverie remains in its damage reaction state.");
-    public static final DoubleOption REVERIE_DANGEROUS_FALL_DISTANCE = REVERIE.defineInRange("reverieDangerousFallDistance", "dangerousFallDistance", 4.0D, 0.0D, 64.0D,
-            "Minimum fall distance before the Reverie considers its player in danger. Vanilla fall damage starts at 3.").tomlDefault(3.0D);
+    public static final DoubleOption REVERIE_DANGEROUS_FALL_DISTANCE = REVERIE.defineInRange("reverieDangerousFallDistance", "dangerousFallDistance", 3.0D, 0.0D, 64.0D,
+            "Minimum fall distance before the Reverie considers its player in danger. Vanilla fall damage starts at 3.");
     public static final DoubleOption REVERIE_DANGEROUS_FALL_SPEED = REVERIE.defineInRange("reverieDangerousFallSpeed", "dangerousFallSpeed", 0.18D, 0.0D, 4.0D,
             "Minimum vertical speed before a dangerous fall triggers purple protection.");
     public static final DoubleOption REVERIE_WARNING_THREAT_RADIUS = REVERIE.defineInRange("reverieWarningThreatRadius", "warningThreatRadius", 10.0D, 1.0D, 64.0D,
@@ -578,8 +538,8 @@ public final class AntarchyOptions {
             "Cooldown in ticks before Blood Crystal can duplicate the Reverie again.");
 
     private static final Group NIGHTMARE = mobs("nightmare");
-    public static final DoubleOption NIGHTMARE_HEALTH = NIGHTMARE.defineInRange("nightmareHealth", "health", 380.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(180.0D);
+    public static final DoubleOption NIGHTMARE_HEALTH = NIGHTMARE.defineInRange("nightmareHealth", "health", 180.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption NIGHTMARE_ATTACK_DAMAGE = NIGHTMARE.defineInRange("nightmareAttackDamage", "attackDamage", 16.0D, 0.0D, 1024.0D,
             "Base attack damage.");
     public static final DoubleOption NIGHTMARE_MOVEMENT_SPEED = NIGHTMARE.defineInRange("nightmareMovementSpeed", "movementSpeed", 0.28D, 0.0D, 10.0D,
@@ -607,34 +567,18 @@ public final class AntarchyOptions {
             "If false, the Basilisk will not use its petrifying gaze and will never apply the Paralyzed effect.");
     public static final IntOption BASILISK_SPAWN_MAX_LIGHT_LEVEL = BASILISK.defineInRange("basiliskSpawnMaxLightLevel", "spawnMaxLightLevel", 5, 0, 15,
             "Maximum local raw light level where basilisk natural spawning is allowed.");
-    public static final DoubleOption BASILISK_HEALTH = BASILISK.defineInRange("basiliskHealth", "health", 320.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(150.0D);
+    public static final DoubleOption BASILISK_HEALTH = BASILISK.defineInRange("basiliskHealth", "health", 150.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption BASILISK_ATTACK_DAMAGE = BASILISK.defineInRange("basiliskAttackDamage", "attackDamage", 36.0D, 0.0D, 1024.0D,
             "Base attack damage.");
-    public static final DoubleOption BASILISK_MOVEMENT_SPEED = BASILISK.defineInRange("basiliskMovementSpeed", "movementSpeed", 0.18D, 0.0D, 10.0D,
-            "Base movement speed.").tomlDefault(0.28D);
+    public static final DoubleOption BASILISK_MOVEMENT_SPEED = BASILISK.defineInRange("basiliskMovementSpeed", "movementSpeed", 0.28D, 0.0D, 10.0D,
+            "Base movement speed.");
     public static final DoubleOption BASILISK_ARMOR = BASILISK.defineInRange("basiliskArmor", "armor", 6.0D, 0.0D, 1024.0D, "Base armor value.");
     public static final DoubleOption BASILISK_KNOCKBACK_RESISTANCE = BASILISK.defineInRange("basiliskKnockbackResistance", "knockbackResistance", 0.5D, 0.0D, 1.0D,
             "Base knockback resistance.");
     public static final DoubleOption BASILISK_FOLLOW_RANGE = BASILISK.defineInRange("basiliskFollowRange", "followRange", 28.0D, 1.0D, 128.0D,
             "Base follow range.");
     public static final IntOption BASILISK_XP_REWARD = BASILISK.defineInRange("basiliskXpReward", "xpReward", 50, 0, 100000, "Base experience reward.");
-    public static final IntOption BASILISK_ATTACK_ANIM_TICKS = BASILISK.defineInRange("basiliskAttackAnimTicks", "attackAnimTicks", 18, 1, 400,
-            "Ticks for the attack animation window.");
-    public static final IntOption BASILISK_ATTACK_DAMAGE_TICK = BASILISK.defineInRange("basiliskAttackDamageTick", "attackDamageTick", 9, 0, 400,
-            "Tick during the attack animation when damage is applied.");
-    public static final IntOption BASILISK_HISS_COOLDOWN_TICKS = BASILISK.defineInRange("basiliskHissCooldownTicks", "hissCooldownTicks", 600, 0, 20000,
-            "Ticks between petrifying gaze attempts.");
-    public static final DoubleOption BASILISK_ATTACK_REACH = BASILISK.defineInRange("basiliskAttackReach", "attackReach", 3.0D, 0.0D, 128.0D,
-            "Forward bite reach in blocks measured from the basilisk's center.");
-    public static final DoubleOption BASILISK_GAZE_RANGE = BASILISK.defineInRange("basiliskGazeRange", "gazeRange", 12.0D, 0.0D, 128.0D,
-            "Range in blocks for petrifying gaze checks.");
-    public static final DoubleOption BASILISK_GAZE_DOT_THRESHOLD = BASILISK.defineInRange("basiliskGazeDotThreshold", "gazeDotThreshold", 0.64D, -1.0D, 1.0D,
-            "Dot threshold for the player gaze check.");
-    public static final DoubleOption BASILISK_GAZE_FACING_THRESHOLD = BASILISK.defineInRange("basiliskGazeFacingThreshold", "gazeFacingThreshold", 0.45D, -1.0D, 1.0D,
-            "Dot threshold for the Basilisk facing check.");
-    public static final IntOption BASILISK_HISS_CHARGE_TICKS = BASILISK.defineInRange("basiliskHissChargeTicks", "hissChargeTicks", 30, 0, 2000,
-            "Ticks a player must keep looking to trigger petrification.");
     public static final IntOption BASILISK_PLAYER_PARALYZE_TICKS = BASILISK.defineInRange("basiliskPlayerParalyzeTicks", "playerParalyzeTicks", 50, 0, 20000,
             "Ticks the Paralyzed effect lasts on players.");
     public static final IntOption BASILISK_PREY_PETRIFY_COOLDOWN_TICKS = BASILISK.defineInRange("basiliskPreyPetrifyCooldownTicks", "preyPetrifyCooldownTicks", 500, 0, 20000,
@@ -644,20 +588,20 @@ public final class AntarchyOptions {
     public static final IntOption BASILISK_PREY_PETRIFY_TICKS = BASILISK.defineInRange("basiliskPreyPetrifyTicks", "preyPetrifyTicks", 200, 0, 20000,
             "Ticks the prey petrify effect lasts.");
     public static final DoubleOption BASILISK_STARE_RANGE = BASILISK.defineInRange("basiliskStareRange", "stareRange", 32.0D, 0.0D, 128.0D,
-            "How far the petrifying stare reaches along its line of sight (the pink cone), in blocks.").when(AntarchyConfigVersion.BOSS_REWORK);
+            "How far the petrifying stare reaches along its line of sight (the pink cone), in blocks.");
     public static final DoubleOption BASILISK_RUSH_DAMAGE = BASILISK.defineInRange("basiliskRushDamage", "rushDamage", 16.0D, 0.0D, 1024.0D,
-            "Damage when the slither rush runs into you. The bite at the end of the rush uses attackDamage.").when(AntarchyConfigVersion.BOSS_REWORK);
+            "Damage when the slither rush runs into you. The bite at the end of the rush uses attackDamage.");
     public static final DoubleOption BASILISK_SPIT_DAMAGE = BASILISK.defineInRange("basiliskSpitDamage", "spitDamage", 6.0D, 0.0D, 1024.0D,
-            "Damage of a direct hit from the venom spit, on top of Poison II. Where it lands it leaves a small poison cloud.").when(AntarchyConfigVersion.BOSS_REWORK);
+            "Damage of a direct hit from the venom spit, on top of Poison II. Where it lands it leaves a small poison cloud.");
     public static final DoubleOption BASILISK_SWEEP_DAMAGE = BASILISK.defineInRange("basiliskSweepDamage", "sweepDamage", 18.0D, 0.0D, 1024.0D,
-            "Damage of the tail sweep (second half of the fight).").when(AntarchyConfigVersion.BOSS_REWORK);
+            "Damage of the tail sweep (second half of the fight).");
 
     private static final Group LUCID = mobs("lucid");
     public static final DoubleOption LUCID_ATTACK_RANGE = LUCID.defineInRange("lucidAttackRange", "attackRange", 9.0D, 1.0D, 32.0D,
             "Attack range in blocks. The Lucid fires its gravity blast when a target enters this radius.");
     public static final DoubleOption LUCID_PEARL_INVERTED_DURATION_SECONDS = LUCID.defineInRange("lucidPearlInvertedDurationSeconds", "pearlInvertedDurationSeconds", 6.0D, 0.0D, 3600.0D,
             "How long the Inverted effect from a Lucid pearl lasts, in seconds.");
-    public static final DoubleOption LUCID_HEALTH = LUCID.defineInRange("lucidHealth", "health", 70.0D, 1.0D, 32768.0D, "Base max health.").tomlDefault(30.0D);
+    public static final DoubleOption LUCID_HEALTH = LUCID.defineInRange("lucidHealth", "health", 30.0D, 1.0D, 32768.0D, "Base max health.");
     public static final DoubleOption LUCID_ATTACK_DAMAGE = LUCID.defineInRange("lucidAttackDamage", "attackDamage", 4.0D, 0.0D, 1024.0D, "Base attack damage.");
     public static final DoubleOption LUCID_MOVEMENT_SPEED = LUCID.defineInRange("lucidMovementSpeed", "movementSpeed", 0.22D, 0.0D, 10.0D,
             "Base movement speed.");
@@ -688,12 +632,12 @@ public final class AntarchyOptions {
             "Length at signal strength 1 for Vortex Lens wind vortexes.");
     public static final DoubleOption VORTEX_LENS_MAX_HEIGHT = VORTEX.defineInRange("vortexLensMaxHeight", "vortexLensMaxHeight", 20.0D, 0.5D, 256.0D,
             "Length at signal strength 15 for Vortex Lens wind vortexes.");
-    public static final DoubleOption VORTEX_LENS_PULL_STRENGTH = VORTEX.defineInRange("vortexLensPullStrength", "vortexLensPullStrength", 0.65D, 0.0D, 8.0D,
-            "How strongly redstone-powered Vortex Lens vortexes pull entities inward toward the lens.").tomlDefault(0.42D);
-    public static final DoubleOption VORTEX_LENS_PUSH_STRENGTH = VORTEX.defineInRange("vortexLensPushStrength", "vortexLensPushStrength", 0.65D, 0.0D, 8.0D,
-            "How strongly bluestone-powered Vortex Lens vortexes push entities outward from the lens.").tomlDefault(0.38D);
-    public static final DoubleOption VORTEX_LENS_LAUNCH_STRENGTH = VORTEX.defineInRange("vortexLensLaunchStrength", "vortexLensLaunchStrength", 1.4D, 0.0D, 8.0D,
-            "Launch velocity multiplier applied at the end of bluestone-powered Vortex Lens vortexes.").tomlDefault(1.15D);
+    public static final DoubleOption VORTEX_LENS_PULL_STRENGTH = VORTEX.defineInRange("vortexLensPullStrength", "vortexLensPullStrength", 0.42D, 0.0D, 8.0D,
+            "How strongly redstone-powered Vortex Lens vortexes pull entities inward toward the lens.");
+    public static final DoubleOption VORTEX_LENS_PUSH_STRENGTH = VORTEX.defineInRange("vortexLensPushStrength", "vortexLensPushStrength", 0.38D, 0.0D, 8.0D,
+            "How strongly bluestone-powered Vortex Lens vortexes push entities outward from the lens.");
+    public static final DoubleOption VORTEX_LENS_LAUNCH_STRENGTH = VORTEX.defineInRange("vortexLensLaunchStrength", "vortexLensLaunchStrength", 1.15D, 0.0D, 8.0D,
+            "Launch velocity multiplier applied at the end of bluestone-powered Vortex Lens vortexes.");
 
     private static final Group DREAD_HALLUCINATION_SOUNDS = mobs("dread.hallucinationSounds");
     public static final BooleanOption DREAD_HALLUCINATION_SOUNDS_ENABLED = DREAD_HALLUCINATION_SOUNDS.define("dreadHallucinationSoundsEnabled", "enabled", true,
@@ -729,14 +673,8 @@ public final class AntarchyOptions {
             "Base attack damage for bites and stings.");
     public static final IntOption MANTICORE_STING_POISON_TICKS = MANTICORE.defineInRange("manticoreStingPoisonTicks", "stingPoisonTicks", 100, 0, 12000,
             "Poison duration in ticks applied by a Manticore sting.");
-    public static final IntOption QUEEN_MANTICORE_CAP = MANTICORE.defineInRange("queenManticoreCap", "queenSummonCap", 15, 1, 200,
-            "Maximum number of living Manticores a single Queen may keep summoned.").tomlDefault(6);
-    public static final IntOption QUEEN_MANTICORE_SUMMON_COOLDOWN_TICKS = MANTICORE.defineInRange("queenManticoreSummonCooldownTicks", "queenSummonCooldownTicks", 800, 20, 200000,
-            "Ticks between Queen Manticore summon attempts.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final IntOption QUEEN_MANTICORE_SUMMON_COUNT = MANTICORE.defineInRange("queenManticoreSummonCount", "queenSummonCount", 2, 1, 32,
-            "Maximum Manticores created by one Queen summon attempt.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
-    public static final DoubleOption QUEEN_MANTICORE_SUMMON_RANGE = MANTICORE.defineInRange("queenManticoreSummonRange", "queenSummonRange", 24.0D, 4.0D, 128.0D,
-            "Maximum horizontal distance from the Queen used for Manticore spawn positions.").when(AntarchyConfigVersion.OLD_QUEEN_ATTACKS);
+    public static final IntOption QUEEN_MANTICORE_CAP = MANTICORE.defineInRange("queenManticoreCap", "queenSummonCap", 6, 1, 200,
+            "Maximum number of living Manticores a single Queen may keep summoned.");
 
     private static final Group JERRY = mobs("jerry");
     public static final DoubleOption JERRY_INFANT_HEALTH = JERRY.defineInRange("jerryInfantHealth", "infantHealth", 20.0D, 1.0D, 32768.0D,
@@ -772,7 +710,7 @@ public final class AntarchyOptions {
 
     private static final Group HERCULES_BEETLE = mobs("herculesBeetle");
     public static final DoubleOption HERCULES_BEETLE_HEALTH = HERCULES_BEETLE.defineInRange("herculesBeetleHealth", "health", AntarchyConfigVersion.HERCULES_BEETLE_HEALTH, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(AntarchyConfigVersion.HERCULES_BEETLE_HEALTH_TOML);
+            "Base max health.");
     public static final DoubleOption HERCULES_BEETLE_ATTACK_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleAttackDamage", "attackDamage", AntarchyConfigVersion.HERCULES_BEETLE_ATTACK_DAMAGE, 0.0D, 1024.0D,
             "Base melee damage for ground and flying attacks.");
     public static final DoubleOption HERCULES_BEETLE_CHARGE_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleChargeDamage", "chargeDamage", AntarchyConfigVersion.HERCULES_BEETLE_CHARGE_DAMAGE, 0.0D, 1024.0D,
@@ -791,18 +729,18 @@ public final class AntarchyOptions {
             "Cooldown multiplier for the Glimmer Hercules Beetle's cry, attack and charge cooldowns (lower = more often).");
 
     private static final Group TORETERROR = mobs("toreterror");
-    public static final DoubleOption TORETERROR_HEALTH = TORETERROR.defineInRange("toreterrorHealth", "health", 450.0D, 1.0D, 32768.0D,
-            "Base max health.").tomlDefault(300.0D);
+    public static final DoubleOption TORETERROR_HEALTH = TORETERROR.defineInRange("toreterrorHealth", "health", 300.0D, 1.0D, 32768.0D,
+            "Base max health.");
     public static final DoubleOption TORETERROR_DAMAGE_RANGE = TORETERROR.defineInRange("toreterrorDamageRange", "damageRange", 25.0D, 1.0D, 256.0D,
             "Range in blocks a player must be within for the Toreterror to be able to take damage. Prevents cheesing it from outside its aggro range.");
     public static final DoubleOption TORETERROR_JUMP_ATTACK_DAMAGE = TORETERROR.defineInRange("toreterrorJumpAttackDamage", "jumpAttackDamage", 14.0D, 0.0D, 1024.0D,
             "Damage dealt by the jump shockwave.");
     public static final DoubleOption TORETERROR_JUMP_ATTACK_KNOCKBACK = TORETERROR.defineInRange("toreterrorJumpAttackKnockback", "jumpAttackKnockback", 2.5D, 0.0D, 10.0D,
             "Knockback strength of the jump shockwave.");
-    public static final DoubleOption TORETERROR_SPIN_DAMAGE = TORETERROR.defineInRange("toreterrorSpinDamage", "spinDamage", 6.0D, 0.0D, 1024.0D,
-            "Damage per spin-attack tick.").tomlDefault(8.0D);
-    public static final DoubleOption TORETERROR_SPIN_KNOCKBACK = TORETERROR.defineInRange("toreterrorSpinKnockback", "spinKnockback", 0.9D, 0.0D, 10.0D,
-            "Knockback strength of the spin attack.").tomlDefault(1.5D);
+    public static final DoubleOption TORETERROR_SPIN_DAMAGE = TORETERROR.defineInRange("toreterrorSpinDamage", "spinDamage", 8.0D, 0.0D, 1024.0D,
+            "Damage per spin-attack tick.");
+    public static final DoubleOption TORETERROR_SPIN_KNOCKBACK = TORETERROR.defineInRange("toreterrorSpinKnockback", "spinKnockback", 1.5D, 0.0D, 10.0D,
+            "Knockback strength of the spin attack.");
     public static final DoubleOption TORETERROR_PROJECTILE_DAMAGE_MULTIPLIER = TORETERROR.defineInRange("toreterrorProjectileDamageMultiplier", "projectileDamageMultiplier", 0.5D, 0.0D, 1.0D,
             "Damage multiplier applied to projectile hits on the Toreterror (0.5 = half damage).");
     public static final DoubleOption GLIMMER_TORETERROR_HEALTH_MULTIPLIER = TORETERROR.defineInRange("glimmerToreterrorHealthMultiplier", "glimmerHealthMultiplier", 1.75D, 0.1D, 100.0D,
@@ -820,7 +758,7 @@ public final class AntarchyOptions {
     public static final DoubleOption WATER_BOMB_KNOCKBACK = TORETERROR.defineInRange("waterBombKnockback", "waterBombKnockback", 1.2D, 0.0D, 10.0D,
             "Knockback strength when a Water Bomb hits an entity.");
 
-    private static final Group MOB_GEAR = mobs("mobGear").when(AntarchyConfigVersion.MOB_GEAR);
+    private static final Group MOB_GEAR = mobs("mobGear");
     public static final BooleanOption MOB_GEAR_SCALING_ENABLED = MOB_GEAR.define("mobGearScalingEnabled", "scalingEnabled", false,
             "If true, zombies and skeletons spawn with iron, diamond, netherite or Ultimate gear to match the armor of nearby players.");
     public static final DoubleOption MOB_GEAR_HOVERBOARD_CHANCE = MOB_GEAR.defineInRange("mobGearHoverboardChance", "hoverboardChance", 0.08D, 0.0D, 1.0D,
@@ -872,20 +810,20 @@ public final class AntarchyOptions {
             "Poison level applied on hit (0 = I).");
 
     private static final Group ULTIMATE_TOOLS = tools("ultimateTools");
-    public static final DoubleOption ULTIMATE_SWORD_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateSwordAttackDamage", "swordAttackDamage", 34.0D, 0.0D, 1024.0D,
-            "Attack damage of the Ultimate Sword.").tomlDefault(30.0D);
+    public static final DoubleOption ULTIMATE_SWORD_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateSwordAttackDamage", "swordAttackDamage", 30.0D, 0.0D, 1024.0D,
+            "Attack damage of the Ultimate Sword.");
     public static final DoubleOption ULTIMATE_SWORD_ATTACK_SPEED = ULTIMATE_TOOLS.defineInRange("ultimateSwordAttackSpeed", "swordAttackSpeed", -2.4D, -10.0D, 10.0D,
             "Attack speed of the Ultimate Sword.");
-    public static final DoubleOption ULTIMATE_PICKAXE_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimatePickaxeAttackDamage", "pickaxeAttackDamage", 24.0D, 0.0D, 1024.0D,
-            "Attack damage of the Ultimate Pickaxe.").tomlDefault(22.0D);
+    public static final DoubleOption ULTIMATE_PICKAXE_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimatePickaxeAttackDamage", "pickaxeAttackDamage", 22.0D, 0.0D, 1024.0D,
+            "Attack damage of the Ultimate Pickaxe.");
     public static final DoubleOption ULTIMATE_PICKAXE_ATTACK_SPEED = ULTIMATE_TOOLS.defineInRange("ultimatePickaxeAttackSpeed", "pickaxeAttackSpeed", -2.8D, -10.0D, 10.0D,
             "Attack speed of the Ultimate Pickaxe.");
-    public static final DoubleOption ULTIMATE_AXE_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateAxeAttackDamage", "axeAttackDamage", 42.0D, 0.0D, 1024.0D,
-            "Attack damage of the Ultimate Axe.").tomlDefault(38.0D);
+    public static final DoubleOption ULTIMATE_AXE_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateAxeAttackDamage", "axeAttackDamage", 38.0D, 0.0D, 1024.0D,
+            "Attack damage of the Ultimate Axe.");
     public static final DoubleOption ULTIMATE_AXE_ATTACK_SPEED = ULTIMATE_TOOLS.defineInRange("ultimateAxeAttackSpeed", "axeAttackSpeed", -3.0D, -10.0D, 10.0D,
             "Attack speed of the Ultimate Axe.");
-    public static final DoubleOption ULTIMATE_SHOVEL_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateShovelAttackDamage", "shovelAttackDamage", 26.0D, 0.0D, 1024.0D,
-            "Attack damage of the Ultimate Shovel.").tomlDefault(24.0D);
+    public static final DoubleOption ULTIMATE_SHOVEL_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateShovelAttackDamage", "shovelAttackDamage", 24.0D, 0.0D, 1024.0D,
+            "Attack damage of the Ultimate Shovel.");
     public static final DoubleOption ULTIMATE_SHOVEL_ATTACK_SPEED = ULTIMATE_TOOLS.defineInRange("ultimateShovelAttackSpeed", "shovelAttackSpeed", -3.0D, -10.0D, 10.0D,
             "Attack speed of the Ultimate Shovel.");
     public static final DoubleOption ULTIMATE_HOE_ATTACK_DAMAGE = ULTIMATE_TOOLS.defineInRange("ultimateHoeAttackDamage", "hoeAttackDamage", 8.0D, 0.0D, 1024.0D,
@@ -937,24 +875,24 @@ public final class AntarchyOptions {
             "If true, newly crafted Ultimate Armor has Protection, Fire Protection, Projectile Protection, and Blast Protection.");
     public static final IntOption ULTIMATE_ARMOR_ENCHANTABILITY = ULTIMATE_ARMOR.defineInRange("ultimateArmorEnchantability", "enchantability", 10, 0, 100,
             "Enchantability for all Ultimate Armor pieces.");
-    public static final IntOption ULTIMATE_HELMET_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateHelmetArmorValue", "helmetArmor", 6, 0, 100,
-            "Armor points of the Ultimate Helmet.").tomlDefault(4);
-    public static final IntOption ULTIMATE_CHESTPLATE_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateChestplateArmorValue", "chestplateArmor", 11, 0, 100,
-            "Armor points of the Ultimate Chestplate.").tomlDefault(9);
-    public static final IntOption ULTIMATE_LEGGINGS_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateLeggingsArmorValue", "leggingsArmor", 9, 0, 100,
-            "Armor points of the Ultimate Leggings.").tomlDefault(7);
-    public static final IntOption ULTIMATE_BOOTS_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateBootsArmorValue", "bootsArmor", 6, 0, 100,
-            "Armor points of the Ultimate Boots.").tomlDefault(4);
-    public static final DoubleOption ULTIMATE_HELMET_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateHelmetArmorToughness", "helmetToughness", 4.5D, 0.0D, 100.0D,
-            "Armor toughness of the Ultimate Helmet.").tomlDefault(3.0D);
-    public static final DoubleOption ULTIMATE_CHESTPLATE_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateChestplateArmorToughness", "chestplateToughness", 4.5D, 0.0D, 100.0D,
-            "Armor toughness of the Ultimate Chestplate.").tomlDefault(3.0D);
-    public static final DoubleOption ULTIMATE_LEGGINGS_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateLeggingsArmorToughness", "leggingsToughness", 4.5D, 0.0D, 100.0D,
-            "Armor toughness of the Ultimate Leggings.").tomlDefault(3.0D);
-    public static final DoubleOption ULTIMATE_BOOTS_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateBootsArmorToughness", "bootsToughness", 4.5D, 0.0D, 100.0D,
-            "Armor toughness of the Ultimate Boots.").tomlDefault(3.0D);
-    public static final DoubleOption ULTIMATE_ARMOR_KNOCKBACK_RESISTANCE = ULTIMATE_ARMOR.defineInRange("ultimateArmorKnockbackResistance", "knockbackResistance", 0.15D, 0.0D, 1.0D,
-            "Knockback resistance granted by each Ultimate Armor piece.").tomlDefault(0.1D);
+    public static final IntOption ULTIMATE_HELMET_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateHelmetArmorValue", "helmetArmor", 4, 0, 100,
+            "Armor points of the Ultimate Helmet.");
+    public static final IntOption ULTIMATE_CHESTPLATE_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateChestplateArmorValue", "chestplateArmor", 9, 0, 100,
+            "Armor points of the Ultimate Chestplate.");
+    public static final IntOption ULTIMATE_LEGGINGS_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateLeggingsArmorValue", "leggingsArmor", 7, 0, 100,
+            "Armor points of the Ultimate Leggings.");
+    public static final IntOption ULTIMATE_BOOTS_ARMOR_VALUE = ULTIMATE_ARMOR.defineInRange("ultimateBootsArmorValue", "bootsArmor", 4, 0, 100,
+            "Armor points of the Ultimate Boots.");
+    public static final DoubleOption ULTIMATE_HELMET_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateHelmetArmorToughness", "helmetToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Ultimate Helmet.");
+    public static final DoubleOption ULTIMATE_CHESTPLATE_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateChestplateArmorToughness", "chestplateToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Ultimate Chestplate.");
+    public static final DoubleOption ULTIMATE_LEGGINGS_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateLeggingsArmorToughness", "leggingsToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Ultimate Leggings.");
+    public static final DoubleOption ULTIMATE_BOOTS_ARMOR_TOUGHNESS = ULTIMATE_ARMOR.defineInRange("ultimateBootsArmorToughness", "bootsToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Ultimate Boots.");
+    public static final DoubleOption ULTIMATE_ARMOR_KNOCKBACK_RESISTANCE = ULTIMATE_ARMOR.defineInRange("ultimateArmorKnockbackResistance", "knockbackResistance", 0.1D, 0.0D, 1.0D,
+            "Knockback resistance granted by each Ultimate Armor piece.");
 
     private static final Group ROYAL_GEAR = tools("royalGear");
     public static final BooleanOption ROYAL_ARMOR_COMES_ENCHANTED = ROYAL_GEAR.define("royalArmorComesEnchanted", "comesEnchanted", true);
@@ -965,13 +903,12 @@ public final class AntarchyOptions {
     public static final IntOption ROYAL_GUARDIAN_CHESTPLATE_ARMOR_VALUE = ROYAL_GEAR.defineInRange("royalGuardianChestplateArmorValue", "guardianChestplateArmor", 10, 0, 100);
     public static final IntOption ROYAL_GUARDIAN_LEGGINGS_ARMOR_VALUE = ROYAL_GEAR.defineInRange("royalGuardianLeggingsArmorValue", "guardianLeggingsArmor", 8, 0, 100);
     public static final IntOption ROYAL_GUARDIAN_BOOTS_ARMOR_VALUE = ROYAL_GEAR.defineInRange("royalGuardianBootsArmorValue", "guardianBootsArmor", 5, 0, 100);
-    public static final DoubleOption ROYAL_GUARDIAN_ARMOR_TOUGHNESS = ROYAL_GEAR.defineInRange("royalGuardianArmorToughness", "guardianArmorToughness", 4.0D, 0.0D, 100.0D);
+    public static final DoubleOption ROYAL_GUARDIAN_ARMOR_TOUGHNESS = ROYAL_GEAR.defineInRange("royalGuardianArmorToughness", "guardianArmorToughness", 3.0D, 0.0D, 100.0D);
     public static final DoubleOption ROYAL_GUARDIAN_ARMOR_KNOCKBACK_RESISTANCE = ROYAL_GEAR.defineInRange("royalGuardianArmorKnockbackResistance", "guardianArmorKnockbackResistance", 0.15D, 0.0D, 1.0D);
-    public static final DoubleOption ROYAL_GUARDIAN_HELMET_JUDGMENT_BONUS = ROYAL_GEAR.defineInRange("royalGuardianHelmetJudgmentBonus", "guardianHelmetJudgmentBonus", 0.06D, 0.0D, 10.0D);
-    public static final DoubleOption ROYAL_GUARDIAN_CHESTPLATE_JUDGMENT_BONUS = ROYAL_GEAR.defineInRange("royalGuardianChestplateJudgmentBonus", "guardianChestplateJudgmentBonus", 0.08D, 0.0D, 10.0D);
-    public static final DoubleOption ROYAL_GUARDIAN_LEGGINGS_JUDGMENT_BONUS = ROYAL_GEAR.defineInRange("royalGuardianLeggingsJudgmentBonus", "guardianLeggingsJudgmentBonus", 0.07D, 0.0D, 10.0D);
-    public static final DoubleOption ROYAL_GUARDIAN_BOOTS_JUDGMENT_BONUS = ROYAL_GEAR.defineInRange("royalGuardianBootsJudgmentBonus", "guardianBootsJudgmentBonus", 0.05D, 0.0D, 10.0D);
-    public static final IntOption ROYAL_GUARDIAN_JUDGMENT_DURATION_TICKS = ROYAL_GEAR.defineInRange("royalGuardianJudgmentDurationTicks", "guardianJudgmentDurationTicks", 160, 1, 72000);
+    public static final DoubleOption ROYAL_GUARDIAN_HELMET_NO_DAMAGE_CHANCE = ROYAL_GEAR.defineInRange("royalGuardianHelmetNoDamageChance", "guardianHelmetNoDamageChance", 0.06D, 0.0D, 1.0D);
+    public static final DoubleOption ROYAL_GUARDIAN_CHESTPLATE_NO_DAMAGE_CHANCE = ROYAL_GEAR.defineInRange("royalGuardianChestplateNoDamageChance", "guardianChestplateNoDamageChance", 0.08D, 0.0D, 1.0D);
+    public static final DoubleOption ROYAL_GUARDIAN_LEGGINGS_NO_DAMAGE_CHANCE = ROYAL_GEAR.defineInRange("royalGuardianLeggingsNoDamageChance", "guardianLeggingsNoDamageChance", 0.07D, 0.0D, 1.0D);
+    public static final DoubleOption ROYAL_GUARDIAN_BOOTS_NO_DAMAGE_CHANCE = ROYAL_GEAR.defineInRange("royalGuardianBootsNoDamageChance", "guardianBootsNoDamageChance", 0.05D, 0.0D, 1.0D);
     public static final IntOption ROYAL_ASSAILANT_HELMET_ARMOR_VALUE = ROYAL_GEAR.defineInRange("royalAssailantHelmetArmorValue", "assailantHelmetArmor", 5, 0, 100);
     public static final IntOption ROYAL_ASSAILANT_CHESTPLATE_ARMOR_VALUE = ROYAL_GEAR.defineInRange("royalAssailantChestplateArmorValue", "assailantChestplateArmor", 10, 0, 100);
     public static final IntOption ROYAL_ASSAILANT_LEGGINGS_ARMOR_VALUE = ROYAL_GEAR.defineInRange("royalAssailantLeggingsArmorValue", "assailantLeggingsArmor", 8, 0, 100);
@@ -1009,25 +946,21 @@ public final class AntarchyOptions {
     public static final DoubleOption ROYAL_GUARDIAN_MUSTER_ATTACK_BONUS = ROYAL_GEAR.defineInRange("royalGuardianMusterAttackBonus", "guardianMusterAttackBonus", 0.50D, 0.0D, 10.0D);
     public static final DoubleOption ROYAL_GUARDIAN_MUSTER_SPEED_BONUS = ROYAL_GEAR.defineInRange("royalGuardianMusterSpeedBonus", "guardianMusterSpeedBonus", 0.25D, 0.0D, 10.0D);
     public static final DoubleOption ROYAL_GUARDIAN_MUSTER_PASSIVE_DAMAGE_FLOOR = ROYAL_GEAR.defineInRange("royalGuardianMusterPassiveDamageFloor", "guardianMusterPassiveDamageFloor", 3.0D, 0.0D, 1024.0D);
-    public static final DoubleOption ROYAL_GUARDIAN_BOUNDARY_RADIUS = ROYAL_GEAR.defineInRange("royalGuardianBoundaryRadius", "guardianBoundaryRadius", 9.0D, 0.5D, 128.0D);
-    public static final IntOption ROYAL_GUARDIAN_BOUNDARY_DURATION_TICKS = ROYAL_GEAR.defineInRange("royalGuardianBoundaryDurationTicks", "guardianBoundaryDurationTicks", 120, 1, 72000);
-    public static final IntOption ROYAL_GUARDIAN_BOUNDARY_COOLDOWN_TICKS = ROYAL_GEAR.defineInRange("royalGuardianBoundaryCooldownTicks", "guardianBoundaryCooldownTicks", 700, 0, 72000);
-    public static final IntOption ROYAL_GUARDIAN_BOUNDARY_STRENGTH_AMPLIFIER = ROYAL_GEAR.defineInRange("royalGuardianBoundaryStrengthAmplifier", "guardianBoundaryStrengthAmplifier", 1, 0, 255);
-    public static final IntOption ROYAL_GUARDIAN_BOUNDARY_ARREST_TICKS = ROYAL_GEAR.defineInRange("royalGuardianBoundaryArrestTicks", "guardianBoundaryArrestTicks", 20, 0, 1200);
-    public static final IntOption ROYAL_GUARDIAN_BOUNDARY_DROP_TICKS = ROYAL_GEAR.defineInRange("royalGuardianBoundaryDropTicks", "guardianBoundaryDropTicks", 8, 0, 1200);
-    public static final IntOption ROYAL_GUARDIAN_BOUNDARY_PROJECTILE_CAP = ROYAL_GEAR.defineInRange("royalGuardianBoundaryProjectileCap", "guardianBoundaryProjectileCap", 64, 0, 4096);
+    public static final DoubleOption ROYAL_GUARDIAN_KNEEL_RADIUS = ROYAL_GEAR.defineInRange("royalGuardianKneelRadius", "guardianKneelRadius", 9.0D, 0.5D, 64.0D);
+    public static final IntOption ROYAL_GUARDIAN_KNEEL_DURATION_TICKS = ROYAL_GEAR.defineInRange("royalGuardianKneelDurationTicks", "guardianKneelDurationTicks", 60, 1, 1200);
+    public static final IntOption ROYAL_GUARDIAN_KNEEL_COOLDOWN_TICKS = ROYAL_GEAR.defineInRange("royalGuardianKneelCooldownTicks", "guardianKneelCooldownTicks", 500, 0, 72000);
 
     private static final Group BATTLE_AXE = tools("battleAxe");
-    public static final DoubleOption BATTLE_AXE_ATTACK_DAMAGE = BATTLE_AXE.defineInRange("battleAxeAttackDamage", "attackDamage", 50.0D, 0.0D, 4096.0D,
-            "Attack damage of the Battle Axe.").tomlDefault(46.0D);
+    public static final DoubleOption BATTLE_AXE_ATTACK_DAMAGE = BATTLE_AXE.defineInRange("battleAxeAttackDamage", "attackDamage", 46.0D, 0.0D, 4096.0D,
+            "Attack damage of the Battle Axe.");
     public static final DoubleOption BATTLE_AXE_ATTACK_SPEED = BATTLE_AXE.defineInRange("battleAxeAttackSpeed", "attackSpeed", -3.1D, -10.0D, 10.0D,
             "Attack speed of the Battle Axe.");
 
     private static final Group BIG_BERTHA = tools("bigBertha");
-    public static final DoubleOption BIG_BERTHA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigBerthaAttackDamage", "attackDamage", 62.0D, 0.0D, 4096.0D,
-            "Attack damage of Big Bertha.").tomlDefault(55.0D);
-    public static final DoubleOption BIG_ANTONIA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigAntoniaAttackDamage", "antoniaAttackDamage", 136.0D, 0.0D, 4096.0D,
-            "Attack damage of Big Antonia, the royal-tier Big Bertha made from Antzilla's pincer.").when(AntarchyConfigVersion.BOSS_REWORK);
+    public static final DoubleOption BIG_BERTHA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigBerthaAttackDamage", "attackDamage", 55.0D, 0.0D, 4096.0D,
+            "Attack damage of Big Bertha.");
+    public static final DoubleOption BIG_ANTONIA_ATTACK_DAMAGE = BIG_BERTHA.defineInRange("bigAntoniaAttackDamage", "antoniaAttackDamage", 129.0D, 0.0D, 4096.0D,
+            "Attack damage of Big Antonia, the royal-tier Big Bertha made from Antzilla's pincer.");
     public static final DoubleOption BIG_BERTHA_REACH_BONUS = BIG_BERTHA.defineInRange("bigBerthaReachBonus", "reachBonus", 3.0D, 0.0D, 32.0D,
             "Extra attack range in blocks while held in main hand.");
     public static final DoubleOption BIG_BERTHA_ATTACK_SPEED = BIG_BERTHA.defineInRange("bigBerthaAttackSpeed", "attackSpeed", -3.0D, -10.0D, 10.0D,
@@ -1108,39 +1041,39 @@ public final class AntarchyOptions {
             "Minimum ticks between katana dashes.");
 
     private static final Group NIGHTMARE_ARMOR = tools("nightmareArmor");
-    public static final IntOption NIGHTMARE_HELMET_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareHelmetArmorValue", "helmetArmor", 4, 0, 100,
-            "Armor points of the Nightmare Helmet. (Netherite default: 3)").tomlDefault(3);
-    public static final IntOption NIGHTMARE_CHESTPLATE_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareChestplateArmorValue", "chestplateArmor", 9, 0, 100,
-            "Armor points of the Nightmare Chestplate. (Netherite default: 8)").tomlDefault(8);
-    public static final IntOption NIGHTMARE_LEGGINGS_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareLeggingsArmorValue", "leggingsArmor", 7, 0, 100,
-            "Armor points of the Nightmare Leggings. (Netherite default: 6)").tomlDefault(6);
-    public static final IntOption NIGHTMARE_BOOTS_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareBootsArmorValue", "bootsArmor", 4, 0, 100,
-            "Armor points of the Nightmare Boots. (Netherite default: 3)").tomlDefault(3);
-    public static final DoubleOption NIGHTMARE_HELMET_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareHelmetArmorToughness", "helmetToughness", 4.0D, 0.0D, 100.0D,
-            "Armor toughness of the Nightmare Helmet.").tomlDefault(3.0D);
-    public static final DoubleOption NIGHTMARE_CHESTPLATE_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareChestplateArmorToughness", "chestplateToughness", 4.0D, 0.0D, 100.0D,
-            "Armor toughness of the Nightmare Chestplate.").tomlDefault(3.0D);
-    public static final DoubleOption NIGHTMARE_LEGGINGS_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareLeggingsArmorToughness", "leggingsToughness", 4.0D, 0.0D, 100.0D,
-            "Armor toughness of the Nightmare Leggings.").tomlDefault(3.0D);
-    public static final DoubleOption NIGHTMARE_BOOTS_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareBootsArmorToughness", "bootsToughness", 4.0D, 0.0D, 100.0D,
-            "Armor toughness of the Nightmare Boots.").tomlDefault(3.0D);
+    public static final IntOption NIGHTMARE_HELMET_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareHelmetArmorValue", "helmetArmor", 3, 0, 100,
+            "Armor points of the Nightmare Helmet. (Netherite default: 3)");
+    public static final IntOption NIGHTMARE_CHESTPLATE_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareChestplateArmorValue", "chestplateArmor", 8, 0, 100,
+            "Armor points of the Nightmare Chestplate. (Netherite default: 8)");
+    public static final IntOption NIGHTMARE_LEGGINGS_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareLeggingsArmorValue", "leggingsArmor", 6, 0, 100,
+            "Armor points of the Nightmare Leggings. (Netherite default: 6)");
+    public static final IntOption NIGHTMARE_BOOTS_ARMOR_VALUE = NIGHTMARE_ARMOR.defineInRange("nightmareBootsArmorValue", "bootsArmor", 3, 0, 100,
+            "Armor points of the Nightmare Boots. (Netherite default: 3)");
+    public static final DoubleOption NIGHTMARE_HELMET_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareHelmetArmorToughness", "helmetToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Nightmare Helmet.");
+    public static final DoubleOption NIGHTMARE_CHESTPLATE_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareChestplateArmorToughness", "chestplateToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Nightmare Chestplate.");
+    public static final DoubleOption NIGHTMARE_LEGGINGS_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareLeggingsArmorToughness", "leggingsToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Nightmare Leggings.");
+    public static final DoubleOption NIGHTMARE_BOOTS_ARMOR_TOUGHNESS = NIGHTMARE_ARMOR.defineInRange("nightmareBootsArmorToughness", "bootsToughness", 3.0D, 0.0D, 100.0D,
+            "Armor toughness of the Nightmare Boots.");
     public static final DoubleOption NIGHTMARE_ARMOR_KNOCKBACK_RESISTANCE = NIGHTMARE_ARMOR.defineInRange("nightmareArmorKnockbackResistance", "knockbackResistance", 0.1D, 0.0D, 1.0D,
             "Knockback resistance granted by each Nightmare Armor piece.").fabricSection(MOBS);
-    public static final DoubleOption NIGHTMARE_HELMET_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareHelmetDoubleDamageChance", "helmetDoubleDamageChance", 0.05D, 0.0D, 1.0D,
-            "Chance for the Nightmare Helmet to double an incoming hit's damage.").tomlDefault(0.04D);
-    public static final DoubleOption NIGHTMARE_CHESTPLATE_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareChestplateDoubleDamageChance", "chestplateDoubleDamageChance", 0.07D, 0.0D, 1.0D,
-            "Chance for the Nightmare Chestplate to double an incoming hit's damage.").tomlDefault(0.06D);
-    public static final DoubleOption NIGHTMARE_LEGGINGS_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareLeggingsDoubleDamageChance", "leggingsDoubleDamageChance", 0.07D, 0.0D, 1.0D,
-            "Chance for the Nightmare Leggings to double an incoming hit's damage.").tomlDefault(0.05D);
-    public static final DoubleOption NIGHTMARE_BOOTS_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareBootsDoubleDamageChance", "bootsDoubleDamageChance", 0.05D, 0.0D, 1.0D,
-            "Chance for the Nightmare Boots to double an incoming hit's damage.").tomlDefault(0.03D);
+    public static final DoubleOption NIGHTMARE_HELMET_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareHelmetDoubleDamageChance", "helmetDoubleDamageChance", 0.04D, 0.0D, 1.0D,
+            "Chance for the Nightmare Helmet to double an incoming hit's damage.");
+    public static final DoubleOption NIGHTMARE_CHESTPLATE_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareChestplateDoubleDamageChance", "chestplateDoubleDamageChance", 0.06D, 0.0D, 1.0D,
+            "Chance for the Nightmare Chestplate to double an incoming hit's damage.");
+    public static final DoubleOption NIGHTMARE_LEGGINGS_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareLeggingsDoubleDamageChance", "leggingsDoubleDamageChance", 0.05D, 0.0D, 1.0D,
+            "Chance for the Nightmare Leggings to double an incoming hit's damage.");
+    public static final DoubleOption NIGHTMARE_BOOTS_DOUBLE_DAMAGE_CHANCE = NIGHTMARE_ARMOR.defineInRange("nightmareBootsDoubleDamageChance", "bootsDoubleDamageChance", 0.03D, 0.0D, 1.0D,
+            "Chance for the Nightmare Boots to double an incoming hit's damage.");
     public static final DoubleOption PRIMORDIAL_ARMOR_KNOCKBACK_PER_PIECE = NIGHTMARE_ARMOR.defineInRange("primordialArmorKnockbackPerPiece", "primordialArmorKnockbackPerPiece", 0.5D, 0.0D, 16.0D,
             "Attack knockback added by each Primordial Armor piece.");
 
     private static final Group NIGHTMARE_SWORD = tools("nightmareSword");
-    public static final DoubleOption NIGHTMARE_SWORD_BASE_DAMAGE = NIGHTMARE_SWORD.defineInRange("nightmareSwordBaseDamage", "baseDamage", 18.0D, 0.0D, 1024.0D,
+    public static final DoubleOption NIGHTMARE_SWORD_BASE_DAMAGE = NIGHTMARE_SWORD.defineInRange("nightmareSwordBaseDamage", "baseDamage", 15.0D, 0.0D, 1024.0D,
             "Base attack damage. Also the minimum damage at full health.",
-            "Formula: damage = baseDamage * (1 + missingHealthFraction * scalingFactor)").tomlDefault(15.0D);
+            "Formula: damage = baseDamage * (1 + missingHealthFraction * scalingFactor)");
     public static final DoubleOption NIGHTMARE_SWORD_ATTACK_SPEED = NIGHTMARE_SWORD.defineInRange("nightmareSwordAttackSpeed", "attackSpeed", -2.4D, -10.0D, 10.0D,
             "Attack speed of the Nightmare Sword.");
     public static final DoubleOption NIGHTMARE_SWORD_SCALING_FACTOR = NIGHTMARE_SWORD.defineInRange("nightmareSwordScalingFactor", "scalingFactor", 1.5D, 0.0D, 100.0D,
@@ -1162,18 +1095,18 @@ public final class AntarchyOptions {
             "Duration in ticks of the Bloodglass Ward effect from a Blood Crystal Apple. Default: 2400 (120s).");
     public static final IntOption BLOOD_CRYSTAL_APPLE_SHIELD_RECHARGE_TICKS = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalAppleShieldRechargeTicks", "appleShieldRechargeTicks", 600, 1, 72000,
             "Ticks for each apple Bloodglass Shield to recharge while Bloodglass Ward is active. Default: 600 (30s).");
-    public static final IntOption BLOOD_CRYSTAL_HARD_MAX_SHIELDS = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalHardMaxShields", "hardMaxShields", 10, 1, 20,
-            "Hard cap on total Bloodglass Shields from all sources combined. Default: 8.").tomlDefault(8);
-    public static final IntOption BLOOD_CRYSTAL_HELMET_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalHelmetDefense", "helmetDefense", 3, 0, 30,
-            "Armor defense value for Blood Crystal Helmet. Default: 2 (iron).").tomlDefault(2);
-    public static final IntOption BLOOD_CRYSTAL_CHESTPLATE_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalChestplateDefense", "chestplateDefense", 7, 0, 30,
-            "Armor defense value for Blood Crystal Chestplate. Default: 6 (iron).").tomlDefault(6);
-    public static final IntOption BLOOD_CRYSTAL_LEGGINGS_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalLeggingsDefense", "leggingsDefense", 6, 0, 30,
-            "Armor defense value for Blood Crystal Leggings. Default: 5 (iron).").tomlDefault(5);
-    public static final IntOption BLOOD_CRYSTAL_BOOTS_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalBootsDefense", "bootsDefense", 3, 0, 30,
-            "Armor defense value for Blood Crystal Boots. Default: 2 (iron).").tomlDefault(2);
-    public static final DoubleOption BLOOD_CRYSTAL_ARMOR_TOUGHNESS = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalArmorToughness", "armorToughness", 2.0D, 0.0D, 20.0D,
-            "Armor toughness for all Blood Crystal armor pieces. Default: 0.0 (iron).").tomlDefault(0.0D);
+    public static final IntOption BLOOD_CRYSTAL_HARD_MAX_SHIELDS = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalHardMaxShields", "hardMaxShields", 8, 1, 20,
+            "Hard cap on total Bloodglass Shields from all sources combined. Default: 8.");
+    public static final IntOption BLOOD_CRYSTAL_HELMET_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalHelmetDefense", "helmetDefense", 2, 0, 30,
+            "Armor defense value for Blood Crystal Helmet. Default: 2 (iron).");
+    public static final IntOption BLOOD_CRYSTAL_CHESTPLATE_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalChestplateDefense", "chestplateDefense", 6, 0, 30,
+            "Armor defense value for Blood Crystal Chestplate. Default: 6 (iron).");
+    public static final IntOption BLOOD_CRYSTAL_LEGGINGS_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalLeggingsDefense", "leggingsDefense", 5, 0, 30,
+            "Armor defense value for Blood Crystal Leggings. Default: 5 (iron).");
+    public static final IntOption BLOOD_CRYSTAL_BOOTS_DEFENSE = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalBootsDefense", "bootsDefense", 2, 0, 30,
+            "Armor defense value for Blood Crystal Boots. Default: 2 (iron).");
+    public static final DoubleOption BLOOD_CRYSTAL_ARMOR_TOUGHNESS = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalArmorToughness", "armorToughness", 0.0D, 0.0D, 20.0D,
+            "Armor toughness for all Blood Crystal armor pieces. Default: 0.0 (iron).");
     public static final IntOption BLOOD_CRYSTAL_HELMET_DURABILITY = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalHelmetDurability", "helmetDurability", 92, 1, 2000,
             "Max durability of Blood Crystal Helmet. Default: 92.");
     public static final IntOption BLOOD_CRYSTAL_CHESTPLATE_DURABILITY = BLOOD_CRYSTAL_ARMOR.defineInRange("bloodCrystalChestplateDurability", "chestplateDurability", 134, 1, 2000,
@@ -1192,12 +1125,12 @@ public final class AntarchyOptions {
     private static final Group RPO_LAUNCHER = tools("rpoLauncher").fabricSection(MOBS);
     public static final DoubleOption RPO_LAUNCHER_COOLDOWN_SECONDS = RPO_LAUNCHER.defineInRange("rpoLauncherCooldownSeconds", "cooldownSeconds", 1.0D, 0.0D, 3600.0D,
             "Cooldown in seconds after firing. Set to 0 to disable.");
-    public static final DoubleOption RPO_LAUNCHER_LAUNCH_VELOCITY = RPO_LAUNCHER.defineInRange("rpoLauncherLaunchVelocity", "launchVelocity", 1.8D, 0.1D, 20.0D,
-            "Initial launch velocity applied to the Octopus Bomb.").tomlDefault(2.1D);
-    public static final DoubleOption RPO_LAUNCHER_EXPLOSION_DAMAGE = RPO_LAUNCHER.defineInRange("rpoLauncherExplosionDamage", "explosionDamage", 34.0D, 0.0D, 4096.0D,
-            "Max damage dealt at the center of the ink explosion.").tomlDefault(14.0D);
-    public static final DoubleOption RPO_LAUNCHER_EXPLOSION_RADIUS = RPO_LAUNCHER.defineInRange("rpoLauncherExplosionRadius", "explosionRadius", 14.0D, 0.5D, 32.0D,
-            "Radius in blocks of the ink explosion.").tomlDefault(4.0D);
+    public static final DoubleOption RPO_LAUNCHER_LAUNCH_VELOCITY = RPO_LAUNCHER.defineInRange("rpoLauncherLaunchVelocity", "launchVelocity", 2.1D, 0.1D, 20.0D,
+            "Initial launch velocity applied to the Octopus Bomb.");
+    public static final DoubleOption RPO_LAUNCHER_EXPLOSION_DAMAGE = RPO_LAUNCHER.defineInRange("rpoLauncherExplosionDamage", "explosionDamage", 14.0D, 0.0D, 4096.0D,
+            "Max damage dealt at the center of the ink explosion.");
+    public static final DoubleOption RPO_LAUNCHER_EXPLOSION_RADIUS = RPO_LAUNCHER.defineInRange("rpoLauncherExplosionRadius", "explosionRadius", 4.0D, 0.5D, 32.0D,
+            "Radius in blocks of the ink explosion.");
 
     private static final Group ANVIL_CANNON = tools("anvilCannon").fabricSection(MOBS);
     public static final DoubleOption ANVIL_CANNON_COOLDOWN_SECONDS = ANVIL_CANNON.defineInRange("anvilCannonCooldownSeconds", "cooldownSeconds", 2.5D, 0.0D, 3600.0D,
@@ -1221,8 +1154,8 @@ public final class AntarchyOptions {
             "Cooldown in seconds after firing. Set to 0 to disable.");
     public static final DoubleOption SIZE_RAY_MIN_SCALE = SIZE_RAYS.defineInRange("sizeRayMinScale", "minScale", 0.1D, 0.01D, 64.0D,
             "Minimum entity scale the shrink ray can reach. 1.0 is normal size.");
-    public static final DoubleOption SIZE_RAY_MAX_SCALE = SIZE_RAYS.defineInRange("sizeRayMaxScale", "maxScale", 10.0D, 0.01D, 64.0D,
-            "Maximum entity scale the growth ray can reach. 1.0 is normal size.").tomlDefault(5.0D);
+    public static final DoubleOption SIZE_RAY_MAX_SCALE = SIZE_RAYS.defineInRange("sizeRayMaxScale", "maxScale", 5.0D, 0.01D, 64.0D,
+            "Maximum entity scale the growth ray can reach. 1.0 is normal size.");
     public static final DoubleOption SIZE_RAY_DELTA_PER_HIT = SIZE_RAYS.defineInRange("sizeRayDeltaPerHit", "deltaPerHit", 0.25D, 0.001D, 64.0D,
             "Scale delta per projectile hit. 0.25 changes scale by 25% of normal per hit.");
     public static final DoubleOption SHRINKING_POTION_DELTA = SIZE_RAYS.defineInRange("shrinkingPotionDelta", "shrinkingPotionDelta", 0.3D, 0.001D, 64.0D,
@@ -1455,8 +1388,6 @@ public final class AntarchyOptions {
     public static final BooleanOption DUPLICATOR_TREE_ENABLED = WORLD.define("duplicatorTreeEnabled", "duplicatorTreeEnabled", true,
             "If false, duplicator trees do not generate and duplicator saplings produce nothing.");
     public static final BooleanOption FOSSILS_ENABLED = WORLD.define("fossilsEnabled", "fossilsEnabled", true, AntarchyConfigVersion.FOSSILS_ENABLED_COMMENT);
-    public static final StringOption FOSSIL_ENTITY_BLACKLIST = WORLD.defineList("fossilEntityBlacklist", "fossilEntityBlacklist", AntarchyConfigVersion.FOSSIL_ENTITY_BLACKLIST_DEFAULT,
-            AntarchyConfigVersion.FOSSIL_ENTITY_BLACKLIST_COMMENT);
     public static final BooleanOption GLOW_VINES_UNDER_LEAVES = WORLD.define("glowVinesUnderLeaves", "glowVinesUnderLeaves", true,
             "Whether glow vines can be placed and survive when attached under leaf blocks.");
     public static final BooleanOption SWING_THROUGH_GRASS_ENABLED = WORLD.define("swingThroughGrassEnabled", "swingThroughGrassEnabled", true,
@@ -1472,7 +1403,7 @@ public final class AntarchyOptions {
     public static final BooleanOption BOATS_CLIMB_WATER_STEPS = fabricOnly(MISC, "boatsClimbWaterSteps", true);
     public static final DoubleOption BOAT_WATER_STEP_MAX_HEIGHT = fabricOnly(MISC, "boatWaterStepMaxHeight", 1.0D);
 
-    private static final List<ConfigOption<?>> OPTIONS = ALL.stream().filter(ConfigOption::present).toList();
+    private static final List<ConfigOption<?>> OPTIONS = List.copyOf(ALL);
 
     private AntarchyOptions() {
     }
@@ -1482,15 +1413,15 @@ public final class AntarchyOptions {
     }
 
     private static Group mobs(String path) {
-        return new Group(MOBS, path, MOBS, true);
+        return new Group(MOBS, path, MOBS);
     }
 
     private static Group tools(String path) {
-        return new Group(TOOLS, path, TOOLS, true);
+        return new Group(TOOLS, path, TOOLS);
     }
 
     private static Group misc(String path) {
-        return new Group(MISC, path, MISC, true);
+        return new Group(MISC, path, MISC);
     }
 
     private static BooleanOption fabricOnly(Section section, String name, boolean defaultValue) {
@@ -1514,25 +1445,19 @@ public final class AntarchyOptions {
         private final Section section;
         private final List<String> path;
         private final Section fabricSection;
-        private final boolean present;
 
-        private Group(Section section, String path, Section fabricSection, boolean present) {
-            this(section, path.isEmpty() ? List.of() : List.of(path.split("\\.")), fabricSection, present);
+        private Group(Section section, String path, Section fabricSection) {
+            this(section, path.isEmpty() ? List.of() : List.of(path.split("\\.")), fabricSection);
         }
 
-        private Group(Section section, List<String> path, Section fabricSection, boolean present) {
+        private Group(Section section, List<String> path, Section fabricSection) {
             this.section = section;
             this.path = path;
             this.fabricSection = fabricSection;
-            this.present = present;
         }
 
         private Group fabricSection(Section fabricSection) {
-            return new Group(section, path, fabricSection, present);
-        }
-
-        private Group when(boolean present) {
-            return new Group(section, path, fabricSection, present);
+            return new Group(section, path, fabricSection);
         }
 
         private BooleanOption define(String name, String key, boolean defaultValue, String... comment) {
@@ -1555,10 +1480,6 @@ public final class AntarchyOptions {
             return place(new StringOption(name, section, keyPath(key), defaultValue, false, comment));
         }
 
-        private StringOption defineList(String name, String key, String defaultValue, String... comment) {
-            return place(new StringOption(name, section, keyPath(key), defaultValue, true, comment));
-        }
-
         private List<String> keyPath(String key) {
             List<String> keyPath = new ArrayList<>(path);
             keyPath.add(key);
@@ -1566,7 +1487,7 @@ public final class AntarchyOptions {
         }
 
         private <O extends ConfigOption<O>> O place(O option) {
-            return add(option.fabricSection(fabricSection).when(present));
+            return add(option.fabricSection(fabricSection));
         }
     }
 }

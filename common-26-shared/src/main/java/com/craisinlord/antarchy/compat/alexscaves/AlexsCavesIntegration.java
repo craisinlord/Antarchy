@@ -11,12 +11,15 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.MobCategory;
 
 public final class AlexsCavesIntegration {
     public static final String MOD_ID = "alexscaves";
+    private static final Identifier IRRADIATED = Identifier.fromNamespaceAndPath(MOD_ID, "irradiated");
     private static final String CORE = "alexs_caves";
     private static final String NATIVE = "alexs_caves_native";
     private static final String CREATURE = "alexs_caves_creature";
@@ -24,6 +27,14 @@ public final class AlexsCavesIntegration {
     private static volatile boolean enabled;
 
     private AlexsCavesIntegration() {
+    }
+
+    public static boolean replacesIrradiated() {
+        return BuiltInRegistries.MOB_EFFECT.containsKey(IRRADIATED);
+    }
+
+    public static Holder<MobEffect> irradiated(Holder<MobEffect> own) {
+        return BuiltInRegistries.MOB_EFFECT.get(IRRADIATED).<Holder<MobEffect>>map(theirs -> theirs).orElse(own);
     }
 
     public static boolean enabled() {

@@ -7,9 +7,7 @@ import com.craisinlord.antarchy.content.item.GlimmerBottleItem;
 import com.craisinlord.antarchy.content.item.royal.RoyalGearHelper;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateGearHelper;
 import com.craisinlord.antos.content.AntOSObjects;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -403,14 +401,8 @@ public final class CreativeTabContents {
             entry("horn_fossil", "natural_blocks"),
             entry("scale_fossil", "natural_blocks"),
             entry("egg_fossil", "natural_blocks"),
-            entry("myrmite_fossil", "building_blocks"),
-            entry("broodstone_fossil", "building_blocks"),
             entry("bile_vein", "building_blocks"),
             entry("brood_womb", "building_blocks"),
-            entry("waking_womb", "building_blocks"),
-            entry("elder_brood_womb", "building_blocks"),
-            entry("antennae", "building_blocks"),
-            entry("tall_antennae", "building_blocks"),
             entry("villi", "building_blocks"),
             entry("chitin_block", "building_blocks"),
             entry("chitin_spike", "building_blocks"),
@@ -553,9 +545,11 @@ public final class CreativeTabContents {
             entry("ultimate_axe", "tools_and_utilities"),
             entry("ultimate_shovel", "tools_and_utilities"),
             entry("ultimate_hoe", "tools_and_utilities"),
+            entry("ultimate_brush", "tools_and_utilities"),
             entry("battle_axe", "combat"),
             entry("big_bertha", "combat"),
             entry("big_betsy", "combat"),
+            entry("big_antonia", "combat"),
             entry("giant_frying_pan", "combat"),
             entry("basilisk_dagger", "combat"),
             entry("ultimate_helmet", "combat"),
@@ -610,6 +604,10 @@ public final class CreativeTabContents {
             entry("royal_assailant_chestplate", "combat"),
             entry("royal_assailant_leggings", "combat"),
             entry("royal_assailant_boots", "combat"),
+            entry("antzilla_helmet", "combat"),
+            entry("antzilla_chestplate", "combat"),
+            entry("antzilla_leggings", "combat"),
+            entry("antzilla_boots", "combat"),
             entry("prince_egg", "functional_blocks"),
             entry("princess_egg", "functional_blocks"),
             entry("tigers_eye_helmet", "combat"),
@@ -648,6 +646,9 @@ public final class CreativeTabContents {
             entry("mantis_claw", "combat"),
             entry("hercules_horn", "ingredients"),
             entry("king_scale", "ingredients"),
+            entry("antzilla_scale", "ingredients"),
+            entry("antzilla_pincer", "ingredients"),
+            entry("fission_heart", "ingredients"),
             entry("queen_scale", "ingredients"),
             entry("chitin", "ingredients"),
             entry("jerry_nucleus", "ingredients"),
@@ -713,6 +714,8 @@ public final class CreativeTabContents {
             entry("butterfly_spawn_egg", "spawn_eggs"),
             entry("reverie_spawn_egg", "spawn_eggs"),
             entry("brutalfly_spawn_egg", "spawn_eggs"),
+            entry("caterkiller_spawn_egg", "spawn_eggs"),
+            entry("caterkiller_egg", "natural_blocks"),
             entry("red_ant_spawn_egg", "spawn_eggs"),
             entry("brown_ant_spawn_egg", "spawn_eggs"),
             entry("rainbow_ant_spawn_egg", "spawn_eggs"),
@@ -743,6 +746,7 @@ public final class CreativeTabContents {
             entry("vortex_spawn_egg", "spawn_eggs"),
             entry("scorpion_spawn_egg", "spawn_eggs"),
             entry("basilisk_spawn_egg", "spawn_eggs"),
+            entry("antzilla_spawn_egg", "spawn_eggs"),
             entry("emperor_scorpion_spawn_egg", "spawn_eggs"),
             entry("toreterror_spawn_egg", "spawn_eggs"),
             entry("crawling_blight_spawn_egg", "spawn_eggs"),
@@ -763,26 +767,12 @@ public final class CreativeTabContents {
             "remembrance", "long_remembrance"
     );
 
-    private static final Map<String, Integer> ORDER_INDEX = createOrderIndex();
-
     private static CatalogEntry entry(String path, String neoTabPath) {
         return new CatalogEntry(path, neoTabPath, null);
     }
 
     private static CatalogEntry entry(String path, String neoTabPath, String insertAfterPath) {
         return new CatalogEntry(path, neoTabPath, insertAfterPath);
-    }
-
-    private static Map<String, Integer> createOrderIndex() {
-        HashMap<String, Integer> index = new HashMap<>();
-        for (int i = 0; i < CATALOG.size(); i++) {
-            index.put(CATALOG.get(i).path(), i);
-        }
-        return index;
-    }
-
-    public static int orderIndex(Item item) {
-        return ORDER_INDEX.getOrDefault(path(item), Integer.MAX_VALUE);
     }
 
     public static void populateAntarchyTab(AntarchyTabOutput output) {

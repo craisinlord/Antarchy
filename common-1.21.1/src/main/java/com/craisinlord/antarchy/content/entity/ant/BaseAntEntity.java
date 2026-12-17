@@ -10,6 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,6 +23,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.world.Container;
@@ -79,6 +81,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private static final EntityDataAccessor<ItemStack> CARRIED_FOOD = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.ITEM_STACK);
     static final EntityDataAccessor<Boolean> DANCING = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> BITE_ANIM_TICKS = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Optional<UUID>> COLONY_OWNER = SynchedEntityData.defineId(BaseAntEntity.class, EntityDataSerializers.OPTIONAL_UUID);
     private static final String HAS_FOOD = "HasFood";
     private static final String CARRIED_FOOD_TAG = "CarriedFood";
     private static final String OUTSIDE_NEST_TICKS_KEY = "OutsideNestTicks";
@@ -128,6 +131,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private boolean playerTended;
     @Nullable
     private UUID colonyOwner;
+    private boolean tucked;
     @Nullable
     UUID marchLeaderUuid;
     int marchOrder = -1;
@@ -186,6 +190,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         builder.define(CARRIED_FOOD, ItemStack.EMPTY);
         builder.define(DANCING, false);
         builder.define(BITE_ANIM_TICKS, 0);
+        builder.define(COLONY_OWNER, Optional.empty());
     }
 
     @Override
@@ -329,6 +334,9 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
         if (this.isDancing() && (source == this.damageSources().inWall() || source == this.damageSources().cramming())) {
             return false;
         }
+        if (this.tucked && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
         if (this.colonyOwner != null && source.getEntity() != null && this.colonyOwner.equals(source.getEntity().getUUID())) {
             Entity owner = source.getEntity();
             this.knockback(0.6D, owner.getX() - this.getX(), owner.getZ() - this.getZ());
@@ -434,9 +442,51 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
     public void pledge(UUID owner) {
         this.colonyOwner = owner;
+        this.entityData.set(COLONY_OWNER, Optional.of(owner));
         this.blocksBuilding = false;
         this.goalSelector.removeAllGoals(goal -> true);
         this.targetSelector.removeAllGoals(goal -> true);
+    }
+
+    private boolean inColony() {
+        return this.entityData.get(COLONY_OWNER).isPresent();
+    }
+
+    public boolean serves(Player player) {
+        return player.getUUID().equals(this.colonyOwner);
+    }
+
+    public boolean tucked() {
+        return this.tucked;
+    }
+
+    public void tuck(boolean tucked) {
+        this.tucked = tucked;
+        this.setInvisible(tucked);
+        this.setNoGravity(tucked);
+        this.getNavigation().stop();
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.inColony() && super.isPushable();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return super.isPickable() && !this.underOwnersCrosshair();
+    }
+
+    private boolean underOwnersCrosshair() {
+        Optional<UUID> owner = this.level().isClientSide ? this.entityData.get(COLONY_OWNER) : Optional.empty();
+        Player player = owner.map(this.level()::getPlayerByUUID).orElse(null);
+        return player != null && player.isLocalPlayer() && !this.offersTravel(player.getMainHandItem());
+    }
+
+    private boolean offersTravel(ItemStack held) {
+        return !this.isInvisible() && AntTeleportHelper.isRightClickDimensionEnabled(this)
+                && (held.isEmpty() || held.is(this.activationItemsTag()));
     }
 
     public void colonyBite() {
@@ -469,7 +519,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
 
     @Override
     protected void pushEntities() {
-        if (this.colonyOwner == null) {
+        if (!this.inColony()) {
             super.pushEntities();
         }
     }

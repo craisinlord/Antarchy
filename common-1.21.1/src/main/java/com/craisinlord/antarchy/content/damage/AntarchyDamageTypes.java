@@ -25,6 +25,11 @@ public final class AntarchyDamageTypes {
     public static final ResourceKey<DamageType> ANTZILLA_EMERGE = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_emerge"));
     public static final ResourceKey<DamageType> ANTZILLA_LASER = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_laser"));
     public static final ResourceKey<DamageType> ANTZILLA_MELTDOWN = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_meltdown"));
+    public static final ResourceKey<DamageType> BRUTALFLY_SLAM = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_slam"));
+    public static final ResourceKey<DamageType> BRUTALFLY_POISON = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_poison"));
+    public static final ResourceKey<DamageType> BRUTALFLY_RAZOR = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_razor"));
+    public static final ResourceKey<DamageType> BRUTALFLY_GRAB = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_grab"));
+    public static final ResourceKey<DamageType> BRUTALFLY_POLLEN = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_pollen"));
     public static final ResourceKey<DamageType> ANTZILLA_SWARM_BITE = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_swarm_bite"));
     public static final ResourceKey<DamageType> IRRADIATED = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("irradiated"));
     public static final ResourceKey<DamageType> BIG_ANTONIA_SPLASH = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("big_antonia_splash"));

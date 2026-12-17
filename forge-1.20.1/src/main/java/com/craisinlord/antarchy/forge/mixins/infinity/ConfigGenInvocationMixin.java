@@ -24,7 +24,7 @@ public class ConfigGenInvocationMixin {
             ConfigGenerator.generateAll(server);
         } catch (Exception | LinkageError e) {
             Antarchy.LOGGER.error(
-                    "[Antarchy] Infinite Dimensions config generation crashed — likely a mod with a malformed surface rule or a mismatched dependency. Player login will continue.",
+                    "[Antarchy] Infinite Dimensions config generation crashed, likely because of a mod with a malformed surface rule or a mismatched dependency. Player login will continue.",
                     e
             );
         }

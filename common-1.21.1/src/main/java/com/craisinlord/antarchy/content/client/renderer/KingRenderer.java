@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.KingModel;
+import com.craisinlord.antarchy.content.client.vfx.ShadowPass;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -12,6 +13,7 @@ import java.util.WeakHashMap;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -26,18 +28,36 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.util.Color;
 
 public class KingRenderer extends GeoEntityRenderer<KingEntity> {
-    private static final float SHADOW_RADIUS = 7.0F * KingModel.RENDER_SCALE;
+    private static final float SHADOW_RADIUS = 3.0F * KingModel.RENDER_SCALE;
     private static final int STUMP_SMOKE_TICKS = 80;
     private static final int STUMP_SPARK_TICKS = 16;
+    private static final KingHead[] NO_HEADS = {};
+
+    private static final Map<KingEntity, Throats> THROATS = new WeakHashMap<>();
+    private static final Map<String, KingHead> THROAT_BONES = Map.of("beam_anchor_left", KingHead.FIRE, "beam_anchor_center", KingHead.CROWN, "beam_anchor_right", KingHead.ICE);
+    private static final double THROAT_FRESH_TICKS = 2.0D;
 
     private final Map<KingEntity, Stumps> stumps = new WeakHashMap<>();
     private int broken;
+    @Nullable
+    private Throats throats;
+    private Vec3 camera = Vec3.ZERO;
+
+    private static final class Throats {
+        private final Vec3[] at = new Vec3[KingHead.values().length];
+        private double time;
+    }
 
     public KingRenderer(EntityRendererProvider.Context context) {
         super(context, new KingModel());
         this.shadowRadius = SHADOW_RADIUS;
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, KingModel.GLIMMER_EMISSIVE_TEXTURE));
         this.addRenderLayer(new KingOpeningLayer(this));
+    }
+
+    @Override
+    public int getPackedOverlay(KingEntity animatable, float u, float partialTick) {
+        return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(animatable.hurtTime > 0 && !animatable.isDeadOrDying()));
     }
 
     @Override
@@ -75,19 +95,42 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity> {
         this.broken = entity.brokenHeads();
         Stumps stumps = this.stumps.computeIfAbsent(entity, ignored -> new Stumps(this.broken));
         stumps.watch(this.broken, time);
+        this.camera = this.entityRenderDispatcher.camera.getPosition();
+        this.throats = ShadowPass.isDrawing() ? null : THROATS.computeIfAbsent(entity, ignored -> new Throats());
+        if (this.throats != null) {
+            this.throats.time = time;
+        }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        this.throats = null;
         stumps.smoke(entity, (KingModel) this.getGeoModel(), time);
     }
 
     @Override
     public void renderRecursively(PoseStack poseStack, KingEntity animatable, GeoBone bone, RenderType renderType, MultiBufferSource bufferSource,
                                   VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-        for (KingHead head : KingHead.values()) {
+        for (KingHead head : this.broken == 0 ? NO_HEADS : KingHead.values()) {
             if ((this.broken & head.bit()) != 0 && bone.getName().equals(head.pieceBone())) {
                 return;
             }
         }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+    }
+
+    /** Where this mouth was in the last frame, or null if he wasn't drawn. */
+    @Nullable
+    public static Vec3 throat(@Nullable KingEntity king, KingHead head, double time) {
+        Throats throats = king == null ? null : THROATS.get(king);
+        return throats != null && Math.abs(time - throats.time) < THROAT_FRESH_TICKS ? throats.at[head.ordinal()] : null;
+    }
+
+    @Override
+    public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+        KingHead head = this.throats == null ? null : THROAT_BONES.get(bone.getName());
+        if (head != null) {
+            Vector3f at = poseStack.last().pose().transformPosition(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F, bone.getPivotZ() / 16.0F, new Vector3f());
+            this.throats.at[head.ordinal()] = this.camera.add(at.x, at.y, at.z);
+        }
+        super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
     }
 
     private static final class Stumps {

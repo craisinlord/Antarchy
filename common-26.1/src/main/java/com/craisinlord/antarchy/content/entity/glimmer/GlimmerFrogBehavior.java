@@ -252,7 +252,7 @@ public class GlimmerFrogBehavior implements GlimmerVariantBehavior {
             return;
         }
 
-        float growthAdd = Mth.clamp(maxHealth / 40.0F, GROWTH_PER_EAT_MIN, GROWTH_PER_EAT_MAX);
+        float growthAdd = Math.clamp(maxHealth / 40.0F, GROWTH_PER_EAT_MIN, GROWTH_PER_EAT_MAX);
         entity.setGrowthScale(Math.min(GROWTH_MAX_SCALE, entity.getGrowthScale() + growthAdd));
         entity.playSound(SoundEvents.FROG_EAT, 1.2F, 0.9F);
         GlimmerParticles.abilityBurst(entity);

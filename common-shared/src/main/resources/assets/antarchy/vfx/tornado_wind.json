@@ -1,0 +1,77 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:brutalfly_tornado_wind",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "brutalfly/tornado_wind"
+      }
+    },
+    "components": {
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": true,
+        "velocity": false
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": "1.3 + 2.4 * math.clamp(variable.emitter_age / 2.3, 0, 1)",
+        "max_particles": 15
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 9.55
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 3.05
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          0,
+          "-(0.5 + 16.8 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1))",
+          0
+        ],
+        "rotation": "variable.particle_random_1 * 360 - variable.particle_age * (330 + 110 * variable.particle_random_3)"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "2.0 + 7.3 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1)",
+          "2.0 + 7.3 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1)"
+        ],
+        "facing_camera_mode": "emitter_transform_xz",
+        "uv": {
+          "texture_width": 128,
+          "texture_height": 128,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            128,
+            128
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "0.63 * math.clamp(variable.particle_age / 0.3, 0, 1) * math.clamp((variable.particle_lifetime - variable.particle_age) / 0.85, 0, 1)"
+        ]
+      }
+    }
+  }
+}

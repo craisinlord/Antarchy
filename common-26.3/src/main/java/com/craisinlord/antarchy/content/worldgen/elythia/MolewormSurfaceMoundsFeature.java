@@ -294,12 +294,12 @@ public class MolewormSurfaceMoundsFeature implements Feature {
     }
 
     private static boolean canAccessColumn(WorldGenLevel level, int x, int z) {
-        int probeY = Mth.clamp((level.getMinY() + (level.getMaxY() + 1)) / 2, level.getMinY() + 1, (level.getMaxY() + 1) - 2);
+        int probeY = Math.clamp((level.getMinY() + (level.getMaxY() + 1)) / 2, level.getMinY() + 1, (level.getMaxY() + 1) - 2);
         return canAccess(level, x, probeY, z);
     }
 
     private static boolean canAccess(WorldGenLevel level, int x, int y, int z) {
-        return canAccess(level, new BlockPos(x, Mth.clamp(y, level.getMinY() + 1, (level.getMaxY() + 1) - 2), z));
+        return canAccess(level, new BlockPos(x, Math.clamp(y, level.getMinY() + 1, (level.getMaxY() + 1) - 2), z));
     }
 
     private static boolean canAccess(WorldGenLevel level, BlockPos pos) {

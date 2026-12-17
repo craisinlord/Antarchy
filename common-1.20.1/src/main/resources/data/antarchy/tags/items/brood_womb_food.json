@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "antarchy:raw_bug_meat",
+    "antarchy:broodfruit",
+    "minecraft:bone",
+    "minecraft:bone_meal",
+    {
+      "id": "#c:bones",
+      "required": false
+    },
+    "antarchy:chitin"
+  ]
+}

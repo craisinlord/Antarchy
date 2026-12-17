@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.fabric.mixin.client;
 
 import com.craisinlord.antarchy.content.client.particle.GroundMistRenderType;
+import com.craisinlord.antarchy.content.client.vfx.VfxRenderType;
 import com.google.common.collect.ImmutableList;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import java.util.Collections;
@@ -25,6 +26,8 @@ public abstract class GroundMistRenderOrderMixin {
             return original;
         }
         return antarchy$renderOrders.computeIfAbsent(original, source ->
-                ImmutableList.<ParticleRenderType>builder().addAll(source).add(GroundMistRenderType.INSTANCE).build());
+                ImmutableList.<ParticleRenderType>builder().addAll(source).add(GroundMistRenderType.INSTANCE)
+                        .add(VfxRenderType.CRATER, VfxRenderType.POOLS, VfxRenderType.VENOM, VfxRenderType.VENOM_GLIMMER,
+                                VfxRenderType.SOLID, VfxRenderType.SOFT, VfxRenderType.GLOW).build());
     }
 }

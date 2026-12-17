@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
 import net.minecraft.client.renderer.SkyRenderer;
 
@@ -60,7 +61,7 @@ public final class CavarynSkyRenderer {
         STATES.put(skyState, state);
     }
 
-    public static void render(SkyRenderState skyState) {
+    public static void render(RenderPass renderPass, SkyRenderState skyState) {
         State state = STATES.get(skyState);
         if (state == null || state.skip) {
             return;
@@ -73,7 +74,7 @@ public final class CavarynSkyRenderer {
 
         Matrix4f modelView = AntarchySkyDraw.modelView();
         AntarchySkyDraw.draw("Antarchy Cavaryn sky disc", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC)), AntarchySkyDraw.topSkyDisc(), modelView,
-                new Vector4f(red, green, blue, 1.0F), null);
+                new Vector4f(red, green, blue, 1.0F), null, renderPass);
 
         float starBrightness = 0.8F + 0.45F * intensity;
         if (orangeStarMesh == null) {
@@ -81,12 +82,12 @@ public final class CavarynSkyRenderer {
         }
 
         AntarchySkyDraw.draw("Antarchy Cavaryn stars", RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)), orangeStarMesh, modelView,
-                new Vector4f(starBrightness, starBrightness, starBrightness, starBrightness), null);
+                new Vector4f(starBrightness, starBrightness, starBrightness, starBrightness), null, renderPass);
 
         if (state.darkDisc) {
             Matrix4f darkModelView = new Matrix4f(modelView).translate(0.0F, 12.0F, 0.0F);
             AntarchySkyDraw.draw("Antarchy Cavaryn dark disc", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC)), AntarchySkyDraw.bottomSkyDisc(), darkModelView,
-                    AntarchySkyDraw.WHITE, null);
+                    AntarchySkyDraw.WHITE, null, renderPass);
         }
     }
 

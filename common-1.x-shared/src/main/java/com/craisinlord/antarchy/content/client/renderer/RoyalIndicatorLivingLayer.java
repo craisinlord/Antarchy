@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.effect.JudgmentMarkAccess;
 import com.craisinlord.antarchy.content.effect.RoyalEffectHooks;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.EntityModel;
@@ -19,7 +18,6 @@ public final class RoyalIndicatorLivingLayer<T extends LivingEntity, M extends E
             float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
             float netHeadYaw, float headPitch) {
         RoyalIndicatorRenderer.render(poseStack, buffers, entity,
-                RoyalEffectHooks.commandedHolder() != null && entity.hasEffect(RoyalEffectHooks.commandedHolder()),
-                entity instanceof JudgmentMarkAccess access && access.antarchy$isJudgmentMarked(), ageInTicks);
+                RoyalEffectHooks.commandedHolder() != null && entity.hasEffect(RoyalEffectHooks.commandedHolder()), ageInTicks);
     }
 }

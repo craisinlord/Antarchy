@@ -25,7 +25,7 @@ public abstract class ThoraxisFogMixin {
 
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void modifyThoraxisFog(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
-                                   ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+                                   ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir) {
         if (!isThoraxis() || camera.getFogType() != FogType.NONE) {
             return;
         }

@@ -10,7 +10,6 @@ import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -217,6 +216,9 @@ public record CavarynBileVeinFeature() implements Feature {
     }
 
     private static boolean isVeinCandidate(WorldGenLevel level, BlockPos pos) {
+        if (!CavarynFoliageGuard.canReadNeighborhood(level, pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         return blocksMotion(state) && !state.is(Blocks.BEDROCK) && state.getFluidState().isEmpty()
                 && !CavarynFoliageGuard.isFoliageNearby(level, pos);

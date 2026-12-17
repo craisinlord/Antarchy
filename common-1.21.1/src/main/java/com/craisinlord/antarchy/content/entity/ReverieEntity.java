@@ -7,6 +7,7 @@ import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
 import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
@@ -79,7 +80,6 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEntity {
-    private static final int DAMAGE_REACTION_DURATION_TICKS = 40;
     private static final EntityDataAccessor<Integer> MOOD =
             SynchedEntityData.defineId(ReverieEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
@@ -88,6 +88,10 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
             Registries.DIMENSION,
             Antarchy.id("thoraxis")
     );
+
+    private static final double CAGE_GAP = 1.0D;
+    private static final double CAGE_SPAWN_GAP = 8.0D;
+    private static final double CAGE_PUFF_DISTANCE = 3.0D;
 
     private static final String FOCUS_PLAYER_KEY = "FocusPlayer";
     private static final String NOTICE_PLAYER_KEY = "NoticePlayer";
@@ -222,6 +226,7 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
         }
 
         return level.getLevel().dimension().equals(THORAXIS_DIMENSION)
+                && (spawnReason == MobSpawnType.CHUNK_GENERATION || QueenCageLayout.touching(level.getLevel(), pos.getCenter(), CAGE_SPAWN_GAP) == null)
                 && level.getBlockState(pos).isAir()
                 && level.getFluidState(pos).isEmpty()
                 && Mob.checkMobSpawnRules(entityType, level, spawnReason, pos, random);
@@ -276,7 +281,6 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
         super.tick();
 
         if (this.level().isClientSide) {
-            this.tickClientEffects();
             return;
         }
 
@@ -299,6 +303,7 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
             this.inversionReactionTicks--;
         }
         this.tickPendingMoodSound();
+        this.keepOutOfCage();
 
         this.tickNoticeAndFocus();
         this.tickInterestTimer();
@@ -312,6 +317,30 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
         this.updateAnimationState();
     }
 
+    private void keepOutOfCage() {
+        if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        QueenCageLayout cage = QueenCageLayout.touching(level, this.position(), CAGE_GAP);
+        if (cage == null) {
+            return;
+        }
+        Vec3 from = this.position();
+        Vec3 to = cage.pushedOut(from, CAGE_GAP + 0.1D);
+        Vec3 out = cage.inward(from.x, from.z).scale(-1.0D);
+        Vec3 motion = this.getDeltaMovement();
+        this.setDeltaMovement(motion.add(out.scale(Math.max(0.0D, 0.08D - motion.dot(out)))));
+        this.hasImpulse = true;
+        this.ambientTarget = null;
+        if (from.distanceTo(to) > CAGE_PUFF_DISTANCE) {
+            this.spawnAnim();
+            this.teleportTo(to.x, to.y, to.z);
+            this.spawnAnim();
+        } else {
+            this.setPos(to);
+        }
+    }
+
     @Override
     public boolean hurt(DamageSource source, float amount) {
         if (this.isImmuneToSource(source)) {
@@ -323,7 +352,7 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
             this.releaseFocus();
             this.clearNoticePlayer();
             this.ambientTarget = null;
-            this.damageReactionTicks = DAMAGE_REACTION_DURATION_TICKS;
+            this.damageReactionTicks = AntarchySettings.reverieDamageReactionDurationTicks();
             this.inversionReactionTicks = 0;
             this.transitionToMood(Mood.WHITE);
         }
@@ -455,10 +484,6 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
 
     public Mood getMood() {
         return Mood.byOrdinal(this.entityData.get(MOOD));
-    }
-
-    public boolean isPurpleMood() {
-        return this.getMood() == Mood.PURPLE;
     }
 
     @Override
@@ -803,9 +828,6 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
         this.entityData.set(MOOD, mood.ordinal());
     }
 
-    private void tickClientEffects() {
-    }
-
     @Nullable
     private Player getFocusPlayer() {
         if (this.cachedFocusPlayer != null && this.cachedFocusPlayer.isAlive() && this.cachedFocusPlayer.getUUID().equals(this.focusPlayerUuid)) {
@@ -929,7 +951,8 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
                 && player.isAlive()
                 && !player.isSpectator()
                 && !player.isCreative()
-                && this.distanceToSqr(player) <= maxDistance * maxDistance;
+                && this.distanceToSqr(player) <= maxDistance * maxDistance
+                && !QueenCageLayout.isInCage(player);
     }
 
     private boolean isHoldingDuplicationItem(Player player) {
@@ -943,7 +966,8 @@ public class ReverieEntity extends PathfinderMob implements FlyingAnimal, GeoEnt
                 && player.isAlive()
                 && !player.isSpectator()
                 && !player.isCreative()
-                && this.distanceToSqr(player) <= maxDistance * maxDistance;
+                && this.distanceToSqr(player) <= maxDistance * maxDistance
+                && !QueenCageLayout.isInCage(player);
     }
 
     @Nullable

@@ -7,7 +7,7 @@ import com.craisinlord.antarchy.content.network.BrutalflyElytraFlapPayload;
 import net.minecraft.client.Minecraft;
 
 public final class BrutalflyElytraClientHandler {
-    private static boolean lastJumpDown;
+    private static boolean flapWasDown;
     private static int chargeTicks;
 
     static {
@@ -26,38 +26,29 @@ public final class BrutalflyElytraClientHandler {
             return;
         }
 
-        if (!BrutalflyElytraItem.isWearingBrutalflyElytra(minecraft.player)) {
+        if (!BrutalflyElytraItem.isWearingBrutalflyElytra(minecraft.player) || !minecraft.player.isFallFlying()) {
             reset();
             return;
         }
 
-        if (!minecraft.player.isFallFlying()) {
-            reset();
-            return;
-        }
+        boolean flapDown = AntarchyClientKeys.brutalflyFlapDown();
+        boolean released = flapWasDown && !flapDown;
+        flapWasDown = flapDown;
 
-        boolean sneakDown = AntarchyClientKeys.brutalflyFlapDown();
-        boolean wasSneakDown = lastJumpDown;
-        lastJumpDown = sneakDown;
-
-        if (sneakDown) {
+        if (flapDown) {
             chargeTicks = Math.min(chargeTicks + 1, BrutalflyElytraFlightHelper.FLAP_CHARGE_TICKS_MAX);
             return;
         }
 
-        if (wasSneakDown && chargeTicks > 0) {
+        if (released) {
             AntarchyNetwork.sendToServer(new BrutalflyElytraFlapPayload(chargeTicks));
         }
         chargeTicks = 0;
     }
 
     private static void reset() {
-        lastJumpDown = false;
+        flapWasDown = false;
         chargeTicks = 0;
-    }
-
-    public static boolean isCharging() {
-        return chargeTicks > 0 && lastJumpDown;
     }
 
     public static int getChargeTicks() {

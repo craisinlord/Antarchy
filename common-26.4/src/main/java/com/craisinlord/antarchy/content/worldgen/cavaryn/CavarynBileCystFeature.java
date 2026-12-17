@@ -8,7 +8,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -147,6 +146,9 @@ public record CavarynBileCystFeature() implements Feature {
         for (BlockPos cystPos : placed) {
             for (Direction dir : Direction.values()) {
                 BlockPos adj = cystPos.relative(dir);
+                if (!CavarynFoliageGuard.canReadNeighborhood(level, adj)) {
+                    continue;
+                }
                 BlockState adjState = level.getBlockState(adj);
                 if ((adjState.isAir() || adjState.canBeReplaced())
                         && !CavarynFoliageGuard.isFoliageNearby(level, adj)
@@ -162,6 +164,9 @@ public record CavarynBileCystFeature() implements Feature {
     }
 
     private static boolean isSolid(WorldGenLevel level, BlockPos pos) {
+        if (!CavarynFoliageGuard.canReadNeighborhood(level, pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         return blocksMotion(state) && !state.is(Blocks.BEDROCK) && state.getFluidState().isEmpty()
                 && !CavarynFoliageGuard.isFoliageNearby(level, pos);

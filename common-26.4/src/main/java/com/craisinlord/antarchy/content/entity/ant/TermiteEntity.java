@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.ant;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -234,7 +235,7 @@ public class TermiteEntity extends BaseAntEntity implements GeoEntity {
                 this.triggerBiteAnimation(WOOD_BITE_ANIMATION_TICKS);
                 this.nextWoodBiteTick = this.tickCount + WOOD_BITE_COOLDOWN_TICKS;
                 this.level().destroyBlock(targetPos, false, this);
-                this.level().playSound(null, targetPos, soundType.breakSound().map(net.minecraft.core.Holder::value).orElse(null), this.getSoundSource(), 0.7F, 1.1F);
+                this.level().playSound(null, targetPos, soundType.breakSound().map(Holder::value).orElse(null), this.getSoundSource(), 0.7F, 1.1F);
                 this.playSound(AntarchySoundEvents.ANT_BITE.get(), 0.35F, 0.95F + this.random.nextFloat() * 0.1F);
                 return true;
             }
@@ -338,7 +339,7 @@ public class TermiteEntity extends BaseAntEntity implements GeoEntity {
         this.triggerBiteAnimation(WOOD_BITE_ANIMATION_TICKS);
         this.nextWoodBiteTick = this.tickCount + WOOD_BITE_COOLDOWN_TICKS;
         this.level().setBlock(targetPos, strippedState, Block.UPDATE_ALL_IMMEDIATE);
-        this.level().playSound(null, targetPos, soundType.breakSound().map(net.minecraft.core.Holder::value).orElse(null), this.getSoundSource(), 0.6F, 1.2F);
+        this.level().playSound(null, targetPos, soundType.breakSound().map(Holder::value).orElse(null), this.getSoundSource(), 0.6F, 1.2F);
         this.playSound(AntarchySoundEvents.ANT_BITE.get(), 0.35F, 0.95F + this.random.nextFloat() * 0.1F);
         return true;
     }

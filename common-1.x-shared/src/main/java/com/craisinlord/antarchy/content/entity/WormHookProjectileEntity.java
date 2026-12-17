@@ -77,10 +77,6 @@ public class WormHookProjectileEntity extends ThrowableItemProjectile {
         this.level().playSound(null, this.blockPosition(), SoundEvents.FISHING_BOBBER_THROW, SoundSource.PLAYERS, 0.8F, 1.4F);
     }
 
-    public boolean isStuck() {
-        return this.stuck;
-    }
-
     public void removeHook() {
         this.discard();
     }

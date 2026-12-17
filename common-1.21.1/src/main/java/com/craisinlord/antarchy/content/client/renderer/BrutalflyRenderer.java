@@ -1,15 +1,17 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.BrutalflyModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreakLayer;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity;
-import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -18,54 +20,54 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.Color;
 
 public class BrutalflyRenderer extends GeoEntityRenderer<BrutalflyEntity> {
+    private static final float SHADOW = 3.5F;
+    private static final float COCOON_SHADOW = 0.8F;
+    private static final float COCOON_ALPHA = 0.85F;
+    private static final float TILT_PIVOT = 2.3F;
 
-    private static final double COCOONED_VISUAL_Y_OFFSET = 1.0D;
-    private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("brutalfly");
+    private final BladeStreakLayer<BrutalflyEntity> streaks = BladeStreaks.brutalfly(this);
 
     public BrutalflyRenderer(EntityRendererProvider.Context context) {
         super(context, new BrutalflyModel());
-        this.shadowRadius = 1.35F;
-        this.addRenderLayer(new BrutalflyEmissiveLayer(this));
-        this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, GlimmerEchoRendering.emissiveTexture("brutalfly")));
+        this.shadowRadius = SHADOW;
+        this.addRenderLayer(new MoltenLayer(this));
+        this.addRenderLayer(new GlimmerLayer(this));
+        this.addRenderLayer(this.streaks);
     }
 
     @Override
-    public ResourceLocation getTextureLocation(BrutalflyEntity animatable) {
-        return GlimmerEchoRendering.textureLocation(animatable, GLIMMER_TEXTURE, super.getTextureLocation(animatable));
+    public boolean shouldRender(BrutalflyEntity animatable, Frustum frustum, double x, double y, double z) {
+        return this.streaks.isShowing(animatable) || super.shouldRender(animatable, frustum, x, y, z);
     }
 
     @Override
     public Color getRenderColor(BrutalflyEntity animatable, float partialTick, int packedLight) {
-        return GlimmerEchoRendering.renderColor(animatable, super.getRenderColor(animatable, partialTick, packedLight));
+        Color color = GlimmerEchoRendering.renderColor(animatable, super.getRenderColor(animatable, partialTick, packedLight));
+        return animatable.inCocoon() ? Color.ofRGBA(color.getRed(), color.getGreen(), color.getBlue(), Math.round(color.getAlpha() * COCOON_ALPHA)) : color;
     }
 
     @Override
     public RenderType getRenderType(BrutalflyEntity animatable, ResourceLocation texture, @Nullable MultiBufferSource bufferSource, float partialTick) {
-        if (animatable.isCocooned()) {
-            return RenderType.entityCutoutNoCull(texture);
+        if (animatable.inCocoon()) {
+            this.shadowRadius = COCOON_SHADOW;
+            return RenderType.entityTranslucent(texture);
         }
-
-        return GlimmerEchoRendering.renderType(animatable, texture, super.getRenderType(animatable, texture, bufferSource, partialTick));
+        this.shadowRadius = SHADOW;
+        return GlimmerEchoRendering.renderType(animatable, texture, RenderType.entityCutoutNoCull(texture));
     }
 
     @Override
-    public void preRender(PoseStack poseStack, BrutalflyEntity animatable, BakedGeoModel model,
-                          @Nullable MultiBufferSource bufferSource, @Nullable VertexConsumer buffer,
-                          boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
-        super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
-        if (animatable.isCocooned()) {
-            this.shadowRadius = 0.25F;
-            if (!isReRender) {
-                poseStack.translate(0.0D, COCOONED_VISUAL_Y_OFFSET, 0.0D);
-            }
-        } else {
-            this.shadowRadius = 1.35F;
+    protected void applyRotations(BrutalflyEntity animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale) {
+        super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
+        float pitch = animatable.flightPitch(partialTick);
+        float roll = animatable.flightRoll(partialTick);
+        if (pitch == 0.0F && roll == 0.0F) {
+            return;
         }
-    }
-
-    @Override
-    protected int getBlockLightLevel(BrutalflyEntity entity, BlockPos pos) {
-        return entity.isCocooned() ? 8 : super.getBlockLightLevel(entity, pos);
+        poseStack.translate(0.0F, TILT_PIVOT, 0.0F);
+        poseStack.mulPose(Axis.XP.rotation(-pitch));
+        poseStack.mulPose(Axis.ZP.rotation(roll));
+        poseStack.translate(0.0F, -TILT_PIVOT, 0.0F);
     }
 
     @Override
@@ -73,8 +75,8 @@ public class BrutalflyRenderer extends GeoEntityRenderer<BrutalflyEntity> {
         return 0.0F;
     }
 
-    private static final class BrutalflyEmissiveLayer extends GeoRenderLayer<BrutalflyEntity> {
-        private BrutalflyEmissiveLayer(GeoEntityRenderer<BrutalflyEntity> renderer) {
+    private static final class MoltenLayer extends GeoRenderLayer<BrutalflyEntity> {
+        private MoltenLayer(GeoEntityRenderer<BrutalflyEntity> renderer) {
             super(renderer);
         }
 
@@ -82,23 +84,30 @@ public class BrutalflyRenderer extends GeoEntityRenderer<BrutalflyEntity> {
         public void render(PoseStack poseStack, BrutalflyEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
                            int packedLight, int packedOverlay) {
-            if (GlimmerEchoes.isGlimmerEcho(animatable)) {
+            if (!animatable.molted() || animatable.inCocoon() || animatable.isInvisible() || animatable.isGlimmerEcho()) {
                 return;
             }
-            RenderType emissiveType = RenderType.eyes(BrutalflyModel.EMISSIVE_TEXTURE);
-            VertexConsumer emissiveBuffer = bufferSource.getBuffer(emissiveType);
-            this.getRenderer().reRender(
-                    bakedModel,
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    emissiveType,
-                    emissiveBuffer,
-                    partialTick,
-                    0xF000F0,
-                    OverlayTexture.NO_OVERLAY,
-                    0xFFFFFFFF
-            );
+            RenderType glow = RenderType.eyes(BrutalflyModel.MOLTED_GLOW);
+            this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, glow, bufferSource.getBuffer(glow),
+                    partialTick, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+        }
+    }
+
+    private static final class GlimmerLayer extends GeoRenderLayer<BrutalflyEntity> {
+        private GlimmerLayer(GeoEntityRenderer<BrutalflyEntity> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void render(PoseStack poseStack, BrutalflyEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
+                           int packedLight, int packedOverlay) {
+            if (!animatable.isGlimmerEcho() || animatable.isInvisible()) {
+                return;
+            }
+            RenderType glow = RenderType.eyes(BrutalflyModel.glimmerEmissive(animatable));
+            this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, glow, bufferSource.getBuffer(glow),
+                    partialTick, 0xF000F0, OverlayTexture.NO_OVERLAY, GlimmerEchoRendering.GLIMMER_EMISSIVE_COLOR);
         }
     }
 }

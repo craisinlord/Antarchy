@@ -35,12 +35,12 @@ public class DiamondMinecartItem extends Item {
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay tooltipDisplay, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipComponents, tooltipFlag);
         if (!AntarchySettings.diamondMinecartEnabled()) {
-            tooltipComponents.accept(Component.literal("Currently behaves like a regular minecart.").withStyle(ChatFormatting.GRAY));
+            tooltipComponents.accept(Component.translatable("tooltip.antarchy.diamond_minecart.disabled").withStyle(ChatFormatting.GRAY));
             return;
         }
-        tooltipComponents.accept(Component.literal("Hold W to accelerate and S to brake.").withStyle(ChatFormatting.GRAY));
+        tooltipComponents.accept(Component.translatable("tooltip.antarchy.diamond_minecart.controls").withStyle(ChatFormatting.GRAY));
         if (AntarchySettings.diamondMinecartPlacesRails()) {
-            tooltipComponents.accept(Component.literal("Places rails from your inventory while ridden.").withStyle(ChatFormatting.DARK_AQUA));
+            tooltipComponents.accept(Component.translatable("tooltip.antarchy.diamond_minecart.rails").withStyle(ChatFormatting.DARK_AQUA));
         }
     }
 

@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.item;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.entity.ReverieEntity;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.component.DataComponents;
@@ -112,7 +113,7 @@ public class ReverieBottleItem extends Item {
 
     private boolean releaseReverie(ServerLevel serverLevel, Player player, ItemStack stack, InteractionHand hand) {
         CompoundTag entityTag = this.getStoredReverieTag(stack);
-        if (entityTag == null) {
+        if (entityTag == null || QueenCageLayout.isInCage(player)) {
             return false;
         }
 

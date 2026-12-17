@@ -33,8 +33,8 @@ public class MolevoreModel extends GeoModel<MolevoreEntity> {
 
     public static void applyHeadTracking(LivingEntityRenderState state, BoneSnapshots snapshots) {
         snapshots.ifPresent("head", head -> {
-            head.setRotX(Mth.clamp(state.xRot, -MAX_HEAD_PITCH_DEGREES, MAX_HEAD_PITCH_DEGREES) * Mth.DEG_TO_RAD);
-            head.setRotY(Mth.clamp(state.yRot, -MAX_HEAD_YAW_DEGREES, MAX_HEAD_YAW_DEGREES) * Mth.DEG_TO_RAD);
+            head.setRotX(Math.clamp(state.xRot, -MAX_HEAD_PITCH_DEGREES, MAX_HEAD_PITCH_DEGREES) * Mth.DEG_TO_RAD);
+            head.setRotY(Math.clamp(state.yRot, -MAX_HEAD_YAW_DEGREES, MAX_HEAD_YAW_DEGREES) * Mth.DEG_TO_RAD);
         });
     }
 }

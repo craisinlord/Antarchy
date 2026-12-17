@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.EmperorScorpionModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreakLayer;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.EmperorScorpionEntity;
 import com.craisinlord.antarchy.content.entity.emperor.EmperorSkin;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
@@ -8,6 +10,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
@@ -24,6 +27,8 @@ public class EmperorScorpionRenderer extends GeoEntityRenderer<EmperorScorpionEn
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("emperor_scorpion");
     private static final ResourceLocation GLIMMER_HARDEN_TEXTURE = GlimmerEchoRendering.texture("emperor_scorpion_harden");
 
+    private final BladeStreakLayer<EmperorScorpionEntity> streaks = BladeStreaks.emperor(this);
+
     public EmperorScorpionRenderer(EntityRendererProvider.Context context) {
         super(context, new EmperorScorpionModel());
         this.shadowRadius = 3.0F;
@@ -32,6 +37,12 @@ public class EmperorScorpionRenderer extends GeoEntityRenderer<EmperorScorpionEn
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, GlimmerEchoRendering.emissiveTexture("emperor_scorpion")));
         this.addRenderLayer(new EmperorOpeningLayer(this));
         this.addRenderLayer(new EmperorRidersLayer(this));
+        this.addRenderLayer(this.streaks);
+    }
+
+    @Override
+    public boolean shouldRender(EmperorScorpionEntity animatable, Frustum frustum, double x, double y, double z) {
+        return this.streaks.isShowing(animatable) || super.shouldRender(animatable, frustum, x, y, z);
     }
 
     private static ResourceLocation texture(EmperorScorpionEntity animatable, EmperorSkin skin) {

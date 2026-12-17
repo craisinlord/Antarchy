@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.item;
 
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.command.QueenLocateCommand;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageFinder;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -65,7 +65,7 @@ public class LucidEyeItem extends Item {
 
     private static BlockPos findTarget(ServerLevel level, Player player) {
         if (ThoraxisUndersideManager.isInUnderside(player)) {
-            QueenLocateCommand.NearestSite site = QueenLocateCommand.findNearestSite(level, player.getBlockX(), player.getBlockZ());
+            QueenCageFinder.NearestSite site = QueenCageFinder.findNearestSite(level, player.getBlockX(), player.getBlockZ());
             return site == null ? null : site.marker().getSpawnPos();
         }
         return level.findNearestMapStructure(AntarchyTags.Structures.ULTIMATE_DUNGEONS, player.blockPosition(),

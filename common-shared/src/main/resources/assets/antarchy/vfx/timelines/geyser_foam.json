@@ -1,0 +1,15 @@
+{
+ "length": 4.8,
+ "loop": false,
+ "cut": 1.75,
+ "keys": [
+  [
+   0.3,
+   "water_geyser/water_geyser_base_foam"
+  ],
+  [
+   0.35,
+   "water_geyser/water_geyser_ground_foam"
+  ]
+ ]
+}

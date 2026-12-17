@@ -35,13 +35,11 @@ public class ScorpionRenderer extends GeoEntityRenderer<ScorpionEntity> {
     public void render(ScorpionEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         if (!entity.riding()) {
             super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
-            ((ScorpionModel) this.getGeoModel()).relax();
         }
     }
 
     void renderRider(ScorpionEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         super.render(entity, 0.0F, partialTick, poseStack, bufferSource, packedLight);
-        ((ScorpionModel) this.getGeoModel()).relax();
     }
 
     @Override

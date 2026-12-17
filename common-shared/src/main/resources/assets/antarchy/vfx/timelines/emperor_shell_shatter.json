@@ -1,0 +1,34 @@
+{
+ "length": 2.05,
+ "loop": false,
+ "keys": [
+  [
+   0,
+   "emperor/rock_1"
+  ],
+  [
+   0,
+   "emperor/rock_2"
+  ],
+  [
+   0,
+   "emperor/rock_3"
+  ],
+  [
+   0,
+   "emperor/grit_1"
+  ],
+  [
+   0,
+   "emperor/grit_2"
+  ],
+  [
+   0,
+   "emperor/grit_3"
+  ],
+  [
+   0.05,
+   "emperor/shell_dust"
+  ]
+ ]
+}

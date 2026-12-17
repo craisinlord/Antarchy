@@ -7,6 +7,7 @@ import com.craisinlord.antarchy.content.block.entity.PotentNyxiteBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.WaspNestBlockEntity;
 import com.craisinlord.antarchy.content.entity.SizeRayProjectileEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerSigilTarget;
+import com.craisinlord.antarchy.content.item.FissionHeartItem;
 import com.craisinlord.antarchy.content.item.*;
 import com.craisinlord.antarchy.content.item.AntarchyBoatItem;
 import com.craisinlord.antarchy.content.item.AntarchyChestBoatItem;
@@ -24,6 +25,8 @@ import com.craisinlord.antarchy.content.item.RainbowSugarItem;
 import com.craisinlord.antarchy.content.item.SpringyBootsItem;
 import com.craisinlord.antarchy.content.item.StatueItem;
 import com.craisinlord.antarchy.content.item.WaterCannonItem;
+import com.craisinlord.antarchy.content.item.antzilla.AntzillaArmorItem;
+import com.craisinlord.antarchy.content.item.antzilla.BigAntoniaItem;
 import com.craisinlord.antarchy.content.item.ultimate.*;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem;
 import com.craisinlord.antarchy.content.portalgun.PortalGunVariant;
@@ -51,6 +54,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ContextIntProviders;
 import net.neoforged.bus.api.IEventBus;
+import com.craisinlord.antarchy.neoforge.item.DeferredSpawnEggItem;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -60,6 +64,7 @@ public final class AntarchyNeoforgeItems {
     public static final ToolMaterial ULTIMATE_TIER = AntarchyToolTiers.ULTIMATE;
     public static final ToolMaterial BLOOD_CRYSTAL_KATANA_TIER = AntarchyToolTiers.BLOOD_CRYSTAL_KATANA;
     public static final ToolMaterial ATTITUDE_ADJUSTER_TIER = AntarchyToolTiers.ATTITUDE_ADJUSTER;
+    public static final ToolMaterial ANTZILLA_TIER = AntarchyToolTiers.ANTZILLA;
     public static final ToolMaterial ROYAL_GUARDIAN_TIER = AntarchyToolTiers.ROYAL_GUARDIAN;
     public static final ToolMaterial ROYAL_ASSAILANT_TIER = AntarchyToolTiers.ROYAL_ASSAILANT;
 
@@ -94,6 +99,26 @@ public final class AntarchyNeoforgeItems {
             props -> props.stacksTo(1).rarity(Rarity.RARE)
                     .jukeboxPlayable(ResourceKey.create(Registries.JUKEBOX_SONG,
                             Antarchy.id("grotesque"))));
+
+    public static final DeferredItem<FissionHeartItem> FISSION_HEART = ITEMS.register("fission_heart",
+            id -> new FissionHeartItem(itemProps(id).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<Item> ANTZILLA_SCALE = ITEMS.registerSimpleItem("antzilla_scale", props -> props.rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<Item> ANTZILLA_PINCER = ITEMS.registerSimpleItem("antzilla_pincer", props -> props.rarity(Rarity.EPIC).fireResistant());
+    private static final Supplier<ArmorMaterial> ANTZILLA_ARMOR_MATERIAL = Suppliers.memoize(AntzillaArmorItem::createMaterial);
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_HELMET = ITEMS.register("antzilla_helmet",
+            id -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL.get(), ArmorType.HELMET, itemProps(id).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_CHESTPLATE = ITEMS.register("antzilla_chestplate",
+            id -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL.get(), ArmorType.CHESTPLATE, itemProps(id).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_LEGGINGS = ITEMS.register("antzilla_leggings",
+            id -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL.get(), ArmorType.LEGGINGS, itemProps(id).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<AntzillaArmorItem> ANTZILLA_BOOTS = ITEMS.register("antzilla_boots",
+            id -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL.get(), ArmorType.BOOTS, itemProps(id).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<BigAntoniaItem> BIG_ANTONIA = ITEMS.register("big_antonia",
+            id -> new BigAntoniaItem(ANTZILLA_TIER, itemProps(id).stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
+    public static final DeferredItem<DeferredSpawnEggItem> ANTZILLA_SPAWN_EGG = ITEMS.register("antzilla_spawn_egg",
+            id -> new DeferredSpawnEggItem(AntarchyNeoforgeEntities.ANTZILLA, 0x2F3A24, 0x9BE04A, itemProps(id)));
+    public static final DeferredItem<SpawnEggItem> CATERKILLER_SPAWN_EGG = ITEMS.register("caterkiller_spawn_egg",
+            id -> new SpawnEggItem(itemProps(id).spawns(AntarchyNeoforgeEntities.CATERKILLER.get())));
 
     private static final Supplier<ArmorMaterial> ULTIMATE_ARMOR_MATERIAL = Suppliers.memoize(() -> new ArmorMaterial(
             62,
@@ -199,11 +224,14 @@ public final class AntarchyNeoforgeItems {
     ));
 
     public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.BROOD_WOMB);
-    public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.WAKING_WOMB);
-    public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ELDER_BROOD_WOMB);
-    public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.ANTENNAE);
-    public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TALL_ANTENNAE);
+    static {
+        ITEMS.addAlias(Antarchy.id("waking_womb"), Antarchy.id("brood_womb"));
+        ITEMS.addAlias(Antarchy.id("elder_brood_womb"), Antarchy.id("brood_womb"));
+    }
     public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.VILLI);
+    public static final DeferredItem<BlockItem> CRYSTALLIZED_AMBER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.CRYSTALLIZED_AMBER);
+    public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.SPIRACLE);
+    public static final DeferredItem<BlockItem> CATERKILLER_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.CATERKILLER_EGG);
     public static final DeferredItem<BlockItem> DUPLICATOR_LOG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.DUPLICATOR_LOG, properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS));
     public static final DeferredItem<BlockItem> OURANWOOD_LOG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.OURANWOOD_LOG, properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS));
     public static final DeferredItem<BlockItem> OURANWOOD_WOOD_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.OURANWOOD_WOOD, properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_WOOD_BLOCKS));
@@ -262,8 +290,6 @@ public final class AntarchyNeoforgeItems {
     public static final DeferredItem<BlockItem> SEASHELL_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.SEASHELL);
     public static final DeferredItem<BlockItem> LUCID_ANCHOR_ITEM = ITEMS.register("lucid_anchor",
             id -> new LucidAnchorBlockItem(AntarchyNeoforgeBlocks.LUCID_ANCHOR.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<FossilBlockItem> MYRMITE_FOSSIL_ITEM = ITEMS.register("myrmite_fossil", id -> new FossilBlockItem(AntarchyNeoforgeBlocks.MYRMITE_FOSSIL.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<FossilBlockItem> BROODSTONE_FOSSIL_ITEM = ITEMS.register("broodstone_fossil", id -> new FossilBlockItem(AntarchyNeoforgeBlocks.BROODSTONE_FOSSIL.get(), blockItemProps(id).rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> UNDERTRIAL_SPAWNER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.UNDERTRIAL_SPAWNER);
     public static final DeferredItem<BlockItem> UNDERVAULT_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.UNDERVAULT);
     public static final DeferredItem<Item> UNDERTRIAL_KEY = ITEMS.register("undertrial_key", id -> new Item(itemProps(id)));
@@ -388,6 +414,8 @@ public final class AntarchyNeoforgeItems {
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_GREEN_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TRUFFALO_TUFT_GREEN, properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL));
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_RED_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TRUFFALO_TUFT_RED, properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL));
     public static final DeferredItem<BlockItem> TRUFFALO_TUFT_BLACK_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.TRUFFALO_TUFT_BLACK, properties -> properties.cookingFuel(ContextIntProviders.COOKING_TIME_WOOL));
+    public static final DeferredItem<UltimateBrushItem> ULTIMATE_BRUSH = ITEMS.register("ultimate_brush",
+            id -> new UltimateBrushItem(itemProps(id).stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<BasiliskChiselItem> BASILISK_CHISEL = ITEMS.register("basilisk_chisel",
             id -> new BasiliskChiselItem(itemProps(id).durability(2).rarity(Rarity.RARE)));
     public static final DeferredItem<StatueItem> STATUE = ITEMS.register("statue",
@@ -1050,8 +1078,8 @@ public static final DeferredItem<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = ITE
             id -> new UltimateAxeItem(ULTIMATE_TIER,
                     itemProps(id).stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateAxeAttackDamage, -3.0F));
-    public static final DeferredItem<UtlimateShovelItem> ULTIMATE_SHOVEL = ITEMS.register("ultimate_shovel",
-            id -> new UtlimateShovelItem(ULTIMATE_TIER,
+    public static final DeferredItem<UltimateShovelItem> ULTIMATE_SHOVEL = ITEMS.register("ultimate_shovel",
+            id -> new UltimateShovelItem(ULTIMATE_TIER,
                     itemProps(id).stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateShovelAttackDamage, -3.0F));
     public static final DeferredItem<UltimateHoeItem> ULTIMATE_HOE = ITEMS.register("ultimate_hoe",
@@ -1530,5 +1558,4 @@ public static final DeferredItem<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = ITE
     public static final DeferredItem<BlockItem> PRIMORDIAL_GRASS_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.PRIMORDIAL_GRASS);
     public static final DeferredItem<BlockItem> PRIMORDIAL_MOSS_BLOCK_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.PRIMORDIAL_MOSS_BLOCK, properties -> properties.compostable(ContextIntProviders.COMPOSTABLE_MEDIUM));
     public static final DeferredItem<BlockItem> PRIMORDIAL_MOSS_CARPET_ITEM = ITEMS.registerSimpleBlockItem(AntarchyNeoforgeBlocks.PRIMORDIAL_MOSS_CARPET, properties -> properties.compostable(ContextIntProviders.COMPOSTABLE_LOW));
-
 }

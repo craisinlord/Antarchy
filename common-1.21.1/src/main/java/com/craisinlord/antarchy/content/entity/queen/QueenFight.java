@@ -1,32 +1,49 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
+import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.anthology.boss.BossArmor;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.gravity.GravityApi;
+import com.craisinlord.anthology.slab.TurningSlabEntity;
 import com.craisinlord.anthology.boss.ground.EscapePlanner;
 import com.craisinlord.anthology.boss.ground.FightFloor;
 import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
+import com.craisinlord.antarchy.content.entity.royal.RoyalBlackHoleEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.HashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.Function;
 import java.util.function.Predicate;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MobSpawnType;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public final class QueenFight {
+public final class QueenFight implements QueenCagePlates.Listener {
     public static final double TICKS = 20.0D;
     static final int REACTION_TICKS = 10;
     static final int WARNING_GAP_TICKS = 8;
+    private static final int STOMP_GRACE_TICKS = 30;
     private static final double[] SPEEDS = {1.1D, 1.18D, 1.28D};
     private static final double SLOWED_PACE = 0.45D;
     private static final int SKIPPED_TICKS_LIMIT = 10;
@@ -38,6 +55,21 @@ public final class QueenFight {
     private static final int MANTICORE_COUNT_TICKS = 20;
     private static final int LEFTOVER_PRUNE_TICKS = 20;
     private static final float HIT_SCALE = 1.4F;
+    private static final double PLATE_REACH = 5.0D;
+    private static final double DOOR_REACH = 1.9D;
+    private static final double DOOR_RISE = 1.8D;
+    private static final int DOOR_REST_TICKS = 40;
+    private static final int BURN_TICKS = 100;
+    private static final int BURN_CATCHES_TICKS = 12;
+    private static final int BURN_EVERY_TICKS = 10;
+    private static final int MOST_BURNING = 2;
+    private static final int BURNING_STAGE = 2;
+    private static final double FLAME_HEIGHT = 1.0D;
+    private static final double WAVE_MATTERS = 28.0D;
+    private static final double OPEN_WAVE_SLACK = 4.0D;
+    private static final double FLOOR_RISE = 1.0D;
+    private static final double TUNED_SCALE = 0.7D;
+    private static final double ROOM_FOR_HEADS = 23.0D;
 
     private final QueenEntity boss;
     private final ServerLevel level;
@@ -49,19 +81,29 @@ public final class QueenFight {
     private final List<QueenAttack> running = new ArrayList<>();
     private final List<QueenStrike> strikes = new ArrayList<>();
     private final List<Leftover> leftovers = new ArrayList<>();
+    private final Map<UUID, Long> stompedUntil = new HashMap<>();
     private final List<QueenTearEntity> ring = new ArrayList<>();
     private final List<WayBack> wayBacks = new ArrayList<>();
     private final List<Timed> timed = new ArrayList<>();
+    private final FightFloor[] floors = new FightFloor[2];
+    private final Vec3[] scanned = new Vec3[2];
+    private final long[] scannedAt = {Long.MIN_VALUE / 2, Long.MIN_VALUE / 2};
+    private final List<Door> doors = new ArrayList<>();
+    private final List<Fire> fires = new ArrayList<>();
     @Nullable
-    private FightFloor floor;
+    private QueenCageLayout cage;
+    private long cageFrom = Long.MIN_VALUE / 2;
     @Nullable
-    private Vec3 scanned;
-    private long scannedAt = Long.MIN_VALUE / 2;
+    private QueenCageLayout foughtIn;
+    private long steadyFrom;
+    private final QueenMarksEntity[] faceMarks = new QueenMarksEntity[2];
     private int manticores;
     private long manticoresCountedAt = Long.MIN_VALUE / 2;
     private long lastTick;
     private long lastWarning = Long.MIN_VALUE / 2;
     private long slowedUntil;
+    private long wavesUntil;
+    private final double[] scannedY = new double[2];
     @Nullable
     private FrozenMoment frozen;
     private boolean marksChanged;
@@ -129,7 +171,95 @@ public final class QueenFight {
         return this.boss.upsideDown() ? -1.0D : 1.0D;
     }
 
+    @Nullable
+    QueenCageLayout cage() {
+        long now = this.now();
+        if (now != this.cageFrom) {
+            this.cageFrom = now;
+            this.cage = this.boss.cage();
+        }
+        return this.cage;
+    }
+
+    @Nullable
+    QueenCagePlates plates() {
+        QueenCageLayout cage = this.cage();
+        return cage == null ? null : QueenCagePlates.of(this.level, cage);
+    }
+
+    Vec3 inside(Vec3 at) {
+        QueenCageLayout cage = this.cage();
+        return cage == null ? at : cage.standingInside(at);
+    }
+
+    Vec3 awayFromWall(Vec3 at) {
+        QueenCageLayout cage = this.cage();
+        if (cage == null) {
+            return at;
+        }
+        Vec3 out = new Vec3(at.x - cage.centerX(), 0.0D, at.z - cage.centerZ());
+        double far = out.length();
+        return far <= ROOM_FOR_HEADS ? at : at.subtract(out.scale(1.0D - ROOM_FOR_HEADS / far));
+    }
+
+    double roomy() {
+        return this.cage() == null ? this.boss.cageScale() / TUNED_SCALE : 1.0D;
+    }
+
+    double upOf(LivingEntity entity) {
+        return this.cage() == null ? this.up() : GravityApi.isGravityInverted(entity) ? -1.0D : 1.0D;
+    }
+
+    double upAt(Vec3 at) {
+        return this.cage() == null ? this.up() : at.y >= 0.0D ? 1.0D : -1.0D;
+    }
+
+    int plateUnder(LivingEntity entity) {
+        QueenCageLayout cage = this.cage();
+        return cage == null || Math.abs(entity.getY()) > PLATE_REACH ? -1 : cage.plateIndex(entity.getBlockX(), entity.getBlockZ());
+    }
+
+    int herPlate() {
+        QueenCageLayout cage = this.cage();
+        return cage == null ? -1 : cage.plateNear(this.boss.getX(), this.boss.getZ());
+    }
+
+    Vec3 crack(Vec3 at) {
+        QueenCageLayout cage = this.cage();
+        return cage == null ? at : cage.crackNear(new Vec3(at.x, 0.0D, at.z));
+    }
+
+    @Nullable
+    Vec3 crackBetween(Vec3 from, Vec3 to, double share) {
+        return this.cage() == null || this.upAt(from) == this.upAt(to) ? null : this.crack(from.lerp(to, 0.5D + share * 0.5D));
+    }
+
+    MotionPath.Builder route(long start, Vec3 from, double ticks, Vec3 to, MotionPath.Ease ease) {
+        MotionPath.Builder path = MotionPath.from(start, from);
+        Vec3 crack = this.crackBetween(from, to, 0.5D);
+        if (crack != null) {
+            path.to(ticks * 0.6D, crack, MotionPath.Ease.LINEAR);
+        }
+        return path.to(ticks, to, ease);
+    }
+
+    void turnUnder(Vec3 at, long tick) {
+        QueenCagePlates plates = this.plates();
+        if (plates == null) {
+            return;
+        }
+        int plate = plates.cage().plateIndex(Mth.floor(at.x), Mth.floor(at.z));
+        if (plate != this.herPlate()) {
+            plates.warnTurn(plate, tick);
+        }
+    }
+
     FightFloor floor() {
+        return this.floor(this.up());
+    }
+
+    FightFloor floor(double side) {
+        int slot = side < 0.0D ? 0 : 1;
         Vec3 bossAt = this.boss.position();
         Vec3 center = bossAt;
         LivingEntity target = this.target();
@@ -141,15 +271,20 @@ public final class QueenFight {
             center = bossAt.add(lead);
         }
         long now = this.now();
-        boolean rescan = this.floor == null || this.scanned == null || this.floor.upsideDown() != this.boss.upsideDown()
-                || this.scanned.subtract(bossAt).horizontalDistance() > FLOOR_DRIFT
-                || this.scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE && now - this.scannedAt >= FLOOR_RESCAN_COOLDOWN_TICKS;
+        FightFloor floor = this.floors[slot];
+        Vec3 scanned = this.scanned[slot];
+        boolean rescan = floor == null || scanned == null || now >= this.steadyFrom && (this.scannedAt[slot] < this.steadyFrom
+                || scanned.subtract(bossAt).horizontalDistance() > FLOOR_DRIFT
+                || this.cage() == null && Math.abs(this.scannedY[slot] - this.boss.standingY()) > FLOOR_RISE && now - this.scannedAt[slot] >= FLOOR_RESCAN_COOLDOWN_TICKS
+                || scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE && now - this.scannedAt[slot] >= FLOOR_RESCAN_COOLDOWN_TICKS);
         if (rescan) {
-            this.scanned = center;
-            this.scannedAt = now;
-            this.floor = FightFloor.scan(this.level, this.boss.footing(center), this.boss.upsideDown());
+            this.scanned[slot] = center;
+            this.scannedAt[slot] = now;
+            this.scannedY[slot] = this.boss.standingY();
+            Vec3 footing = this.cage() == null ? this.boss.footing(center) : new Vec3(center.x, side, center.z);
+            this.floors[slot] = FightFloor.scan(this.level, footing, side < 0.0D);
         }
-        return this.floor;
+        return this.floors[slot];
     }
 
     int manticores() {
@@ -161,12 +296,33 @@ public final class QueenFight {
         return this.manticores;
     }
 
+    int manticoreRoom() {
+        return Math.min(this.boss.manticoreCap(), this.boss.stage() + 1) - this.manticores();
+    }
+
     void recountManticores() {
         this.manticoresCountedAt = Long.MIN_VALUE / 2;
     }
 
     Vec3 ground(Vec3 at) {
-        FightFloor floor = this.floor();
+        return this.ground(at, this.up());
+    }
+
+    Vec3 ground(Vec3 at, double side) {
+        QueenCageLayout cage = this.cage();
+        if (cage != null && (side != this.up() || cage.onGrid(Mth.floor(at.x), Mth.floor(at.z)))) {
+            return new Vec3(at.x, side, at.z);
+        }
+        if (cage == null) {
+            double near = GroundSurface.height(this.level, Mth.floor(at.x), Mth.floor(at.z), at.y, side < 0.0D);
+            if (!Double.isNaN(near)) {
+                return new Vec3(at.x, near, at.z);
+            }
+            if (!this.level.getFluidState(BlockPos.containing(at)).isEmpty()) {
+                return at;
+            }
+        }
+        FightFloor floor = this.floor(side);
         return floor.open(at.x, at.z) ? floor.onGround(at.x, at.z) : this.boss.footing(at);
     }
 
@@ -176,7 +332,11 @@ public final class QueenFight {
     }
 
     boolean onFloor(Vec3 at) {
-        return this.floor().open(at.x, at.z);
+        return this.onFloor(at, this.up());
+    }
+
+    boolean onFloor(Vec3 at, double side) {
+        return this.floor(side).open(at.x, at.z);
     }
 
     Vec3 forward() {
@@ -189,11 +349,33 @@ public final class QueenFight {
     }
 
     Vec3 body(double ahead, double up, double out) {
-        return this.boss.position().add(this.forward().scale(ahead)).add(this.right().scale(out)).add(0.0D, up * this.up(), 0.0D);
+        return this.place(QueenPose.lean(this.boss, new Vec3(out, up, ahead), this.now()));
+    }
+
+    private Vec3 place(Vec3 local) {
+        local = local.scale(this.boss.cageScale());
+        return this.boss.position().add(this.forward().scale(local.z)).add(this.right().scale(local.x)).add(0.0D, local.y * this.up(), 0.0D);
     }
 
     Vec3 mouth(QueenHead head) {
-        return this.body(head.mouthAhead(), head.mouthUp(), head.mouthOut());
+        return this.place(QueenPose.mouth(this.boss, head, this.now()));
+    }
+
+    Vec3 throat(QueenHead head) {
+        return this.place(QueenPose.throat(this.boss, head, this.now()));
+    }
+
+    Vec3 lookOf(QueenHead head) {
+        return QueenPose.turned(this.boss, head, this.now()) ? this.direction(QueenPose.headWay(this.boss, head, this.now())) : this.boss.facing();
+    }
+
+    Vec3 direction(Vec3 local) {
+        return this.forward().scale(local.z).add(this.right().scale(local.x)).add(0.0D, local.y * this.up(), 0.0D);
+    }
+
+    Vec3 local(Vec3 world) {
+        Vec3 away = world.subtract(this.boss.position()).scale(1.0D / this.boss.cageScale());
+        return new Vec3(away.dot(this.right()), away.y * this.up(), away.dot(this.forward()));
     }
 
     Vec3 neck(QueenHead head) {
@@ -226,7 +408,8 @@ public final class QueenFight {
     List<LivingEntity> foes() {
         List<LivingEntity> foes = new ArrayList<>();
         for (Player player : this.level.players()) {
-            if (this.boss.canTargetEntity(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE) {
+            if (this.boss.canTargetEntity(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE
+                    && (this.cage() != null || this.boss.withinLeash(player))) {
                 foes.add(player);
             }
         }
@@ -241,7 +424,7 @@ public final class QueenFight {
         return !this.running.isEmpty();
     }
 
-    boolean busy(QueenTrack track) {
+    public boolean busy(QueenTrack track) {
         for (QueenAttack attack : this.running) {
             if (attack.uses(track)) {
                 return true;
@@ -255,7 +438,73 @@ public final class QueenFight {
     }
 
     boolean canWarnAt(long tick) {
-        return Math.abs(tick - this.lastWarning) >= WARNING_GAP_TICKS;
+        return Math.abs(tick - this.lastWarning) >= WARNING_GAP_TICKS && (this.cage() == null
+                || this.strikes.stream().noneMatch(strike -> strike.isShown() && !strike.mark.expired(this.now())
+                        && Math.abs(tick - strike.mark.show()) < WARNING_GAP_TICKS));
+    }
+
+    boolean waving() {
+        return this.now() < this.wavesUntil;
+    }
+
+    void wave(Vec3 center, double reach, double speedPerTick) {
+        long now = this.now();
+        this.roll(center, now, now + Mth.ceil(Math.min(reach, WAVE_MATTERS) / speedPerTick), side -> QueenWaves.out(side, reach, now, speedPerTick));
+    }
+
+    void closingWave(Vec3 center, double speedPerTick) {
+        long now = this.now();
+        this.roll(center, now, now + Mth.ceil(QueenWaves.WALL / speedPerTick), side -> QueenWaves.in(side, now, speedPerTick));
+    }
+
+    private void roll(Vec3 center, long now, long until, Function<Vec3, GroundMark> ring) {
+        this.wavesUntil = Math.max(this.wavesUntil, until);
+        boolean caged = this.cage() != null;
+        double side = this.up();
+        QueenStrike strike = new QueenStrike(ring.apply(caged ? new Vec3(center.x, side, center.z) : center), side, QueenHit.WAVE, null).wave(caged ? 0.0D : OPEN_WAVE_SLACK);
+        this.strike(caged ? strike : strike.shown());
+        this.effects.sound(SoundEvents.WARDEN_SONIC_BOOM, center, 4.0F, 0.5F);
+    }
+
+    void burn(Vec3 at, double side) {
+        QueenCagePlates plates = this.plates();
+        int plate = plates == null || this.boss.stage() < BURNING_STAGE ? -1 : plates.cage().plateIndex(Mth.floor(at.x), Mth.floor(at.z));
+        if (plate < 0 || !plates.free(plate) || plates.has(plate, QueenCagePlates.Rune.HEAVY)) {
+            return;
+        }
+        this.fires.removeIf(fire -> fire.plate() == plate && fire.side() == side);
+        while (this.fires.size() >= MOST_BURNING) {
+            this.fires.removeFirst();
+        }
+        this.fires.add(new Fire(plate, side, this.now(), this.now() + BURN_TICKS));
+        this.marksChanged = true;
+        this.effects.sound(SoundEvents.FIRECHARGE_USE, at, 2.5F, 0.6F);
+    }
+
+    boolean burning(int plate, double side) {
+        return this.fires.stream().anyMatch(fire -> fire.plate() == plate && fire.side() == side);
+    }
+
+    private void tickFires(long now) {
+        QueenCagePlates plates = this.plates();
+        if (this.fires.isEmpty()) {
+            return;
+        }
+        if (this.fires.removeIf(fire -> now >= fire.until() || plates == null || plates.broken(fire.plate()) || plates.moving(fire.plate()))) {
+            this.marksChanged = true;
+        }
+        if (now % BURN_EVERY_TICKS != 0L) {
+            return;
+        }
+        for (LivingEntity foe : this.foes()) {
+            double side = this.upOf(foe);
+            int plate = this.plateUnder(foe);
+            for (Fire fire : List.copyOf(this.fires)) {
+                if (fire.plate() == plate && fire.side() == side && now >= fire.from() + BURN_CATCHES_TICKS && (foe.getY() - side) * side < FLAME_HEIGHT) {
+                    this.hurt(foe, QueenHit.FLAME, Vec3.ZERO);
+                }
+            }
+        }
     }
 
     public void tick() {
@@ -264,15 +513,25 @@ public final class QueenFight {
             this.cancel();
         }
         this.lastTick = now;
+        QueenCageLayout left = this.foughtIn;
+        if (!Objects.equals(left, this.cage())) {
+            this.foughtIn = this.cage();
+            if (this.busy()) {
+                this.cancel();
+            }
+            if (left != null) {
+                this.abandon(left);
+            }
+        }
+        this.tickCage(now);
         this.habits.tick();
         for (QueenAttack attack : List.copyOf(this.running)) {
-            if (this.running.contains(attack) && attack.advance(now)) {
-                this.running.remove(attack);
+            if (this.running.contains(attack) && attack.advance(now) && this.running.remove(attack)) {
                 attack.end();
                 this.chooser.finished(attack);
             }
         }
-        if (!this.busy(QueenTrack.BODY)) {
+        if (!this.busy(QueenTrack.BODY) && !this.boss.gliding()) {
             this.stride.tick(now);
         }
         this.tickWayBacks(now);
@@ -286,9 +545,19 @@ public final class QueenFight {
         if (now % LEFTOVER_PRUNE_TICKS == 0L) {
             this.leftovers.removeIf(leftover -> leftover.entity().isRemoved());
         }
-        this.chooser.tick(now);
+        if (!this.boss.gliding()) {
+            this.chooser.tick(now);
+        }
         this.runStrikes(now);
+        this.tickFires(now);
         this.sendMarks();
+    }
+
+    private void abandon(QueenCageLayout left) {
+        this.closeDoors();
+        QueenCagePlates plates = QueenCagePlates.of(this.level, left);
+        plates.settleAll();
+        plates.listen(null);
     }
 
     void start(QueenAttack attack) {
@@ -308,6 +577,17 @@ public final class QueenFight {
         }
         this.running.clear();
         this.wayBacks.clear();
+        this.wavesUntil = 0L;
+        this.marksChanged |= !this.fires.isEmpty();
+        this.fires.clear();
+        this.closeDoors();
+        QueenCagePlates plates = this.plates();
+        if (plates != null) {
+            plates.settleAll();
+        }
+        for (int face = 0; face < this.faceMarks.length; face++) {
+            this.clearFaceMarks(face);
+        }
         this.stride.halt();
         if (!this.strikes.isEmpty()) {
             this.strikes.clear();
@@ -333,12 +613,31 @@ public final class QueenFight {
         this.leftovers.add(new Leftover(this.orient(entity), law));
     }
 
+    void hold(RoyalBlackHoleEntity hole) {
+        this.level.addFreshEntity(hole);
+        this.leave(hole, QueenHead.Law.GRAVITY);
+    }
+
+    boolean holding() {
+        return this.leftovers.stream().anyMatch(leftover -> leftover.entity() instanceof RoyalBlackHoleEntity && !leftover.entity().isRemoved());
+    }
+
     public void clearLeftovers() {
         for (Leftover leftover : this.leftovers) {
             retire(leftover.entity());
         }
         this.leftovers.clear();
         this.ring.clear();
+    }
+
+    public void releaseLaws() {
+        this.leftovers.removeIf(leftover -> {
+            if (leftover.law() == null) {
+                return false;
+            }
+            retire(leftover.entity());
+            return true;
+        });
     }
 
     void retireLater(Entity entity, int ticks) {
@@ -387,13 +686,15 @@ public final class QueenFight {
             tear.shut();
         } else if (entity instanceof QueenShellEntity shell) {
             shell.pop();
+        } else if (entity instanceof RoyalBlackHoleEntity hole) {
+            hole.dismiss();
         } else {
             entity.discard();
         }
     }
 
     <T extends Entity> T orient(T entity) {
-        boolean upsideDown = this.boss.upsideDown();
+        boolean upsideDown = this.upAt(entity.position()) < 0.0D;
         if (entity instanceof QueenTearEntity tear) {
             tear.setUpsideDown(upsideDown);
         } else if (entity instanceof QueenJawsEntity jaws) {
@@ -445,12 +746,155 @@ public final class QueenFight {
         this.boss.breakHead(head);
         Vec3 neck = this.neck(head);
         Vec3 rest = this.ground(this.mouth(head).lerp(neck, 0.35D).add(this.right().scale(head.side() * 3.0D)));
-        float yaw = this.boss.getYRot() + (float) head.side() * 25.0F;
-        this.leave(QueenHeadEntity.fall(this.level, head, neck, rest, yaw, this.boss.upsideDown(), this.boss.isGlimmerEcho()), null);
+        float yaw = this.boss.worldYaw() + (float) head.side() * 25.0F;
+        this.leave(QueenHeadEntity.fall(this.level, head, neck, rest, yaw, this.boss.cageScale(), this.boss.upsideDown(), this.boss.isGlimmerEcho()), null);
         this.effects.smoke(neck);
         this.effects.sound(AntarchySoundEvents.QUEEN_HURT.get(), neck, 4.0F, 0.55F);
         this.effects.sound(SoundEvents.GENERIC_EXPLODE.value(), neck, 2.0F, 0.6F);
         this.effects.shake(0.6F, 14);
+    }
+
+    private void showFaceMarks(QueenCageLayout cage, int face, List<GroundMark> marks, List<GroundMark> drawn) {
+        if (marks.isEmpty() && drawn.isEmpty()) {
+            this.clearFaceMarks(face);
+            return;
+        }
+        boolean underside = face == 0;
+        if (this.faceMarks[face] == null || this.faceMarks[face].isRemoved()) {
+            this.faceMarks[face] = QueenMarksEntity.place(this.level,
+                    new Vec3(cage.centerX() + 0.5D, underside ? -1.0D : 1.0D, cage.centerZ() + 0.5D), underside);
+        }
+        this.faceMarks[face].show(marks, drawn);
+    }
+
+    private void clearFaceMarks(int face) {
+        if (this.faceMarks[face] != null) {
+            this.faceMarks[face].discard();
+            this.faceMarks[face] = null;
+        }
+    }
+
+    public void redrawMarks() {
+        this.marksChanged = true;
+    }
+
+    private void tickCage(long now) {
+        QueenCagePlates plates = this.plates();
+        if (plates == null) {
+            return;
+        }
+        plates.listen(this);
+        if (plates.moving()) {
+            this.steadyFrom = now + 1L;
+        }
+        this.doors.removeIf(door -> {
+            if (door.near().isRemoved() || door.near().shutting() || door.far().isRemoved() || door.far().shutting()) {
+                door.near().shut();
+                door.far().shut();
+                return true;
+            }
+            for (Player player : this.level.players()) {
+                if (!this.boss.canTargetEntity(player) || player.isPassenger() || now < this.boss.doorReady(player)) {
+                    continue;
+                }
+                QueenTearEntity into = enters(player, door.near()) ? door.far() : enters(player, door.far()) ? door.near() : null;
+                if (into != null) {
+                    this.step(player, into, now);
+                }
+            }
+            return false;
+        });
+    }
+
+    private static boolean enters(Player player, QueenTearEntity tear) {
+        return player.getBoundingBox().getCenter().distanceTo(tear.center()) < DOOR_REACH;
+    }
+
+    private void step(Player player, QueenTearEntity into, long now) {
+        Vec3 out = into.center().subtract(0.0D, DOOR_RISE * this.upAt(into.center()), 0.0D);
+        QueenCagePlates.putOnSide(player, this.upAt(out) < 0.0D);
+        player.teleportTo(out.x, out.y, out.z);
+        this.boss.holdDoor(player, now + DOOR_REST_TICKS);
+        this.effects.sound(AntarchySoundEvents.DIMENSIONAL_TEAR_CREATURE_LEAVES.get(), out, 2.0F, 1.0F);
+    }
+
+    void leap(Vec3 from, Vec3 toward, @Nullable LivingEntity target) {
+        ManticoreEntity manticore = AntarchyObjects.MANTICORE.get().create(this.level);
+        if (manticore == null) {
+            return;
+        }
+        boolean under = this.upAt(from) < 0.0D;
+        Vec3 at = from.add(toward.scale(1.5D));
+        manticore.moveTo(at.x, at.y, at.z, (float) -Math.toDegrees(angleTo(Vec3.ZERO, toward)), 0.0F);
+        if (under) {
+            QueenEntity.hangFromCeiling(manticore);
+        }
+        manticore.finalizeSpawn(this.level, this.level.getCurrentDifficultyAt(BlockPos.containing(at)), MobSpawnType.MOB_SUMMONED, null);
+        manticore.markQueenSummoned(this.boss.getUUID());
+        GlimmerEchoes.markSummon(this.boss, manticore);
+        if (target != null && target.isAlive()) {
+            manticore.setTarget(target);
+        }
+        GravityApi.setWorldVelocity(manticore, toward.scale(0.7D).add(0.0D, under ? -0.25D : 0.25D, 0.0D));
+        this.level.addFreshEntity(manticore);
+        this.recountManticores();
+    }
+
+    void openDoors(int plate, QueenTearEntity near, QueenTearEntity far) {
+        this.openDoors(plate, plate, near, far);
+    }
+
+    void openDoors(int entrancePlate, int exitPlate, QueenTearEntity near, QueenTearEntity far) {
+        this.leave(near, QueenHead.Law.SPACE);
+        this.leave(far, QueenHead.Law.SPACE);
+        this.doors.add(new Door(entrancePlate, exitPlate, near, far));
+    }
+
+    private void closeDoors() {
+        for (Door door : this.doors) {
+            door.near().shut();
+            door.far().shut();
+        }
+        this.doors.clear();
+    }
+
+    @Override
+    public void turned(int plate, boolean byPlayer) {
+        this.clearTile(plate);
+        if (byPlayer && plate == this.herPlate()) {
+            this.chooser.thrown();
+        }
+    }
+
+    @Override
+    public void broke(int plate) {
+        this.clearTile(plate);
+    }
+
+    private void clearTile(int plate) {
+        this.marksChanged |= this.fires.removeIf(fire -> fire.plate() == plate);
+        for (Door door : this.doors) {
+            if (door.entrancePlate() == plate || door.exitPlate() == plate) {
+                door.near().shut();
+                door.far().shut();
+            }
+        }
+    }
+
+    @Override
+    public boolean struck(int plate, ServerPlayer player) {
+        for (QueenAttack attack : this.running) {
+            if (attack instanceof Plunge plunge && plunge.caught(plate, player)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private record Door(int entrancePlate, int exitPlate, QueenTearEntity near, QueenTearEntity far) {
+    }
+
+    private record Fire(int plate, double side, long from, long until) {
     }
 
     private record Leftover(Entity entity, @Nullable QueenHead.Law law) {
@@ -464,13 +908,7 @@ public final class QueenFight {
 
     void strike(QueenStrike strike) {
         this.strikes.add(strike);
-        if (strike.isShown()) {
-            this.marksChanged = true;
-        }
-    }
-
-    void display(GroundMark mark) {
-        this.strike(new QueenStrike(mark, null, null).shown());
+        this.marksChanged = true;
     }
 
     void withdrawLive(Predicate<QueenStrike> which) {
@@ -479,22 +917,21 @@ public final class QueenFight {
         }
     }
 
-    boolean staysFair(List<GroundMark> adding) {
+    boolean staysFair(List<GroundMark> adding, double attackSide) {
         long now = this.now();
-        List<GroundMark> before = new ArrayList<>();
-        for (QueenStrike strike : this.strikes) {
-            if (!strike.mark.expired(now)) {
-                before.add(strike.mark);
-            }
-        }
-        List<GroundMark> after = new ArrayList<>(before);
-        after.addAll(adding);
-        FightFloor floor = this.floor();
         for (LivingEntity foe : this.foes()) {
             if (!(foe instanceof Player)) {
                 continue;
             }
-            if (!EscapePlanner.staysFair(floor, before, after, foe.getX(), foe.getZ(), now, REACTION_TICKS)) {
+            double side = this.upOf(foe);
+            if (attackSide != side) {
+                continue;
+            }
+            List<GroundMark> known = this.strikes.stream().filter(strike -> strike.side() == side && !strike.mark.expired(now))
+                    .map(strike -> strike.mark).toList();
+            List<GroundMark> after = new ArrayList<>(known);
+            after.addAll(adding);
+            if (!EscapePlanner.staysFair(this.floor(side), known, after, foe.getX(), foe.getZ(), now, REACTION_TICKS)) {
                 return false;
             }
         }
@@ -502,13 +939,16 @@ public final class QueenFight {
     }
 
     private void runStrikes(long now) {
-        double up = this.up();
-        for (int i = this.strikes.size() - 1; i >= 0; i--) {
-            QueenStrike strike = this.strikes.get(i);
+        List<QueenStrike> due = List.copyOf(this.strikes);
+        for (int i = due.size() - 1; i >= 0; i--) {
+            QueenStrike strike = due.get(i);
+            if (!this.strikes.contains(strike)) {
+                continue;
+            }
             strike.land(now);
             if (strike.hit != null && strike.mark.live(now)) {
-                for (LivingEntity victim : this.level.getEntitiesOfClass(LivingEntity.class, strike.area(up), this::canHit)) {
-                    if (strike.touches(victim, now, up)) {
+                for (LivingEntity victim : this.level.getEntitiesOfClass(LivingEntity.class, strike.area(), victim -> this.canHit(strike, victim))) {
+                    if (this.strikes.contains(strike) && strike.touches(victim, now)) {
                         strike.remember(victim);
                         this.hit(strike, victim);
                     }
@@ -517,20 +957,40 @@ public final class QueenFight {
             if (strike.hit != null && now == strike.mark.strike()) {
                 this.habits.landed(strike);
             }
-            if (strike.mark.expired(now)) {
-                this.strikes.remove(i);
-                if (strike.isShown()) {
-                    this.marksChanged = true;
-                }
+            if (strike.mark.expired(now) && this.strikes.remove(strike) && (strike.isShown() || strike.isWave())) {
+                this.marksChanged = true;
             }
         }
     }
 
-    private boolean canHit(LivingEntity entity) {
-        return this.boss.canTargetEntity(entity);
+    private boolean canHit(QueenStrike strike, LivingEntity entity) {
+        if (!this.boss.canTargetEntity(entity)) {
+            return false;
+        }
+        QueenCagePlates plates = this.plates();
+        if (plates == null) {
+            return true;
+        }
+        if (!this.boss.withinLeash(entity) || this.upOf(entity) != strike.side()
+                || entity.getVehicle() instanceof TurningSlabEntity) {
+            return false;
+        }
+        int plate = plates.cage().plateIndex(entity.getBlockX(), entity.getBlockZ());
+        if (plate >= 0 && (plates.broken(plate) || plates.moving(plate))) {
+            return false;
+        }
+        int floor = GroundSurface.floorBlock(this.level, entity.getBlockX(), entity.getBlockZ(), strike.mark.y(), strike.side() < 0.0D);
+        return QueenStrike.onMarkedPlane(strike.mark, floor, strike.side() < 0.0D);
     }
 
     void hit(QueenStrike strike, LivingEntity victim) {
+        if (strike.hit == QueenHit.DROP || strike.hit == QueenHit.WAVE) {
+            long now = this.now();
+            if (now < this.stompedUntil.getOrDefault(victim.getUUID(), 0L)) {
+                return;
+            }
+            this.stompedUntil.put(victim.getUUID(), now + STOMP_GRACE_TICKS);
+        }
         this.hurt(victim, strike.hit, this.awayFrom(strike.mark, victim));
     }
 
@@ -562,12 +1022,31 @@ public final class QueenFight {
             return;
         }
         this.marksChanged = false;
-        List<GroundMark> shown = new ArrayList<>();
+        List<GroundMark> topside = new ArrayList<>();
+        List<GroundMark> underside = new ArrayList<>();
+        List<GroundMark> drawnTopside = new ArrayList<>();
+        List<GroundMark> drawnUnderside = new ArrayList<>();
         for (QueenStrike strike : this.strikes) {
             if (strike.isShown()) {
-                shown.add(strike.drawn());
+                (strike.side() < 0.0D ? underside : topside).add(strike.drawn());
+            } else if (strike.isWave()) {
+                (strike.side() < 0.0D ? drawnUnderside : drawnTopside).add(strike.drawn());
             }
         }
-        this.boss.showMarks(shown);
+        for (Fire fire : this.fires) {
+            Vec3 middle = this.plates().middle(fire.plate());
+            (fire.side() < 0.0D ? drawnUnderside : drawnTopside)
+                    .add(GroundMark.trap(new Vec3(middle.x, fire.side(), middle.z), QueenCageLayout.PLATE * 0.5D, fire.from(), fire.until()));
+        }
+        QueenCageLayout cage = this.cage();
+        if (cage == null) {
+            this.clearFaceMarks(0);
+            this.clearFaceMarks(1);
+            this.boss.showMarks(this.up() < 0.0D ? underside : topside);
+            return;
+        }
+        this.boss.showMarks(List.of());
+        this.showFaceMarks(cage, 0, underside, drawnUnderside);
+        this.showFaceMarks(cage, 1, topside, drawnTopside);
     }
 }

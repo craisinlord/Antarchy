@@ -342,10 +342,6 @@ public class ButterflyEntity extends Animal implements FlyingAnimal, GeoEntity, 
         this.cropsGrownSincePollination = 0;
     }
 
-    public boolean hasSavedFlowerPos() {
-        return this.savedFlowerPos != null;
-    }
-
     public boolean isFlowerValid(BlockPos pos) {
         return this.level().isLoaded(pos) && this.isValidPollinationBlock(this.level().getBlockState(pos));
     }

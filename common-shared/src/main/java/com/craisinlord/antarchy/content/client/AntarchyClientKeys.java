@@ -20,13 +20,17 @@ public final class AntarchyClientKeys {
 
         boolean consumeRoyalInversionToggle();
 
-        boolean consumeRoyalBoundary();
+        boolean consumeRoyalKneel();
 
         boolean consumePortalGunZoom();
 
         boolean portalGunResetDown();
 
         default boolean consumeAntCommand() {
+            return false;
+        }
+
+        default boolean consumeAntWave() {
             return false;
         }
     }
@@ -72,12 +76,16 @@ public final class AntarchyClientKeys {
         return source.consumeRoyalInversionToggle();
     }
 
-    public static boolean consumeRoyalBoundary() {
-        return source.consumeRoyalBoundary();
+    public static boolean consumeRoyalKneel() {
+        return source.consumeRoyalKneel();
     }
 
     public static boolean consumeAntCommand() {
         return source.consumeAntCommand();
+    }
+
+    public static boolean consumeAntWave() {
+        return source.consumeAntWave();
     }
 
     public static boolean consumePortalGunZoom() {

@@ -11,6 +11,7 @@ public final class AntarchyLivingRenderStateHooks {
     public static <T extends LivingEntity, S extends LivingEntityRenderState> void extract(LivingEntityRenderer<T, S, ?> renderer, T entity, S state, float partialTick) {
         ParalyzedStoneLivingLayer.extract(entity, state);
         GoopedLivingLayer.extract(renderer, entity, state);
+        LumenSoakedLivingLayer.extract(entity, state);
         TigerEyeCamouflagePlayerLayer.extract(entity, state);
         TemporalContractionAfterimageLayer.extract(entity, state, partialTick);
     }

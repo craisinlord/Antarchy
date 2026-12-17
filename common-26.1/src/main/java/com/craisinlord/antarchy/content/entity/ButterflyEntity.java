@@ -344,10 +344,6 @@ public class ButterflyEntity extends Animal implements FlyingAnimal, GeoEntity, 
         this.cropsGrownSincePollination = 0;
     }
 
-    public boolean hasSavedFlowerPos() {
-        return this.savedFlowerPos != null;
-    }
-
     public boolean isFlowerValid(BlockPos pos) {
         return this.level().isLoaded(pos) && this.isValidPollinationBlock(this.level().getBlockState(pos));
     }
@@ -415,7 +411,7 @@ public class ButterflyEntity extends Animal implements FlyingAnimal, GeoEntity, 
 
     public String getTextureVariantName() {
         int variant = this.getTextureVariant();
-        return TEXTURE_VARIANT_NAMES[Mth.clamp(variant, 0, TEXTURE_VARIANT_NAMES.length - 1)];
+        return TEXTURE_VARIANT_NAMES[Math.clamp(variant, 0, TEXTURE_VARIANT_NAMES.length - 1)];
     }
 
     public void assignRandomTextureVariant() {
@@ -530,7 +526,7 @@ public class ButterflyEntity extends Animal implements FlyingAnimal, GeoEntity, 
     }
 
     private void setTextureVariant(int variant) {
-        this.entityData.set(TEXTURE_VARIANT, Mth.clamp(variant, 0, TEXTURE_VARIANT_NAMES.length - 1));
+        this.entityData.set(TEXTURE_VARIANT, Math.clamp(variant, 0, TEXTURE_VARIANT_NAMES.length - 1));
     }
 
     private enum ActivityState {

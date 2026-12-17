@@ -16,7 +16,7 @@ import net.minecraftforge.fml.common.Mod;
 
 @Mod.EventBusSubscriber(modid = Antarchy.MODID, value = Dist.CLIENT)
 public final class BrutalflyElytraClientHandler {
-    private static boolean lastJumpDown;
+    private static boolean flapWasDown;
     private static int chargeTicks;
 
     static {
@@ -44,23 +44,23 @@ public final class BrutalflyElytraClientHandler {
             return;
         }
 
-        boolean sneakDown = AntarchyKeyBindings.BRUTALFLY_FLAP.isDown();
-        boolean wasSneakDown = lastJumpDown;
-        lastJumpDown = sneakDown;
+        boolean flapDown = AntarchyKeyBindings.BRUTALFLY_FLAP.isDown();
+        boolean released = flapWasDown && !flapDown;
+        flapWasDown = flapDown;
 
-        if (sneakDown) {
+        if (flapDown) {
             chargeTicks = Math.min(chargeTicks + 1, BrutalflyElytraFlightHelper.FLAP_CHARGE_TICKS_MAX);
             return;
         }
 
-        if (wasSneakDown && chargeTicks > 0) {
+        if (released) {
             AntarchyForgeNetworkCore.sendToServer(new BrutalflyElytraFlapPayload(chargeTicks));
         }
         chargeTicks = 0;
     }
 
     private static void reset() {
-        lastJumpDown = false;
+        flapWasDown = false;
         chargeTicks = 0;
     }
 
@@ -73,10 +73,6 @@ public final class BrutalflyElytraClientHandler {
         if (event.getOverlay().id().equals(VanillaGuiOverlay.EXPERIENCE_BAR.id())) {
             event.setCanceled(true);
         }
-    }
-
-    public static boolean isCharging() {
-        return chargeTicks > 0 && lastJumpDown;
     }
 
     public static int getChargeTicks() {

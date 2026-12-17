@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
 import net.minecraft.client.renderer.SkyRenderer;
 
@@ -95,7 +96,7 @@ public final class ThoraxisUndersideSkyRenderer {
         STATES.put(skyState, new State(skip, time, partialTick));
     }
 
-    public static void render(SkyRenderState skyState) {
+    public static void render(RenderPass renderPass, SkyRenderState skyState) {
         State state = STATES.get(skyState);
         if (state == null || state.skip()) {
             return;
@@ -103,13 +104,13 @@ public final class ThoraxisUndersideSkyRenderer {
 
         Matrix4f modelView = AntarchySkyDraw.modelView();
         AntarchySkyDraw.draw("Antarchy Thoraxis sky disc", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC)), AntarchySkyDraw.topSkyDisc(), modelView,
-                new Vector4f(SKY_RED, SKY_GREEN, SKY_BLUE, 1.0F), null);
+                new Vector4f(SKY_RED, SKY_GREEN, SKY_BLUE, 1.0F), null, renderPass);
 
-        renderEyeStars(modelView, state.time(), state.partialTick());
-        renderEyeSuns(modelView, state.time(), state.partialTick());
+        renderEyeStars(renderPass, modelView, state.time(), state.partialTick());
+        renderEyeSuns(renderPass, modelView, state.time(), state.partialTick());
     }
 
-    private static void renderEyeStars(Matrix4f modelView, double time, float partialTick) {
+    private static void renderEyeStars(RenderPass renderPass, Matrix4f modelView, double time, float partialTick) {
         if (eyeStarMeshes == null) {
             eyeStarMeshes = buildEyeStarMeshes();
         }
@@ -119,7 +120,7 @@ public final class ThoraxisUndersideSkyRenderer {
             if (mesh != null) {
                 float brightness = ThoraxisEventClient.eyeStarBrightness(i, time, partialTick);
                 AntarchySkyDraw.draw("Antarchy Thoraxis eye stars", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.END_SKY)), mesh, modelView,
-                        new Vector4f(brightness, brightness, brightness, brightness), EYE_STAR_TEXTURES[i]);
+                        new Vector4f(brightness, brightness, brightness, brightness), EYE_STAR_TEXTURES[i], renderPass);
             }
         }
     }
@@ -241,27 +242,27 @@ public final class ThoraxisUndersideSkyRenderer {
         return Math.atan(BODY_SIZE * 0.5F * (radius / 22.0F) / SKY_RADIUS) + 0.02D;
     }
 
-    private static void renderEyeSuns(Matrix4f modelView, double time, float partialTick) {
+    private static void renderEyeSuns(RenderPass renderPass, Matrix4f modelView, double time, float partialTick) {
         float open = ThoraxisEventClient.eyeOpenness(time, partialTick);
         glowAlphaScale = open;
         for (float[] sun : EYE_SUNS) {
-            renderSunGlow(modelView, sun[0], sun[1]);
-            renderSunBody(modelView, sun[0], sun[1], sun[2], open);
+            renderSunGlow(renderPass, modelView, sun[0], sun[1]);
+            renderSunBody(renderPass, modelView, sun[0], sun[1], sun[2], open);
         }
         glowAlphaScale = 1.0F;
     }
 
-    private static void renderSunGlow(Matrix4f modelView, float orbitDegrees, float yawDegrees) {
+    private static void renderSunGlow(RenderPass renderPass, Matrix4f modelView, float orbitDegrees, float yawDegrees) {
         Matrix4f glowModelView = new Matrix4f(modelView)
                 .rotateX((float) Math.toRadians(orbitDegrees))
                 .rotateZ((float) Math.toRadians(yawDegrees));
 
-        drawGlowBand(glowModelView, 0.0F, SUN_GLOW_CENTER_ALPHA, SUN_GLOW_PEAK_RADIUS, SUN_GLOW_PEAK_ALPHA);
-        drawGlowBand(glowModelView, SUN_GLOW_PEAK_RADIUS, SUN_GLOW_PEAK_ALPHA, SUN_GLOW_KNEE_RADIUS, SUN_GLOW_KNEE_ALPHA);
-        drawGlowBand(glowModelView, SUN_GLOW_KNEE_RADIUS, SUN_GLOW_KNEE_ALPHA, SUN_GLOW_RADIUS, 0.0F);
+        drawGlowBand(renderPass, glowModelView, 0.0F, SUN_GLOW_CENTER_ALPHA, SUN_GLOW_PEAK_RADIUS, SUN_GLOW_PEAK_ALPHA);
+        drawGlowBand(renderPass, glowModelView, SUN_GLOW_PEAK_RADIUS, SUN_GLOW_PEAK_ALPHA, SUN_GLOW_KNEE_RADIUS, SUN_GLOW_KNEE_ALPHA);
+        drawGlowBand(renderPass, glowModelView, SUN_GLOW_KNEE_RADIUS, SUN_GLOW_KNEE_ALPHA, SUN_GLOW_RADIUS, 0.0F);
     }
 
-    private static void drawGlowBand(Matrix4f modelView, float fromRadius, float fromAlpha, float toRadius, float toAlpha) {
+    private static void drawGlowBand(RenderPass renderPass, Matrix4f modelView, float fromRadius, float fromAlpha, float toRadius, float toAlpha) {
         BufferBuilder buffer = AntarchySkyDraw.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
         for (int i = 0; i < 32; i++) {
             float angle = i * Mth.TWO_PI / 32.0F;
@@ -276,10 +277,10 @@ public final class ThoraxisUndersideSkyRenderer {
             buffer.addVertex(nextSin * fromRadius, SKY_RADIUS, nextCos * fromRadius).setColor(SUN_GLOW_RED, SUN_GLOW_GREEN, SUN_GLOW_BLUE, Math.min(1.0F, fromAlpha * glowAlphaScale));
         }
         AntarchySkyDraw.draw("Antarchy Thoraxis sun glow", RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)), buffer.buildOrThrow(), modelView,
-                AntarchySkyDraw.WHITE, null);
+                AntarchySkyDraw.WHITE, null, renderPass);
     }
 
-    private static void renderSunBody(Matrix4f modelView, float orbitDegrees, float yawDegrees, float selfRotationDegrees, float open) {
+    private static void renderSunBody(RenderPass renderPass, Matrix4f modelView, float orbitDegrees, float yawDegrees, float selfRotationDegrees, float open) {
         if (open <= 0.01F) {
             return;
         }
@@ -296,7 +297,7 @@ public final class ThoraxisUndersideSkyRenderer {
         buffer.addVertex(halfSize, SKY_RADIUS, halfHeight).setUv(1.0F, 1.0F);
         buffer.addVertex(-halfSize, SKY_RADIUS, halfHeight).setUv(0.0F, 1.0F);
         AntarchySkyDraw.draw("Antarchy Thoraxis sun", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL)), buffer.buildOrThrow(), bodyModelView,
-                AntarchySkyDraw.WHITE, SUN_TEXTURE);
+                AntarchySkyDraw.WHITE, SUN_TEXTURE, renderPass);
     }
 
     private record State(boolean skip, double time, float partialTick) {

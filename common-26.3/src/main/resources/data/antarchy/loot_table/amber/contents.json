@@ -1,0 +1,293 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:empty",
+          "weight": 1040
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "weight": 60
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:tigers_eye",
+          "weight": 150,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:raw_uranium",
+          "weight": 90,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:raw_titanium",
+          "weight": 90,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:chitin",
+          "weight": 90,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:chitin_spike",
+          "weight": 30,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:raw_bug_meat",
+          "weight": 40,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:bone",
+          "weight": 25,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 2,
+              "max": 5
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:diamond",
+          "weight": 25,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:emerald",
+          "weight": 25,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:gold_ingot",
+          "weight": 15,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 3
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:uranium_ingot",
+          "weight": 10,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 1
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:jerry_egg",
+          "weight": 15,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 1
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:book",
+          "weight": 15,
+          "modifier": [
+            {
+              "type": "minecraft:set_count",
+              "count": 1
+            },
+            {
+              "type": "minecraft:enchant_randomly",
+              "options": "#minecraft:on_random_loot",
+              "only_compatible": false
+            }
+          ]
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:golden_apple",
+          "weight": 6,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 1
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:music_disc_grotesque",
+          "weight": 4,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": 1
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:termite_spawn_egg",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:stink_bug_spawn_egg",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:ultimate_brush",
+          "weight": 5
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:ultimate_pickaxe",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.15,
+              "max": 0.6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:ultimate_sword",
+          "weight": 1,
+          "modifier": {
+            "type": "minecraft:set_damage",
+            "damage": {
+              "type": "minecraft:uniform",
+              "min": 0.15,
+              "max": 0.6
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:skull_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:claw_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:feather_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:tentacle_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:shell_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:limb_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:fin_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:horn_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:scale_fossil",
+          "weight": 36
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:egg_fossil",
+          "weight": 3
+        }
+      ]
+    }
+  ],
+  "random_sequence": "antarchy:amber/contents"
+}

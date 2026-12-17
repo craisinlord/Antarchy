@@ -26,6 +26,9 @@ public final class HerculesChooser {
     private static final int SEASONED_ROCK_TICKS = 260;
     private static final int LIFT_PAUSE = 2;
     private static final int FRESH_TICKS = 5;
+    private static final int STRANDED_TICKS = 60;
+    private static final int STRANDED_RETRY = 30;
+    private static final double REGROUP_RANGE = 48.0D;
 
     private final HerculesFight fight;
     private final HerculesBeetleEntity boss;
@@ -39,6 +42,7 @@ public final class HerculesChooser {
     private int movesSinceLift = LIFT_PAUSE;
     private int movesSinceRaid;
     private boolean jabbed;
+    private int stranded;
 
     HerculesChooser(HerculesFight fight) {
         this.fight = fight;
@@ -65,6 +69,10 @@ public final class HerculesChooser {
 
     @Nullable
     HerculesAttack tick() {
+        HerculesAttack regroup = this.regroupIfStranded();
+        if (regroup != null) {
+            return regroup;
+        }
         if (!this.boss.hasWoken()) {
             LivingEntity target = this.boss.getTarget();
             boolean close = target != null && this.boss.distanceToSqr(target) < ENGAGE_RANGE * ENGAGE_RANGE
@@ -99,6 +107,22 @@ public final class HerculesChooser {
         }
         this.rest = RETRY_TICKS;
         return null;
+    }
+
+    @Nullable
+    private HerculesAttack regroupIfStranded() {
+        LivingEntity target = this.boss.getTarget();
+        if (target == null || this.boss.distanceTo(target) > REGROUP_RANGE
+                || this.boss.readyToFight() && Math.abs(target.getY() - this.boss.getY()) <= TALLEST_STEP) {
+            this.stranded = 0;
+            return null;
+        }
+        if (++this.stranded < STRANDED_TICKS || !this.boss.canRegroup()) {
+            return null;
+        }
+        this.stranded = STRANDED_TICKS - STRANDED_RETRY;
+        HerculesAttack regroup = new Regroup(this.fight);
+        return regroup.prepare() ? regroup : null;
     }
 
     @Nullable

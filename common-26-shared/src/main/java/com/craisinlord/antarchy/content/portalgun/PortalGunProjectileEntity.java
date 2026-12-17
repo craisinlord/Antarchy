@@ -172,10 +172,6 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
         return this.entityData.get(SHOOTER_ID);
     }
 
-    public int getSyncedDistance() {
-        return this.entityData.get(DISTANCE);
-    }
-
     public int getMaxTravelDistance() {
         return this.entityData.get(MAX_TRAVEL_DISTANCE_DATA);
     }
@@ -573,8 +569,8 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
         this.entityData.set(PROJECTILE_SPEED, tag.getFloatOr("ProjectileSpeed", 4.99F));
         this.entityData.set(PASS_THROUGH_GLASS, tag.getBooleanOr("PassThroughGlass", AntarchySettings.portalGunCanFireThroughGlass()));
         this.entityData.set(PASS_THROUGH_LIQUID, tag.getBooleanOr("PassThroughLiquid", AntarchySettings.portalGunCanFireThroughLiquid()));
-        this.portalWidth = Mth.clamp(tag.getIntOr("PortalWidth", 0), 1, 16);
-        this.portalHeight = Mth.clamp(tag.getIntOr("PortalHeight", 0), 2, 16);
+        this.portalWidth = Math.clamp(tag.getIntOr("PortalWidth", 0), 1, 16);
+        this.portalHeight = Math.clamp(tag.getIntOr("PortalHeight", 0), 2, 16);
         this.spawnSynced = true;
         tag.read("GunId", UUIDUtil.CODEC).ifPresent(id -> this.gunId = id);
         ItemStack itemStack = this.getItem();

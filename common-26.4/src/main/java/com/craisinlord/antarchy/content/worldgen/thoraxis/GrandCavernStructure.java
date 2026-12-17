@@ -97,7 +97,7 @@ public class GrandCavernStructure extends Structure {
 
     private boolean open(NoiseColumn column, int fromY, int toY) {
         for (int y = fromY; y <= toY; y++) {
-            if (!column.getBlock(y).isAir()) {
+            if (!column.isEmpty(y)) {
                 return false;
             }
         }
@@ -105,7 +105,7 @@ public class GrandCavernStructure extends Structure {
     }
 
     private static boolean solid(BlockState state) {
-        return !state.isAir() && state.getFluidState().isEmpty();
+        return state == NoiseColumn.SOLID || !state.isAir() && state.getFluidState().isEmpty();
     }
 
     private void place(GenerationContext context, StructurePiecesBuilder builder, int x, int ground, int z) {

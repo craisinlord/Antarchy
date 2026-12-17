@@ -83,7 +83,7 @@ public class VortexLensBlockEntity extends BlockEntity {
         }
 
         Direction facing = state.getValue(VortexLensBlock.FACING);
-        double signalScale = Mth.clamp(signal / 15.0D, 0.0D, 1.0D);
+        double signalScale = Math.clamp(signal / 15.0D, 0.0D, 1.0D);
         double radius = Mth.lerp(signalScale, AntarchySettings.vortexLensMinRadius(), AntarchySettings.vortexLensMaxRadius());
         double height = Mth.lerp(signalScale, AntarchySettings.vortexLensMinHeight(), AntarchySettings.vortexLensMaxHeight());
         Vec3 axis = Vec3.atLowerCornerOf(facing.getUnitVec3i());

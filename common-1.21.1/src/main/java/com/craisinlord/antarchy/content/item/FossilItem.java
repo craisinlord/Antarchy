@@ -1,7 +1,5 @@
 package com.craisinlord.antarchy.content.item;
 
-import com.craisinlord.antarchy.content.fossil.FossilRarity;
-import com.craisinlord.antarchy.content.fossil.FossilType;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
@@ -15,23 +13,8 @@ public class FossilItem extends Item {
     }
 
     @Override
-    public Component getName(ItemStack stack) {
-        FossilType type = FossilType.of(stack);
-        if (type == null || !type.hasRarity()) {
-            return super.getName(stack);
-        }
-        FossilRarity rarity = FossilRarity.of(stack);
-        return super.getName(stack).copy().withStyle(rarity.color());
-    }
-
-    @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
-        FossilType type = FossilType.of(stack);
-        if (type != null && type.hasRarity()) {
-            FossilRarity rarity = FossilRarity.of(stack);
-            tooltip.add(Component.translatable("item.antarchy.fossil.rarity." + rarity.getSerializedName()).withStyle(rarity.color()));
-        }
         tooltip.add(Component.translatable("item.antarchy.fossil.tooltip").withStyle(ChatFormatting.GRAY));
     }
 }

@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.block;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -15,7 +16,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -38,7 +38,7 @@ public class OuranwoodLeavesBlock extends LeavesBlock implements BonemealableBlo
     }
 
     public OuranwoodLeavesBlock(BlockBehaviour.Properties properties) {
-        super(java.util.Optional.empty(), properties);
+        super(Optional.empty(), properties);
 
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(LeavesBlock.DISTANCE, LeavesBlock.DECAY_DISTANCE)

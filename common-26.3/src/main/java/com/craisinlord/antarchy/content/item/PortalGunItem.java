@@ -54,7 +54,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.attribute.EnvironmentAttributes;
@@ -373,12 +372,12 @@ public class PortalGunItem extends Item implements GeoItem {
 
     public static int getPortalWidth(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return Mth.clamp(data == null ? 1 : data.copyTag().getIntOr(PORTAL_WIDTH_TAG, 0), 1, MAX_PORTAL_WIDTH);
+        return Math.clamp(data == null ? 1 : data.copyTag().getIntOr(PORTAL_WIDTH_TAG, 0), 1, MAX_PORTAL_WIDTH);
     }
 
     public static int getPortalHeight(ItemStack stack) {
         CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        return Mth.clamp(data == null || !data.copyTag().contains(PORTAL_HEIGHT_TAG) ? 2 : data.copyTag().getIntOr(PORTAL_HEIGHT_TAG, 0), 2, MAX_PORTAL_HEIGHT);
+        return Math.clamp(data == null || !data.copyTag().contains(PORTAL_HEIGHT_TAG) ? 2 : data.copyTag().getIntOr(PORTAL_HEIGHT_TAG, 0), 2, MAX_PORTAL_HEIGHT);
     }
 
     private PortalGunPortalEntity findCounterpart(ServerLevel level, UUID gunId, PortalGunPortalEntity.PortalSide side) {
@@ -419,8 +418,8 @@ public class PortalGunItem extends Item implements GeoItem {
     }
 
     private PortalGunPlacement findPlacement(Level level, LivingEntity shooter, UUID gunId, PortalGunPortalEntity.PortalSide side, BlockHitResult hitResult, PortalGunPortalEntity replacingPortal, int requestedWidth, int requestedHeight) {
-        int maxWidth = Mth.clamp(requestedWidth, 1, 16);
-        int maxHeight = Mth.clamp(requestedHeight, 2, 16);
+        int maxWidth = Math.clamp(requestedWidth, 1, 16);
+        int maxHeight = Math.clamp(requestedHeight, 2, 16);
         boolean canResize = AntarchySettings.portalGunCanPortalsResizeWhenCreated();
         for (int height = maxHeight; height >= 2; height--) {
             for (int width = maxWidth; width >= 1; width--) {

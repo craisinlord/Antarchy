@@ -38,6 +38,8 @@ public class BileLiquidBlock extends LiquidBlock {
     private static final ResourceLocation BROODSTONE_ID = Antarchy.id("broodstone");
     private static final ResourceLocation MYRMITE_ID = Antarchy.id("myrmite");
     private static final int EFFECT_DURATION_TICKS = 100;
+    private static final long RESTING_ITEM_TICKS = 4L;
+    private static final int BUBBLE_TICKS = 8;
     private static final Map<ItemEntity, Digestion> DIGESTING = new WeakHashMap<>();
 
     public BileLiquidBlock(FlowingFluid fluid, BlockBehaviour.Properties properties) {
@@ -113,9 +115,11 @@ public class BileLiquidBlock extends LiquidBlock {
         if (digestion.lastTick == now) {
             return;
         }
+        int passed = digestion.lastTick < 0L ? 1 : (int) Math.min(now - digestion.lastTick, RESTING_ITEM_TICKS);
         digestion.lastTick = now;
-        digestion.progress++;
-        if (digestion.progress % 8 == 0) {
+        int before = digestion.progress;
+        digestion.progress += passed;
+        if (digestion.progress / BUBBLE_TICKS > before / BUBBLE_TICKS) {
             level.sendParticles(ParticleTypes.BUBBLE_POP, item.getX(), item.getY() + 0.2D, item.getZ(), 3, 0.15D, 0.1D, 0.15D, 0.01D);
         }
         if (digestion.progress < recipe.time()) {

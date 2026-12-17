@@ -51,8 +51,7 @@ public final class EmperorFight {
     private EmperorAttack queued;
     @Nullable
     private FightFloor floor;
-    @Nullable
-    private Vec3 scannedFrom;
+    private Vec3 scannedFrom = Vec3.ZERO;
     private long scannedAt;
 
     public EmperorFight(EmperorScorpionEntity boss, ServerLevel level) {
@@ -127,8 +126,7 @@ public final class EmperorFight {
     }
 
     void lookAgainIfStale() {
-        if (this.floor == null || this.scannedFrom == null || this.now() - this.scannedAt > FLOOR_STALE_TICKS
-                || this.boss.position().distanceToSqr(this.scannedFrom) > 1.0D) {
+        if (this.now() - this.scannedAt > FLOOR_STALE_TICKS || this.boss.position().distanceToSqr(this.scannedFrom) > 1.0D) {
             this.lookAgain();
         }
     }
@@ -163,13 +161,12 @@ public final class EmperorFight {
     }
 
     public void wake() {
-        this.lookAgain();
         this.start(new WakeAttack(this));
     }
 
     void start(EmperorAttack next) {
         this.boss.getNavigation().stop();
-        this.lookAgain();
+        this.lookAgainIfStale();
         this.attack = next;
         next.begin(this.now());
     }
@@ -291,7 +288,7 @@ public final class EmperorFight {
         for (EmperorStrike strike : this.strikes) {
             if (strike.pool()) {
                 pools.add(strike.mark);
-            } else if (!strike.isUnmarked()) {
+            } else if (strike.kind.marked) {
                 shown.add(strike.drawn());
             }
         }

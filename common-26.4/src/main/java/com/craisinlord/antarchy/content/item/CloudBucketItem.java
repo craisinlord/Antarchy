@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.item;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -38,7 +39,7 @@ public final class CloudBucketItem extends BlockItem {
         BlockState placeState = getBlock().defaultBlockState();
         if (!level.isClientSide()) {
             level.setBlock(placePos, placeState, 11);
-            level.playSound(null, placePos, placeState.getSounds(level).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, placePos, placeState.getSounds(level).placeSound().map(Holder::value).orElse(null), SoundSource.BLOCKS, 1.0F, 1.0F);
             if (!player.getAbilities().instabuild) {
                 player.setItemInHand(hand, new ItemStack(Items.BUCKET));
             }
@@ -61,7 +62,7 @@ public final class CloudBucketItem extends BlockItem {
         BlockState placeState = getBlock().defaultBlockState();
         if (!level.isClientSide()) {
             level.setBlock(placePos, placeState, 11);
-            level.playSound(null, placePos, placeState.getSounds(level).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1.0F, 1.0F);
+            level.playSound(null, placePos, placeState.getSounds(level).placeSound().map(Holder::value).orElse(null), SoundSource.BLOCKS, 1.0F, 1.0F);
         }
 
         if (player != null && !player.getAbilities().instabuild && !level.isClientSide()) {

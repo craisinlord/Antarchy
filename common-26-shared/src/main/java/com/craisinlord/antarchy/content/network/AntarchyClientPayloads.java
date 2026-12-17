@@ -8,9 +8,12 @@ import com.craisinlord.antarchy.content.client.BrutalflyElytraClientState;
 import com.craisinlord.antarchy.content.client.ElythiaEchoes;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
+import com.craisinlord.antarchy.content.client.BileDigestionClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.PortalGunIndicatorClientState;
+import com.craisinlord.antarchy.content.client.QueenCageClient;
+import com.craisinlord.antarchy.content.client.QueenCagePlatesClient;
 import com.craisinlord.antarchy.content.client.ScorpionWhipTetherClientState;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
@@ -42,12 +45,16 @@ public final class AntarchyClientPayloads {
         on(HerculesBeetleImpactShakePayload.TYPE, (player, payload) -> HerculesBeetleImpactShakeClientState.trigger(payload.durationTicks()));
         on(KingJudgmentFlashPayload.TYPE, (player, payload) -> KingJudgmentFlashClientState.trigger(payload.durationTicks()));
         on(HordeIntensityPayload.TYPE, (player, payload) -> HordeClientState.update(payload.intensity()));
+        on(BileDigestionRecipesPayload.TYPE, (player, payload) -> BileDigestionClientState.update(payload.recipes()));
         on(ThrowbackZonePayload.TYPE, (player, payload) -> ThrowbackClientState.update(payload.strength()));
+        on(DriftPayload.TYPE, (player, payload) -> payload.apply(player));
         on(AntTransitPayload.TYPE, (player, payload) -> AntTransitClientState.handle(payload));
         on(ElythiaEchoTestPayload.TYPE, (player, payload) -> ElythiaEchoes.handleTest(payload.immediate()));
         on(ElythiaEventPayload.TYPE, (player, payload) -> ElythiaEventClient.handle(payload));
         on(ThoraxisEventPayload.TYPE, (player, payload) -> ThoraxisEventClient.handle(payload));
         on(ThoraxisBubbleUpdatePayload.TYPE, (player, payload) -> ThoraxisEventClient.handleUpdate(payload));
+        on(QueenCagesPayload.TYPE, (player, payload) -> QueenCageClient.receive(player.level(), payload.cages()));
+        on(QueenPlatesPayload.TYPE, (player, payload) -> QueenCagePlatesClient.receive(player.level(), payload));
     }
 
     private AntarchyClientPayloads() {

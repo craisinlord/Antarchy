@@ -118,7 +118,6 @@ class CannonAttack extends ToreterrorAttack {
 
     private void fire() {
         Vec3 muzzle = this.point(MUZZLE_FORWARD, MUZZLE_UP);
-        this.fight.effects().puff(muzzle, 1.4D, 8);
         this.boss.sound(AntarchySoundEvents.WATER_CANNON_FIRE.get(), 2.5F, this.loaded.length > 1 ? 0.5F : 0.65F);
         this.boss.shake(0.25F, 5);
         for (double turn : this.loaded) {
@@ -130,6 +129,7 @@ class CannonAttack extends ToreterrorAttack {
         FightFloor floor = this.fight.floor();
         Vec3 from = this.ground();
         Vec3 direction = ToreterrorFight.direction(angle);
+        this.fight.effects().cannonJet(muzzle, direction);
         double length = this.length(angle);
         double ticks = length / SPEED;
         double dip = Math.min(DIP_TICKS, ticks * 0.5D);
@@ -143,13 +143,9 @@ class CannonAttack extends ToreterrorAttack {
         MotionPath route = path.build();
         this.fight.bomb(route, SCALE);
         long now = this.fight.now();
-        for (int tick = 2; tick < ticks; tick++) {
-            Vec3 at = route.at(now + tick);
-            this.fight.cue(now + tick, () -> this.fight.effects().skim(floor.onGround(at.x, at.z)));
-        }
         this.fight.cue(now + Mth.ceil(ticks), () -> {
             Vec3 end = floor.onGround(from.x + direction.x * last, from.z + direction.z * last);
-            this.fight.effects().splash(end, 3.0D);
+            this.fight.effects().boltEnd(end);
             this.fight.level().playSound(null, stop.x, stop.y, stop.z, AntarchySoundEvents.TORETERROR_SPLASH.get(), this.boss.getSoundSource(), 1.8F, 0.9F);
         });
     }

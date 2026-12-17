@@ -321,7 +321,7 @@ public class MolewormWarrensFeature implements Feature {
             horizontal = new Vec3(1.0D, 0.0D, 0.0D);
         }
         horizontal = horizontal.normalize();
-        double y = Mth.clamp(direction.y, -0.92D, -0.05D);
+        double y = Math.clamp(direction.y, -0.92D, -0.05D);
         return new Vec3(horizontal.x, y, horizontal.z).normalize();
     }
 
@@ -380,7 +380,7 @@ public class MolewormWarrensFeature implements Feature {
     }
 
     private static boolean canAccess(WorldGenLevel level, int x, int y, int z) {
-        return canAccess(level, new BlockPos(x, Mth.clamp(y, level.getMinY() + 1, (level.getMaxY() + 1) - 2), z));
+        return canAccess(level, new BlockPos(x, Math.clamp(y, level.getMinY() + 1, (level.getMaxY() + 1) - 2), z));
     }
 
     private static boolean canAccess(WorldGenLevel level, BlockPos pos) {

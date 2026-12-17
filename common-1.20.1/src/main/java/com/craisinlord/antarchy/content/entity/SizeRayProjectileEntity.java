@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.rules.TamedBossRules;
 import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -92,7 +93,7 @@ public class SizeRayProjectileEntity extends AbstractArrow {
         if (!this.level().isClientSide()
                 && AntarchySettings.sizeChangingRaysEnabled()
                 && result.getEntity() instanceof LivingEntity livingEntity
-                && !livingEntity.getType().is(AntarchyTags.Entities.SIZE_CHANGING_IMMUNE)) {
+                && (TamedBossRules.isPet(livingEntity) || !livingEntity.getType().is(AntarchyTags.Entities.SIZE_CHANGING_IMMUNE))) {
             applyScaleChange(livingEntity);
             if (this.sizeRayType == SizeRayType.GROWTH
                     && livingEntity instanceof CaterpillarEntity

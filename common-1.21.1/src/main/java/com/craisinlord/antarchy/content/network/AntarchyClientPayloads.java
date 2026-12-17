@@ -12,6 +12,8 @@ import com.craisinlord.antarchy.content.client.HordeClientState;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.PortalGunIndicatorClientState;
 import com.craisinlord.antarchy.content.client.ScorpionWhipTetherClientState;
+import com.craisinlord.antarchy.content.client.QueenCageClient;
+import com.craisinlord.antarchy.content.client.QueenCagePlatesClient;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
 import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientState;
@@ -31,6 +33,8 @@ public final class AntarchyClientPayloads {
         on(PortalGunIndicatorPayload.TYPE, (player, payload) -> PortalGunIndicatorClientState.update(payload));
         on(BloodglassStatePayload.TYPE, (player, payload) -> BloodglassClientState.update(payload.shieldsActive(), payload.shieldsMax()));
         on(UltimateDungeonZonesPayload.TYPE, (player, payload) -> UltimateDungeonZones.receive(player.level(), payload.bounds()));
+        on(QueenCagesPayload.TYPE, (player, payload) -> QueenCageClient.receive(player.level(), payload.cages()));
+        on(QueenPlatesPayload.TYPE, (player, payload) -> QueenCagePlatesClient.receive(player.level(), payload));
         on(TigerEyeCamouflageStatePayload.TYPE,
                 (player, payload) -> TigerEyeCamouflageClientState.update(payload.entityId(), payload.active(), payload.blockStateId()));
         on(BloodCrystalKatanaTrailPayload.TYPE,
@@ -43,6 +47,7 @@ public final class AntarchyClientPayloads {
         on(KingJudgmentFlashPayload.TYPE, (player, payload) -> KingJudgmentFlashClientState.trigger(payload.durationTicks()));
         on(HordeIntensityPayload.TYPE, (player, payload) -> HordeClientState.update(payload.intensity()));
         on(ThrowbackZonePayload.TYPE, (player, payload) -> ThrowbackClientState.update(payload.strength()));
+        on(DriftPayload.TYPE, (player, payload) -> payload.apply(player));
         on(AntTransitPayload.TYPE, (player, payload) -> AntTransitClientState.handle(payload));
         on(ElythiaEchoTestPayload.TYPE, (player, payload) -> ElythiaEchoes.handleTest(payload.immediate()));
         on(ElythiaEventPayload.TYPE, (player, payload) -> ElythiaEventClient.handle(payload));

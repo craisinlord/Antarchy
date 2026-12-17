@@ -179,10 +179,6 @@ public final class AntarchyFabric implements ModInitializer {
         serverData.registerReloadListener(Antarchy.id("pest_control_trades"), new PestControlTradeManager());
     }
 
-    private static final TagKey<Biome> CAVARYN_BIOMES = TagKey.create(
-            Registries.BIOME,
-            Antarchy.id("is_cavaryn")
-    );
     private static final TagKey<Biome> DORRIE_OVERWORLD_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
             Antarchy.id("dorrie_overworld_spawn_biomes")

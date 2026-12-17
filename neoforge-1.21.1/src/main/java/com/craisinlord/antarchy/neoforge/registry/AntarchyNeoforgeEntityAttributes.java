@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.neoforge.registry;
 
+import com.craisinlord.antarchy.content.entity.brutalfly.CaterkillerEntity;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
@@ -45,6 +46,7 @@ public class AntarchyNeoforgeEntityAttributes {
         event.put(AntarchyNeoforgeEntities.BUTTERFLY.get(), ButterflyEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.REVERIE.get(), ReverieEntity.createAttributes().build());
         event.put(AntarchyNeoforgeEntities.BRUTALFLY.get(), BrutalflyEntity.createAttributes().build());
+        event.put(AntarchyNeoforgeEntities.CATERKILLER.get(), CaterkillerEntity.createAttributes().build());
 
         AttributeSupplier cowAttributes = Cow.createAttributes().build();
         event.put(AntarchyNeoforgeEntities.APPLE_COW.get(), cowAttributes);

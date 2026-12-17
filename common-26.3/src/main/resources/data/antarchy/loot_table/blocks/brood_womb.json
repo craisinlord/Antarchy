@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:brood_womb"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:match_block",
+        "blocks": "antarchy:brood_womb",
+        "state": {
+          "half": "lower"
+        }
+      }
+    }
+  ],
+  "random_sequence": "antarchy:blocks/brood_womb"
+}

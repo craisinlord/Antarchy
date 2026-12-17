@@ -20,6 +20,6 @@ public final class QueenMusicClientHandler {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        QueenMusicHandler.tick(minecraft, AntarchyForgeSounds.THE_QUEEN);
+        QueenMusicHandler.tick(minecraft, AntarchyForgeSounds.QUEEN_THEME_LOOP);
     }
 }

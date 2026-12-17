@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.fabric.client;
 
 import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientHandler;
+import com.craisinlord.antarchy.content.client.vfx.VfxEmitter;
 import com.craisinlord.antarchy.fabric.compat.AlexsCavesPack;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyAnthologyHooks;
@@ -22,7 +23,7 @@ public final class AntarchyFabricClient implements ClientModInitializer {
         AlexsCavesPack.register();
         Antarchy.physicalClient = true;
         AntarchyAnthologyHooks.registerClient();
-        ClientTickEvents.END_CLIENT_TICK.register(client -> QueenMusicHandler.tick(client, AntarchyFabricSounds.THE_QUEEN));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> QueenMusicHandler.tick(client, AntarchyFabricSounds.QUEEN_THEME_LOOP));
         AntarchyFabricClientNetworking.register();
         AntarchyFabricClientBootstrap.register();
         AntarchyComputerGames.register();
@@ -32,7 +33,10 @@ public final class AntarchyFabricClient implements ClientModInitializer {
                     @Override
                     public CompletableFuture<Void> reload(PreparableReloadListener.SharedState sharedState, Executor prepareExecutor,
                                                           PreparableReloadListener.PreparationBarrier barrier, Executor applyExecutor) {
-                        return barrier.wait(null).thenRunAsync(TigerEyeCamouflageClientHandler::clearClientCaches, applyExecutor);
+                        return barrier.wait(null).thenRunAsync(() -> {
+                            TigerEyeCamouflageClientHandler.clearClientCaches();
+                            VfxEmitter.clearClientCaches();
+                        }, applyExecutor);
                     }
                 }
         );

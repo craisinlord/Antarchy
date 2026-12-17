@@ -2,6 +2,13 @@
   "replace": false,
   "values": [
     "antarchy:king",
-    "antarchy:queen"
+    "antarchy:queen",
+    "antarchy:toreterror",
+    "antarchy:alpha_mantis",
+    "antarchy:emperor_scorpion",
+    "antarchy:brutalfly",
+    "antarchy:hercules_beetle",
+    "antarchy:kraken",
+    "antarchy:antzilla"
   ]
 }

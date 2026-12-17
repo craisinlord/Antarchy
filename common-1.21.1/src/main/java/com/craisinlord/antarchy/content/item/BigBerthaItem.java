@@ -70,6 +70,7 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
     private static final String SPIN_DIRECTION_Z_TAG = "antarchy.big_bertha_spin_direction_z";
     private static final String TORETERROR_JUMPING_TAG = "antarchy.toreterror_jumping";
     private static final String TORETERROR_LAUNCHED_TAG = "antarchy.toreterror_launched";
+    private static final double HERCULES_BONUS_PERCENT = 60.0D;
     private static final int TORETERROR_LANDING_RADIUS = 6;
     private static final int TORETERROR_COOLDOWN_TICKS = 200;
     private static final int TORETERROR_SHAKE_TICKS = 25;
@@ -319,9 +320,18 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
             return;
         }
 
+        target.invulnerableTime = 0;
         target.hurt(player.damageSources().playerAttack(player), bonusDamage);
         target.setDeltaMovement(target.getDeltaMovement().add(0.0D, 0.08D, 0.0D));
         target.hurtMarked = true;
+    }
+
+    protected double nightmareBonusPercent() {
+        return AntarchySettings.bigBerthaNightmareDamageBonusPercent();
+    }
+
+    protected double herculesBonusPercent() {
+        return HERCULES_BONUS_PERCENT;
     }
 
     private void applyNightmareHit(Player attacker, LivingEntity target, ServerLevel level) {
@@ -330,7 +340,7 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
         }
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, AntarchySettings.nightmareWeaknessTicks(), 0));
 
-        double bonusPercent = AntarchySettings.bigBerthaNightmareDamageBonusPercent();
+        double bonusPercent = this.nightmareBonusPercent();
         if (bonusPercent > 0.0D) {
             float bonusDamage = (float) (attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * (bonusPercent / 100.0D));
             if (bonusDamage > 0.0F) {
@@ -360,6 +370,7 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
         lightningBolt.setVisualOnly(true);
         level.addFreshEntity(lightningBolt);
 
+        target.invulnerableTime = 0;
         target.hurt(attacker.damageSources().lightningBolt(), (float) AntarchySettings.krakenLightningDamagePhaseOne());
         target.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, AntarchySettings.bigBerthaKrakenSlowTicks(), 1));
         level.sendParticles(ParticleTypes.SPLASH, target.getX(), target.getY(0.7D), target.getZ(), 16, 0.35D, 0.3D, 0.35D, 0.08D);
@@ -368,7 +379,7 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
     }
 
     private void applyHerculesHit(Player attacker, LivingEntity target, ServerLevel level) {
-        float bonusDamage = (float) (attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * 0.6D);
+        float bonusDamage = (float) (attacker.getAttributeValue(Attributes.ATTACK_DAMAGE) * (this.herculesBonusPercent() / 100.0D));
         Vec3 push = target.position().subtract(attacker.position()).multiply(1.0D, 0.0D, 1.0D);
         if (push.lengthSqr() < 1.0E-4D) {
             push = attacker.getLookAngle().multiply(1.0D, 0.0D, 1.0D);
@@ -405,10 +416,6 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
                     true
             );
         }
-    }
-
-    public static int getModeId(ItemStack stack) {
-        return getMode(stack).id;
     }
 
     public boolean tryCycleModeFromInput(Level level, Player player, ItemStack stack) {

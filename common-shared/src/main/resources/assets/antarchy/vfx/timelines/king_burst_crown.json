@@ -1,0 +1,22 @@
+{
+ "length": 2.0,
+ "loop": false,
+ "keys": [
+  [
+   0,
+   "king/burst_crown_flash"
+  ],
+  [
+   0,
+   "king/burst_crown_streaks"
+  ],
+  [
+   0,
+   "king/burst_crown_sparks"
+  ],
+  [
+   0,
+   "king/burst_crown_arc"
+  ]
+ ]
+}

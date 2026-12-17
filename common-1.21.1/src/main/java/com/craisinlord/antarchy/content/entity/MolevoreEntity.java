@@ -64,7 +64,6 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
-import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
@@ -152,6 +151,8 @@ public class MolevoreEntity extends Monster implements GeoEntity {
 
     private int actionTicks;
     private int animatedActionSerial;
+    @Nullable
+    private ClipClockController<MolevoreEntity> clip;
     private int attackCooldown;
     private int idleDigCooldown;
     private int flinchLockout;
@@ -236,7 +237,12 @@ public class MolevoreEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main_controller", ANIMATION_TRANSITION_TICKS, this::mainAnimController));
+        this.clip = new ClipClockController<>(this, "main_controller", ANIMATION_TRANSITION_TICKS, this::mainAnimController);
+        controllers.add(this.clip);
+    }
+
+    public double swipeTick() {
+        return this.clip == null || this.getActionState() != ACTION_CLAW_SWIPE ? ClipClockController.NOT_PLAYING : this.clip.clipTick();
     }
 
     private PlayState mainAnimController(AnimationState<MolevoreEntity> state) {

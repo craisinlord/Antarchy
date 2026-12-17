@@ -25,7 +25,7 @@ public class KrakenLimb extends KrakenProp {
     private static final EntityDataAccessor<Integer> STAY = SynchedEntityData.defineId(KrakenLimb.class, EntityDataSerializers.INT);
     private static final EntityDimensions RISEN = EntityDimensions.scalable(2.6F, 9.0F);
     private static final double SUNK = 9.0D;
-    private static final int RISE_TICKS = 5;
+    static final int RISE_TICKS = 5;
     private static final int SINK_TICKS = 10;
 
     public KrakenLimb(EntityType<? extends KrakenLimb> type, Level level) {

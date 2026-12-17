@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 public final class SpringyBootsHudRenderer {
@@ -40,8 +39,8 @@ public final class SpringyBootsHudRenderer {
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, JUMP_BAR_BACKGROUND, x0, y0, 0, 0, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
 
         int chargeTicks = SpringyBootsClientHandler.getChargeTicks();
-        float chargeRatio = Mth.clamp(chargeTicks / (float) SpringyBootsHelper.CHARGE_TICKS_MAX, 0.0F, 1.0F);
-        int filledWidth = Mth.clamp((int) (chargeRatio * BAR_WIDTH), 0, BAR_WIDTH);
+        float chargeRatio = Math.clamp(chargeTicks / (float) SpringyBootsHelper.CHARGE_TICKS_MAX, 0.0F, 1.0F);
+        int filledWidth = Math.clamp((int) (chargeRatio * BAR_WIDTH), 0, BAR_WIDTH);
         if (filledWidth > 0) {
             guiGraphics.blit(RenderPipelines.GUI_TEXTURED, JUMP_BAR_PROGRESS, x0, y0, 0, 0, filledWidth, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT, ARGB.colorFromFloat(0.35F + chargeRatio * 0.65F, 1.0F, 1.0F, 1.0F));
         }

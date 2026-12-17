@@ -1,0 +1,33 @@
+{
+  "values": [
+    "#minecraft:base_stone_overworld",
+    "#minecraft:base_stone_nether",
+    "#minecraft:substrate_overworld",
+    "#minecraft:dirt",
+    "#minecraft:sand",
+    "#minecraft:terracotta",
+    "#minecraft:nylium",
+    "#minecraft:wart_blocks",
+    "#minecraft:ice",
+    "#minecraft:snow",
+    "#minecraft:iron_ores",
+    "#minecraft:copper_ores",
+    "minecraft:gravel",
+    "minecraft:suspicious_gravel",
+    "minecraft:clay",
+    "minecraft:sandstone",
+    "minecraft:red_sandstone",
+    "minecraft:calcite",
+    "minecraft:raw_iron_block",
+    "minecraft:raw_copper_block",
+    "minecraft:dirt_path",
+    "minecraft:farmland",
+    "minecraft:magma_block",
+    "minecraft:soul_sand",
+    "minecraft:soul_soil",
+    "minecraft:end_stone",
+    { "id": "#minecraft:overworld_carver_replaceables", "required": false },
+    { "id": "#minecraft:nether_carver_replaceables", "required": false },
+    { "id": "#c:ores", "required": false }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+ "length": 3.65,
+ "loop": false,
+ "keys": [
+  [
+   0.05,
+   "ground_impact_dust/impact_dust_front_1"
+  ],
+  [
+   0.1,
+   "ground_impact_dust/impact_dust_front_2"
+  ],
+  [
+   0.12,
+   "ground_impact_dust/impact_dust_billows_1"
+  ],
+  [
+   0.32,
+   "ground_impact_dust/impact_dust_haze"
+  ]
+ ]
+}

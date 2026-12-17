@@ -1,29 +1,50 @@
 package com.craisinlord.antarchy.content.brood;
 
+import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.block.BroodWombBlock;
 import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.gamerules.GameRules;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 public final class BroodEncounterController {
     private static final int COOLDOWN_TICKS = 20 * 60 * 30;
     private static final int MAX_EXTRA_PER_GROUP = 3;
+    private static final double STIR_RANGE = 12;
+    private static final double WAKE_RANGE = 8;
+    private static final int STIR_INTERVAL = 60;
+    private static final int FALLBACK_REACH = 10;
+    private static final int FALLBACK_HEIGHT = 3;
     private final BroodWombBlockEntity womb;
     private final BroodEncounterProfile profile;
     private final int requiredCount;
     private BroodEncounterState state;
-    private net.minecraft.world.phys.AABB cachedBounds;
-    private net.minecraft.world.level.block.Rotation cachedRotation;
+    private long nextStir;
+    private AABB cachedBounds;
+    private Rotation cachedRotation;
 
     public BroodEncounterController(BroodWombBlockEntity womb, BroodEncounterProfile profile, BroodEncounterState state) {
         this.womb = womb;
@@ -52,17 +73,17 @@ public final class BroodEncounterController {
         return womb.getBlockPos().offset(local.rotate(rotation()));
     }
 
-    public net.minecraft.world.level.block.Rotation rotation() {
-        var facing = womb.getBlockState().getValue(com.craisinlord.antarchy.content.block.BroodWombBlock.FACING);
+    public Rotation rotation() {
+        var facing = womb.getBlockState().getValue(BroodWombBlock.FACING);
         return switch (facing) {
-            case EAST -> net.minecraft.world.level.block.Rotation.CLOCKWISE_90;
-            case SOUTH -> net.minecraft.world.level.block.Rotation.CLOCKWISE_180;
-            case WEST -> net.minecraft.world.level.block.Rotation.COUNTERCLOCKWISE_90;
-            default -> net.minecraft.world.level.block.Rotation.NONE;
+            case EAST -> Rotation.CLOCKWISE_90;
+            case SOUTH -> Rotation.CLOCKWISE_180;
+            case WEST -> Rotation.COUNTERCLOCKWISE_90;
+            default -> Rotation.NONE;
         };
     }
 
-    public net.minecraft.world.phys.AABB worldBounds() {
+    public AABB worldBounds() {
         var rotation = rotation();
         if (cachedBounds == null || cachedRotation != rotation) {
             cachedRotation = rotation;
@@ -76,11 +97,11 @@ public final class BroodEncounterController {
                 || !BroodEncounterManager.get(level).canWake(level, this)) {
             return false;
         }
-        sound(level, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_WAKE.get());
+        sound(level, AntarchySoundEvents.BROOD_WOMB_WAKE.get());
         state.phase(BroodEncounterState.Phase.WAKING);
         state.nextBirth(level.getGameTime());
-        attention(level, 15);
         changed();
+        womb.animateWake();
         return true;
     }
 
@@ -90,26 +111,6 @@ public final class BroodEncounterController {
             changed();
         }
         return advanced;
-    }
-
-    public boolean report(ServerLevel level, BlockPos antenna) {
-        long now = level.getGameTime();
-        if (state.phase() != BroodEncounterState.Phase.SEALED && !active()
-                || !canSpawn(level) || now - state.lastAlarm() < 200) {
-            return false;
-        }
-        state.lastAlarm(now);
-        state.reportedAntenna(antenna);
-        Vec3 from = Vec3.atCenterOf(antenna);
-        Vec3 to = Vec3.atCenterOf(womb.getBlockPos()).add(0, 0.5, 0);
-        for (int i = 0; i <= 12; i++) {
-            Vec3 at = from.lerp(to, i / 12.0);
-            level.sendParticles(net.minecraft.core.particles.DustParticleOptions.REDSTONE,
-                    at.x, at.y, at.z, 1, 0, 0, 0, 0);
-        }
-        wake(level);
-        changed();
-        return true;
     }
 
     public void tick(ServerLevel level) {
@@ -122,29 +123,16 @@ public final class BroodEncounterController {
             return;
         }
         if (state.phase() == BroodEncounterState.Phase.COOLDOWN) {
-            if (now >= state.cooldownUntil()) {
+            if (now >= state.cooldownUntil() && womb.idle()) {
                 state.phase(BroodEncounterState.Phase.SEALED);
-                sound(level, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get());
+                sound(level, AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get());
                 changed();
             }
             return;
         }
         List<ServerPlayer> participants = participants(level);
         if (state.phase() == BroodEncounterState.Phase.SEALED) {
-            Vec3 mouth = Vec3.atCenterOf(womb.getBlockPos()).add(0, 0.5, 0);
-            for (ServerPlayer player : participants) {
-                if (player.distanceToSqr(mouth) > 36) {
-                    continue;
-                }
-                var sight = level.clip(new net.minecraft.world.level.ClipContext(player.getEyePosition(), mouth,
-                        net.minecraft.world.level.ClipContext.Block.COLLIDER, net.minecraft.world.level.ClipContext.Fluid.NONE, player));
-                boolean visible = sight.getType() == net.minecraft.world.phys.HitResult.Type.MISS
-                        || sight.getBlockPos().equals(womb.getBlockPos()) || sight.getBlockPos().equals(womb.getBlockPos().above());
-                if (visible) {
-                    wake(level);
-                    break;
-                }
-            }
+            watch(level, participants, now);
             return;
         }
         if (state.phase() == BroodEncounterState.Phase.CLEARED) {
@@ -174,7 +162,7 @@ public final class BroodEncounterController {
         }
         if (state.queuedPosition() != null) {
             var at = state.queuedPosition();
-            level.sendParticles(net.minecraft.core.particles.DustParticleOptions.REDSTONE,
+            level.sendParticles(DustParticleOptions.REDSTONE,
                     at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5, 5, 0.35, 0.15, 0.35, 0);
         }
         if (now < state.nextBirth()) {
@@ -182,16 +170,22 @@ public final class BroodEncounterController {
         }
         if (state.phase() == BroodEncounterState.Phase.WAKING) {
             state.phase(BroodEncounterState.Phase.DEFENDERS);
-            samplePressure(participants);
+            scaleToPlayers(participants);
             changed();
         }
         reconcileLoadedEntities(level);
         if (state.phase() == BroodEncounterState.Phase.FINISHER) {
-            if (state.defeated(requiredCount)) {
+            if (hatchEgg(level, participants)) {
+                return;
+            }
+            if (!state.defeated(requiredCount)) {
+                if (!state.hasRequiredSlot(requiredCount)) {
+                    spawnRequired(level, profile.finisher(), requiredCount, participants.getFirst());
+                }
+            } else if (state.bonusDefeated()) {
                 state.phase(BroodEncounterState.Phase.CLEARED);
                 changed();
-            } else if (!state.hasRequiredSlot(requiredCount)) {
-                spawnRequired(level, profile.finisher(), requiredCount, participants.getFirst());
+                womb.animateReward();
             }
             return;
         }
@@ -206,24 +200,14 @@ public final class BroodEncounterController {
             return;
         }
         eatFood(level);
-        if (state.pendingAlarm() > 0 && (state.reportedAntenna() == null
-                || !level.hasChunkAt(state.reportedAntenna())
-                || !(level.getBlockState(state.reportedAntenna()).getBlock() instanceof com.craisinlord.antarchy.content.block.AntennaeBlock))) {
-            state.cancelAlarm();
-            changed();
-        }
-        if (state.pendingBonus() > 0 && aliveCount() < Math.min(8, profile.aliveLimit() + Math.max(0, participants.size() - 1) * 2)) {
-            if (spawnRequired(level, profile.groups().get(state.group()).getFirst(), -1, participants.getFirst())) {
-                state.deliveredBonus();
-                changed();
-            }
+        if (hatchEgg(level, participants)) {
             return;
         }
         int offset = 0;
         for (int group = 0; group < state.group(); group++) {
             offset += profile.groups().get(group).size();
         }
-        List<net.minecraft.resources.Identifier> members = profile.groups().get(state.group());
+        List<Identifier> members = profile.groups().get(state.group());
         boolean complete = true;
         for (int i = 0; i < members.size(); i++) {
             int slot = offset + i;
@@ -231,14 +215,8 @@ public final class BroodEncounterController {
                 continue;
             }
             complete = false;
-            if (!state.hasRequiredSlot(slot) && aliveCount() < Math.min(8, profile.aliveLimit() + Math.max(0, participants.size() - 1) * 2)) {
-                var selected = members.get(i);
-                if (i == members.size() - 1 && state.groupPressure() >= 33) {
-                    String wanted = state.groupPressure() >= 66 ? "spit_bug" : "springbug";
-                    selected = profile.groups().stream().flatMap(List::stream).filter(type -> type.getPath().equals(wanted))
-                            .findFirst().orElse(selected);
-                }
-                spawnRequired(level, selected, slot, participants.getFirst());
+            if (!state.hasRequiredSlot(slot) && roomForMore(participants)) {
+                spawnRequired(level, members.get(i), slot, participants.getFirst());
                 return;
             }
         }
@@ -248,43 +226,80 @@ public final class BroodEncounterController {
                 continue;
             }
             complete = false;
-            if (!state.hasRequiredSlot(slot) && aliveCount() < Math.min(8, profile.aliveLimit() + Math.max(0, participants.size() - 1) * 2)) {
+            if (!state.hasRequiredSlot(slot) && roomForMore(participants)) {
                 spawnRequired(level, members.get(k % members.size()), slot, participants.getFirst());
                 return;
             }
         }
         if (complete) {
-            attention(level, 10);
+            state.hatchEggs();
             if (state.group() + 1 == profile.groups().size()) {
                 state.phase(BroodEncounterState.Phase.RUPTURING);
                 state.nextBirth(now + 20);
             } else {
-                if (now - state.lastAlarm() <= 200 && state.reportedAntenna() != null
-                        && level.hasChunkAt(state.reportedAntenna())
-                        && level.getBlockState(state.reportedAntenna()).getBlock() instanceof com.craisinlord.antarchy.content.block.AntennaeBlock) {
-                    state.claimAlarmBirth();
-                }
                 state.group(state.group() + 1);
-                samplePressure(participants);
+                scaleToPlayers(participants);
                 state.nextBirth(now);
             }
             changed();
+            womb.animateWaveCleared();
         }
     }
 
-    private void samplePressure(List<ServerPlayer> players) {
-        state.groupPressure(players.stream().mapToInt(com.craisinlord.antarchy.content.horde.CavarynHordeManager::getHordeLevel).max().orElse(0));
+    private void watch(ServerLevel level, List<ServerPlayer> participants, long now) {
+        Vec3 mouth = Vec3.atCenterOf(womb.getBlockPos()).add(0, 0.5, 0);
+        boolean near = false;
+        for (ServerPlayer player : participants) {
+            double distance = player.distanceToSqr(mouth);
+            if (distance > STIR_RANGE * STIR_RANGE) {
+                continue;
+            }
+            near = true;
+            if (distance <= WAKE_RANGE * WAKE_RANGE && canSee(level, player, mouth)) {
+                wake(level);
+                return;
+            }
+        }
+        if (near && now >= nextStir) {
+            nextStir = now + STIR_INTERVAL;
+            womb.stir(level);
+        }
+    }
+
+    private boolean canSee(ServerLevel level, Entity viewer, Vec3 mouth) {
+        var sight = level.clip(new ClipContext(viewer.getEyePosition(), mouth,
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer));
+        return sight.getType() == HitResult.Type.MISS
+                || sight.getBlockPos().equals(womb.getBlockPos()) || sight.getBlockPos().equals(womb.getBlockPos().above());
+    }
+
+    private boolean roomForMore(List<ServerPlayer> participants) {
+        return state.aliveCount() < Math.min(8, profile.aliveLimit() + Math.max(0, participants.size() - 1) * 2);
+    }
+
+    private boolean hatchEgg(ServerLevel level, List<ServerPlayer> participants) {
+        if (state.pendingBonus() == 0 || !roomForMore(participants)) {
+            return false;
+        }
+        if (spawnRequired(level, profile.groups().get(state.group()).getFirst(), -1, participants.getFirst())) {
+            state.deliveredBonus();
+            changed();
+        }
+        return true;
+    }
+
+    private void scaleToPlayers(List<ServerPlayer> players) {
         state.extra(Math.min(MAX_EXTRA_PER_GROUP, players.size() - 1));
     }
 
     private void eatFood(ServerLevel level) {
-        if (state.foodConsumed() >= 4) {
+        if (state.foodConsumed() >= BroodEncounterState.MAX_FOOD) {
             return;
         }
-        var mouth = new net.minecraft.world.phys.AABB(womb.getBlockPos()).expandTowards(0, 1, 0).inflate(0.35, 0, 0.35);
-        for (var item : level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, mouth,
-                net.minecraft.world.entity.Entity::isAlive)) {
-            if (!com.craisinlord.antarchy.content.brood.BroodFood.accepts(item.getItem())) {
+        var mouth = new AABB(womb.getBlockPos()).expandTowards(0, 1, 0).inflate(0.35, 0, 0.35);
+        for (var item : level.getEntitiesOfClass(ItemEntity.class, mouth,
+                entity -> entity.isAlive() && !BroodWombBlockEntity.isReward(entity))) {
+            if (!BroodFood.accepts(item.getItem())) {
                 continue;
             }
             if (state.consumeFood()) {
@@ -292,10 +307,9 @@ public final class BroodEncounterController {
                 if (item.getItem().isEmpty()) {
                     item.discard();
                 }
-                state.armFoodBirth();
-                level.playSound(null, womb.getBlockPos(), com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_GULP.get(), net.minecraft.sounds.SoundSource.BLOCKS, 1.4F, 0.8F);
+                level.playSound(null, womb.getBlockPos(), AntarchySoundEvents.BROOD_WOMB_GULP.get(), SoundSource.BLOCKS, 1.4F, 0.8F);
                 var pos = womb.getBlockPos();
-                level.sendParticles(net.minecraft.core.particles.ParticleTypes.DRIPPING_HONEY,
+                level.sendParticles(ParticleTypes.DRIPPING_HONEY,
                         pos.getX() + 0.5, pos.getY() + 1.2, pos.getZ() + 0.5, 5, 0.2, 0.25, 0.2, 0);
                 changed();
                 break;
@@ -315,27 +329,27 @@ public final class BroodEncounterController {
         for (Map.Entry<UUID, Integer> entry : state.required().entrySet()) {
             Entity entity = level.getEntity(entry.getKey());
             if (manager.confirmedDead(entry.getKey(), state.id())
-                    || entity instanceof net.minecraft.world.entity.LivingEntity living && living.isDeadOrDying()) {
+                    || entity instanceof LivingEntity living && living.isDeadOrDying()) {
                 death(entry.getKey());
                 manager.forget(entry.getKey());
             }
         }
     }
 
-    private boolean spawnRequired(ServerLevel level, net.minecraft.resources.Identifier type, int slot, ServerPlayer target) {
+    private boolean spawnRequired(ServerLevel level, Identifier type, int slot, ServerPlayer target) {
         Entity created = BuiltInRegistries.ENTITY_TYPE.getOptional(type).map(entityType -> entityType.create(level, EntitySpawnReason.LOAD)).orElse(null);
         if (!(created instanceof Mob mob)) {
             state.nextBirth(level.getGameTime() + 100);
             return false;
         }
         BlockPos origin = womb.getBlockPos();
-        boolean mouthBirth = slot < 0 && state.pendingBonus() > state.pendingAlarm();
+        boolean mouthBirth = slot < 0 && state.pendingBonus() > 0;
         for (int attempt = 0; attempt < 18; attempt++) {
             BlockPos candidate = profile.entrances().isEmpty()
                     ? origin.offset(level.getRandom().nextInt(9) - 4, 0, level.getRandom().nextInt(9) - 4)
                     : worldPosition(profile.entrances().get(level.getRandom().nextInt(profile.entrances().size())));
             if (mouthBirth && attempt < 6) {
-                var facing = womb.getBlockState().getValue(com.craisinlord.antarchy.content.block.BroodWombBlock.FACING);
+                var facing = womb.getBlockState().getValue(BroodWombBlock.FACING);
                 candidate = origin.relative(facing, 1 + attempt / 3).relative(facing.getClockWise(), attempt % 3 - 1);
             }
             if (state.queuedPosition() != null && state.queuedSlot() == slot && type.equals(state.queuedType())) {
@@ -346,15 +360,12 @@ public final class BroodEncounterController {
             }
             mob.snapTo(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5,
                     level.getRandom().nextFloat() * 360, 0);
-            if (!level.noCollision(mob) || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), net.minecraft.core.Direction.UP)) {
+            if (!level.noCollision(mob) || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP)) {
                 state.clearBirth();
                 continue;
             }
             if (state.queuedPosition() == null || state.queuedSlot() != slot || !type.equals(state.queuedType())) {
-                state.queueBirth(type, slot, candidate, level.getGameTime() + 40);
-                level.playSound(null, candidate, com.craisinlord.antarchy.content.AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get(),
-                        net.minecraft.sounds.SoundSource.BLOCKS, 0.55F, 1.0F);
-                changed();
+                announceBirth(level, type, slot, candidate);
                 return false;
             }
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(candidate), EntitySpawnReason.TRIGGERED, null);
@@ -373,13 +384,51 @@ public final class BroodEncounterController {
                 return true;
             }
         }
+        BlockPos open = openFloor(level, mob);
+        if (open != null) {
+            announceBirth(level, type, slot, open);
+            return false;
+        }
         state.nextBirth(level.getGameTime() + 100);
         changed();
         return false;
     }
 
-    private int aliveCount() {
-        return state.aliveCount();
+    private void announceBirth(ServerLevel level, Identifier type, int slot, BlockPos at) {
+        state.queueBirth(type, slot, at, level.getGameTime() + 40);
+        level.playSound(null, at, AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get(),
+                SoundSource.BLOCKS, 0.55F, 1.0F);
+        changed();
+    }
+
+    private BlockPos openFloor(ServerLevel level, Mob mob) {
+        BlockPos origin = womb.getBlockPos();
+        Vec3 mouth = Vec3.atCenterOf(origin).add(0, 0.5, 0);
+        BlockPos hidden = null;
+        List<BlockPos> nearest = BlockPos.betweenClosedStream(origin.offset(-FALLBACK_REACH, -FALLBACK_HEIGHT, -FALLBACK_REACH),
+                        origin.offset(FALLBACK_REACH, FALLBACK_HEIGHT, FALLBACK_REACH))
+                .map(BlockPos::immutable)
+                .sorted(Comparator.comparingInt(at -> at.distManhattan(origin)))
+                .toList();
+        for (BlockPos at : nearest) {
+            Vec3 feet = Vec3.atBottomCenterOf(at);
+            if (!level.hasChunkAt(at) || !worldBounds().contains(feet)
+                    || level.getBlockState(at).isCollisionShapeFullBlock(level, at) || !level.getFluidState(at).isEmpty()
+                    || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), Direction.UP)) {
+                continue;
+            }
+            mob.snapTo(feet.x, feet.y, feet.z, 0, 0);
+            if (!level.noCollision(mob)) {
+                continue;
+            }
+            if (canSee(level, mob, mouth)) {
+                return at.immutable();
+            }
+            if (hidden == null) {
+                hidden = at.immutable();
+            }
+        }
+        return hidden;
     }
 
     private List<ServerPlayer> participants(ServerLevel level) {
@@ -388,18 +437,9 @@ public final class BroodEncounterController {
                 && worldBounds().contains(player.position())).toList();
     }
 
-    public void attention(ServerLevel level, int amount) {
+    public void finish(ServerLevel level) {
         for (ServerPlayer player : participants(level)) {
-            com.craisinlord.antarchy.content.horde.CavarynHordeManager.changeBroodAttention(player, amount);
-        }
-    }
-
-    public void finish(ServerLevel level, boolean success) {
-        for (ServerPlayer player : participants(level)) {
-            if (success) {
-                com.craisinlord.antarchy.content.horde.CavarynHordeManager.changeBroodAttention(player, -25);
-            }
-            BroodEncounterManager.get(level).relief(player.getUUID(), level.getGameTime() + (success ? 600 : 200));
+            BroodEncounterManager.get(level).relief(player.getUUID(), level.getGameTime() + 600);
         }
     }
 
@@ -443,8 +483,8 @@ public final class BroodEncounterController {
         }
     }
 
-    private void sound(ServerLevel level, net.minecraft.sounds.SoundEvent sound) {
-        level.playSound(null, womb.getBlockPos(), sound, net.minecraft.sounds.SoundSource.BLOCKS, 0.8F, 1.0F);
+    private void sound(ServerLevel level, SoundEvent sound) {
+        level.playSound(null, womb.getBlockPos(), sound, SoundSource.BLOCKS, 0.8F, 1.0F);
     }
 
     private void changed() {

@@ -47,7 +47,7 @@ public class WindVortexRenderer extends EntityRenderer<WindVortexEntity, WindVor
             float height = state.height;
             float topRadius = state.topRadius;
             float age = state.age;
-            float fadeIn = Mth.clamp(age / 8.0F, 0.0F, 1.0F);
+            float fadeIn = Math.clamp(age / 8.0F, 0.0F, 1.0F);
             float alphaMultiplier = fadeIn * state.fadeOutProgress;
             boolean pull = state.mode == WindVortexEntity.VortexMode.LENS_PULL;
             boolean push = state.mode == WindVortexEntity.VortexMode.LENS_PUSH;
@@ -92,7 +92,7 @@ public class WindVortexRenderer extends EntityRenderer<WindVortexEntity, WindVor
         Vector3f end = squarePoint(basis, halfSide, axisDistance, sideAngle, halfSide);
         Vector3f axisOffset = new Vector3f(
                 (float) basis.axis.x, (float) basis.axis.y, (float) basis.axis.z).mul(lineThickness);
-        int a = Mth.clamp((int) (alpha * 255.0F), 0, 255);
+        int a = Math.clamp((int) (alpha * 255.0F), 0, 255);
         addQuad(consumer, pose, start, end, axisOffset, red, green, blue, a);
     }
 

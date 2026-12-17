@@ -1,0 +1,138 @@
+package com.craisinlord.antarchy.content.entity.antzilla;
+
+import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.AntarchyObjects;
+import com.craisinlord.antarchy.content.entity.GlidingEntity;
+import com.craisinlord.antarchy.content.util.BlockSounds;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+public class HiveOfferingEntity extends GlidingEntity {
+    private static final EntityDataAccessor<Long> HIT_AT = SynchedEntityData.defineId(HiveOfferingEntity.class, EntityDataSerializers.LONG);
+    private static final double FROM = 47.0D;
+    private static final double REACHES = 10.0D;
+    private static final double PACE = 0.24D;
+    private static final double FLEES = 0.42D;
+    public static final int FLEE_TICKS = 30;
+
+    @Nullable
+    private AntzillaHiveEntity hive;
+
+    public HiveOfferingEntity(EntityType<? extends HiveOfferingEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
+    }
+
+    static HiveOfferingEntity carry(ServerLevel level, AntzillaHiveEntity hive, double angle) {
+        HiveOfferingEntity offering = new HiveOfferingEntity(AntarchyObjects.HIVE_OFFERING.get(), level);
+        offering.hive = hive;
+        double x = hive.getX() + Math.sin(angle) * FROM;
+        double z = hive.getZ() + Math.cos(angle) * FROM;
+        offering.snapTo(x, hive.getY() + HiveShape.SHELF_HEIGHT, z, (float) -Math.toDegrees(angle + Math.PI), 0.0F);
+        return offering;
+    }
+
+    public static BlockState uranium() {
+        return BuiltInRegistries.BLOCK.getValue(Antarchy.id("uranium_block")).defaultBlockState();
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(HIT_AT, -1L);
+    }
+
+    public boolean carrying() {
+        return this.entityData.get(HIT_AT) < 0L;
+    }
+
+    public float sinceHit(float partialTick) {
+        return this.carrying() ? 0.0F : this.level().getGameTime() - this.entityData.get(HIT_AT) + partialTick;
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (!(this.level() instanceof ServerLevel level)) {
+            return;
+        }
+        AntzillaHiveEntity hive = this.hive;
+        if (hive == null || hive.isRemoved()) {
+            this.discard();
+            return;
+        }
+        if (this.carrying() && !hive.hungry()) {
+            this.spill(level);
+        }
+        Vec3 goal = hive.mealFor(this.position());
+        double angle = Math.atan2(this.getX() - goal.x, this.getZ() - goal.z);
+        double r = Math.hypot(this.getX() - goal.x, this.getZ() - goal.z) + (this.carrying() ? -PACE : FLEES);
+        double x = goal.x + Math.sin(angle) * r;
+        double z = goal.z + Math.cos(angle) * r;
+        double ground = GroundSurface.height(level, Mth.floor(x), Mth.floor(z), this.getY());
+        this.setPos(x, Double.isNaN(ground) ? this.getY() : ground, z);
+        this.setYRot((float) -Math.toDegrees(this.carrying() ? angle + Math.PI : angle));
+        if (this.tickCount % 6 == 0) {
+            this.playSound(SoundEvents.SPIDER_STEP, 0.8F, 0.8F + this.random.nextFloat() * 0.3F);
+        }
+        if (this.carrying() && r <= REACHES) {
+            hive.delivered(level);
+            this.discard();
+        } else if (!this.carrying() && this.sinceHit(0.0F) >= FLEE_TICKS) {
+            this.discard();
+        }
+    }
+
+    private void spill(ServerLevel level) {
+        this.entityData.set(HIT_AT, level.getGameTime());
+        level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, uranium()), this.getX(), this.getY() + 1.8D, this.getZ(), 30, 0.4D, 0.4D, 0.4D, 0.15D);
+        this.playSound(BlockSounds.breaking(level, uranium()), 2.0F, 0.8F);
+        this.playSound(SoundEvents.SILVERFISH_HURT, 1.5F, 0.6F);
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        if (!(source.getEntity() instanceof Player) || !this.carrying()) {
+            return false;
+        }
+        this.spill(level);
+        if (this.hive != null) {
+            this.hive.spilled();
+        }
+        return true;
+    }
+
+    @Override
+    public boolean hurtClient(DamageSource source) {
+        return source.getEntity() instanceof Player && this.carrying();
+    }
+
+    @Override
+    public boolean isPickable() {
+        return this.carrying();
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+    }
+}

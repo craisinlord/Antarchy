@@ -78,7 +78,6 @@ public class LucidEntity extends Monster implements GeoEntity {
 
     private static final double MIN_EFFECTIVE_ATTACK_RANGE = 10.0D;
     private static final double MIN_HOVER_RANGE = 6.5D;
-    private static final double CLOSE_RANGE = 4.5D;
     private static final double DEFAULT_HOVER_HEIGHT = 2.75D;
     private static final double NATURAL_SPAWN_LIMIT_RADIUS = 64.0D;
     private static final int NATURAL_SPAWN_LIMIT = 5;

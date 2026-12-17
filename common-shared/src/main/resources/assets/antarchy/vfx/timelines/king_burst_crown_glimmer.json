@@ -1,0 +1,22 @@
+{
+ "length": 2.0,
+ "loop": false,
+ "keys": [
+  [
+   0,
+   "king/burst_crown_flash_glimmer"
+  ],
+  [
+   0,
+   "king/burst_crown_streaks_glimmer"
+  ],
+  [
+   0,
+   "king/burst_crown_sparks_glimmer"
+  ],
+  [
+   0,
+   "king/burst_crown_arc_glimmer"
+  ]
+ ]
+}

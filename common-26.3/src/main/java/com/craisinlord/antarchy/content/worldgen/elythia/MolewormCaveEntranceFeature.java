@@ -59,7 +59,7 @@ public class MolewormCaveEntranceFeature implements Feature {
         for (int attempt = 0; attempt < 36; attempt++) {
             int x = surfaceAnchor.getX() + random.nextInt(11) - 5;
             int z = surfaceAnchor.getZ() + random.nextInt(11) - 5;
-            int y = Mth.clamp(surfaceAnchor.getY() - 28 - random.nextInt(34), minY, maxY);
+            int y = Math.clamp(surfaceAnchor.getY() - 28 - random.nextInt(34), minY, maxY);
             BlockPos candidate = new BlockPos(x, y, z);
             if (!canAccess(level, candidate)) {
                 continue;
@@ -451,12 +451,12 @@ public class MolewormCaveEntranceFeature implements Feature {
     }
 
     private static boolean canAccessColumn(WorldGenLevel level, int x, int z) {
-        int probeY = Mth.clamp((level.getMinY() + (level.getMaxY() + 1)) / 2, level.getMinY() + 1, (level.getMaxY() + 1) - 2);
+        int probeY = Math.clamp((level.getMinY() + (level.getMaxY() + 1)) / 2, level.getMinY() + 1, (level.getMaxY() + 1) - 2);
         return canAccess(level, x, probeY, z);
     }
 
     private static boolean canAccess(WorldGenLevel level, int x, int y, int z) {
-        return canAccess(level, new BlockPos(x, Mth.clamp(y, level.getMinY() + 1, (level.getMaxY() + 1) - 2), z));
+        return canAccess(level, new BlockPos(x, Math.clamp(y, level.getMinY() + 1, (level.getMaxY() + 1) - 2), z));
     }
 
     private static boolean canAccess(WorldGenLevel level, BlockPos pos) {

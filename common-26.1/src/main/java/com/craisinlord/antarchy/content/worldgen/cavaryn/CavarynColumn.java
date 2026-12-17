@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 interface CavarynColumn {
@@ -43,7 +42,7 @@ interface CavarynColumn {
     double signedDistance(int x, int y, int z, double floor);
 
     static double density(double distance) {
-        return Mth.clamp(distance * SCALE, -1.0D, 1.0D);
+        return Math.clamp(distance * SCALE, -1.0D, 1.0D);
     }
 
     interface Source {

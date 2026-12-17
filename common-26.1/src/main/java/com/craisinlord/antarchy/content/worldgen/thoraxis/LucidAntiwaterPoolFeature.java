@@ -4,7 +4,6 @@ import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.mojang.serialization.Codec;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -255,7 +254,7 @@ public final class LucidAntiwaterPoolFeature extends Feature<ThoraxisAntiwaterPo
             return sourceState;
         }
 
-        int clamped = Mth.clamp(level, 1, 7);
+        int clamped = Math.clamp(level, 1, 7);
         return sourceState.setValue(LiquidBlock.LEVEL, clamped);
     }
 

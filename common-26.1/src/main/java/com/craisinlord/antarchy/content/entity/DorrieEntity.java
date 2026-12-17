@@ -298,14 +298,14 @@ public class DorrieEntity extends Animal implements GeoEntity {
     protected Vec3 getRiddenInput(Player player, Vec3 travelVector) {
         float forward = player.zza;
         float strafe = player.xxa * 0.5F;
-        float pitch = Mth.clamp(player.getXRot(), -60.0F, 60.0F);
+        float pitch = Math.clamp(player.getXRot(), -60.0F, 60.0F);
         double vertical = 0.0D;
         if (player.zza > 0.02F) {
             vertical = -pitch / 45.0D;
         } else if (Math.abs(pitch) > 10.0F) {
             vertical = -pitch / 60.0D;
         }
-        return new Vec3(strafe, Mth.clamp(vertical, -1.0D, 1.0D), forward);
+        return new Vec3(strafe, Math.clamp(vertical, -1.0D, 1.0D), forward);
     }
 
     @Override

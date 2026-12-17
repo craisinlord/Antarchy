@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.block.entity;
 
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCages;
 import java.util.UUID;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
@@ -20,6 +22,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
     private BlockPos homePos = BlockPos.ZERO;
     private float yaw;
     private boolean configured;
+    private boolean cage;
     private boolean consumed;
     @Nullable
     private UUID queenUuid;
@@ -34,6 +37,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
         this.homePos = homePos.immutable();
         this.yaw = yaw;
         this.configured = true;
+        this.cage = true;
         this.setChanged();
     }
 
@@ -46,15 +50,22 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
     }
 
     public boolean isConfigured() {
-        return this.configured;
+        return this.configured && this.cage;
     }
 
-    public boolean isConsumed() {
-        return this.consumed;
+    public void adopt(ServerLevel level) {
+        if (this.configured || !this.cage) {
+            return;
+        }
+        QueenCageLayout layout = QueenCageLayout.custom(this.worldPosition.getX(),
+                this.worldPosition.getZ() - QueenCageLayout.MARKER_Z);
+        this.configure(layout.id(), layout.spawnPos(), layout.homePos(), 0.0F);
+        QueenCages.get(level).remember(layout);
     }
 
     public static void serverTick(ServerLevel level, QueenTrailSpawnMarkerBlockEntity marker) {
-        if (!marker.configured || marker.consumed || level.getDifficulty() == Difficulty.PEACEFUL) {
+        marker.adopt(level);
+        if (!marker.configured || !marker.cage || marker.consumed || level.getDifficulty() == Difficulty.PEACEFUL) {
             return;
         }
         if (Math.floorMod(level.getGameTime(), 20L) != Math.floorMod(marker.siteId, 20L)) {
@@ -75,7 +86,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
 
     @Nullable
     public QueenEntity spawnNow(ServerLevel level) {
-        if (!this.configured) {
+        if (!this.configured || !this.cage) {
             return null;
         }
         if (this.consumed) {
@@ -89,7 +100,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
                 level.getChunk(chunkX, chunkZ);
             }
         }
-        QueenEntity queen = QueenEntity.spawnFromUndersideTrail(level, this.spawnPos, this.homePos, this.siteId, this.yaw);
+        QueenEntity queen = QueenEntity.spawnInCage(level, this.spawnPos, this.homePos, this.siteId, this.yaw);
         if (queen == null) {
             for (int radius = 2; radius <= 10 && queen == null; radius += 2) {
                 for (int dx = -radius; dx <= radius && queen == null; dx += radius) {
@@ -98,7 +109,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
                         if (candidate.equals(this.spawnPos)) {
                             continue;
                         }
-                        queen = QueenEntity.spawnFromUndersideTrail(level, candidate, this.homePos, this.siteId, this.yaw);
+                        queen = QueenEntity.spawnInCage(level, candidate, this.homePos, this.siteId, this.yaw);
                         if (queen != null) {
                             this.spawnPos = candidate.immutable();
                         }
@@ -109,6 +120,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
         if (queen != null) {
             this.consumed = true;
             this.queenUuid = queen.getUUID();
+            QueenCages.get(level).setOpened(this.siteId, false);
             this.setChanged();
         }
         return queen;
@@ -122,6 +134,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
         tag.putLong("home_pos", this.homePos.asLong());
         tag.putFloat("yaw", this.yaw);
         tag.putBoolean("configured", this.configured);
+        tag.putBoolean("queen_cage", this.cage);
         tag.putBoolean("consumed", this.consumed);
         if (this.queenUuid != null) {
             tag.putUUID("queen_uuid", this.queenUuid);
@@ -136,6 +149,7 @@ public final class QueenTrailSpawnMarkerBlockEntity extends BlockEntity {
         this.homePos = BlockPos.of(tag.getLong("home_pos"));
         this.yaw = tag.getFloat("yaw");
         this.configured = tag.getBoolean("configured");
+        this.cage = tag.getBoolean("queen_cage");
         this.consumed = tag.getBoolean("consumed");
         this.queenUuid = tag.hasUUID("queen_uuid") ? tag.getUUID("queen_uuid") : null;
     }

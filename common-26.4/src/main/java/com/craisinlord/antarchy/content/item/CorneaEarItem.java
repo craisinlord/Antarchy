@@ -8,6 +8,7 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundSource;
@@ -60,7 +61,7 @@ public final class CorneaEarItem extends Item {
         }
 
         level.setBlock(plantPos, stalkState, Block.UPDATE_ALL);
-        level.playSound(null, plantPos, stalkState.getSounds(level).placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, 1.0F, 1.0F);
+        level.playSound(null, plantPos, stalkState.getSounds(level).placeSound().map(Holder::value).orElse(null), SoundSource.BLOCKS, 1.0F, 1.0F);
         ItemStack stack = context.getItemInHand();
         Player player = context.getPlayer();
         if (player == null || !player.getAbilities().instabuild) {

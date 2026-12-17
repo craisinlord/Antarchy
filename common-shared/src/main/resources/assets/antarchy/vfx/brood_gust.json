@@ -1,0 +1,40 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:brood_gust",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "vfx/antzilla_death/wind"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {"active_time": 0.05},
+      "minecraft:emitter_rate_instant": {"num_particles": 7},
+      "minecraft:emitter_shape_custom": {
+        "offset": [0, 0.06, 0],
+        "direction": [
+          "math.cos(360*variable.particle_random_1)",
+          "0.14+0.35*variable.particle_random_3",
+          "math.sin(360*variable.particle_random_1)"
+        ]
+      },
+      "minecraft:particle_initial_speed": "math.lerp(1.8,3,variable.particle_random_2)",
+      "minecraft:particle_lifetime_expression": {"max_lifetime": "math.lerp(0.25,0.48,variable.particle_random_4)"},
+      "minecraft:particle_appearance_billboard": {
+        "size": ["math.lerp(0.18,0.36,variable.particle_random_4)", "math.lerp(0.045,0.09,variable.particle_random_3)"],
+        "facing_camera_mode": "direction_x",
+        "uv": {"texture_width": 32, "texture_height": 16, "uv": [0, 0], "uv_size": [32, 16]},
+        "direction": {"mode": "derive_from_velocity", "min_speed_threshold": 0.001}
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [1, 0.53, 0.35, "0.8*math.clamp((variable.particle_lifetime-variable.particle_age)/0.24,0,1)"]
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [0, 0.35, 0],
+        "linear_drag_coefficient": 2
+      }
+    },
+    "antarchy_snowstorm": true
+  }
+}

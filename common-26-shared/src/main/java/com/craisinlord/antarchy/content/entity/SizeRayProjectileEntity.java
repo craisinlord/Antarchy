@@ -3,13 +3,13 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.rules.TamedBossRules;
 import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -109,7 +109,7 @@ public class SizeRayProjectileEntity extends AbstractArrow {
         if (!this.level().isClientSide()
                 && AntarchySettings.sizeChangingRaysEnabled()
                 && result.getEntity() instanceof LivingEntity livingEntity
-                && !livingEntity.is(AntarchyTags.Entities.SIZE_CHANGING_IMMUNE)) {
+                && (TamedBossRules.isPet(livingEntity) || !livingEntity.is(AntarchyTags.Entities.SIZE_CHANGING_IMMUNE))) {
             applyScaleChange(livingEntity);
             if (this.sizeRayType == SizeRayType.GROWTH
                     && livingEntity instanceof CaterpillarEntity
@@ -172,7 +172,7 @@ public class SizeRayProjectileEntity extends AbstractArrow {
                 : snappedCurrent + delta * chargeLevel;
         double minOffset = AntarchySettings.sizeRayMinScale() - 1.0D;
         double maxOffset = AntarchySettings.sizeRayMaxScale() - 1.0D;
-        next = Mth.clamp(next, minOffset, maxOffset);
+        next = Math.max(minOffset, Math.min(next, maxOffset));
 
         writeModifier(scaleAttribute, next);
     }

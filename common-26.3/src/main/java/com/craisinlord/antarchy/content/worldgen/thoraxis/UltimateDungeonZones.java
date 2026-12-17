@@ -17,6 +17,7 @@ import net.minecraft.world.level.levelgen.structure.StructureStart;
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -28,8 +29,10 @@ public final class UltimateDungeonZones {
     public static final TagKey<Structure> DUNGEONS = TagKey.create(Registries.STRUCTURE,
             Antarchy.id("ultimate_dungeons"));
     private static final int SCAN_INTERVAL_TICKS = 20;
+    private static final int MAX_CHECKED_CHUNKS = 16384;
 
     private static final Map<ServerLevel, Set<BoundingBox>> SERVER = new WeakHashMap<>();
+    private static final Map<ServerLevel, Set<ChunkPos>> CHECKED_CHUNKS = new WeakHashMap<>();
     private static final Map<UUID, Sent> SENT = new HashMap<>();
 
     private record Sent(WeakReference<ServerPlayer> player, WeakReference<ServerLevel> level, List<Integer> bounds) {
@@ -67,11 +70,11 @@ public final class UltimateDungeonZones {
         }
         if (known.size() > 256) {
             known.clear();
+            CHECKED_CHUNKS.remove(level);
         }
     }
 
     private static List<BoundingBox> scan(ServerLevel level, ChunkPos center, int radius) {
-        var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         List<BoundingBox> out = new ArrayList<>();
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
@@ -80,9 +83,7 @@ public final class UltimateDungeonZones {
                 if (!level.hasChunk(chunkX, chunkZ)) {
                     continue;
                 }
-                for (StructureStart start : level.structureManager().startsForStructure(chunkX, chunkZ,
-                        structure -> structures.wrapAsHolder(structure).is(DUNGEONS))) {
-                    BoundingBox box = start.getBoundingBox();
+                for (BoundingBox box : boxesIn(level, new ChunkPos(chunkX, chunkZ))) {
                     if (!out.contains(box)) {
                         out.add(box);
                     }
@@ -90,6 +91,30 @@ public final class UltimateDungeonZones {
             }
         }
         return out;
+    }
+
+    private static List<BoundingBox> boxesIn(ServerLevel level, ChunkPos chunk) {
+        var structures = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
+        List<BoundingBox> out = new ArrayList<>();
+        for (StructureStart start : level.structureManager().startsForStructure(chunk.x(), chunk.z(),
+                structure -> structures.wrapAsHolder(structure).is(DUNGEONS))) {
+            out.add(start.getBoundingBox());
+        }
+        return out;
+    }
+
+    private static Set<BoundingBox> knownAround(ServerLevel level, int blockX, int blockZ) {
+        Set<BoundingBox> known = SERVER.computeIfAbsent(level, ignored -> new LinkedHashSet<>());
+        ChunkPos chunk = new ChunkPos(blockX >> 4, blockZ >> 4);
+        Set<ChunkPos> checked = CHECKED_CHUNKS.computeIfAbsent(level, ignored -> new HashSet<>());
+        if (!checked.contains(chunk) && level.hasChunk(chunk.x(), chunk.z())) {
+            if (checked.size() >= MAX_CHECKED_CHUNKS) {
+                checked.clear();
+            }
+            checked.add(chunk);
+            known.addAll(boxesIn(level, chunk));
+        }
+        return known;
     }
 
     public static void receive(Level level, List<Integer> bounds) {
@@ -103,6 +128,9 @@ public final class UltimateDungeonZones {
     }
 
     public static boolean contains(Level level, double x, double y, double z) {
+        int bx = Mth.floor(x);
+        int by = Mth.floor(y);
+        int bz = Mth.floor(z);
         Iterable<BoundingBox> boxes;
         if (level.isClientSide()) {
             if (level != clientLevel.get()) {
@@ -110,15 +138,11 @@ public final class UltimateDungeonZones {
             }
             boxes = clientBoxes;
         } else {
-            Set<BoundingBox> known = level instanceof ServerLevel server ? SERVER.get(server) : null;
-            if (known == null) {
+            if (!(level instanceof ServerLevel server)) {
                 return false;
             }
-            boxes = known;
+            boxes = knownAround(server, bx, bz);
         }
-        int bx = Mth.floor(x);
-        int by = Mth.floor(y);
-        int bz = Mth.floor(z);
         for (BoundingBox box : boxes) {
             if (box.isInside(bx, by, bz)) {
                 return true;

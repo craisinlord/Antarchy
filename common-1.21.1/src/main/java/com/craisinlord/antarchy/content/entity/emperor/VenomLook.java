@@ -31,43 +31,22 @@ public final class VenomLook {
         return GlimmerEchoes.isGlimmerEcho(source) ? GLIMMER_COLOR : COLOR;
     }
 
-    public static void fill(Level level, Entity source, GroundMark area) {
+    public static void fill(Level level, Entity source, GroundMark area, boolean edgeOnly) {
         RandomSource random = level.random;
-        boolean lane = area.shape() == GroundMark.Shape.LANE;
-        double size = lane ? area.first() * 2.0D * area.second() : Math.PI * area.first() * area.first();
-        double wanted = size * PER_BLOCK;
+        double size = Math.PI * area.first() * area.first();
+        double wanted = size * PER_BLOCK * (edgeOnly ? EDGE_SHARE : 1.0D);
         int count = Mth.floor(wanted) + (random.nextDouble() < wanted % 1.0D ? 1 : 0);
-        double sin = Math.sin(area.angle());
-        double cos = Math.cos(area.angle());
         ParticleOptions particle = particle(source);
         for (int i = 0; i < count; i++) {
-            boolean edge = random.nextFloat() < EDGE_SHARE;
-            double x;
-            double z;
-            if (lane) {
-                double along = random.nextDouble() * area.second();
-                double across = area.first() * (edge ? random.nextBoolean() ? EDGE : -EDGE : (random.nextDouble() * 2.0D - 1.0D) * 0.8D);
-                x = area.x() + sin * along + cos * across;
-                z = area.z() + cos * along - sin * across;
-            } else {
-                double turn = random.nextDouble() * Math.PI * 2.0D;
-                double radius = area.first() * (edge ? EDGE : Math.sqrt(random.nextDouble()) * 0.85D);
-                x = area.x() + Math.sin(turn) * radius;
-                z = area.z() + Math.cos(turn) * radius;
-            }
+            boolean edge = edgeOnly || random.nextFloat() < EDGE_SHARE;
+            double turn = random.nextDouble() * Math.PI * 2.0D;
+            double radius = area.first() * (edge ? EDGE : Math.sqrt(random.nextDouble()) * 0.85D);
+            double x = area.x() + Math.sin(turn) * radius;
+            double z = area.z() + Math.cos(turn) * radius;
             double ground = GroundSurface.height(level, Mth.floor(x), Mth.floor(z), area.y());
             if (!Double.isNaN(ground)) {
                 level.addParticle(particle, true, x, ground + LIFT, z, 0.0D, 0.02D + random.nextDouble() * 0.04D, 0.0D);
             }
-        }
-    }
-
-    public static void wrap(Level level, Entity source, Entity victim) {
-        RandomSource random = level.random;
-        for (int i = 0; i < 2; i++) {
-            double turn = random.nextDouble() * Math.PI * 2.0D;
-            level.addParticle(particle(source), true, victim.getX() + Math.sin(turn) * 0.6D, victim.getY() + random.nextDouble() * victim.getBbHeight(),
-                    victim.getZ() + Math.cos(turn) * 0.6D, 0.0D, 0.05D, 0.0D);
         }
     }
 

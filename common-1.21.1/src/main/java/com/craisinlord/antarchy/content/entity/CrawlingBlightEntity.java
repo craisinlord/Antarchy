@@ -2,6 +2,8 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.enchantment.ImplantBond;
+import com.craisinlord.antarchy.content.enchantment.ImplantHatched;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
@@ -46,7 +48,7 @@ import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class CrawlingBlightEntity extends Monster implements GeoEntity {
+public class CrawlingBlightEntity extends Monster implements GeoEntity, ImplantHatched {
     private static final EntityDataAccessor<Boolean> CLIMBING =
             SynchedEntityData.defineId(CrawlingBlightEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -57,6 +59,7 @@ public class CrawlingBlightEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int attackAnimTicks = 0;
+    private ImplantBond implantBond;
 
     public CrawlingBlightEntity(EntityType<? extends CrawlingBlightEntity> type, Level level) {
         super(type, level);
@@ -109,6 +112,34 @@ public class CrawlingBlightEntity extends Monster implements GeoEntity {
                 && level.isEmptyBlock(pos)
                 && (level.isEmptyBlock(pos.above()) || level.isEmptyBlock(pos.below()))
                 && Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random);
+    }
+
+    @Override
+    public ImplantBond implantBond() {
+        return this.implantBond;
+    }
+
+    @Override
+    public void hatch(ImplantBond bond) {
+        this.implantBond = bond;
+        ConfiguredMobSpawnUtil.applyConfiguredHealth(this, AntarchySettings.crawlingBlightHealth());
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Mob.class, true));
+        ImplantBond.begin(this);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return this.implantBond == null ? super.canAttack(target) : this.implantBond.mayAttack(this, target);
+    }
+
+    @Override
+    protected boolean shouldDropLoot() {
+        return this.implantBond == null && super.shouldDropLoot();
+    }
+
+    @Override
+    public boolean shouldDropExperience() {
+        return this.implantBond == null && super.shouldDropExperience();
     }
 
     @Override
@@ -201,6 +232,7 @@ public class CrawlingBlightEntity extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        ImplantBond.tick(this, this.implantBond);
         CavarynBurrowingMobBehavior.moveOutOfBlocks(this);
         if (attackAnimTicks > 0) {
             this.setAttackAnimTicks(attackAnimTicks - 1);

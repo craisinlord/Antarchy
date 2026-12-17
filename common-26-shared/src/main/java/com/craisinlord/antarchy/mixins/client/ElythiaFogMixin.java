@@ -44,7 +44,7 @@ public abstract class ElythiaFogMixin {
         if (AntarchySettings.throwbackDenseFog()) {
             float zone = ThrowbackClientState.zone(partialTick);
             if (zone > 0.01F) {
-                float denseEnd = Math.min(fog.environmentalEnd, Mth.clamp(distance * 0.4F, 48.0F, 96.0F));
+                float denseEnd = Math.min(fog.environmentalEnd, Math.clamp(distance * 0.4F, 48.0F, 96.0F));
                 float fogEnd = Mth.lerp(zone, fog.environmentalEnd, denseEnd);
                 float fogStart = Mth.lerp(zone, fog.environmentalStart, denseEnd * 0.25F);
                 fog.environmentalStart = Math.min(fogStart, fogEnd * 0.6F);

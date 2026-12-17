@@ -74,7 +74,7 @@ public final class LumenPoolFeature implements Feature {
                     continue;
                 }
 
-                double normalized = Mth.clamp((float) (distance / Math.max(radius, 1)), 0.0F, 1.25F);
+                double normalized = Math.clamp((float) (distance / Math.max(radius, 1)), 0.0F, 1.25F);
                 int basinDepth = Math.max(2, Mth.floor((1.0D - (normalized * normalized)) * maxDepth));
                 if (distance <= radius * 0.45D) {
                     basinDepth = Math.max(basinDepth, maxDepth - 1);

@@ -1,10 +1,10 @@
 package com.craisinlord.antarchy.content.entity.nightmare;
 
+import com.craisinlord.antarchy.content.block.entity.UndertrialSpawnContext;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.block.entity.UndertrialSpawnContext;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
@@ -13,9 +13,7 @@ import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.craisinlord.anthology.shake.client.CameraShake;
-import java.util.ArrayList;
 import java.util.EnumSet;
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -25,6 +23,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -57,7 +56,6 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -77,74 +75,44 @@ public class NightmareEntity extends Monster implements GeoEntity {
     private static final EntityDataAccessor<Boolean> PHASE_TWO_TEXTURE = SynchedEntityData.defineId(NightmareEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> PHASE_TRANSITIONING = SynchedEntityData.defineId(NightmareEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> BODY_PITCH = SynchedEntityData.defineId(NightmareEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> FACE_GLOW = SynchedEntityData.defineId(NightmareEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final String ATTACK_COOLDOWN_KEY = "AttackCooldown";
-    private static final String ROAR_COOLDOWN_KEY = "RoarCooldown";
-    private static final String INTRO_ROAR_USED_KEY = "IntroRoarUsed";
     private static final String TARGETLESS_TICKS_KEY = "TargetlessTicks";
     private static final String PHASE_TWO_KEY = "PhaseTwo";
     private static final String PHASE_TWO_TEXTURE_KEY = "PhaseTwoTexture";
     private static final String PHASE_TRANSITIONING_KEY = "PhaseTransitioning";
     private static final String PHASE_TRANSITION_TICKS_KEY = "PhaseTransitionTicks";
     private static final String PENDING_PHASE_TRANSITION_KEY = "PendingPhaseTransition";
-    private static final String PORTAL_COOLDOWN_KEY = "PortalCooldown";
 
     private static final int ANIM_IDLE = 0;
     private static final int ANIM_WALK = 1;
     private static final int ANIM_FLY = 2;
     private static final int SPECIAL_NONE = 0;
-    private static final int SPECIAL_ATTACK = 1;
-    private static final int SPECIAL_ATTACK_P2 = 2;
+    static final int SPECIAL_ATTACK = 1;
+    static final int SPECIAL_ATTACK_P2 = 2;
     static final int SPECIAL_FLY_ATTACK = 3;
     static final int SPECIAL_FLY_ATTACK_P2 = 4;
-    private static final int SPECIAL_ROAR = 5;
-    private static final int SPECIAL_ROAR_P2 = 6;
+    static final int SPECIAL_ROAR = 5;
+    static final int SPECIAL_ROAR_P2 = 6;
     private static final int SPECIAL_PHASE_TWO = 7;
     static final int SPECIAL_PORTAL_ENTER = 8;
     static final int SPECIAL_PORTAL_EXIT = 9;
     private static final int SPECIAL_DEATH = 10;
-    private static final int ATTACK_TOTAL_TICKS = 20;
-    private static final int ATTACK_COMMIT_TICK = 6;
-    private static final int ATTACK_DAMAGE_TICK = 11;
-    private static final int ATTACK_RECOVERY_MISS_TICKS = 14;
-    private static final int ATTACK_RECOVERY_HIT_TICKS = 6;
-    private static final int ROAR_PULSE_REMAINING_TICKS = 18;
-    private static final double ROAR_PULSE_RADIUS = 16.0D;
-    private static final int INTRO_ROAR_TICKS = 30;
-    private static final int COMBAT_ROAR_TICKS = 30;
-    private static final int DEATH_TICKS = 30;
-    private static final int TARGET_RESET_TICKS = 60;
+    private static final int DEATH_TICKS = 36;
+    private static final int DEATH_FALL_LIMIT_TICKS = 200;
     private static final int MIN_AIRBORNE_TICKS_FOR_FLY_ANIM = 4;
-    private static final int DREAD_TICKS = 160;
     private static final int WEAKNESS_TICKS = 100;
     private static final int BLOCK_BREAK_TICKS = 10;
-    static final int TAKEOFF_COMMIT_TICKS = 8;
-    private static final int ROAR_FLIGHT_RECOVERY_TICKS = 16;
     private static final int PENDING_PHASE_TIMEOUT_TICKS = 100;
     private static final int TARGET_MEMORY_TICKS = 240;
     private static final int TARGET_HOLD_TICKS = 60;
-    private static final int FLIGHT_GOAL_LOST_TICKS = 20;
-    static final int FLIGHT_STUCK_TICKS = 50;
-    static final int FORCED_GROUND_TICKS = 100;
-    static final int LAST_SEEN_PURSUIT_TICKS = 20;
-    private static final int UNREACHABLE_TICKS = 60;
-    private static final int UNREACHABLE_REPEAT_DELAY_TICKS = 40;
-    private static final double UNREACHABLE_RANGE_SQR = 64.0D;
     private static final int WING_BEAT_TICKS = 44;
-    static final int SWOOP_NONE = 0;
-    private static final float AMBUSH_DAMAGE_MULTIPLIER = 1.15F;
-    private static final double ATTACK_ARC_DOT = 0.35D;
-    private static final double ATTACK_START_ARC_DOT = 0.3D;
-    private static final double ATTACK_MAX_OFFSET_ABOVE = 4.2D;
-    private static final double GROUND_ATTACK_MAX_OFFSET_BELOW = 2.0D;
-    private static final float ATTACK_START_TURN_DEGREES = 30.0F;
-    private static final float ATTACK_WINDUP_TURN_DEGREES = 12.0F;
     static final float FLIGHT_TURN_DEGREES = 7.0F;
     static final float GROUND_TURN_DEGREES = 12.0F;
     private static final float GROUND_FACE_TURN_DEGREES = 8.0F;
     static final float HEAD_YAW_DEGREES = 20.0F;
     static final float HEAD_PITCH_DEGREES = 15.0F;
-    private static final float MAX_BODY_PITCH_DEGREES = 25.0F;
+    private static final float MAX_BODY_PITCH_DEGREES = 40.0F;
     private static final double GROUND_FACE_RANGE_SQR = 64.0D;
     static final double FLIGHT_ARRIVAL_SPEED_SCALE = 0.22D;
     static final double FLIGHT_ACCEL_SCALE = 1.5D;
@@ -152,42 +120,8 @@ public class NightmareEntity extends Monster implements GeoEntity {
     private static final int PHASE_TWO_TEXTURE_SWAP_TICKS = 53;
 
     static final double PATROL_SPEED = 0.34D;
-    static final double COMBAT_FLIGHT_SPEED = 0.725D;
     static final double GROUND_APPROACH_SPEED = 0.82D;
-    private static final double ATTACK_START_RANGE_SQR = 42.25D;
-    private static final double ATTACK_LUNGE_SPEED = 0.55D;
-    private static final double AMBUSH_LUNGE_SPEED = 0.75D;
-    private static final double ATTACK_HIT_FORWARD_OFFSET = 1.7D;
-    private static final double ATTACK_HIT_HALF_WIDTH = 1.85D;
-    private static final double ATTACK_HIT_MIN_Y_OFFSET = -0.35D;
-    private static final double ATTACK_HIT_MAX_Y_OFFSET = 4.4D;
-    private static final double ATTACK_COMMIT_HORIZONTAL_RANGE = 4.2D;
-    static final double ATTACK_COMMIT_HORIZONTAL_RANGE_SQR = ATTACK_COMMIT_HORIZONTAL_RANGE * ATTACK_COMMIT_HORIZONTAL_RANGE;
-    private static final double FLIGHT_ENGAGE_RANGE_SQR = 42.25D;
-    static final double FLIGHT_DISENGAGE_RANGE_SQR = 30.25D;
-    static final double FLIGHT_ATTACK_RANGE_SQR = 49.0D;
-    private static final double ROAR_RETRY_DISTANCE_SQR = 400.0D;
     private static final double PHASE_TWO_HEALTH_FRACTION = 0.5D;
-    private static final double FLYING_APPROACH_STRAFE_OFFSET = 2.1D;
-    private static final double FLYING_APPROACH_HEIGHT = 0.0D;
-    private static final double FLYING_APPROACH_HEIGHT_PHASE_TWO = 0.12D;
-    private static final double FLYING_APPROACH_TOO_CLOSE_RANGE_SQR = 9.0D;
-    private static final double FLYING_OVERHEAD_STALL_RANGE_SQR = 4.0D;
-    private static final double FLYING_OVERHEAD_STALL_HEIGHT = 1.35D;
-    private static final double FLYING_OVERHEAD_RELEASE_HEIGHT = 1.0D;
-    private static final double LOW_PROFILE_FLIGHT_DISENGAGE_RANGE_SQR = 12.25D;
-    private static final double LOW_PROFILE_FLIGHT_DISENGAGE_VERTICAL = 1.4D;
-    private static final double LOW_PROFILE_FLIGHT_DISENGAGE_OVERHEAD = 1.35D;
-    private static final double FLYING_OVERHEAD_DESCENT_BACK_OFFSET = 2.3D;
-    private static final double FLYING_OVERHEAD_DESCENT_SIDE_OFFSET = 2.4D;
-    static final double FLYING_ATTACK_MAX_OVERHEAD_COMMIT_HEIGHT = 1.2D;
-    private static final double FLYING_ATTACK_BODY_TARGET_HEIGHT = 0.65D;
-    private static final double FLYING_ATTACK_MIN_TARGET_HEIGHT = 0.16D;
-    private static final double LOW_PROFILE_TARGET_MAX_HEIGHT = 1.2D;
-    private static final double LOW_PROFILE_OVERHEAD_DESCENT_BACK_OFFSET = 2.9D;
-    private static final double LOW_PROFILE_OVERHEAD_DESCENT_SIDE_OFFSET = 3.0D;
-    private static final double LOW_PROFILE_TOO_CLOSE_BACK_OFFSET = 3.2D;
-    private static final double LOW_PROFILE_TOO_CLOSE_STRAFE_SCALE = 0.85D;
     private static final double ANIMATION_MOVEMENT_THRESHOLD_SQR = 0.01D;
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
@@ -221,59 +155,28 @@ public class NightmareEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
-    int attackCooldown;
-    int attackAnimationTicks;
-    int attackRecoveryTicks;
-    private boolean attackConnected;
-    private boolean ambushAttack;
-    boolean lastAttackWasSwoop;
-    int swoopPhase = SWOOP_NONE;
-    int swoopCooldown;
-    int swoopClipTicks;
     private int pendingPhaseTicks;
-    int unseenTargetTicks;
-    private int unreachableTicks;
-    boolean unreachablePressure;
-    @Nullable
-    Vec3 lastSeenTargetPos;
     private int targetHoldTicks;
-    int forcedGroundTicks;
-    int flightGoalTick;
-    int flightStuckTicks;
-    double flightBestDistance = Double.MAX_VALUE;
-    int approachSide = 1;
-    private int ceilingCheckTick = -1;
-    private boolean ceilingCheckResult;
     private float clientBodyPitch;
     private float clientBodyPitchO;
-    int roarTicks;
-    private boolean roarPulsePending;
-    int roarCooldown;
     private int targetlessTicks;
     private int airborneTicks;
-    int landingCooldown;
     private int groundMoveTicks;
     private int wingFlapCooldown;
     private int blockBreakCooldown;
     private int phaseTransitionTicks;
-    int portalCooldown;
-    int portalSearchRetryTicks;
     int portalAttackTicks;
     int portalTravelTicks;
-    int takeoffCommitTicks;
-    boolean attackHitApplied;
-    private boolean introRoarUsed;
-    boolean flyingToTarget;
     private boolean pendingPhaseTransition;
     private int lastTriggeredSpecialAnimation = SPECIAL_NONE;
-    Vec3 portalExitPos;
-    private final NightmarePortalAttack portalAttack = new NightmarePortalAttack(this);
-    final NightmareSwoop swoop = new NightmareSwoop(this);
+    private boolean diedInAir;
+    private int fallTicks;
+    final NightmareFight fight = new NightmareFight(this);
 
     public NightmareEntity(EntityType<? extends NightmareEntity> entityType, Level level) {
         super(entityType, level);
-        this.moveControl = new NightmareMoveControl(this);
         this.setMaxUpStep(1.1F);
+        this.moveControl = new NightmareMoveControl(this);
         this.xpReward = 25;
     }
 
@@ -291,9 +194,9 @@ public class NightmareEntity extends Monster implements GeoEntity {
 
     @Override
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty,
-            MobSpawnType spawnReason, SpawnGroupData spawnData, @Nullable CompoundTag dataTag) {
+            MobSpawnType spawnReason, SpawnGroupData spawnData, @Nullable CompoundTag tag) {
         ConfiguredMobSpawnUtil.applyConfiguredHealth(this, AntarchySettings.nightmareHealth());
-        return super.finalizeSpawn(level, difficulty, spawnReason, spawnData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnReason, spawnData, tag);
     }
 
     public static boolean canSpawn(EntityType<NightmareEntity> entityType, ServerLevelAccessor level, MobSpawnType spawnReason, BlockPos pos, RandomSource random) {
@@ -316,15 +219,13 @@ public class NightmareEntity extends Monster implements GeoEntity {
         this.entityData.define(PHASE_TWO_TEXTURE, false);
         this.entityData.define(PHASE_TRANSITIONING, false);
         this.entityData.define(BODY_PITCH, 0.0F);
+        this.entityData.define(FACE_GLOW, false);
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new NightmarePhaseTransitionGoal());
-        this.goalSelector.addGoal(2, new NightmarePortalGoal());
-        this.goalSelector.addGoal(3, new NightmareRoarGoal(this));
-        this.goalSelector.addGoal(4, new NightmareFlyToTargetGoal(this));
-        this.goalSelector.addGoal(5, new NightmareMeleeGoal(this));
+        this.goalSelector.addGoal(2, new NightmareFightGoal());
         this.goalSelector.addGoal(7, new LookAtPlayerGoal(this, Player.class, 16.0F));
         this.goalSelector.addGoal(8, new RandomLookAroundGoal(this));
         this.goalSelector.addGoal(9, new NightmareWanderGoal(this));
@@ -385,8 +286,9 @@ public class NightmareEntity extends Monster implements GeoEntity {
         if (this.level().isClientSide) {
             this.syncSpecialAnimationTrigger();
             this.tickClientParticles();
+            this.tickClientAnimationSpeed();
             this.clientBodyPitchO = this.clientBodyPitch;
-            this.clientBodyPitch = Mth.approachDegrees(this.clientBodyPitch, this.entityData.get(BODY_PITCH), 2.5F);
+            this.clientBodyPitch = Mth.approachDegrees(this.clientBodyPitch, this.entityData.get(BODY_PITCH), 4.0F);
             if (this.isRoaring()) {
                 CameraShake.register(
                         this,
@@ -398,68 +300,27 @@ public class NightmareEntity extends Monster implements GeoEntity {
             return;
         }
 
-        if (this.isAttackBusy()) {
-            this.flightGoalTick = this.tickCount;
-        }
-        if (this.flyingToTarget
-                && this.portalAttackTicks <= 0
-                && this.swoopPhase == SWOOP_NONE
-                && this.tickCount - this.flightGoalTick > FLIGHT_GOAL_LOST_TICKS) {
-            this.flyingToTarget = false;
+        if (this.isDeadOrDying()) {
+            this.setBodyPitch(0.0F);
+            return;
         }
 
-        this.setNoGravity(!this.pendingPhaseTransition
-                && !this.isPhaseTransitioning()
-                && ((this.flyingToTarget && !this.isTooCloseToCeiling())
-                        || this.portalAttackTicks > 0
-                        || this.portalTravelTicks > 0
-                        || this.swoopPhase != SWOOP_NONE));
+        this.setNoGravity(!this.pendingPhaseTransition && !this.isPhaseTransitioning() && this.fight.wantsFlight());
 
-        int prevAirborneTicks = this.airborneTicks;
         this.airborneTicks = this.onGround() ? 0 : this.airborneTicks + 1;
-        if (this.onGround() && prevAirborneTicks > 5) {
-            this.landingCooldown = 32;
-        }
-
-        if (this.attackCooldown > 0) this.attackCooldown--;
-        if (this.roarCooldown > 0) this.roarCooldown--;
         if (this.blockBreakCooldown > 0) this.blockBreakCooldown--;
-        if (this.landingCooldown > 0) this.landingCooldown--;
-        if (this.portalCooldown > 0) this.portalCooldown--;
-        if (this.portalSearchRetryTicks > 0) this.portalSearchRetryTicks--;
         if (this.portalTravelTicks > 0) this.portalTravelTicks--;
-        if (this.takeoffCommitTicks > 0) this.takeoffCommitTicks--;
         if (this.targetHoldTicks > 0) this.targetHoldTicks--;
-        if (this.forcedGroundTicks > 0) this.forcedGroundTicks--;
-        if (this.swoopCooldown > 0) this.swoopCooldown--;
-        if (this.attackRecoveryTicks > 0) this.attackRecoveryTicks--;
-        if (this.swoopClipTicks > 0 && --this.swoopClipTicks == 0 && this.attackAnimationTicks <= 0) {
-            this.clearActiveSpecialAnimation();
-        }
-        this.setInvisible(this.portalTravelTicks > 0);
 
         LivingEntity target = this.getTarget();
         if (!this.canTargetEntity(target)) {
             this.setTarget(null);
             target = null;
         }
-
         if (target == null) {
             this.targetlessTicks++;
-            if (this.targetlessTicks >= TARGET_RESET_TICKS) {
-                this.introRoarUsed = false;
-            }
         } else {
             this.targetlessTicks = 0;
-            this.getLookControl().setLookAt(target, HEAD_YAW_DEGREES, HEAD_PITCH_DEGREES);
-        }
-        this.tickTargetMemory(target);
-        this.tickUnreachableTarget(target);
-
-        if (this.isDeadOrDying()) {
-            this.portalAttack.clearNightmarePortals();
-            this.setBodyPitch(0.0F);
-            return;
         }
 
         if (this.pendingPhaseTransition) {
@@ -468,12 +329,12 @@ public class NightmareEntity extends Monster implements GeoEntity {
 
         if (this.isPhaseTransitioning()) {
             this.tickPhaseTransition(target);
-        } else if (this.portalAttackTicks > 0) {
-            this.portalAttack.tickPortalAttack(target);
-        } else if (this.swoopPhase != SWOOP_NONE) {
-            this.swoop.tickSwoop(target);
-        } else if (this.attackAnimationTicks > 0) {
-            this.tickAttack(target);
+        } else if (!this.pendingPhaseTransition) {
+            if (target != null) {
+                this.fight.tick(target);
+            } else if (this.fight.busy()) {
+                this.fight.cancel();
+            }
         }
 
         this.updateAnimationState();
@@ -482,39 +343,11 @@ public class NightmareEntity extends Monster implements GeoEntity {
         this.updateBodyPitch();
     }
 
-    private void tickUnreachableTarget(@Nullable LivingEntity target) {
-        if (!(target instanceof Player)) {
-            this.unreachableTicks = 0;
-            this.unreachablePressure = false;
-            return;
-        }
-        if (this.isAttackBusy() || this.isCombatLocked() || this.isRoaring() || this.portalAttackTicks > 0 || this.attackCooldown > 0) {
-            return;
-        }
-        if (this.horizontalDistanceToSqr(target) > UNREACHABLE_RANGE_SQR || this.canStartAttackOn(target)) {
-            this.unreachableTicks = 0;
-            return;
-        }
-        if (++this.unreachableTicks >= UNREACHABLE_TICKS) {
-            this.unreachableTicks = 0;
-            this.unreachablePressure = true;
-            this.roarCooldown = 0;
-            this.forcedGroundTicks = Math.max(this.forcedGroundTicks, FORCED_GROUND_TICKS);
-            this.flyingToTarget = false;
-        }
-    }
-
-    private void tickTargetMemory(@Nullable LivingEntity target) {
-        if (target == null) {
-            this.unseenTargetTicks = 0;
-            this.lastSeenTargetPos = null;
-            return;
-        }
-        if (this.getSensing().hasLineOfSight(target)) {
-            this.unseenTargetTicks = 0;
-            this.lastSeenTargetPos = target.position();
-        } else {
-            this.unseenTargetTicks++;
+    private void tickClientAnimationSpeed() {
+        var manager = this.geoCache.getManagerForId(this.getId());
+        var controller = manager.getAnimationControllers().get(SPECIAL_CONTROLLER);
+        if (controller != null) {
+            controller.setAnimationSpeed(this.isPhaseTwo() && !this.isPhaseTransitioning() && this.getActiveSpecialAnimation() != SPECIAL_DEATH ? 1.15D : 1.0D);
         }
     }
 
@@ -537,6 +370,10 @@ public class NightmareEntity extends Monster implements GeoEntity {
     }
 
     private void updateBodyPitch() {
+        if (this.fight.pitch != null) {
+            this.setBodyPitch(this.fight.pitch);
+            return;
+        }
         if (!this.isNoGravity()) {
             this.setBodyPitch(0.0F);
             return;
@@ -551,7 +388,32 @@ public class NightmareEntity extends Monster implements GeoEntity {
     }
 
     boolean isAttackBusy() {
-        return this.attackAnimationTicks > 0 || this.attackRecoveryTicks > 0 || this.swoopPhase != SWOOP_NONE;
+        return this.fight.busy();
+    }
+
+    void setFaceGlow(boolean glow) {
+        if (this.entityData.get(FACE_GLOW) != glow) {
+            this.entityData.set(FACE_GLOW, glow);
+        }
+    }
+
+    public boolean isFaceGlowing() {
+        return this.entityData.get(FACE_GLOW);
+    }
+
+    void faceDirection(Vec3 worldDirection) {
+        Vec3 local = this.toLocalPlane(worldDirection);
+        if (local.lengthSqr() < 1.0E-6D) {
+            return;
+        }
+        float yaw = (float) (Mth.atan2(local.z, local.x) * (180.0D / Math.PI)) - 90.0F;
+        this.setYRot(yaw);
+        this.yBodyRot = yaw;
+    }
+
+    float biteDamage(LivingEntity victim, float scale) {
+        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * scale;
+        return victim.hasEffect(AntarchyObjects.DREAD.get()) ? damage * NightmareFight.DREAD_BITE : damage;
     }
 
     boolean isCombatLocked() {
@@ -579,7 +441,7 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
         if (!bypassesProtection && !this.isPhaseTwo() && amount > 0.0F) {
             float threshold = (float) (this.getMaxHealth() * PHASE_TWO_HEALTH_FRACTION);
-            float mitigated = this.estimateMitigatedDamage(source, amount);
+            float mitigated = this.estimateMitigatedDamage(source, BossCombatUtil.cappedMagicBurst(this, source, amount));
             if (this.getHealth() > threshold && this.getHealth() - mitigated <= threshold) {
                 float clampedAmount = this.getHealth() - threshold;
                 boolean hurt = clampedAmount > 0.0F && super.hurt(source, clampedAmount);
@@ -615,7 +477,7 @@ public class NightmareEntity extends Monster implements GeoEntity {
             return false;
         }
         boolean hurt = this.level() instanceof ServerLevel serverLevel
-                ? livingTarget.hurt(AntarchyDamageSources.nightmareMauling(serverLevel, this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE))
+                ? livingTarget.hurt(AntarchyDamageSources.nightmareMauling(serverLevel, this), this.biteDamage(livingTarget, 1.0F))
                 : super.doHurtTarget(target);
         if (hurt) {
             this.playNightmareBiteSound();
@@ -688,9 +550,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putInt(ATTACK_COOLDOWN_KEY, this.attackCooldown);
-        tag.putInt(ROAR_COOLDOWN_KEY, this.roarCooldown);
-        tag.putBoolean(INTRO_ROAR_USED_KEY, this.introRoarUsed);
         tag.putInt(TARGETLESS_TICKS_KEY, this.targetlessTicks);
         tag.putInt("AirborneTicks", this.airborneTicks);
         tag.putBoolean(PHASE_TWO_KEY, this.isPhaseTwo());
@@ -698,69 +557,76 @@ public class NightmareEntity extends Monster implements GeoEntity {
         tag.putBoolean(PHASE_TRANSITIONING_KEY, this.isPhaseTransitioning());
         tag.putInt(PHASE_TRANSITION_TICKS_KEY, this.phaseTransitionTicks);
         tag.putBoolean(PENDING_PHASE_TRANSITION_KEY, this.pendingPhaseTransition);
-        tag.putInt(PORTAL_COOLDOWN_KEY, this.portalCooldown);
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.attackCooldown = tag.getInt(ATTACK_COOLDOWN_KEY);
-        this.roarCooldown = tag.getInt(ROAR_COOLDOWN_KEY);
-        this.introRoarUsed = tag.getBoolean(INTRO_ROAR_USED_KEY);
         this.targetlessTicks = tag.getInt(TARGETLESS_TICKS_KEY);
         this.airborneTicks = tag.getInt("AirborneTicks");
-        this.portalCooldown = tag.getInt(PORTAL_COOLDOWN_KEY);
         this.setPhaseTwo(tag.getBoolean(PHASE_TWO_KEY));
         this.setPhaseTwoTexture(tag.contains(PHASE_TWO_TEXTURE_KEY) ? tag.getBoolean(PHASE_TWO_TEXTURE_KEY) : this.isPhaseTwo() && !this.isPhaseTransitioning());
         this.setPhaseTransitioning(tag.getBoolean(PHASE_TRANSITIONING_KEY));
         this.phaseTransitionTicks = tag.getInt(PHASE_TRANSITION_TICKS_KEY);
         this.pendingPhaseTransition = tag.getBoolean(PENDING_PHASE_TRANSITION_KEY);
         this.setActiveSpecialAnimation(this.isPhaseTransitioning() ? SPECIAL_PHASE_TWO : SPECIAL_NONE);
+        this.setInvisible(false);
     }
 
     @Override
     public void die(DamageSource damageSource) {
         if (!this.level().isClientSide) {
-            this.attackAnimationTicks = 0;
-            this.attackRecoveryTicks = 0;
-            this.attackCooldown = 0;
-            this.roarTicks = 0;
-            this.swoop.cancelSwoop();
-            this.portalAttackTicks = 0;
+            this.fight.cancel();
             this.portalTravelTicks = 0;
             this.phaseTransitionTicks = 0;
             this.setPhaseTransitioning(false);
             this.pendingPhaseTransition = false;
-            this.flyingToTarget = false;
             this.clearActiveSpecialAnimation();
             this.setRoaring(false);
-            this.setDeltaMovement(Vec3.ZERO);
+            this.setFaceGlow(false);
             this.setNoGravity(false);
             this.setInvisible(false);
             this.getNavigation().stop();
-            this.portalAttack.clearNightmarePortals();
+            this.diedInAir = !this.onGround();
+            if (this.diedInAir) {
+                this.setAnimationState(ANIM_FLY);
+            }
         }
         super.die(damageSource);
     }
 
     @Override
     protected void tickDeath() {
+        this.setNoGravity(false);
+        if (!this.onGround() && this.fallTicks < DEATH_FALL_LIMIT_TICKS) {
+            this.fallTicks++;
+            Vec3 fall = this.getDeltaMovement().multiply(0.8D, 1.0D, 0.8D);
+            this.setDeltaMovement(this.toWorld(new Vec3(0, -0.08D, 0)).add(fall));
+            this.hasImpulse = true;
+            return;
+        }
+        this.setDeltaMovement(Vec3.ZERO);
         this.deathTime++;
         if (this.deathTime == 1 && !this.level().isClientSide) {
             this.selectSpecialAnimation(SPECIAL_DEATH);
+            if (this.fallTicks > 0) {
+                this.playSound(SoundEvents.GENERIC_BIG_FALL, 1.4F, 0.6F);
+            }
         }
-        this.setNoGravity(false);
-        if (!this.onGround()) {
-            Vec3 fall = this.getDeltaMovement().multiply(0.6D, 0.0D, 0.6D);
-            this.setDeltaMovement(fall.x, Math.min(fall.y, 0.0D) - 0.08D, fall.z);
-            this.hasImpulse = true;
-        } else {
-            this.setDeltaMovement(Vec3.ZERO);
+        if (this.deathTime == 18 && this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(AntarchyObjects.NIGHTMARE_FIRE_FLAME.get(), this.getX(), this.getY() + 1.4D, this.getZ(), 40, 1.4D, 0.6D, 1.4D, 0.05D);
         }
         if (this.deathTime >= DEATH_TICKS && !this.level().isClientSide && !this.isRemoved()) {
             this.level().broadcastEntityEvent(this, (byte) 60);
             this.remove(RemovalReason.KILLED);
         }
+    }
+
+    public float glowFade(float partialTick) {
+        if (!this.isDeadOrDying()) {
+            return 0.0F;
+        }
+        return Mth.clamp((this.deathTime + partialTick - 6.0F) / 20.0F, 0.0F, 1.0F);
     }
 
     public boolean isRoaring() {
@@ -819,162 +685,15 @@ public class NightmareEntity extends Monster implements GeoEntity {
         this.entityData.set(PHASE_TRANSITIONING, phaseTransitioning);
     }
 
-    boolean shouldStartRoar(LivingEntity target) {
-        if (!this.onGround() || this.roarCooldown > 0) {
-            return false;
-        }
-        if (this.unreachablePressure) {
-            return this.hasLineOfSight(target);
-        }
-        double distanceSqr = this.distanceToSqr(target);
-        if (distanceSqr > ROAR_RETRY_DISTANCE_SQR || !this.isInFront(target.position(), -0.1D)) {
-            return false;
-        }
-        return (distanceSqr > ATTACK_START_RANGE_SQR || this.isPhaseTwo()) && this.hasLineOfSight(target);
-    }
-
-    void startRoar() {
-        this.roarPulsePending = this.introRoarUsed || this.unreachablePressure;
-        this.unreachablePressure = false;
-        this.unreachableTicks = -UNREACHABLE_REPEAT_DELAY_TICKS;
-        this.roarTicks = this.introRoarUsed ? COMBAT_ROAR_TICKS : INTRO_ROAR_TICKS;
-        this.introRoarUsed = true;
-        this.roarCooldown = 420 + this.random.nextInt(180);
-        this.attackAnimationTicks = 0;
-        this.attackHitApplied = false;
-        this.setRoaring(true);
-        this.selectSpecialAnimation(this.isPhaseTwo() ? SPECIAL_ROAR_P2 : SPECIAL_ROAR);
-        this.getNavigation().stop();
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.18D));
-        this.playSound(AntarchySoundEvents.NIGHTMARE_ROAR.get(), 2.2F, 0.7F + this.random.nextFloat() * 0.06F);
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.SOUL_FIRE_FLAME, this.getX(), this.getY() + 2.0D, this.getZ(), 20, 1.1D, 0.8D, 1.1D, 0.02D);
-            serverLevel.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 2.0D, this.getZ(), 12, 0.9D, 0.6D, 0.9D, 0.02D);
-        }
-    }
-
-    void tickRoar(@Nullable LivingEntity target) {
-        this.getNavigation().stop();
-        this.getMoveControl().setWantedPosition(this.getX(), this.getY(), this.getZ(), 0.0D);
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.6D));
-        if (target != null) {
-            this.getLookControl().setLookAt(target, HEAD_YAW_DEGREES, HEAD_PITCH_DEGREES);
-            this.faceTowardTarget(target, 14.0F);
-        }
-        if (this.roarPulsePending && this.roarTicks <= ROAR_PULSE_REMAINING_TICKS) {
-            this.roarPulsePending = false;
-            this.performRoarPulse();
-        }
-        if (--this.roarTicks <= 0) {
-            this.roarTicks = 0;
-            this.setRoaring(false);
-            this.flyingToTarget = false;
-            this.takeoffCommitTicks = 0;
-            this.landingCooldown = Math.max(this.landingCooldown, ROAR_FLIGHT_RECOVERY_TICKS);
-            this.clearActiveSpecialAnimation();
-            this.attackCooldown = Math.max(this.attackCooldown, 18);
-        }
-    }
-
-    void startAttack(LivingEntity target) {
-        this.startAttack(target, false);
-    }
-
-    void startAttack(LivingEntity target, boolean ambush) {
-        this.attackAnimationTicks = ATTACK_TOTAL_TICKS;
-        this.attackRecoveryTicks = 0;
-        this.attackHitApplied = false;
-        this.attackConnected = false;
-        this.ambushAttack = ambush;
-        this.lastAttackWasSwoop = false;
-        this.attackCooldown = ATTACK_TOTAL_TICKS + ATTACK_RECOVERY_MISS_TICKS + 4;
-        this.selectSpecialAnimation(this.selectAttackSpecialAnimation());
-        this.getNavigation().stop();
-        this.faceTowardTarget(target, ambush ? 180.0F : ATTACK_START_TURN_DEGREES);
-    }
-
-    private void commitAttackLunge(@Nullable LivingEntity target) {
-        Vec3 localForward = this.toLocalPlane(this.getViewVector(1.0F));
-        if (localForward.lengthSqr() < 1.0E-4D) {
-            return;
-        }
-        Vec3 forward = localForward.normalize();
-        boolean flying = this.shouldUseFlyingLocomotion();
-        double vertical = 0.0D;
-        if (target != null) {
-            Vec3 lungeTarget = flying ? this.getFlyingAttackTargetPos(target) : target.getEyePosition();
-            Vec3 lunge = this.toLocal(lungeTarget.subtract(this.getEyePosition()));
-            if (lunge.lengthSqr() > 1.0E-4D) {
-                vertical = lunge.normalize().y * (flying ? 0.34D : 0.18D);
-            }
-        }
-        Vec3 current = this.toLocal(this.getDeltaMovement());
-        double upward = flying ? Math.max(vertical, -0.08D) : vertical;
-        double speed = this.ambushAttack ? AMBUSH_LUNGE_SPEED : ATTACK_LUNGE_SPEED;
-        this.setDeltaMovement(this.toWorld(new Vec3(forward.x * speed, current.y * 0.18D + upward, forward.z * speed)));
-        this.hasImpulse = true;
-    }
-
-    private void tickAttack(@Nullable LivingEntity target) {
-        this.getNavigation().stop();
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.93D));
-        int elapsed = ATTACK_TOTAL_TICKS - this.attackAnimationTicks;
-        if (target != null) {
-            this.getLookControl().setLookAt(target, HEAD_YAW_DEGREES, HEAD_PITCH_DEGREES);
-            if (elapsed < ATTACK_COMMIT_TICK) {
-                this.faceTowardTarget(target, ATTACK_WINDUP_TURN_DEGREES);
-            }
-        }
-        if (elapsed == ATTACK_COMMIT_TICK) {
-            this.commitAttackLunge(target);
-        }
-        if (!this.attackHitApplied && elapsed >= ATTACK_DAMAGE_TICK) {
-            this.attackHitApplied = true;
-            this.playNightmareBiteSound();
-            this.attackConnected = this.performAttackHit(target);
-        }
-        if (--this.attackAnimationTicks <= 0) {
-            this.attackAnimationTicks = 0;
-            this.attackRecoveryTicks = this.attackConnected ? ATTACK_RECOVERY_HIT_TICKS : ATTACK_RECOVERY_MISS_TICKS;
-            this.ambushAttack = false;
-            this.clearActiveSpecialAnimation();
-        }
-    }
-
-    private void performRoarPulse() {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        AABB area = this.getBoundingBox().inflate(ROAR_PULSE_RADIUS);
-        for (Player player : serverLevel.getEntitiesOfClass(Player.class, area, this::canTargetEntity)) {
-            if (this.distanceToSqr(player) > ROAR_PULSE_RADIUS * ROAR_PULSE_RADIUS || !this.hasLineOfSight(player)) {
-                continue;
-            }
-            player.addEffect(new MobEffectInstance(AntarchyObjects.DREAD.get(), DREAD_TICKS, 0));
-            NightmareBiteEntity.spawnTelegraphAt(serverLevel, player, this.isPhaseTwo());
-        }
-        serverLevel.sendParticles(AntarchyObjects.NIGHTMARE_FIRE_FLAME.get(), this.getX(), this.getY() + 1.5D, this.getZ(), 36, ROAR_PULSE_RADIUS * 0.25D, 0.4D, ROAR_PULSE_RADIUS * 0.25D, 0.08D);
-    }
-
     private void beginPhaseTransitionSequence() {
-        this.attackAnimationTicks = 0;
-        this.attackRecoveryTicks = 0;
-        this.ambushAttack = false;
         this.pendingPhaseTicks = 0;
-        this.swoop.cancelSwoop();
-        this.portalAttackTicks = 0;
+        this.fight.cancel();
         this.portalTravelTicks = 0;
-        this.attackHitApplied = false;
-        this.portalExitPos = null;
         this.pendingPhaseTransition = !this.onGround();
-        this.flyingToTarget = false;
-        this.portalAttack.clearNightmarePortals();
         this.getNavigation().stop();
         this.setRoaring(false);
         this.setInvisible(false);
         this.setNoGravity(false);
-        this.roarCooldown = Math.max(this.roarCooldown, 80);
-        this.portalCooldown = Math.max(this.portalCooldown, 140);
         if (this.pendingPhaseTransition) {
             Vec3 fall = this.getDeltaMovement();
             this.setDeltaMovement(fall.x * 0.25D, Math.min(fall.y, 0.0D) - 0.08D, fall.z * 0.25D);
@@ -990,29 +709,21 @@ public class NightmareEntity extends Monster implements GeoEntity {
         this.setPhaseTransitioning(true);
         this.pendingPhaseTransition = false;
         this.pendingPhaseTicks = 0;
-        this.flyingToTarget = false;
+        this.fight.cancel();
         this.selectSpecialAnimation(SPECIAL_PHASE_TWO);
         this.phaseTransitionTicks = PHASE_TWO_TRANSITION_TICKS;
-        this.attackAnimationTicks = 0;
-        this.portalAttackTicks = 0;
         this.portalTravelTicks = 0;
-        this.attackHitApplied = false;
-        this.portalExitPos = null;
-        this.portalAttack.clearNightmarePortals();
         this.getNavigation().stop();
         this.setRoaring(false);
         this.setInvisible(false);
         this.setDeltaMovement(Vec3.ZERO);
         this.setNoGravity(false);
-        this.roarCooldown = Math.max(this.roarCooldown, 80);
-        this.portalCooldown = Math.max(this.portalCooldown, 140);
         this.playSound(AntarchySoundEvents.NIGHTMARE_ROAR.get(), 2.2F, 0.68F + this.random.nextFloat() * 0.06F);
     }
 
     private void tickPendingPhaseTransition(@Nullable LivingEntity target) {
         this.getNavigation().stop();
         this.setNoGravity(false);
-        this.flyingToTarget = false;
         this.clearActiveSpecialAnimation();
         if (target != null) {
             this.getLookControl().setLookAt(target, HEAD_YAW_DEGREES, HEAD_PITCH_DEGREES);
@@ -1047,90 +758,17 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
         if (!this.hasPhaseTwoTexture() && PHASE_TWO_TRANSITION_TICKS - this.phaseTransitionTicks >= PHASE_TWO_TEXTURE_SWAP_TICKS) {
             this.setPhaseTwoTexture(true);
+            this.playSound(AntarchySoundEvents.NIGHTMARE_ROAR.get(), 2.2F, 0.8F);
+            if (this.level() instanceof ServerLevel serverLevel) {
+                serverLevel.sendParticles(AntarchyObjects.NIGHTMARE_FIRE_FLAME.get(), this.getX(), this.getY() + 1.8D, this.getZ(), 80, 2.2D, 1.2D, 2.2D, 0.12D);
+            }
         }
         if (--this.phaseTransitionTicks <= 0) {
             this.phaseTransitionTicks = 0;
             this.setPhaseTwoTexture(true);
             this.setPhaseTransitioning(false);
             this.clearActiveSpecialAnimation();
-            this.attackCooldown = Math.max(this.attackCooldown, 18);
         }
-    }
-
-    private boolean performAttackHit(@Nullable LivingEntity target) {
-        Vec3 forward = this.getPlaneForward(this.getViewVector(1.0F));
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.toWorld(new Vec3(-Mth.sin(this.getYRot() * Mth.DEG_TO_RAD), 0.0D, Mth.cos(this.getYRot() * Mth.DEG_TO_RAD)));
-        }
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.toWorld(new Vec3(0.0D, 0.0D, 1.0D));
-        }
-        forward = forward.normalize();
-        Vec3 strikeOrigin = this.position()
-                .add(this.toWorld(new Vec3(0.0D, this.getBbHeight() * 0.55D, 0.0D)))
-                .add(forward.scale(0.4D));
-        Vec3 strikeCenter = strikeOrigin
-                .add(forward.scale(ATTACK_HIT_FORWARD_OFFSET));
-        Vec3 strikeMin = this.position().add(this.toWorld(new Vec3(0.0D, ATTACK_HIT_MIN_Y_OFFSET, 0.0D)));
-        Vec3 strikeMax = this.position().add(this.toWorld(new Vec3(0.0D, ATTACK_HIT_MAX_Y_OFFSET, 0.0D)));
-        AABB hitBox = new AABB(
-                Math.min(strikeOrigin.x, strikeCenter.x) - ATTACK_HIT_HALF_WIDTH,
-                Math.min(strikeMin.y, strikeMax.y),
-                Math.min(strikeOrigin.z, strikeCenter.z) - ATTACK_HIT_HALF_WIDTH,
-                Math.max(strikeOrigin.x, strikeCenter.x) + ATTACK_HIT_HALF_WIDTH,
-                Math.max(strikeMin.y, strikeMax.y),
-                Math.max(strikeOrigin.z, strikeCenter.z) + ATTACK_HIT_HALF_WIDTH
-        );
-        List<LivingEntity> victims = new ArrayList<>(this.level().getEntitiesOfClass(LivingEntity.class, hitBox, this::canTargetEntity));
-        if (target != null && this.canTargetEntity(target) && !victims.contains(target) && this.canConnectAttackTo(target, forward, hitBox)) {
-            victims.add(0, target);
-        }
-        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE) * (this.ambushAttack ? AMBUSH_DAMAGE_MULTIPLIER : 1.0F);
-        double knockback = this.ambushAttack ? 1.35D : 1.15D;
-        boolean connected = false;
-        for (LivingEntity victim : victims) {
-            if (!this.canConnectAttackTo(victim, forward, hitBox)) {
-                continue;
-            }
-            if (victim.hurt(this.nightmareDamageSource(), damage)) {
-                connected = true;
-                this.applyNightmareStrikeEffects(victim);
-                this.knockAway(victim, knockback, 0.3D);
-            }
-        }
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(AntarchyObjects.NIGHTMARE_FIRE_FLAME.get(), this.getX(), this.getY() + 1.6D, this.getZ(), 12, 0.9D, 0.35D, 0.9D, 0.02D);
-            serverLevel.sendParticles(ParticleTypes.SMOKE, this.getX(), this.getY() + 1.6D, this.getZ(), 8, 0.7D, 0.25D, 0.7D, 0.03D);
-        }
-        return connected;
-    }
-
-    private boolean canConnectAttackTo(LivingEntity victim, Vec3 forward, AABB hitBox) {
-        if (!this.hasLineOfSight(victim)) {
-            return false;
-        }
-        Vec3 victimCenter = victim.getBoundingBox().getCenter();
-        if (!this.isInFront(victimCenter, ATTACK_ARC_DOT)) {
-            return false;
-        }
-        if (victim.getBoundingBox().inflate(0.1D).intersects(hitBox)) {
-            return true;
-        }
-        Vec3 localForward = this.toLocalPlane(forward);
-        Vec3 toVictim = this.toLocalPlane(victimCenter.subtract(this.position()));
-        double forwardDistance = toVictim.dot(localForward.normalize());
-        if (forwardDistance < 0.15D || forwardDistance > ATTACK_HIT_FORWARD_OFFSET + 1.25D) {
-            return false;
-        }
-        Vec3 lateral = toVictim.subtract(localForward.normalize().scale(forwardDistance));
-        if (lateral.lengthSqr() > (ATTACK_HIT_HALF_WIDTH + 0.55D) * (ATTACK_HIT_HALF_WIDTH + 0.55D)) {
-            return false;
-        }
-        Vec3 minOffset = this.toWorld(new Vec3(0.0D, ATTACK_HIT_MIN_Y_OFFSET, 0.0D));
-        Vec3 maxOffset = this.toWorld(new Vec3(0.0D, ATTACK_HIT_MAX_Y_OFFSET + 0.4D, 0.0D));
-        double minY = Math.min(this.position().y + minOffset.y, this.position().y + maxOffset.y);
-        double maxY = Math.max(this.position().y + minOffset.y, this.position().y + maxOffset.y);
-        return victim.getBoundingBox().maxY >= minY && victim.getBoundingBox().minY <= maxY;
     }
 
     void playNightmareBiteSound() {
@@ -1138,9 +776,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
     }
 
     void applyNightmareStrikeEffects(LivingEntity target) {
-        if (target instanceof Player) {
-            target.addEffect(new MobEffectInstance(AntarchyObjects.DREAD.get(), DREAD_TICKS, 0));
-        }
         target.addEffect(new MobEffectInstance(MobEffects.WEAKNESS, WEAKNESS_TICKS, 0));
         if (this.level() instanceof ServerLevel serverLevel) {
             serverLevel.sendParticles(AntarchyObjects.NIGHTMARE_FIRE_FLAME.get(), target.getX(), target.getY(0.8D), target.getZ(), 10, 0.28D, 0.22D, 0.28D, 0.01D);
@@ -1163,7 +798,7 @@ public class NightmareEntity extends Monster implements GeoEntity {
         return GravityApi.getGravityDirection(this);
     }
 
-    private Vec3 toLocal(Vec3 worldVector) {
+    Vec3 toLocal(Vec3 worldVector) {
         return GravityRotationUtil.vecWorldToPlayer(worldVector, this.gravityDirection());
     }
 
@@ -1182,10 +817,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
 
     double verticalOffsetTo(LivingEntity target) {
         return this.localDeltaTo(target.position()).y;
-    }
-
-    private double verticalDistanceTo(LivingEntity target) {
-        return Math.abs(this.verticalOffsetTo(target));
     }
 
     double overheadGapTo(LivingEntity target) {
@@ -1207,11 +838,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
         Vec3 normalized = localForward.normalize();
         return this.toWorld(new Vec3(-normalized.z, 0.0D, normalized.x));
-    }
-
-    Vec3 getFlyingAttackTargetPos(LivingEntity target) {
-        double targetHeight = Mth.clamp(target.getBbHeight() * 0.4D, FLYING_ATTACK_MIN_TARGET_HEIGHT, FLYING_ATTACK_BODY_TARGET_HEIGHT);
-        return target.position().add(this.toWorld(new Vec3(0.0D, targetHeight, 0.0D)));
     }
 
     DamageSource nightmareDamageSource() {
@@ -1257,119 +883,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
         return entity instanceof Mob && entity.isAttackable();
     }
 
-    boolean canStartAttackOn(LivingEntity target) {
-        if (this.distanceToSqr(target) > ATTACK_START_RANGE_SQR) {
-            return false;
-        }
-        if (this.horizontalDistanceToSqr(target) > ATTACK_COMMIT_HORIZONTAL_RANGE_SQR) {
-            return false;
-        }
-        if (!this.isInFront(target.position(), ATTACK_START_ARC_DOT)) {
-            return false;
-        }
-        double verticalOffset = this.verticalOffsetTo(target);
-        if (verticalOffset > ATTACK_MAX_OFFSET_ABOVE) {
-            return false;
-        }
-        if (this.shouldUseFlyingLocomotion()) {
-            return this.overheadGapTo(target) <= FLYING_ATTACK_MAX_OVERHEAD_COMMIT_HEIGHT && this.hasLineOfSight(target);
-        }
-        return verticalOffset >= -GROUND_ATTACK_MAX_OFFSET_BELOW && this.hasLineOfSight(target);
-    }
-
-    boolean shouldUseFlightPressure(LivingEntity target) {
-        if (target == null || this.forcedGroundTicks > 0 || this.isTooCloseToCeiling()) {
-            return false;
-        }
-        boolean lowProfileTarget = this.isLowProfileFlightTarget(target);
-        if (this.flyingToTarget && this.takeoffCommitTicks > 0) {
-            return true;
-        }
-        double distanceSqr = this.distanceToSqr(target);
-        double verticalDistance = this.verticalDistanceTo(target);
-        double horizontalDistanceSqr = this.horizontalDistanceToSqr(target);
-        double overheadGap = this.overheadGapTo(target);
-        if (lowProfileTarget
-                && horizontalDistanceSqr <= LOW_PROFILE_FLIGHT_DISENGAGE_RANGE_SQR
-                && verticalDistance <= LOW_PROFILE_FLIGHT_DISENGAGE_VERTICAL
-                && overheadGap <= LOW_PROFILE_FLIGHT_DISENGAGE_OVERHEAD) {
-            return false;
-        }
-        if (this.flyingToTarget) {
-            if (horizontalDistanceSqr <= ATTACK_COMMIT_HORIZONTAL_RANGE_SQR
-                    && verticalDistance <= FLYING_OVERHEAD_RELEASE_HEIGHT
-                    && overheadGap <= FLYING_ATTACK_MAX_OVERHEAD_COMMIT_HEIGHT) {
-                return false;
-            }
-            return distanceSqr > ATTACK_COMMIT_HORIZONTAL_RANGE_SQR
-                    || verticalDistance > 1.0D
-                    || overheadGap > FLYING_ATTACK_MAX_OVERHEAD_COMMIT_HEIGHT;
-        }
-        if (distanceSqr >= FLIGHT_ENGAGE_RANGE_SQR || this.verticalOffsetTo(target) > ATTACK_MAX_OFFSET_ABOVE) {
-            return true;
-        }
-        return this.isPhaseTwo() && (distanceSqr >= FLIGHT_DISENGAGE_RANGE_SQR || verticalDistance > 1.5D);
-    }
-
-    Vec3 getFlightApproachPosition(LivingEntity target) {
-        Vec3 forward = this.getPlaneForward(target.position().subtract(this.position()));
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.getPlaneForward(target.getLookAngle());
-        }
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.getPlaneForward(this.getViewVector(1.0F));
-        }
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.toWorld(new Vec3(0.0D, 0.0D, 1.0D));
-        }
-        Vec3 right = this.getLocalRight(forward);
-        double strafe = this.approachSide * FLYING_APPROACH_STRAFE_OFFSET;
-        double height = this.isPhaseTwo() ? FLYING_APPROACH_HEIGHT_PHASE_TWO : FLYING_APPROACH_HEIGHT;
-        double horizontalDistanceSqr = this.horizontalDistanceToSqr(target);
-        double overheadGap = this.overheadGapTo(target);
-        boolean lowProfileTarget = this.isLowProfileFlightTarget(target);
-        Vec3 attackTarget = this.getFlyingAttackTargetPos(target);
-        Vec3 anchor = target.position().subtract(forward.scale(1.8D)).add(right.scale(strafe));
-        if (horizontalDistanceSqr <= FLYING_OVERHEAD_STALL_RANGE_SQR && overheadGap >= FLYING_OVERHEAD_STALL_HEIGHT) {
-            double sideOffset = lowProfileTarget ? LOW_PROFILE_OVERHEAD_DESCENT_SIDE_OFFSET : FLYING_OVERHEAD_DESCENT_SIDE_OFFSET;
-            double backOffset = lowProfileTarget ? LOW_PROFILE_OVERHEAD_DESCENT_BACK_OFFSET : FLYING_OVERHEAD_DESCENT_BACK_OFFSET;
-            anchor = target.position()
-                    .add(right.scale(strafe > 0.0D ? sideOffset : -sideOffset))
-                    .subtract(forward.scale(backOffset));
-            return new Vec3(anchor.x, attackTarget.y, anchor.z);
-        }
-        if (horizontalDistanceSqr <= FLYING_APPROACH_TOO_CLOSE_RANGE_SQR) {
-            double backOffset = lowProfileTarget ? LOW_PROFILE_TOO_CLOSE_BACK_OFFSET : 2.8D;
-            double strafeScale = lowProfileTarget ? LOW_PROFILE_TOO_CLOSE_STRAFE_SCALE : 0.6D;
-            anchor = target.position().subtract(forward.scale(backOffset)).add(right.scale(strafe * strafeScale));
-        }
-        Vec3 elevated = attackTarget.add(this.toWorld(new Vec3(0.0D, height, 0.0D)));
-        return new Vec3(anchor.x, elevated.y, anchor.z);
-    }
-
-    Vec3 getFlightDescentPosition(LivingEntity target) {
-        Vec3 forward = this.getPlaneForward(target.position().subtract(this.position()));
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.getPlaneForward(this.getViewVector(1.0F));
-        }
-        if (forward.lengthSqr() < 1.0E-4D) {
-            forward = this.toWorld(new Vec3(0.0D, 0.0D, 1.0D));
-        }
-        Vec3 right = this.getLocalRight(forward);
-        double side = this.approachSide;
-        boolean lowProfileTarget = this.isLowProfileFlightTarget(target);
-        double sideOffset = lowProfileTarget ? 1.15D : 0.9D;
-        double backOffset = lowProfileTarget ? 1.2D : 0.9D;
-        Vec3 anchor = target.position()
-                .subtract(forward.scale(backOffset))
-                .add(right.scale(side * sideOffset));
-        return new Vec3(anchor.x, this.getFlyingAttackTargetPos(target).y, anchor.z);
-    }
-
-    private boolean isLowProfileFlightTarget(LivingEntity target) {
-        return target.getBbHeight() <= LOW_PROFILE_TARGET_MAX_HEIGHT;
-    }
-
     double horizontalDistanceToSqr(LivingEntity target) {
         Vec3 delta = this.localDeltaTo(target.position());
         double dx = delta.x;
@@ -1397,15 +910,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
     }
 
-    boolean isTooCloseToCeiling() {
-        if (this.ceilingCheckTick != this.tickCount) {
-            this.ceilingCheckTick = this.tickCount;
-            AABB headroom = this.getBoundingBox().expandTowards(this.toWorld(new Vec3(0.0D, 1.0D, 0.0D)));
-            this.ceilingCheckResult = !this.level().noCollision(this, headroom);
-        }
-        return this.ceilingCheckResult;
-    }
-
     private void tickClientParticles() {
         int special = this.getActiveSpecialAnimation();
         if ((this.isRoaring() || (special != SPECIAL_NONE && special != SPECIAL_DEATH) || this.isPhaseTransitioning()) && this.tickCount % 3 == 0) {
@@ -1420,7 +924,7 @@ public class NightmareEntity extends Monster implements GeoEntity {
     }
 
     private void updateFacing(@Nullable LivingEntity target) {
-        if (this.isCombatLocked() || this.portalAttackTicks > 0 || this.attackAnimationTicks > 0 || this.isRoaring() || this.swoopPhase != SWOOP_NONE) {
+        if (this.isCombatLocked() || this.fight.busy() || this.isRoaring()) {
             return;
         }
         boolean flying = this.isNoGravity();
@@ -1453,12 +957,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
                 this.tickWingFlapSound();
                 return;
             }
-        }
-        if (this.flyingToTarget) {
-            this.groundMoveTicks = 0;
-            this.setAnimationState(ANIM_FLY);
-            this.tickWingFlapSound();
-            return;
         }
         if (this.shouldUseFlyingLocomotion()) {
             this.groundMoveTicks = 0;
@@ -1522,15 +1020,7 @@ public class NightmareEntity extends Monster implements GeoEntity {
     }
 
     private boolean shouldUseFlyingLocomotion() {
-        return this.flyingToTarget || this.isNoGravity() || this.airborneTicks >= MIN_AIRBORNE_TICKS_FOR_FLY_ANIM;
-    }
-
-    private int selectAttackSpecialAnimation() {
-        boolean flyingAttack = this.shouldUseFlyingLocomotion();
-        if (flyingAttack) {
-            return this.isPhaseTwo() ? SPECIAL_FLY_ATTACK_P2 : SPECIAL_FLY_ATTACK;
-        }
-        return this.isPhaseTwo() ? SPECIAL_ATTACK_P2 : SPECIAL_ATTACK;
+        return this.isNoGravity() || this.airborneTicks >= MIN_AIRBORNE_TICKS_FOR_FLY_ANIM;
     }
 
     void selectSpecialAnimation(int specialAnimation) {
@@ -1589,28 +1079,24 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
     }
 
-    private final class NightmarePortalGoal extends Goal {
-        NightmarePortalGoal() {
-            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+    private final class NightmareFightGoal extends Goal {
+        NightmareFightGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
         }
 
         @Override
         public boolean canUse() {
-            LivingEntity target = NightmareEntity.this.getTarget();
-            return target != null && NightmareEntity.this.portalAttack.canStartPortalAttack(target);
+            return NightmareEntity.this.getTarget() != null && !NightmareEntity.this.isCombatLocked();
         }
 
         @Override
         public boolean canContinueToUse() {
-            return NightmareEntity.this.portalAttackTicks > 0;
+            return this.canUse() || NightmareEntity.this.fight.busy();
         }
 
         @Override
-        public void start() {
-            LivingEntity target = NightmareEntity.this.getTarget();
-            if (target != null) {
-                NightmareEntity.this.portalAttack.startPortalAttack(target);
-            }
+        public void stop() {
+            NightmareEntity.this.getNavigation().stop();
         }
     }
 

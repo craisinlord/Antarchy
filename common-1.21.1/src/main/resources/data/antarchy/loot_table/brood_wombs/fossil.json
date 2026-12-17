@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:chest",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:skull_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:claw_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:feather_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:tentacle_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:shell_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:limb_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:fin_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:horn_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:scale_fossil",
+          "weight": 12
+        },
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:egg_fossil",
+          "weight": 1
+        }
+      ]
+    }
+  ]
+}

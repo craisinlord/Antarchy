@@ -1,7 +1,5 @@
 plugins {
     id 'net.neoforged.moddev'
-    id "com.matthewprenger.cursegradle" version "1.4.0"
-    id "me.modmuss50.mod-publish-plugin" version "0.5.1"
 }
 
 base {
@@ -37,6 +35,12 @@ neoForge {
     runs {
         client { client() }
         server { server() }
+        bossHarness {
+            client()
+            gameDirectory = project.file('run-harness')
+            systemProperty 'antarchy.bossharness', project.findProperty('harness') ?: 'brutalfly'
+            programArguments.addAll('--width', '1280', '--height', '720')
+        }
         data {
             data()
             programArguments.addAll("--all", "--mod", mod_id)
@@ -95,13 +99,14 @@ tasks.withType(ProcessResources).configureEach {
     }
 }
 
-tasks.matching { it.name in ["runClient", "runServer", "runData"] }.configureEach {
+tasks.matching { it.name in ["runClient", "runServer", "runData", "runBossHarness"] }.configureEach { runTask ->
+    def runFolder = runTask.name == "runBossHarness" ? "run-harness" : "run"
     doFirst {
         def infinityConfigPrefix = "config/common/"
         zipTree(rootProject.file("infinite_dimensions_jars/infinity-2.7.3+1.21.1-neoforge.jar")).visit { details ->
             if (!details.directory && details.relativePath.pathString.startsWith(infinityConfigPrefix)) {
                 def targetPath = details.relativePath.pathString.substring(infinityConfigPrefix.length())
-                file("run/config/infinity/${targetPath}").parentFile.mkdirs()
+                file("${runFolder}/config/infinity/${targetPath}").parentFile.mkdirs()
             }
         }
     }

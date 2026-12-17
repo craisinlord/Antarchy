@@ -14,7 +14,6 @@ import net.minecraft.world.entity.LivingEntity;
 
 public final class ParalyzedStoneLivingLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
     private static final ResourceLocation STONE_TEXTURE = new ResourceLocation("textures/block/stone.png");
-    private static final int STONE_TINT = 0xFFB1ADA4;
 
     public ParalyzedStoneLivingLayer(RenderLayerParent<T, M> renderer) {
         super(renderer);

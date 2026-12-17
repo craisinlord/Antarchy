@@ -30,7 +30,7 @@
                 "min": 12.0,
                 "max": 25.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -150,7 +150,7 @@
                 "min": 10.0,
                 "max": 24.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -166,7 +166,7 @@
                 "min": 12.0,
                 "max": 24.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -192,7 +192,7 @@
                 "min": 15.0,
                 "max": 30.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         }

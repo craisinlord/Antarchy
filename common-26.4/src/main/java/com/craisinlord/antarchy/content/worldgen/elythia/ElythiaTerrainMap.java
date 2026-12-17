@@ -28,6 +28,7 @@ import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySamplerSet;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
 import net.minecraft.world.level.material.FluidState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.LevelResource;
 
 public final class ElythiaTerrainMap {
@@ -121,14 +122,14 @@ public final class ElythiaTerrainMap {
                     if (exact) {
                         NoiseColumn noise = generator.getBaseColumn(x, z, level, randomState);
                         y = top;
-                        while (y > bottom && noise.getBlock(y).isAir()) {
+                        while (y > bottom && noise.isEmpty(y)) {
                             y--;
                         }
-                        FluidState fluid = noise.getBlock(y).getFluidState();
+                        FluidState fluid = noise.isSolid(y) ? Fluids.EMPTY.defaultFluidState() : noise.getBlock(y).getFluidState();
                         floor = y;
                         if (!fluid.isEmpty()) {
                             fluids[index] = AntarchyFluidChecks.isLumen(fluid) ? LUMEN : WATER;
-                            while (floor > bottom && !noise.getBlock(floor).getFluidState().isEmpty()) {
+                            while (floor > bottom && !noise.isSolid(floor) && !noise.getBlock(floor).getFluidState().isEmpty()) {
                                 floor--;
                             }
                         }

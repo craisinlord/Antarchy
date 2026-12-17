@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.FlyingSquirrelModel;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
-import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.constant.DataTickets;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
@@ -23,11 +22,6 @@ public class FlyingSquirrelRenderer extends GeoEntityRenderer<FlyingSquirrelEnti
     private static final DataTicket<Float> APPLIED_PITCH = DataTicket.create("antarchy_flying_squirrel_applied_pitch", Float.class);
     private static final float ADULT_SHADOW_RADIUS = 0.3F;
     private static final float BABY_SCALE = 0.6F;
-    private static final float SHOULDER_BODY_ROT_X = 65.0F * Mth.DEG_TO_RAD;
-    private static final float SHOULDER_LEFT_ARM_ROT_Z = 0.0F;
-    private static final float SHOULDER_RIGHT_ARM_ROT_Z = 0.0F;
-    private static final float SHOULDER_TAIL_ROT_X = 42.5F * Mth.DEG_TO_RAD;
-    private static final float SHOULDER_HEAD_ROT_X = -60.0F * Mth.DEG_TO_RAD;
 
     public FlyingSquirrelRenderer(EntityRendererProvider.Context context) {
         super(context, new FlyingSquirrelModel());
@@ -79,27 +73,5 @@ public class FlyingSquirrelRenderer extends GeoEntityRenderer<FlyingSquirrelEnti
 
         boolean mirrored = renderPassInfo.getOrDefaultGeckolibData(MIRRORED, false);
         snapshots.ifPresent("squirrel", root -> root.setScaleX(mirrored ? -1.0F : 1.0F));
-
-        if (renderPassInfo.getOrDefaultGeckolibData(ON_SHOULDER, false)) {
-            snapshots.ifPresent("body", bone -> bone.setRotX(SHOULDER_BODY_ROT_X));
-            snapshots.ifPresent("left_arm", bone -> bone.setRotZ(SHOULDER_LEFT_ARM_ROT_Z));
-            snapshots.ifPresent("right_arm", bone -> bone.setRotZ(SHOULDER_RIGHT_ARM_ROT_Z));
-            snapshots.ifPresent("tail", bone -> bone.setRotX(SHOULDER_TAIL_ROT_X));
-            snapshots.ifPresent("head", bone -> {
-                bone.setRotX(SHOULDER_HEAD_ROT_X);
-                bone.setTranslateY(-1.0425F);
-                bone.setTranslateZ(-1.31366F);
-            });
-            snapshots.ifPresent("left_flying_part", FlyingSquirrelRenderer::hideBone);
-            snapshots.ifPresent("right_flying_part", FlyingSquirrelRenderer::hideBone);
-            snapshots.ifPresent("left_cheeks", FlyingSquirrelRenderer::hideBone);
-            snapshots.ifPresent("right_cheeks", FlyingSquirrelRenderer::hideBone);
-        }
-    }
-
-    private static void hideBone(BoneSnapshot bone) {
-        bone.setScaleX(0.0F);
-        bone.setScaleY(0.0F);
-        bone.setScaleZ(0.0F);
     }
 }

@@ -440,7 +440,7 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
         if (!bypassesProtection && !this.isPhaseTwo() && amount > 0.0F) {
             float threshold = (float) (this.getMaxHealth() * PHASE_TWO_HEALTH_FRACTION);
-            float mitigated = this.estimateMitigatedDamage(source, amount);
+            float mitigated = this.estimateMitigatedDamage(source, BossCombatUtil.cappedMagicBurst(this, source, amount));
             if (this.getHealth() > threshold && this.getHealth() - mitigated <= threshold) {
                 float clampedAmount = this.getHealth() - threshold;
                 boolean hurt = clampedAmount > 0.0F && super.hurt(source, clampedAmount);

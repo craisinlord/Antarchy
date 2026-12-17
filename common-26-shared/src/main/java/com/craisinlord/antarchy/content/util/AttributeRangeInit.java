@@ -13,11 +13,11 @@ public class AttributeRangeInit {
     private static final double MAX = 11_000_000D;
 
     private static final Set<Identifier> TARGETS = ImmutableSet.of(
-            Identifier.fromNamespaceAndPath("minecraft", "generic.max_health"),
-            Identifier.fromNamespaceAndPath("minecraft", "generic.armor"),
-            Identifier.fromNamespaceAndPath("minecraft", "generic.armor_toughness"),
-            Identifier.fromNamespaceAndPath("minecraft", "generic.attack_damage"),
-            Identifier.fromNamespaceAndPath("minecraft", "generic.attack_knockback")
+            Identifier.fromNamespaceAndPath("minecraft", "max_health"),
+            Identifier.fromNamespaceAndPath("minecraft", "armor"),
+            Identifier.fromNamespaceAndPath("minecraft", "armor_toughness"),
+            Identifier.fromNamespaceAndPath("minecraft", "attack_damage"),
+            Identifier.fromNamespaceAndPath("minecraft", "attack_knockback")
     );
 
     public static void apply() {

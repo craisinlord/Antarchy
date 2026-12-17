@@ -332,11 +332,6 @@ public class BedBugEntity extends Animal implements GeoEntity {
         this.eggNestPos = eggPos.immutable();
     }
 
-    @Nullable
-    public BlockPos getHomeEggPos() {
-        return this.eggNestPos;
-    }
-
     private PlayState mainAnimController(AnimationTest<BedBugEntity> state) {
         if (state.controller().isPlayingTriggeredAnimation()) {
             return PlayState.CONTINUE;

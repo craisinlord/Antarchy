@@ -119,19 +119,9 @@
           "weight": 3
         },
         {
-          "type": "minecraft:item",
-          "name": "antarchy:bug_spray",
-          "weight": 3,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "type": "minecraft:loot_table",
+          "name": "antarchy:helpers/bug_spray_2",
+          "weight": 3
         },
         {
           "type": "minecraft:item",

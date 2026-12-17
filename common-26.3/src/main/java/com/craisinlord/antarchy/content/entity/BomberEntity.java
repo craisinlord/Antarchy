@@ -376,7 +376,7 @@ public class BomberEntity extends Monster implements GeoEntity, GlimmerEcho {
                 GlimmerEchoes.particle(this, ParticleTypes.EXPLOSION_EMITTER),
                 GlimmerEchoes.particle(this, ParticleTypes.EXPLOSION),
                 EXPLOSION_BLOCK_PARTICLES,
-                BuiltInRegistries.SOUND_EVENT.get(INTENTIONALLY_EMPTY_SOUND_ID).orElseThrow()
+                BuiltInRegistries.SOUND_EVENT.get(INTENTIONALLY_EMPTY_SOUND_ID).orElse(null)
         );
         if (this.isGlimmerEcho()) {
             GlimmerEchoes.burst(serverLevel, explosionCenter, radius * 0.5D, 40);

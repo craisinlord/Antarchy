@@ -521,15 +521,6 @@ public class CaterpillarEntity extends Animal implements GeoEntity {
         this.setDeltaMovement(Vec3.ZERO);
     }
 
-    public void spawnAsChrysalis() {
-        this.growthTicks = GROWTH_TICKS_TO_PUPATE;
-        this.setLifeStage(LifeStage.CHRYSALIS);
-        this.stageTicks = AntarchySettings.caterpillarPupationTimeTicks();
-        this.setNoGravity(true);
-        this.setDeltaMovement(Vec3.ZERO);
-        this.setPersistenceRequired();
-    }
-
     private void metamorphose() {
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;

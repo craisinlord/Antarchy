@@ -31,8 +31,7 @@ public final class RoyalIndicatorGeoLayer<T extends GeoAnimatable, O, R extends 
         if (!(renderPassInfo.renderState() instanceof EntityRenderState state)) {
             return;
         }
-        if (!renderPassInfo.getOrDefaultGeckolibData(RoyalIndicatorRenderer.COMMANDED, false)
-                && !renderPassInfo.getOrDefaultGeckolibData(RoyalIndicatorRenderer.JUDGED, false)) {
+        if (!renderPassInfo.getOrDefaultGeckolibData(RoyalIndicatorRenderer.COMMANDED, false)) {
             return;
         }
         PoseStack poseStack = renderPassInfo.poseStack();

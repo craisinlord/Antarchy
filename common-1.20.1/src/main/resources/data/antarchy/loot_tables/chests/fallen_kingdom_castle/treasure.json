@@ -58,7 +58,7 @@
                 "max": 35.0,
                 "min": 20.0
               },
-              "treasure": false
+              "treasure": true
             }
           ],
           "name": "minecraft:book",

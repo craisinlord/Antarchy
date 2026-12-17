@@ -3,7 +3,8 @@ package com.craisinlord.antarchy.mixins;
 import com.craisinlord.antarchy.content.effect.CommandedBehavior;
 import com.craisinlord.antarchy.content.effect.CommandedEntityAccess;
 import com.craisinlord.antarchy.content.effect.RoyalEffectEligibility;
-import com.craisinlord.antarchy.content.entity.royal.RoyalBossEntity;
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import java.util.Collection;
 import java.util.UUID;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -91,6 +92,6 @@ public abstract class LivingEntityRoyalEffectsMixin {
         if (source instanceof AreaEffectCloud cloud && cloud.getOwner() instanceof Player player) {
             return player;
         }
-        return source instanceof RoyalBossEntity ? source : null;
+        return source instanceof KingEntity || source instanceof QueenEntity ? source : null;
     }
 }

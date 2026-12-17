@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block;
 
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ScheduledTickAccess;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -32,7 +32,7 @@ public class RoyalLeavesBlock extends LeavesBlock {
     }
 
     public RoyalLeavesBlock(BlockBehaviour.Properties properties) {
-        super(java.util.Optional.empty(), properties);
+        super(Optional.empty(), properties);
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(DISTANCE, DECAY_DISTANCE)
                 .setValue(ROYAL_DISTANCE, ROYAL_DECAY_DISTANCE)

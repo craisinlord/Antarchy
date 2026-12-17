@@ -361,11 +361,7 @@ public final class KingsTreeGridFeature implements Feature {
     }
 
     private static Identifier tileLocation(int tileX, int tileZ) {
-        return Antarchy.id("kings_tree_tiles/" + coordinateName(tileX) + "_" + coordinateName(tileZ));
-    }
-
-    private static String coordinateName(int coordinate) {
-        return coordinate < 0 ? "m" + -coordinate : "p" + coordinate;
+        return Antarchy.id("kings_tree_tiles/x" + tileX + "_z" + tileZ);
     }
 
     private static final class TerrainPreservingProcessor implements StructureProcessor {

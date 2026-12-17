@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.model.BomberModel;
 import com.craisinlord.antarchy.content.entity.BomberEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -17,8 +16,6 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.Color;
 
 public class BomberRenderer extends GeoEntityRenderer<BomberEntity> {
-    private static final ResourceLocation TEXTURE =
-            Antarchy.id("textures/entity/bomber.png");
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("bomber");
 
     public BomberRenderer(EntityRendererProvider.Context context) {

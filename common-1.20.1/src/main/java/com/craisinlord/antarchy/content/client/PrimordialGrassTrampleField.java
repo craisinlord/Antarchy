@@ -2,14 +2,9 @@ package com.craisinlord.antarchy.content.client;
 
 public final class PrimordialGrassTrampleField {
     public static final int MAX_POINTS = 32;
-    public static final float GRASS_HEIGHT = 1.125F;
-    public static final float LEAN = 0.5F;
-    public static final float DROP = 0.14F;
     public static final float OUTWARD = 0.45F;
     public static final float FORWARD = 0.85F;
     public static final float SATURATION = 1.25F;
-    public static final float WIND_DAMPING = 0.6F;
-    public static final float FLUTTER = 0.1F;
     public static final double RANGE = 32.0D;
 
     private static final float PRESS_STIFFNESS = 0.22F;

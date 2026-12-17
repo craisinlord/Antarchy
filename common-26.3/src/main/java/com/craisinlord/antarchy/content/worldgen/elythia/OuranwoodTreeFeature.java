@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.content.block.ElythiaPalette;
 import com.craisinlord.antarchy.content.block.OuranwoodLeavesBlock;
 import com.craisinlord.antarchy.content.block.OuranwoodSquirrelNestBlock;
 import com.craisinlord.antarchy.content.block.WaspNestBlock;
-import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
 import com.mojang.serialization.MapCodec;
 import it.unimi.dsi.fastutil.ints.IntArrayFIFOQueue;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -28,7 +27,6 @@ import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.ai.village.poi.PoiTypes;
 import net.minecraft.world.level.LevelWriter;
 import net.minecraft.world.level.WorldGenLevel;
@@ -248,7 +246,6 @@ public class OuranwoodTreeFeature implements Feature {
         this.placeTrunkVines(level, origin, config, random, trunkRadius, height);
         this.placeVinesAndGlowBerries(level, canopyCenter, config, random, canopyRadius, canopyDepth, height);
         this.placeFlyingSquirrelNest(level, origin, config, random, trunkRadius, height);
-        this.placeCaterpillarChrysalis(level, origin, config, random, canopyCenter, canopyRadius, canopyDepth);
         this.afterTreePlaced(level, origin, config, random);
             return true;
         } finally {
@@ -1005,37 +1002,6 @@ public class OuranwoodTreeFeature implements Feature {
         }
     }
 
-    protected void spawnFlyingSquirrels(WorldGenLevel level, List<BlockPos> interiorSpaces, RandomSource random) {
-        if (interiorSpaces.isEmpty() || !(level.getLevel() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-
-        int squirrelCount = 1 + random.nextInt(3);
-        for (int i = 0; i < squirrelCount; i++) {
-            FlyingSquirrelEntity squirrel = AntarchyObjects.FLYING_SQUIRREL.get().create(serverLevel, EntitySpawnReason.CHUNK_GENERATION);
-            if (squirrel == null) {
-                continue;
-            }
-
-            BlockPos targetPos = interiorSpaces.get(random.nextInt(interiorSpaces.size()));
-            if (!this.canSpawnSquirrelInHollow(level, targetPos)) {
-                squirrel.discard();
-                continue;
-            }
-            squirrel.snapTo(
-                    targetPos.getX() + 0.2D + random.nextDouble() * 0.6D,
-                    targetPos.getY() + 0.05D,
-                    targetPos.getZ() + 0.2D + random.nextDouble() * 0.6D,
-                    random.nextFloat() * 360.0F,
-                    0.0F
-            );
-            serverLevel.addFreshEntity(squirrel);
-        }
-    }
-
-    protected void placeCaterpillarChrysalis(WorldGenLevel level, BlockPos origin, OuranwoodTreeConfiguration config, RandomSource random, BlockPos canopyCenter, int canopyRadius, int canopyDepth) {
-    }
-
     protected @Nullable BlockPos findCanopyAnchor(WorldGenLevel level, RandomSource random, BlockPos canopyCenter, int canopyRadius, int canopyDepth, int clearBelow, int clearRadius, int attempts) {
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         int r = Math.max(1, canopyRadius - 1);
@@ -1076,87 +1042,6 @@ public class OuranwoodTreeFeature implements Feature {
         return readState(level, targetPos).isAir()
                 && readState(level, targetPos.above()).isAir()
                 && !readState(level, targetPos.below()).canBeReplaced();
-    }
-
-    protected void adaptTerrain(WorldGenLevel level, BlockPos origin, RandomSource random, int trunkRadius) {
-        int moundRadius = trunkRadius + 4;
-        int moundRadiusSq = moundRadius * moundRadius;
-        int baseY = origin.getY() - 1;
-        for (int x = -moundRadius; x <= moundRadius; x++) {
-            for (int z = -moundRadius; z <= moundRadius; z++) {
-                int distanceSq = x * x + z * z;
-                if (distanceSq > moundRadiusSq) {
-                    continue;
-                }
-
-                int worldX = origin.getX() + x;
-                int worldZ = origin.getZ() + z;
-                int currentTopY = level.getHeight(Heightmap.Types.WORLD_SURFACE_WG, worldX, worldZ) - 1;
-                int falloff = (int) Math.floor(Math.sqrt(distanceSq) / 2.1D);
-                int desiredTopY = baseY - falloff + (distanceSq <= trunkRadius * trunkRadius ? 0 : random.nextInt(2));
-                if (currentTopY > desiredTopY) {
-                    continue;
-                }
-
-                for (int y = currentTopY + 1; y <= desiredTopY; y++) {
-                    BlockPos targetPos = new BlockPos(worldX, y, worldZ);
-                    if (canReplaceTerrain(level, targetPos)) {
-                        setBlock(level, targetPos, soilState(random));
-                    }
-                }
-            }
-        }
-
-    }
-
-    protected void refreshTerrainSurface(WorldGenLevel level, BlockPos origin, RandomSource random, int radius) {
-        int radiusSq = radius * radius;
-        int minY = Math.max(level.getMinY(), origin.getY() - 6);
-        int maxY = Math.min((level.getMaxY() + 1) - 1, origin.getY() + 4);
-
-        for (int x = -radius; x <= radius; x++) {
-            for (int z = -radius; z <= radius; z++) {
-                if (x * x + z * z > radiusSq) {
-                    continue;
-                }
-
-                int worldX = origin.getX() + x;
-                int worldZ = origin.getZ() + z;
-                BlockPos topSoilPos = null;
-
-                for (int y = maxY; y >= minY; y--) {
-                    BlockPos pos = new BlockPos(worldX, y, worldZ);
-                    BlockState state = readState(level, pos);
-                    if (!isTreeSurfaceSoil(state)) {
-                        continue;
-                    }
-
-                    BlockPos abovePos = pos.above();
-                    if (!readState(level, abovePos).isAir()) {
-                        if (state.is(Blocks.MOSS_BLOCK) && isBaseTrunkBlock(readState(level, abovePos))) {
-                            topSoilPos = pos;
-                            break;
-                        }
-                        if (isSurfaceCoverState(state)) {
-                            setBlock(level, pos, soilState(random));
-                        }
-                        continue;
-                    }
-
-                    topSoilPos = pos;
-                    break;
-                }
-
-                if (topSoilPos == null) {
-                    continue;
-                }
-
-                BlockState topState = readState(level, topSoilPos);
-                if (!isSurfaceCoverState(topState)) {
-                    setBlock(level, topSoilPos, surfaceState(random));
-                }
-            }
-        }
     }
 
     protected void adaptAndRefreshTerrain(WorldGenLevel level, BlockPos origin, RandomSource random, int trunkRadius) {
@@ -1253,23 +1138,6 @@ public class OuranwoodTreeFeature implements Feature {
         }
     }
 
-    protected void fillCircle(WorldGenLevel level, BlockPos center, int radius, StateFactory stateFactory) {
-        int radiusSq = radius * radius;
-        for (int x = -radius; x <= radius; x++) {
-            for (int z = -radius; z <= radius; z++) {
-                if (x * x + z * z > radiusSq) {
-                    continue;
-                }
-
-                BlockPos targetPos = center.offset(x, 0, z);
-                BlockState state = stateFactory.create(targetPos);
-                if (canReplace(level, targetPos)) {
-                    setBlock(level, targetPos, state);
-                }
-            }
-        }
-    }
-
     protected void fillIrregularTrunkCircle(WorldGenLevel level, BlockPos center, int radius, OuranwoodTreeConfiguration config, RandomSource random, int baseY, int height) {
         int radiusSq = radius * radius;
         for (int x = -radius - 1; x <= radius + 1; x++) {
@@ -1333,8 +1201,8 @@ public class OuranwoodTreeFeature implements Feature {
     }
 
     protected float getMossChance(int localY, int height) {
-        int fullyMossyBand = Mth.clamp(height / 20, 2, 4);
-        int gradientTop = Mth.clamp(height / 12, 5, 10);
+        int fullyMossyBand = Math.clamp(height / 20, 2, 4);
+        int gradientTop = Math.clamp(height / 12, 5, 10);
         if (localY <= fullyMossyBand) {
             return 0.9F;
         }
@@ -1938,36 +1806,6 @@ public class OuranwoodTreeFeature implements Feature {
         return 7;
     }
 
-    protected int computeLeafDistance(WorldGenLevel level, BlockPos pos, BlockState state) {
-        Long2ObjectOpenHashMap<BlockState> pending = activePendingLeaves();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        int bestDistance = this.getLeafDistanceLimit(state);
-        for (Direction direction : LEAF_DIRECTIONS) {
-            BlockState neighbor = readState(pending, level, cursor.setWithOffset(pos, direction));
-            if (neighbor.is(BlockTags.LOGS)) {
-                return 1;
-            }
-
-            IntegerProperty neighborProperty = this.getLeafDistanceProperty(neighbor);
-            if (neighbor.getBlock() instanceof LeavesBlock && neighborProperty != null) {
-                bestDistance = Math.min(bestDistance, neighbor.getValue(neighborProperty) + 1);
-            }
-        }
-
-        return Math.min(this.getLeafDistanceLimit(state), bestDistance);
-    }
-
-    protected boolean hasLeafNeighbor(WorldGenLevel level, BlockPos pos) {
-        Long2ObjectOpenHashMap<BlockState> pending = activePendingLeaves();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (Direction direction : LEAF_DIRECTIONS) {
-            if (readState(pending, level, cursor.setWithOffset(pos, direction)).getBlock() instanceof LeavesBlock) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     protected void tryPlaceVine(WorldGenLevel level, BlockPos anchor, RandomSource random) {
         if (!this.canSupportVine(level, anchor)) {
             return;
@@ -2260,8 +2098,5 @@ public class OuranwoodTreeFeature implements Feature {
     @FunctionalInterface
     protected interface StateFactory {
         BlockState create(BlockPos pos);
-    }
-
-    protected record NestPlacement(List<BlockPos> interiorSpaces) {
     }
 }

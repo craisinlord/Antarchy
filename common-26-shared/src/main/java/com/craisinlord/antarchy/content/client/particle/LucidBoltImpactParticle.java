@@ -7,7 +7,6 @@ import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.LightCoordsUtil;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 public final class LucidBoltImpactParticle extends SingleQuadParticle {
@@ -34,7 +33,7 @@ public final class LucidBoltImpactParticle extends SingleQuadParticle {
         super.tick();
         this.setSprite(this.sprites.get(this.random));
         float life = (float) this.age / (float) this.lifetime;
-        this.setAlpha(Mth.clamp(1.0F - life, 0.0F, 1.0F) * 0.95F);
+        this.setAlpha(Math.clamp(1.0F - life, 0.0F, 1.0F) * 0.95F);
     }
 
     @Override

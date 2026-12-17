@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.content.item.GiantFryingPanStorage;
 import com.craisinlord.antarchy.content.menu.GiantFryingPanMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;

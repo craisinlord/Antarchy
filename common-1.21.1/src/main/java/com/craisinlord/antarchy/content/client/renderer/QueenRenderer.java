@@ -2,13 +2,16 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.QueenModel;
+import com.craisinlord.antarchy.content.client.vfx.ShadowPass;
 import com.craisinlord.antarchy.content.effect.RoyalEffectHooks;
 import com.craisinlord.antarchy.content.entity.queen.QueenCut;
 import com.craisinlord.antarchy.content.entity.queen.QueenHead;
+import com.craisinlord.antarchy.content.entity.queen.QueenPose;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import java.util.Arrays;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -36,7 +39,15 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
     private static final int STUMP_SPARK_TICKS = 16;
     private static final int[] AFTERIMAGE_COLOURS = {0x66FF5F6F, 0x4DFF4D60, 0x33FF3B52, 0x1FFF2944};
 
+    private static final Map<QueenEntity, Throats> THROATS = new WeakHashMap<>();
+    private static final double THROAT_DOWN = -0.35D;
+    private static final double THROAT_AHEAD = -0.95D;
+    private static final double THROAT_NEAR = 5.0D;
+    private static final double THROAT_FRESH_TICKS = 2.0D;
+
     private final Map<QueenEntity, Stumps> stumps = new WeakHashMap<>();
+    @Nullable
+    private Throats throats;
     private int broken;
     @Nullable
     private QueenCut cut;
@@ -68,6 +79,11 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
     }
 
     @Override
+    protected float getShadowRadius(QueenEntity entity) {
+        return super.getShadowRadius(entity) * entity.cageScale();
+    }
+
+    @Override
     protected float getDeathMaxRotation(QueenEntity animatable) {
         return 0.0F;
     }
@@ -77,12 +93,23 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
                           @Nullable VertexConsumer buffer, boolean isReRender, float partialTick, int packedLight, int packedOverlay, int colour) {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         if (!isReRender) {
-            poseStack.scale(QueenModel.RENDER_SCALE, QueenModel.RENDER_SCALE, QueenModel.RENDER_SCALE);
+            float scale = QueenModel.RENDER_SCALE * animatable.cageScale();
+            poseStack.scale(scale, scale, scale);
+        }
+    }
+
+    @Override
+    protected void applyRotations(QueenEntity animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale) {
+        super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
+        QueenPose.Lean lean = animatable.lean();
+        if (lean != null) {
+            poseStack.mulPose(Axis.XP.rotation((float) -lean.pitch(BossClock.renderTime(partialTick))));
         }
     }
 
     @Override
     public void render(QueenEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        entity.snapFacing();
         double time = BossClock.renderTime(partialTick);
         QueenCut cut = entity.cut();
         this.broken = entity.brokenHeads();
@@ -90,7 +117,12 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
         this.camera = this.entityRenderDispatcher.camera.getPosition();
         Stumps stumps = this.stumps.computeIfAbsent(entity, ignored -> new Stumps(this.broken));
         stumps.watch(this.broken, time);
+        this.throats = ShadowPass.isDrawing() ? null : THROATS.computeIfAbsent(entity, ignored -> new Throats());
+        if (this.throats != null) {
+            this.throats.time = time;
+        }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
+        this.throats = null;
         this.cut = null;
         stumps.smoke(entity, (QueenModel) this.getGeoModel(), time);
     }
@@ -105,11 +137,44 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
                 }
             }
         }
+        Throats throats = this.throats;
+        if (isReRender) {
+            this.throats = null;
+        }
         super.renderRecursively(poseStack, animatable, bone, renderType, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
+        this.throats = throats;
+    }
+
+    @Nullable
+    public static Vec3 throat(QueenHead head, Vec3 near, double time) {
+        Vec3 best = null;
+        double closest = THROAT_NEAR * THROAT_NEAR;
+        for (Throats throats : THROATS.values()) {
+            Vec3 at = throats.at[head.ordinal()];
+            if (at != null && Math.abs(time - throats.time) < THROAT_FRESH_TICKS && at.distanceToSqr(near) < closest) {
+                closest = at.distanceToSqr(near);
+                best = at;
+            }
+        }
+        return best;
+    }
+
+    private static final class Throats {
+        private final Vec3[] at = new Vec3[QueenHead.values().length];
+        private double time;
     }
 
     @Override
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
+        if (this.throats != null) {
+            for (QueenHead head : QueenHead.values()) {
+                if (bone.getName().equals(head.headBone())) {
+                    Vector3f at = poseStack.last().pose().transformPosition(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F + (float) THROAT_DOWN,
+                            bone.getPivotZ() / 16.0F + (float) THROAT_AHEAD, new Vector3f());
+                    this.throats.at[head.ordinal()] = this.camera.add(at.x, at.y, at.z);
+                }
+            }
+        }
         if (this.cut != null) {
             Vector3f pivot = poseStack.last().pose().transformPosition(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F, bone.getPivotZ() / 16.0F, new Vector3f());
             if (this.cut.hides(this.camera.add(pivot.x, pivot.y, pivot.z))) {
@@ -219,7 +284,7 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
             VertexConsumer faded = bufferSource.getBuffer(fading);
             for (int i = AFTERIMAGE_COLOURS.length - 1; i >= 0; i--) {
                 poseStack.pushPose();
-                Vec3 offset = movement.scale(-(i + 1) * 3.0D / QueenModel.RENDER_SCALE);
+                Vec3 offset = movement.scale(-(i + 1) * 3.0D / (QueenModel.RENDER_SCALE * animatable.cageScale()));
                 poseStack.translate(offset.x, offset.y, offset.z);
                 this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, fading, faded, partialTick,
                         0xF000F0, OverlayTexture.NO_OVERLAY, AFTERIMAGE_COLOURS[i]);

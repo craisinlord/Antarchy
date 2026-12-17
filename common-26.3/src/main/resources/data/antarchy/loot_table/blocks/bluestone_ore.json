@@ -13,16 +13,7 @@
             {
               "type": "minecraft:item",
               "name": "antarchy:bluestone_ore",
-              "condition": {
-                "type": "minecraft:match_tool",
-                "predicate": {
-                  "components": {
-                    "minecraft:enchantments": {
-                      "minecraft:silk_touch": 1
-                    }
-                  }
-                }
-              }
+              "condition": "minecraft:tool/can_silk_touch"
             },
             {
               "type": "minecraft:item",

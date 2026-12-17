@@ -1,10 +1,11 @@
 package com.craisinlord.antarchy.content.network;
 
-import com.craisinlord.antarchy.content.effect.RoyalBoundaryManager;
+import com.craisinlord.antarchy.content.effect.RoyalKneelManager;
 import com.craisinlord.antarchy.content.entity.DiamondMinecartEntity;
 import com.craisinlord.antarchy.content.entity.DorrieEntity;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import com.craisinlord.antarchy.content.entity.royal.RoyalMountEntity;
+import com.craisinlord.antarchy.content.entity.swarm.AntSwarms;
 import com.craisinlord.antarchy.content.item.BigBerthaItem;
 import com.craisinlord.antarchy.content.item.BrutalflyElytraFlightHelper;
 import com.craisinlord.antarchy.content.item.BrutalflyElytraItem;
@@ -69,12 +70,16 @@ public final class AntarchyPayloads {
         toClient(HerculesBeetleImpactShakePayload.TYPE, HerculesBeetleImpactShakePayload.STREAM_CODEC);
         toClient(KingJudgmentFlashPayload.TYPE, KingJudgmentFlashPayload.STREAM_CODEC);
         toClient(HordeIntensityPayload.TYPE, HordeIntensityPayload.STREAM_CODEC);
+        toClient(BileDigestionRecipesPayload.TYPE, BileDigestionRecipesPayload.STREAM_CODEC);
         toClient(ThrowbackZonePayload.TYPE, ThrowbackZonePayload.STREAM_CODEC);
+        toClient(DriftPayload.TYPE, DriftPayload.STREAM_CODEC);
         toClient(AntTransitPayload.TYPE, AntTransitPayload.STREAM_CODEC);
         toClient(ElythiaEchoTestPayload.TYPE, ElythiaEchoTestPayload.STREAM_CODEC);
         toClient(ElythiaEventPayload.TYPE, ElythiaEventPayload.STREAM_CODEC);
         toClient(ThoraxisEventPayload.TYPE, ThoraxisEventPayload.STREAM_CODEC);
         toClient(ThoraxisBubbleUpdatePayload.TYPE, ThoraxisBubbleUpdatePayload.STREAM_CODEC);
+        toClient(QueenCagesPayload.TYPE, QueenCagesPayload.STREAM_CODEC);
+        toClient(QueenPlatesPayload.TYPE, QueenPlatesPayload.STREAM_CODEC);
 
         toServer(GravityGunPrimaryPayload.TYPE, GravityGunPrimaryPayload.STREAM_CODEC, AntarchyPayloads::handleGravityGunPrimary);
         toServer(PortalGunPrimaryPayload.TYPE, PortalGunPrimaryPayload.STREAM_CODEC, AntarchyPayloads::handlePortalGunPrimary);
@@ -97,8 +102,16 @@ public final class AntarchyPayloads {
                 (player, payload) -> handleTigerEyeCamouflageToggle(player));
         toServer(ToggleRoyalInversionPayload.TYPE, ToggleRoyalInversionPayload.STREAM_CODEC,
                 (player, payload) -> RoyalAssailantArmorItem.toggleInversion(player));
-        toServer(ActivateRoyalBoundaryPayload.TYPE, ActivateRoyalBoundaryPayload.STREAM_CODEC,
-                (player, payload) -> RoyalBoundaryManager.activate(player));
+        toServer(ActivateRoyalKneelPayload.TYPE, ActivateRoyalKneelPayload.STREAM_CODEC,
+                (player, payload) -> RoyalKneelManager.activate(player));
+        toServer(CommandAntSwarmPayload.TYPE, CommandAntSwarmPayload.STREAM_CODEC,
+                (player, payload) -> {
+                    if (payload.rideWave()) {
+                        AntSwarms.rideWave(player);
+                    } else {
+                        AntSwarms.command(player);
+                    }
+                });
         toServer(DiamondMinecartInputPayload.TYPE, DiamondMinecartInputPayload.STREAM_CODEC, AntarchyPayloads::handleDiamondMinecartInput);
         toServer(BrutalflyElytraFlapPayload.TYPE, BrutalflyElytraFlapPayload.STREAM_CODEC, AntarchyPayloads::handleBrutalflyFlap);
         toServer(SpringyBootsLaunchPayload.TYPE, SpringyBootsLaunchPayload.STREAM_CODEC, AntarchyPayloads::handleSpringyBootsLaunch);
@@ -337,7 +350,9 @@ public final class AntarchyPayloads {
 
     private static void handleHerculesBeetleMountedCharge(ServerPlayer player, HerculesBeetleMountedChargePayload payload) {
         if (player.getVehicle() instanceof HerculesBeetleEntity beetle) {
-            if (payload.pressing()) {
+            if (payload.cancelled()) {
+                beetle.cancelMountedCharge(player);
+            } else if (payload.pressing()) {
                 beetle.startMountedCharge(player);
             } else {
                 beetle.releaseMountedCharge(player);

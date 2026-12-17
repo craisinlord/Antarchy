@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.vortex;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import java.util.EnumSet;
@@ -69,6 +70,8 @@ public class VortexEntity extends Monster implements GeoEntity {
     private static final double ATTACK_RANGE = 14.0D;
     private static final double HOVER_RANGE = 8.0D;
     private static final double HOVER_HEIGHT = 2.5D;
+    private static final double CAGE_GAP = 8.0D;
+    private static final int CAGE_CHECK_TICKS = 10;
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("walk");
@@ -101,6 +104,10 @@ public class VortexEntity extends Monster implements GeoEntity {
     public static boolean canSpawn(EntityType<VortexEntity> entityType, ServerLevelAccessor level,
             MobSpawnType spawnReason, BlockPos pos, RandomSource random) {
         if (pos.getY() < ThoraxisUndersideManager.GRAVITY_FLIP_Y && ThoraxisUndersideManager.isThoraxis(level.getLevel())) {
+            return false;
+        }
+        if (spawnReason != MobSpawnType.CHUNK_GENERATION
+                && QueenCageLayout.touching(level.getLevel(), pos.getCenter(), CAGE_GAP) != null) {
             return false;
         }
         return level.getDifficulty() != Difficulty.PEACEFUL
@@ -170,6 +177,12 @@ public class VortexEntity extends Monster implements GeoEntity {
 
         if (this.isDeadOrDying()) {
             this.updateAnimationState();
+            return;
+        }
+
+        if (this.tickCount % CAGE_CHECK_TICKS == 0 && !this.isPersistenceRequired() && QueenCageLayout.isInCage(this)) {
+            this.spawnAnim();
+            this.discard();
             return;
         }
 
@@ -401,7 +414,8 @@ public class VortexEntity extends Monster implements GeoEntity {
         }
         if (entity instanceof Player player) {
             return !player.isCreative() && !player.isSpectator()
-                    && this.level().getDifficulty() != Difficulty.PEACEFUL;
+                    && this.level().getDifficulty() != Difficulty.PEACEFUL
+                    && !QueenCageLayout.isInCage(player);
         }
         return entity.isAttackable();
     }

@@ -159,15 +159,30 @@ public final class AntarchySkyDraw {
         draw(label, pipeline, mesh.vertices().slice(), mesh.indexCount(), mesh.topology(), modelView, color, texture, target);
     }
 
+    public static void draw(String label, RenderPipeline pipeline, MeshData mesh, Matrix4fc modelView, Vector4fc color,
+                            @Nullable Identifier texture, RenderPass renderPass) {
+        try (mesh) {
+            CommandEncoder encoder = RenderSystem.getDevice().createCommandEncoder();
+            GpuBufferSlice vertices = encoder.transientMemory().uploadGpu(mesh.vertexBuffer(), VERTEX_ALIGNMENT, GpuBuffer.USAGE_VERTEX);
+            drawInPass(label, pipeline, vertices, mesh.drawState().indexCount(), mesh.drawState().primitiveTopology(), modelView, color, texture, renderPass);
+        }
+    }
+
     public static void draw(String label, RenderPipeline pipeline, StaticMesh mesh, Matrix4fc modelView, Vector4fc color,
                             @Nullable Identifier texture, RenderPass renderPass) {
-        if (mesh.indexCount() <= 0) {
+        drawInPass(label, pipeline, mesh.vertices().slice(), mesh.indexCount(), mesh.topology(), modelView, color, texture, renderPass);
+    }
+
+    private static void drawInPass(String label, RenderPipeline pipeline, GpuBufferSlice vertices, int indexCount, PrimitiveTopology topology,
+                                   Matrix4fc modelView, Vector4fc color, @Nullable Identifier texture, RenderPass renderPass) {
+        if (indexCount <= 0) {
             return;
         }
-        RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(mesh.topology());
-        GpuBuffer indexBuffer = indices.getBuffer(mesh.indexCount());
+        RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(topology);
+        GpuBuffer indexBuffer = indices.getBuffer(indexCount);
         GpuBufferSlice transforms = RenderSystem.getDynamicUniforms()
                 .writeTransform(new Matrix4f(modelView), new Vector4f(color), new Vector3f(), new Matrix4f());
+        renderPass.pushDebugGroup(() -> label);
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transforms);
@@ -175,9 +190,10 @@ public final class AntarchySkyDraw {
             TextureHandle abstractTexture = Minecraft.getInstance().getTextureManager().getTexture(texture);
             renderPass.setUniform("Sampler0", abstractTexture.textureView(), abstractTexture.sampler());
         }
-        renderPass.setVertexBuffer(0, mesh.vertices().slice());
+        renderPass.setVertexBuffer(0, vertices);
         renderPass.setIndexBuffer(indexBuffer, indices.type());
-        renderPass.drawIndexed(mesh.indexCount(), 1, 0, 0, 0);
+        renderPass.drawIndexed(indexCount, 1, 0, 0, 0);
+        renderPass.popDebugGroup();
     }
 
     public static void draw(String label, RenderPipeline pipeline, StaticMesh mesh, Matrix4fc modelView, Vector4fc color, Vector3f modelOffset, @Nullable RenderTarget target) {

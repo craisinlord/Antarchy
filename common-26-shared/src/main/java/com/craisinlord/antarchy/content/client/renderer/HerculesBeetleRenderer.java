@@ -3,23 +3,98 @@ package com.craisinlord.antarchy.content.client.renderer;
 import com.craisinlord.antarchy.content.client.model.HerculesBeetleModel;
 import com.craisinlord.antarchy.content.client.renderer.GlimmerEchoRendering;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
+import com.craisinlord.antarchy.content.entity.hercules.HerculesAction;
+import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 
 public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEntity, LivingEntityRenderState> {
+    static final DataTicket<Double> ACTION_TICK = DataTicket.create("antarchy_hercules_action_tick", Double.class);
+    static final DataTicket<HerculesAction.Opening> OPENING = DataTicket.create("antarchy_hercules_opening", HerculesAction.Opening.class);
+    private static final DataTicket<Double> SINK = DataTicket.create("antarchy_hercules_sink", Double.class);
+    private static final DataTicket<Float> LEAN = DataTicket.create("antarchy_hercules_lean", Float.class);
+    private static final DataTicket<Float> NOSE = DataTicket.create("antarchy_hercules_nose", Float.class);
+    private static final DataTicket<Boolean> DEFEATED = DataTicket.create("antarchy_hercules_defeated", Boolean.class);
+    private static final DataTicket<Boolean> UNDERGROUND = DataTicket.create("antarchy_hercules_underground", Boolean.class);
+    private static final double BODY_MIDDLE = 1.6D;
+
+    private final HerculesHeldRockLayer heldRock;
+
     public HerculesBeetleRenderer(EntityRendererProvider.Context context) {
         super(context, new HerculesBeetleModel());
         this.withRenderLayer(new HerculesBeetleEmissiveLayer(this));
+        this.heldRock = new HerculesHeldRockLayer(this, context.getBlockModelResolver());
+        this.withRenderLayer(this.heldRock);
+        this.withRenderLayer(new HerculesOpeningLayer(this));
+    }
+
+    @Override
+    public void addRenderData(HerculesBeetleEntity animatable, Void relatedObject, LivingEntityRenderState renderState, float partialTick) {
+        super.addRenderData(animatable, relatedObject, renderState, partialTick);
+        double tick = animatable.actionTick(partialTick);
+        renderState.addGeckolibData(ACTION_TICK, tick);
+        renderState.addGeckolibData(OPENING, animatable.action().openingAt(tick));
+        renderState.addGeckolibData(SINK, animatable.motion().sink(partialTick));
+        renderState.addGeckolibData(LEAN, animatable.motion().lean(partialTick));
+        renderState.addGeckolibData(NOSE, animatable.motion().nose(partialTick));
+        renderState.addGeckolibData(UNDERGROUND, animatable.isUnderground());
+        renderState.addGeckolibData(DEFEATED, animatable.action() == HerculesAction.DEFEAT);
+        this.heldRock.extract(animatable, renderState, partialTick);
+    }
+
+    @Override
+    protected boolean affectedByCulling(HerculesBeetleEntity animatable) {
+        return false;
+    }
+
+    @Override
+    public void submit(LivingEntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        if (!state.getOrDefaultGeckolibData(UNDERGROUND, false)) {
+            super.submit(state, poseStack, collector, camera);
+        }
+    }
+
+    @Override
+    protected void applyRotations(RenderPassInfo<LivingEntityRenderState> renderPassInfo, PoseStack poseStack, float nativeScale) {
+        double sink = renderPassInfo.getOrDefaultGeckolibData(SINK, 0.0D);
+        if (sink != 0.0D) {
+            poseStack.translate(0.0D, sink, 0.0D);
+        }
+        super.applyRotations(renderPassInfo, poseStack, nativeScale);
+        float lean = renderPassInfo.getOrDefaultGeckolibData(LEAN, 0.0F);
+        float nose = renderPassInfo.getOrDefaultGeckolibData(NOSE, 0.0F);
+        if (Math.abs(lean) > 0.01F || Math.abs(nose) > 0.01F) {
+            poseStack.translate(0.0D, BODY_MIDDLE, 0.0D);
+            poseStack.last().rotate(Axis.ZP.rotationDegrees(lean));
+            poseStack.last().rotate(Axis.XP.rotationDegrees(nose));
+            poseStack.translate(0.0D, -BODY_MIDDLE, 0.0D);
+        }
+    }
+
+    @Override
+    public int getPackedOverlay(HerculesBeetleEntity animatable, Void relatedObject, float u, float partialTick) {
+        if (animatable.action() == HerculesAction.DEFEAT) {
+            return OverlayTexture.pack(OverlayTexture.u(u), OverlayTexture.v(animatable.hurtTime > 0));
+        }
+        return super.getPackedOverlay(animatable, relatedObject, u, partialTick);
+    }
+
+    @Override
+    protected float getDeathMaxRotation(GeoRenderState renderState) {
+        return renderState.getOrDefaultGeckolibData(DEFEATED, false) ? 0.0F : super.getDeathMaxRotation(renderState);
     }
 
     @Override

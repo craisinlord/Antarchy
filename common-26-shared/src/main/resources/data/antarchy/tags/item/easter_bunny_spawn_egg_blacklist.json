@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "minecraft:ender_dragon_spawn_egg",
-    "minecraft:wither_spawn_egg"
+    "minecraft:wither_spawn_egg",
+    "antarchy:easter_bunny_spawn_egg"
   ]
 }

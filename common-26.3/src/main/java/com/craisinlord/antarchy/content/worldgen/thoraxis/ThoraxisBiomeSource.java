@@ -15,7 +15,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -180,7 +179,7 @@ public final class ThoraxisBiomeSource extends BiomeSource {
             return this.dreamDunesBiome;
         }
 
-        double region = Mth.clamp(0.5D + sampler.continentalness().sampleValue(blockX, blockY, blockZ) * REGION_SPREAD, 0.0D, 1.0D);
+        double region = Math.clamp(0.5D + sampler.continentalness().sampleValue(blockX, blockY, blockZ) * REGION_SPREAD, 0.0D, 1.0D);
         double vertical = sampleVertical(y, sampler.depth().sampleValue(blockX, blockY, blockZ));
         double dreamDunesSelector = region * 0.65D + (1.0D - vertical) * 0.35D;
         double umbralHillsSelector = region * 0.55D + vertical * 0.45D;
@@ -257,7 +256,7 @@ public final class ThoraxisBiomeSource extends BiomeSource {
 
     private static double sampleVertical(int quartY, double noise) {
         double scaled = positiveMod((double) quartY / (double) VERTICAL_NOISE_SCALE, 1.0D);
-        double detail = Mth.clamp(0.5D + noise * VERTICAL_SPREAD, 0.0D, 1.0D);
+        double detail = Math.clamp(0.5D + noise * VERTICAL_SPREAD, 0.0D, 1.0D);
         return scaled * 0.6D + detail * 0.4D;
     }
 

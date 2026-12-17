@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.model.BasiliskModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -26,6 +27,7 @@ public class BasiliskRenderer extends GeoEntityRenderer<BasiliskEntity> {
         this.shadowRadius = 1.0F;
         this.addRenderLayer(new BasiliskEmissiveLayer(this));
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, GlimmerEchoRendering.emissiveTexture("basilisk")));
+        this.addRenderLayer(BladeStreaks.basilisk(this));
     }
 
     private static boolean stone(BasiliskEntity basilisk) {

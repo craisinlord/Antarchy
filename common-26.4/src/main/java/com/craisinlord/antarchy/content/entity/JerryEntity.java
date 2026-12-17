@@ -52,6 +52,7 @@ import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
@@ -69,6 +70,7 @@ public class JerryEntity extends Monster implements GeoEntity {
     private static final String STAGE_KEY = "JerryStage";
     private static final String STAGE_AGE_KEY = "JerryStageAge";
     private static final int GROWTH_TICKS = 24000;
+    private static final int GROWTH_AMOUNT_SAMPLE_TICKS = 20;
     private static final int ATTACH_DAMAGE_INTERVAL = 20;
     private static final int ATTACK_ANIM_DURATION = 16;
 
@@ -79,6 +81,7 @@ public class JerryEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int stageAgeTicks;
+    private int cachedGrowthTickAmount;
     private int attachDamageTicks;
     private int attackCooldownTicks;
     private int alphaDiveCooldownTicks;
@@ -174,7 +177,10 @@ public class JerryEntity extends Monster implements GeoEntity {
         if (stage == Stage.GAMMA) {
             return;
         }
-        this.stageAgeTicks += this.growthTickAmount();
+        if (this.cachedGrowthTickAmount <= 0 || this.tickCount % GROWTH_AMOUNT_SAMPLE_TICKS == 0) {
+            this.cachedGrowthTickAmount = this.growthTickAmount();
+        }
+        this.stageAgeTicks += this.cachedGrowthTickAmount;
         if (this.stageAgeTicks < GROWTH_TICKS) {
             return;
         }
@@ -364,7 +370,7 @@ public class JerryEntity extends Monster implements GeoEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (stack.getItem() instanceof SpawnEggItem spawnEggItem && SpawnEggItem.getType(stack) == this.getType()) {
+        if (stack.getItem() instanceof SpawnEggItem spawnEggItem && TypedEntityData.getType(stack) == this.getType()) {
             if (this.level() instanceof ServerLevel serverLevel && this.getType().create(serverLevel, EntitySpawnReason.SPAWN_ITEM_USE) instanceof JerryEntity infant) {
                 infant.setStage(this.isAdultStage() ? Stage.INFANT : this.randomAdultStage());
                 infant.snapTo(this.getX(), this.getY(), this.getZ(), this.random.nextFloat() * 360.0F, 0.0F);
@@ -445,7 +451,7 @@ public class JerryEntity extends Monster implements GeoEntity {
     }
 
     @Override
-    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     @Override

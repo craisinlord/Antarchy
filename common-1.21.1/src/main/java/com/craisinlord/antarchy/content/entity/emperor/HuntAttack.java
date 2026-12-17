@@ -13,14 +13,15 @@ final class HuntAttack extends EmperorAttack {
     private static final double TELL = 1.3D;
     private static final double WIDE = 9.0D;
     private static final double LENGTH = 15.0D;
-    private static final double VENOM_HOLD = 2.4D;
 
     private final LivingEntity victim;
     private final List<ScorpionEntity> sent = new ArrayList<>();
+    private Vec3 lastSeen;
 
     HuntAttack(EmperorFight fight, LivingEntity victim) {
         super(fight);
         this.victim = victim;
+        this.lastSeen = victim.position();
     }
 
     @Override
@@ -30,7 +31,7 @@ final class HuntAttack extends EmperorAttack {
 
     @Override
     protected void script() {
-        this.face(EmperorFight.angleTo(this.ground(), this.prey().position()));
+        this.face(EmperorFight.angleTo(this.ground(), this.prey()));
         this.at(1.15D, () -> {
             this.sound(AntarchySoundEvents.EMPEROR_SCORPION_ROAR.get(), 1.4F, 1.15F);
             this.boss.shake(0.2F, 5);
@@ -43,23 +44,23 @@ final class HuntAttack extends EmperorAttack {
         }
         for (double land : SPITS) {
             this.at(land - 1.4D, () -> {
-                double angle = EmperorFight.angleTo(this.ground(), this.prey().position());
+                double angle = EmperorFight.angleTo(this.ground(), this.prey());
                 this.face(angle);
-                SpitGlob.launch(this, this.fight.spotOf(this.prey()), angle, SpitAttack.POOL_RADIUS, land, 1.4D, 2.0D);
+                SpitGlob.launch(this, this.fight.onFloor(this.prey()), angle, SpitAttack.POOL_RADIUS, land, 1.4D, 2.0D);
             });
         }
     }
 
-    private LivingEntity prey() {
-        if (this.boss.canTargetEntity(this.victim)) {
-            return this.victim;
+    private Vec3 prey() {
+        LivingEntity prey = this.fight.foes().contains(this.victim) ? this.victim : this.fight.target();
+        if (prey != null) {
+            this.lastSeen = prey.position();
         }
-        LivingEntity other = this.fight.target();
-        return other == null ? this.victim : other;
+        return this.lastSeen;
     }
 
     private Vec3 flank(int number, double back) {
-        Vec3 spot = this.fight.spotOf(this.prey());
+        Vec3 spot = this.fight.onFloor(this.prey());
         double angle = EmperorFight.angleTo(this.ground(), spot);
         double across = angle - Math.PI / 2.0D * (number % 2 == 0 ? -1.0D : 1.0D);
         Vec3 level = EmperorFight.off(spot, angle, back);
@@ -88,7 +89,7 @@ final class HuntAttack extends EmperorAttack {
             return;
         }
         ScorpionEntity scorpion = this.sent.get(number);
-        double angle = EmperorFight.angleTo(scorpion.position(), this.prey().position());
-        this.small.dart(scorpion, angle, LENGTH, this.tick(LINES[number]), this.span(0.5D), this.span(VENOM_HOLD), true, null);
+        double angle = EmperorFight.angleTo(scorpion.position(), this.prey());
+        this.small.dart(scorpion, angle, LENGTH, this.tick(LINES[number]), this.span(0.5D), true, null);
     }
 }

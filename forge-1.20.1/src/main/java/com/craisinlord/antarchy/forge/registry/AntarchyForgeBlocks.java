@@ -5,11 +5,13 @@ import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.block.*;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.BluestoneComparatorBlockEntity;
+import com.craisinlord.antarchy.content.block.CrystallizedAmberBlock;
+import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.CrystallizedAmberBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.StatueBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DimensionalTearMarkerBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DreamCampfireBlockEntity;
-import com.craisinlord.antarchy.content.block.entity.FossilBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.HushweedBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.LucidAnchorBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.PortalGunPortalBaseBlockEntity;
@@ -19,6 +21,7 @@ import com.craisinlord.antarchy.content.block.entity.QueenTrailSpawnMarkerBlockE
 import com.craisinlord.antarchy.content.block.entity.RemembranceTorchBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.RoyalEggBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.SeashellBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.SpiracleBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.UnderVaultBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.UndertrialSpawnerBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.UpperBlockEntity;
@@ -68,6 +71,18 @@ public final class AntarchyForgeBlocks {
     public static final RegistryObject<UnderVaultBlock> UNDERVAULT = BLOCKS.register("undervault",
             () -> new UnderVaultBlock(AntarchyForgeBlocks::underVaultBlockEntityType,
                     BlockBehaviour.Properties.of().mapColor(MapColor.STONE).instrument(NoteBlockInstrument.BASEDRUM).strength(50.0F).noOcclusion().isViewBlocking((state, level, pos) -> false)));
+    public static final RegistryObject<QueenCageSealBlock> SEALED_SMOOTH_DREAM_SANDSTONE = seal("sealed_smooth_dream_sandstone", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_CUT_DREAM_SANDSTONE = seal("sealed_cut_dream_sandstone", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_DREAM_SANDSTONE = seal("sealed_dream_sandstone", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_CHISELED_DREAM_SANDSTONE = seal("sealed_chiseled_dream_sandstone", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_NYXITE_BRICKS = seal("sealed_nyxite_bricks", MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_CHISELED_NYXITE = seal("sealed_chiseled_nyxite", MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_POLISHED_NYXITE = seal("sealed_polished_nyxite", MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_PALE_NYXITE = seal("sealed_pale_nyxite", MapColor.COLOR_PINK, SoundType.NETHER_BRICKS, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_NYXITE = seal("sealed_nyxite", MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_DREAM_SAND = seal("sealed_dream_sand", MapColor.SAND, SoundType.STONE, false);
+    public static final RegistryObject<QueenCageSealBlock> SEALED_BLOOD_CRYSTAL_BLOCK = seal("sealed_blood_crystal_block", MapColor.COLOR_RED, SoundType.AMETHYST, false);
+    public static final RegistryObject<QueenCageSealBlock> SEAL_GLASS = seal("seal_glass", MapColor.COLOR_MAGENTA, SoundType.GLASS, true);
     public static final RegistryObject<QueenTrailSpawnMarkerBlock> QUEEN_TRAIL_SPAWN_MARKER = BLOCKS.register("queen_trail_spawn_marker",
             () -> new QueenTrailSpawnMarkerBlock(AntarchyForgeBlocks::queenTrailSpawnMarkerBlockEntityType,
                     BlockBehaviour.Properties.copy(Blocks.BEDROCK).noLootTable()));
@@ -127,6 +142,9 @@ public final class AntarchyForgeBlocks {
             () -> new LotusBlock(BlockBehaviour.Properties.copy(Blocks.SPORE_BLOSSOM)));
     public static final RegistryObject<FlowerPotBlock> POTTED_LOTUS = BLOCKS.register("potted_lotus",
             () -> new FlowerPotBlock(LOTUS.get(), BlockBehaviour.Properties.copy(Blocks.POTTED_DANDELION)));
+    public static final RegistryObject<VilliBlock> VILLI = BLOCKS.register("villi", () -> new VilliBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(0.4F).sound(SoundType.SLIME_BLOCK).noOcclusion().pushReaction(PushReaction.DESTROY)));
+    public static final RegistryObject<SpiracleBlock> SPIRACLE = BLOCKS.register("spiracle", () -> new SpiracleBlock(BlockBehaviour.Properties.copy(Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
+    public static final RegistryObject<BroodWombBlock> BROOD_WOMB = BLOCKS.register("brood_womb", () -> new BroodWombBlock(BlockBehaviour.Properties.of().mapColor(MapColor.COLOR_RED).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.BLOCK)));
     public static final RegistryObject<SeashellBlock> SEASHELL = BLOCKS.register("seashell",
             () -> new SeashellBlock(BlockBehaviour.Properties.copy(Blocks.TURTLE_EGG).noOcclusion()));
     public static final RegistryObject<LucidAnchorBlock> LUCID_ANCHOR = BLOCKS.register("lucid_anchor",
@@ -593,10 +611,18 @@ public final class AntarchyForgeBlocks {
             () -> createOre(Blocks.DEEPSLATE_DIAMOND_ORE, 3, 7, MapColor.DIAMOND));
     public static final RegistryObject<Block> BROODSTONE_EMERALD_ORE = BLOCKS.register("broodstone_emerald_ore",
             () -> createOre(Blocks.DEEPSLATE_EMERALD_ORE, 3, 7, MapColor.EMERALD));
-    public static final RegistryObject<FossilBlock> MYRMITE_FOSSIL = BLOCKS.register("myrmite_fossil",
-            () -> new FossilBlock(nyxiteProperties()));
-    public static final RegistryObject<FossilBlock> BROODSTONE_FOSSIL = BLOCKS.register("broodstone_fossil",
-            () -> new FossilBlock(broodstoneProperties()));
+    public static final RegistryObject<CrystallizedAmberBlock> CRYSTALLIZED_AMBER = BLOCKS.register("crystallized_amber",
+            () -> new CrystallizedAmberBlock(BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_ORANGE)
+                    .strength(1.5F, 3.0F)
+                    .sound(amberSoundType())
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .lightLevel(state -> 6)
+                    .isValidSpawn((state, level, pos, type) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false)));
     public static final RegistryObject<RotatedPillarBlock> CHITIN_BLOCK = BLOCKS.register("chitin_block",
             () -> new RotatedPillarBlock(BlockBehaviour.Properties.copy(Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
     public static final RegistryObject<UmbralMossBlock> UMBRAL_MOSS_BLOCK = BLOCKS.register("umbral_moss_block",
@@ -610,7 +636,7 @@ public final class AntarchyForgeBlocks {
     public static final RegistryObject<AmberLichenBlock> AMBER_LICHEN = BLOCKS.register("amber_lichen",
             () -> new AmberLichenBlock(BlockBehaviour.Properties.copy(Blocks.GLOW_LICHEN).lightLevel(state -> 4)));
     public static final RegistryObject<Block> BILE_VEIN = BLOCKS.register("bile_vein",
-            () -> new Block(BlockBehaviour.Properties.copy(Blocks.NETHERRACK).lightLevel(state -> 2)));
+            () -> new BileVeinBlock(BlockBehaviour.Properties.copy(Blocks.NETHERRACK).lightLevel(state -> 2)));
     public static final RegistryObject<CreepvineBlock> CREEPVINE = BLOCKS.register("creepvine",
             () -> new CreepvineBlock(BlockBehaviour.Properties.copy(Blocks.VINE)));
     public static final RegistryObject<BlushMossBlock> BLUSH_MOSS_BLOCK = BLOCKS.register("blush_moss_block",
@@ -810,6 +836,14 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
             () -> new OuranwoodSquirrelNestBlock(BlockBehaviour.Properties.copy(Blocks.COARSE_DIRT).noLootTable()));
     public static final RegistryObject<BrutalflyCocoonSpawnerBlock> BRUTALFLY_COCOON_SPAWNER = BLOCKS.register("brutalfly_cocoon_spawner",
             () -> new BrutalflyCocoonSpawnerBlock(BlockBehaviour.Properties.of().noCollission().instabreak().noLootTable()));
+    public static final RegistryObject<CaterkillerEggBlock> CATERKILLER_EGG = BLOCKS.register("caterkiller_egg",
+            () -> new CaterkillerEggBlock(BlockBehaviour.Properties.of()
+                    .strength(0.15F)
+                    .sound(SoundType.FROGSPAWN)
+                    .randomTicks()
+                    .noOcclusion()
+                    .noCollission()
+                    .replaceable()));
     public static final RegistryObject<HushweedBlock> HUSHWEED = BLOCKS.register("hushweed",
             () -> new HushweedBlock(BlockBehaviour.Properties.copy(Blocks.AZALEA).noCollission().noOcclusion()));
     public static final RegistryObject<HangingCreeprootsBlock> HANGING_CREEPROOTS = BLOCKS.register("hanging_creeproots",
@@ -1143,6 +1177,11 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
                     (pos, state) -> new PotentNyxiteBlockEntity(pos, state, AntarchyForgeItems::potentNyxiteBlockEntityType),
                     POTENT_NYXITE.get()
             ).build(null));
+    public static final RegistryObject<BlockEntityType<SpiracleBlockEntity>> SPIRACLE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("spiracle", () -> BlockEntityType.Builder.of(SpiracleBlockEntity::new, SPIRACLE.get()).build(null));
+    public static final RegistryObject<BlockEntityType<CrystallizedAmberBlockEntity>> CRYSTALLIZED_AMBER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("crystallized_amber",
+            () -> BlockEntityType.Builder.of(CrystallizedAmberBlockEntity::new, CRYSTALLIZED_AMBER.get()).build(null));
+    public static final RegistryObject<BlockEntityType<BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("brood_womb",
+            () -> BlockEntityType.Builder.of(BroodWombBlockEntity::new, BROOD_WOMB.get()).build(null));
     public static final RegistryObject<BlockEntityType<SeashellBlockEntity>> SEASHELL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("seashell",
             () -> BlockEntityType.Builder.of(
                     SeashellBlockEntity::new,
@@ -1204,12 +1243,6 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
                     (pos, state) -> new QueenTrailSpawnMarkerBlockEntity(pos, state, AntarchyForgeBlocks::queenTrailSpawnMarkerBlockEntityType),
                     QUEEN_TRAIL_SPAWN_MARKER.get()
             ).build(null));
-    public static final RegistryObject<BlockEntityType<FossilBlockEntity>> FOSSIL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("fossil",
-            () -> BlockEntityType.Builder.of(
-                    FossilBlockEntity::new,
-                    MYRMITE_FOSSIL.get(),
-                    BROODSTONE_FOSSIL.get()
-            ).build(null));
     public static final RegistryObject<BlockEntityType<UndertrialSpawnerBlockEntity>> UNDERTRIAL_SPAWNER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("undertrial_spawner",
             () -> BlockEntityType.Builder.of((pos, state) -> new UndertrialSpawnerBlockEntity(pos, state, AntarchyForgeBlocks::undertrialSpawnerBlockEntityType), UNDERTRIAL_SPAWNER.get()).build(null));
     public static final RegistryObject<BlockEntityType<UnderVaultBlockEntity>> UNDERVAULT_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("undervault",
@@ -1249,6 +1282,21 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
         return BlockBehaviour.Properties.copy(Blocks.DEEPSLATE).requiresCorrectToolForDrops();
     }
 
+    private static RegistryObject<QueenCageSealBlock> seal(String name, MapColor color, SoundType sound, boolean clear) {
+        return BLOCKS.register(name, () -> new QueenCageSealBlock(clear, queenCageSealProperties(color, sound, clear)));
+    }
+
+    private static BlockBehaviour.Properties queenCageSealProperties(MapColor color, SoundType sound, boolean clear) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().mapColor(color).sound(sound)
+                .strength(-1.0F, 3600000.0F).noLootTable().pushReaction(PushReaction.BLOCK)
+                .isValidSpawn((state, level, pos, type) -> false);
+        if (clear) {
+            return properties.noOcclusion().isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false).isViewBlocking((state, level, pos) -> false);
+        }
+        return properties;
+    }
+
     private static BlockBehaviour.Properties portalProperties() {
         return BlockBehaviour.Properties.of()
                 .strength(-1.0F)
@@ -1283,6 +1331,15 @@ public static final RegistryObject<Block> ROCKITE = BLOCKS.register("rockite",
                 AntarchyForgeSounds.LOAM_PLACE.get(),
                 SoundType.MUD.getHitSound(),
                 SoundType.MUD.getFallSound());
+    }
+
+    private static SoundType amberSoundType() {
+        return new ForgeSoundType(1.0F, 1.0F,
+                AntarchyForgeSounds.AMBER_BREAK,
+                AntarchyForgeSounds.AMBER_STEP,
+                AntarchyForgeSounds.AMBER_BREAK,
+                AntarchyForgeSounds.AMBER_CRACK,
+                AntarchyForgeSounds.AMBER_STEP);
     }
 
     private static SoundType primordialLoamSoundType() {

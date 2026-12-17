@@ -324,34 +324,14 @@
           ]
         },
         {
-          "type": "minecraft:item",
-          "name": "antarchy:duct_tape",
-          "weight": 6,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 3
-              }
-            }
-          ]
+          "type": "minecraft:loot_table",
+          "name": "antarchy:helpers/duct_tape_3",
+          "weight": 6
         },
         {
-          "type": "minecraft:item",
-          "name": "antarchy:bug_spray",
-          "weight": 5,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1,
-                "max": 2
-              }
-            }
-          ]
+          "type": "minecraft:loot_table",
+          "name": "antarchy:helpers/bug_spray_2",
+          "weight": 5
         },
         {
           "type": "minecraft:item",

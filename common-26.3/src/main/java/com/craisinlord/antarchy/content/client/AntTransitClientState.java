@@ -74,7 +74,7 @@ public final class AntTransitClientState {
             case AntTransitPayload.PHASE_CANCEL -> {
                 DISCS.remove(payload.entityId());
                 if (self) {
-                    cancelFrom = Mth.clamp(ticks / SINK_TICKS, 0.0F, 1.0F);
+                    cancelFrom = Math.clamp(ticks / SINK_TICKS, 0.0F, 1.0F);
                     phase = Phase.CANCELING;
                     ticks = 0;
                 }
@@ -96,7 +96,7 @@ public final class AntTransitClientState {
         }
         DISCS.values().removeIf(disc -> ++disc.age > DISC_LIFETIME_TICKS + 20.0F);
         if (phase == Phase.SINKING && (player.isDeadOrDying() || ticks > MAX_SINKING_TICKS)) {
-            cancelFrom = Mth.clamp(ticks / SINK_TICKS, 0.0F, 1.0F);
+            cancelFrom = Math.clamp(ticks / SINK_TICKS, 0.0F, 1.0F);
             phase = Phase.CANCELING;
             ticks = 0;
         }
@@ -233,9 +233,9 @@ public final class AntTransitClientState {
         return switch (phase) {
             case SINKING -> bright
                     ? (float) Math.pow(progress(partialTick, SINK_TICKS), 1.5D)
-                    : Mth.clamp((ticks + partialTick - 28.0F) / 12.0F, 0.0F, 1.0F);
+                    : Math.clamp((ticks + partialTick - 28.0F) / 12.0F, 0.0F, 1.0F);
             case WAKING -> 1.0F - progress(partialTick, wakeFadeTicks());
-            case CANCELING -> Mth.clamp((cancelFrom - 0.7F) / 0.3F, 0.0F, 1.0F) * (1.0F - progress(partialTick, CANCEL_TICKS));
+            case CANCELING -> Math.clamp((cancelFrom - 0.7F) / 0.3F, 0.0F, 1.0F) * (1.0F - progress(partialTick, CANCEL_TICKS));
             default -> 0.0F;
         };
     }
@@ -260,7 +260,7 @@ public final class AntTransitClientState {
                 default -> 1.0F;
             };
             case WAKING -> switch (style) {
-                case ELYTHIA_IN -> Mth.lerp(Mth.clamp((ticks + partialTick - 20.0F) / 40.0F, 0.0F, 1.0F), 0.05F, 1.0F);
+                case ELYTHIA_IN -> Mth.lerp(Math.clamp((ticks + partialTick - 20.0F) / 40.0F, 0.0F, 1.0F), 0.05F, 1.0F);
                 case ELYTHIA_HOME -> Mth.lerp(progress(partialTick, 40.0F), 0.4F, 1.0F);
                 case THORAXIS_IN, THORAXIS_OUT -> Mth.lerp(progress(partialTick, 40.0F), 0.5F, 1.0F);
                 case CAVARYN_IN -> Mth.lerp(progress(partialTick, 50.0F), 0.2F, 1.0F);
@@ -298,7 +298,7 @@ public final class AntTransitClientState {
     }
 
     private static float progress(float partialTick, float duration) {
-        return Mth.clamp((ticks + partialTick) / duration, 0.0F, 1.0F);
+        return Math.clamp((ticks + partialTick) / duration, 0.0F, 1.0F);
     }
 
     private static float ease(float value) {

@@ -1,9 +1,12 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyOrbEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
+import com.craisinlord.anthology.boss.BossClock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -11,11 +14,17 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
+import net.minecraft.world.phys.Vec3;
 import org.joml.Matrix4f;
 
 public class BrutalflyOrbRenderer extends EntityRenderer<BrutalflyOrbEntity> {
-    private static final ResourceLocation ORB_TEXTURE =
-            new ResourceLocation("textures/entity/enderdragon/dragon_fireball.png");
+    private static final ResourceLocation POISON = Antarchy.id("textures/entity/brutalfly/poison_glob.png");
+    private static final ResourceLocation STICKY = Antarchy.id("textures/entity/brutalfly/sticky_glob.png");
+    private static final float SIZE = 1.6F;
+    private static final double SPIN_PER_SECOND = 55.0D;
+    private static final float WOBBLE = 0.08F;
+    private static final double WOBBLES_PER_SECOND = 2.4D;
 
     public BrutalflyOrbRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -28,59 +37,38 @@ public class BrutalflyOrbRenderer extends EntityRenderer<BrutalflyOrbEntity> {
 
     @Override
     public void render(BrutalflyOrbEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource buffer, int packedLight) {
+        double time = BossClock.renderTime(partialTick);
+        Vec3 shown = entity.at(time).subtract(entity.getPosition(partialTick));
+        double seconds = time / 20.0D;
+        float wobble = 1.0F + WOBBLE * Mth.sin((float) (seconds * WOBBLES_PER_SECOND % 1.0D) * Mth.TWO_PI);
         poseStack.pushPose();
+        poseStack.translate(shown.x, shown.y, shown.z);
         poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-
-        float scale = entity.isLingeringOrb() ? entity.getOrbRadius(partialTick) * 0.38F : 0.8F;
-        poseStack.scale(scale, scale, scale);
-
-        float red;
-        float green;
-        float blue;
+        poseStack.mulPose(Axis.ZP.rotationDegrees((float) (seconds * SPIN_PER_SECOND % 360.0D)));
+        poseStack.scale(SIZE * wobble, SIZE / wobble, SIZE);
+        float red = 1.0F;
+        float green = 1.0F;
+        float blue = 1.0F;
         if (GlimmerEchoes.isGlimmerEcho(entity)) {
             red = GlimmerEchoRendering.GLIMMER_RED;
             green = GlimmerEchoRendering.GLIMMER_GREEN;
             blue = GlimmerEchoRendering.GLIMMER_BLUE;
-        } else if (entity.getOrbVariant() == BrutalflyOrbEntity.OrbVariant.POISON) {
-            red = 0.32F;
-            green = 0.92F;
-            blue = 0.26F;
-        } else {
-            red = 1.0F;
-            green = 0.62F;
-            blue = 0.08F;
         }
-
-        float alpha = entity.isLingeringOrb() ? 0.72F : 0.95F;
-        VertexConsumer vertexConsumer = buffer.getBuffer(RenderType.entityTranslucent(ORB_TEXTURE));
+        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(this.getTextureLocation(entity)));
         PoseStack.Pose pose = poseStack.last();
-        Matrix4f matrix4f = pose.pose();
-
-        addVertex(vertexConsumer, pose, matrix4f, -0.5F, -0.5F, 0.0F, 1.0F, red, green, blue, alpha, packedLight);
-        addVertex(vertexConsumer, pose, matrix4f, 0.5F, -0.5F, 1.0F, 1.0F, red, green, blue, alpha, packedLight);
-        addVertex(vertexConsumer, pose, matrix4f, 0.5F, 0.5F, 1.0F, 0.0F, red, green, blue, alpha, packedLight);
-        addVertex(vertexConsumer, pose, matrix4f, -0.5F, 0.5F, 0.0F, 0.0F, red, green, blue, alpha, packedLight);
-
+        Matrix4f matrix = pose.pose();
+        vertex(consumer, pose, matrix, -0.5F, -0.5F, 0.0F, 1.0F, red, green, blue, packedLight);
+        vertex(consumer, pose, matrix, 0.5F, -0.5F, 1.0F, 1.0F, red, green, blue, packedLight);
+        vertex(consumer, pose, matrix, 0.5F, 0.5F, 1.0F, 0.0F, red, green, blue, packedLight);
+        vertex(consumer, pose, matrix, -0.5F, 0.5F, 0.0F, 0.0F, red, green, blue, packedLight);
         poseStack.popPose();
         super.render(entity, entityYaw, partialTick, poseStack, buffer, packedLight);
     }
 
-    private static void addVertex(
-            VertexConsumer vertexConsumer,
-            PoseStack.Pose pose,
-            Matrix4f matrix4f,
-            float x,
-            float y,
-            float u,
-            float v,
-            float red,
-            float green,
-            float blue,
-            float alpha,
-            int packedLight
-    ) {
-        vertexConsumer.vertex(matrix4f, x, y, 0.0F)
-                .color(red, green, blue, alpha)
+    private static void vertex(VertexConsumer consumer, PoseStack.Pose pose, Matrix4f matrix, float x, float y, float u, float v,
+                               float red, float green, float blue, int packedLight) {
+        consumer.vertex(matrix, x, y, 0.0F)
+                .color(red, green, blue, 1.0F)
                 .uv(u, v)
                 .overlayCoords(OverlayTexture.NO_OVERLAY)
                 .uv2(packedLight)
@@ -90,6 +78,6 @@ public class BrutalflyOrbRenderer extends EntityRenderer<BrutalflyOrbEntity> {
 
     @Override
     public ResourceLocation getTextureLocation(BrutalflyOrbEntity entity) {
-        return ORB_TEXTURE;
+        return entity.variant() == BrutalflyOrbEntity.Variant.STICKY ? STICKY : POISON;
     }
 }

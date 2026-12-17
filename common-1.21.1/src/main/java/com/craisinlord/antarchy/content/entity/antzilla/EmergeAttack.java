@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.antzilla;
 
 import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.anthology.boss.ground.GroundMark;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.phys.Vec3;
 
 final class EmergeAttack extends AntzillaAttack {
@@ -32,16 +33,23 @@ final class EmergeAttack extends AntzillaAttack {
         Vec3 surface = this.fight.onCourtFloor(this.boss.home());
         this.climb(surface);
         this.boss.shake(0.35F, this.span(BREAKS_SURFACE + 1.0D));
-        this.sound(AntzillaSounds.DIG, 4.0F, 0.5F);
+        this.sound(AntzillaSounds.DIG.get(), 4.0F, 1.0F);
+        this.sound(SoundEvents.WARDEN_DIG, 4.0F, 0.5F);
+        for (double dig = 0.8D; dig < BREAKS_SURFACE; dig += 0.8D) {
+            this.at(dig, () -> this.sound(AntzillaSounds.DIG.get(), 4.0F, 0.9F + this.fight.random().nextFloat() * 0.1F));
+        }
         GroundMark mark = this.circle(surface, RADIUS, 0.0D, BREAKS_SURFACE, 0.0D);
         this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.EMERGE, () -> {
-            this.sound(AntzillaSounds.EMERGE, 4.0F, 0.6F);
+            this.sound(AntzillaSounds.EMERGE.get(), 4.0F, 1.0F);
+            this.sound(SoundEvents.WARDEN_EMERGE, 4.0F, 0.6F);
+            this.sound(SoundEvents.GENERIC_EXPLODE.value(), 4.0F, 0.5F);
             this.boss.shake(0.7F, 16);
             this.fight.effects().slam(surface, RADIUS * 0.7D);
         }));
         this.at(RIBS, this.boss::raiseRibs);
         this.at(ROAR, () -> {
-            this.sound(AntzillaSounds.ROAR, 5.0F, 0.5F);
+            this.sound(AntzillaSounds.ROAR.get(), 5.0F, 1.0F);
+            this.sound(SoundEvents.RAVAGER_ROAR, 5.0F, 0.5F);
             this.boss.shake(0.5F, 24);
             this.boss.revealBossBar();
         });

@@ -18,6 +18,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.BooleanSupplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.Holder;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -209,7 +210,7 @@ public final class AntTransit {
         return switch (style) {
             case ELYTHIA_IN, ELYTHIA_HOME -> SoundEvents.AMETHYST_BLOCK_RESONATE;
             case THORAXIS_IN, THORAXIS_OUT -> AntarchySoundEvents.THORAXIS_DREAM_DUNES_ADDITIONS.get();
-            case CAVARYN_IN, CAVARYN_OUT -> groundBelow(player.level(), player.position()).getSounds(player.level()).breakSound().map(net.minecraft.core.Holder::value).orElse(null);
+            case CAVARYN_IN, CAVARYN_OUT -> groundBelow(player.level(), player.position()).getSounds(player.level()).breakSound().map(Holder::value).orElse(null);
             case PRISM_IN, PRISM_OUT -> SoundEvents.BEACON_ACTIVATE;
         };
     }
@@ -330,7 +331,7 @@ public final class AntTransit {
         }
         if (state.style.cavaryn() && state.tick % 6 == 0) {
             BlockState ground = groundBelow(level, origin);
-            playAt(player, origin, ground.getSounds(level).breakSound().map(net.minecraft.core.Holder::value).orElse(null), 0.8F, 0.6F + level.getRandom().nextFloat() * 0.3F);
+            playAt(player, origin, ground.getSounds(level).breakSound().map(Holder::value).orElse(null), 0.8F, 0.6F + level.getRandom().nextFloat() * 0.3F);
         }
     }
 

@@ -1,193 +1,153 @@
 package com.craisinlord.antarchy.content.entity.brutalfly;
 
-import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity.FightPhase;
-import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.AABB;
-import net.minecraft.world.phys.HitResult;
+import com.craisinlord.anthology.boss.MotionPath;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
 
 final class BrutalflyFlight {
-    private static final double FLY_SPEED_SCALE = 0.55D;
-    private static final int ORBIT_REFRESH_INTERVAL_TICKS = 5;
-    private static final double ORBIT_TANGENTIAL_RATIO = 0.7D;
-    private static final double ORBIT_MAX_RATE = 0.09D;
-    private static final double ORBIT_RATE_STEP = 0.004D;
-    private static final double ORBIT_RADIUS_STEP = 0.08D;
-    private static final double ORBIT_HEIGHT_STEP = 0.05D;
-    private static final double ORBIT_BOB = 0.5D;
-    private static final double ORBIT_MIN_HEIGHT = 0.6D;
-    private static final float ORBIT_FLIP_CHANCE = 0.25F;
-    private static final int ORBIT_STUCK_LIMIT = 30;
-    private static final double[] ORBIT_RADIUS_SCALES = {1.0D, 0.65D};
-    private static final double[] ORBIT_HEIGHT_OFFSETS = {0.0D, -1.2D, 1.5D};
-    private static final int PATROL_RETARGET_TICKS = 60;
-    private static final int PATROL_FAILED_RETRY_TICKS = 20;
-    private static final int PATROL_GROUND_SCAN = 12;
-    private final BrutalflyEntity brutalfly;
-    private int strafeTicks;
-    private float orbitDirection = 1.0F;
-    private double currentStrafeRadius = 7.5D;
-    private double currentFlightHeight = 4.0D;
-    private double wantedStrafeRadius = 7.5D;
-    private double wantedFlightHeight = 4.0D;
-    private int patrolRetargetTicks;
-    private int nextPatrolSearchTick;
+    private static final int STEP_TICKS = 2;
+    private static final int SAMPLES_PER_SPAN = 24;
+    private static final double SLOWEST = 0.5D;
+    private static final double STOPPING = 4.0D;
+    private static final double COAST_SECONDS = 1.5D;
 
-    BrutalflyFlight(BrutalflyEntity brutalfly) {
-        this.brutalfly = brutalfly;
+    private final long start;
+    private final long end;
+    private final List<Vec3> points;
+    private final MotionPath path;
+
+    private BrutalflyFlight(long start, long end, List<Vec3> points, Vec3 coast) {
+        this.start = start;
+        this.end = end;
+        this.points = List.copyOf(points);
+        MotionPath.Builder builder = MotionPath.from(start, points.getFirst());
+        long previous = 0L;
+        for (int i = 1; i < points.size(); i++) {
+            long since = Math.max(previous + 1L, this.tickOf(i) - start);
+            builder.to(since, points.get(i), MotionPath.Ease.LINEAR);
+            previous = since;
+        }
+        if (coast.lengthSqr() > 0.0D) {
+            builder.to(previous + COAST_SECONDS * BrutalflyFight.TICKS, this.last().add(coast), MotionPath.Ease.OUT);
+        }
+        this.path = builder.build();
     }
 
-    void tickPatrol() {
-        Vec3 destination = this.brutalfly.patrolTarget;
-        if (destination == null || this.brutalfly.distanceToSqr(destination) < 4.0D || --this.patrolRetargetTicks <= 0) {
-            destination = null;
-            this.brutalfly.patrolTarget = null;
-            if (this.brutalfly.tickCount >= this.nextPatrolSearchTick) {
-                destination = this.findPatrolPoint();
-                this.brutalfly.patrolTarget = destination;
-                this.patrolRetargetTicks = PATROL_RETARGET_TICKS;
-                if (destination == null) {
-                    this.nextPatrolSearchTick = this.brutalfly.tickCount + PATROL_FAILED_RETRY_TICKS;
-                }
+    static BrutalflyFlight plan(long start, Vec3 from, Vec3 heading, List<Vec3> through, double speed, double endSpeed) {
+        List<Vec3> knots = new ArrayList<>(through.size() + 1);
+        knots.add(from);
+        knots.addAll(through);
+        if (knots.size() < 2) {
+            return new BrutalflyFlight(start, start + 1L, List.of(from, from), Vec3.ZERO);
+        }
+        List<Vec3> curve = curve(knots, heading);
+        double[] arc = new double[curve.size()];
+        for (int i = 1; i < curve.size(); i++) {
+            arc[i] = arc[i - 1] + curve.get(i).distanceTo(curve.get(i - 1));
+        }
+        double length = arc[arc.length - 1];
+        double first = Math.max(SLOWEST, speed);
+        double last = Math.max(SLOWEST, endSpeed);
+        double seconds = 2.0D * length / (first + last);
+        long ticks = Math.max(1L, Math.round(seconds * BrutalflyFight.TICKS));
+        List<Vec3> points = new ArrayList<>();
+        for (long tick = 0L; tick < ticks; tick += STEP_TICKS) {
+            double t = seconds * tick / ticks;
+            points.add(along(curve, arc, first * t + 0.5D * (last - first) / seconds * t * t));
+        }
+        points.add(curve.getLast());
+        return new BrutalflyFlight(start, start + ticks, points, coast(curve, last));
+    }
+
+    static Vec3 coast(List<Vec3> curve, double speed) {
+        if (speed < STOPPING) {
+            return Vec3.ZERO;
+        }
+        Vec3 way = curve.get(curve.size() - 1).subtract(curve.get(curve.size() - 2)).normalize();
+        return new Vec3(way.x, Math.max(0.0D, way.y), way.z).scale(speed * COAST_SECONDS * 0.5D);
+    }
+
+    MotionPath path() {
+        return this.path;
+    }
+
+    long end() {
+        return this.end;
+    }
+
+    Vec3 last() {
+        return this.points.getLast();
+    }
+
+    Vec3 at(long tick) {
+        return this.path.at(tick);
+    }
+
+    long passing(Vec3 spot) {
+        int best = 0;
+        double nearest = Double.MAX_VALUE;
+        for (int i = 0; i < this.points.size(); i++) {
+            Vec3 point = this.points.get(i);
+            double dx = point.x - spot.x;
+            double dz = point.z - spot.z;
+            double distance = dx * dx + dz * dz;
+            if (distance < nearest) {
+                nearest = distance;
+                best = i;
             }
         }
-
-        if (destination != null) {
-            this.brutalfly.getMoveControl().setWantedPosition(destination.x, destination.y, destination.z, 0.8D);
-        }
+        return this.tickOf(best);
     }
 
-    @Nullable
-    private Vec3 findPatrolPoint() {
-        double x = this.brutalfly.getX() + this.brutalfly.getRandom().nextDouble() * 14.0D - 7.0D;
-        double z = this.brutalfly.getZ() + this.brutalfly.getRandom().nextDouble() * 14.0D - 7.0D;
-        BlockPos.MutableBlockPos cursor = BlockPos.containing(x, this.brutalfly.getY(), z).mutable();
-        if (!this.brutalfly.level().hasChunkAt(cursor)) {
-            return null;
-        }
-        double groundY = this.brutalfly.getY() - 3.0D;
-        for (int i = 0; i < PATROL_GROUND_SCAN; i++) {
-            if (!this.brutalfly.level().getBlockState(cursor).getCollisionShape(this.brutalfly.level(), cursor).isEmpty()) {
-                groundY = cursor.getY() + 1.0D;
-                break;
-            }
-            cursor.move(0, -1, 0);
-        }
-        double preferredY = groundY + 3.5D + this.brutalfly.getRandom().nextDouble() * 1.5D;
-        if (this.isFlightPointClear(x, preferredY, z)) {
-            return new Vec3(x, preferredY, z);
-        }
-        double lowY = groundY + 1.5D;
-        return this.isFlightPointClear(x, lowY, z) ? new Vec3(x, lowY, z) : null;
+    private long tickOf(int index) {
+        return index == this.points.size() - 1 ? this.end : Math.min(this.end, this.start + (long) index * STEP_TICKS);
     }
 
-    boolean isFlightPointClear(double x, double y, double z) {
-        if (!this.brutalfly.level().hasChunkAt(BlockPos.containing(x, y, z))) {
-            return false;
-        }
-        AABB box = this.brutalfly.getBoundingBox().move(x - this.brutalfly.getX(), y - this.brutalfly.getY(), z - this.brutalfly.getZ());
-        return this.brutalfly.level().noCollision(this.brutalfly, box);
-    }
-
-    boolean isFlightRouteClear(Vec3 from, Vec3 to, double sampleSpacing) {
-        double distance = from.distanceTo(to);
-        int samples = Math.max(1, Math.min(14, Mth.ceil(distance / sampleSpacing)));
-        for (int i = 1; i <= samples; i++) {
-            Vec3 sample = from.lerp(to, i / (double) samples);
-            if (!this.isFlightPointClear(sample.x, sample.y, sample.z)) {
-                return false;
+    private static List<Vec3> curve(List<Vec3> knots, Vec3 heading) {
+        List<Vec3> dense = new ArrayList<>();
+        int last = knots.size() - 1;
+        for (int i = 0; i < last; i++) {
+            Vec3 from = knots.get(i);
+            Vec3 to = knots.get(i + 1);
+            Vec3 before = i > 0 ? knots.get(i - 1) : lead(from, to, heading);
+            Vec3 after = i + 2 <= last ? knots.get(i + 2) : to;
+            for (int k = 0; k < SAMPLES_PER_SPAN; k++) {
+                dense.add(catmullRom(before, from, to, after, k / (double) SAMPLES_PER_SPAN));
             }
         }
-        return true;
+        dense.add(knots.get(last));
+        return dense;
     }
 
-    void tickStrafeMovement(LivingEntity target, FightPhase phase, double speed) {
-        if (target.getId() != this.brutalfly.orbitTargetId) {
-            this.brutalfly.updateTargetSight(target);
+    private static Vec3 lead(Vec3 from, Vec3 to, Vec3 heading) {
+        if (heading.lengthSqr() < 1.0E-4D) {
+            return from;
         }
-        if (--this.strafeTicks <= 0) {
-            this.startNewStrafeCycle(phase);
-        }
-
-        this.currentStrafeRadius = Mth.approach((float) this.currentStrafeRadius, (float) this.wantedStrafeRadius, (float) ORBIT_RADIUS_STEP);
-        this.currentFlightHeight = Mth.approach((float) this.currentFlightHeight, (float) this.wantedFlightHeight, (float) ORBIT_HEIGHT_STEP);
-        double tangentialSpeed = this.flightTopSpeed(speed) * ORBIT_TANGENTIAL_RATIO;
-        double wantedRate = this.orbitDirection * Math.min(ORBIT_MAX_RATE, tangentialSpeed / Math.max(1.0D, this.currentStrafeRadius));
-        this.brutalfly.orbitRate = Mth.approach((float) this.brutalfly.orbitRate, (float) wantedRate, (float) ORBIT_RATE_STEP);
-        this.brutalfly.orbitAngle += this.brutalfly.orbitRate;
-
-        if ((this.brutalfly.horizontalCollision || (this.brutalfly.verticalCollision && !this.brutalfly.onGround())) && this.brutalfly.getDeltaMovement().lengthSqr() < 0.04D) {
-            this.brutalfly.orbitStuckTicks += 2;
-            if (this.brutalfly.orbitStuckTicks >= ORBIT_STUCK_LIMIT) {
-                this.orbitDirection *= -1.0F;
-                this.brutalfly.orbitStuckTicks = 0;
-                this.brutalfly.orbitPoint = null;
-            }
-        } else if (this.brutalfly.orbitStuckTicks > 0) {
-            this.brutalfly.orbitStuckTicks--;
-        }
-
-        if (this.brutalfly.orbitPoint == null || this.brutalfly.tickCount % ORBIT_REFRESH_INTERVAL_TICKS == 0) {
-            this.brutalfly.orbitPoint = this.findOrbitPoint(target);
-        }
-        Vec3 point = this.brutalfly.orbitPoint;
-        if (point != null) {
-            this.brutalfly.getMoveControl().setWantedPosition(point.x, point.y, point.z, speed);
-        } else {
-            this.brutalfly.getMoveControl().setWantedPosition(target.getX(), target.getY() + this.currentFlightHeight, target.getZ(), speed);
-        }
+        return to.subtract(heading.normalize().scale(2.0D * from.distanceTo(to)));
     }
 
-    @Nullable
-    private Vec3 findOrbitPoint(LivingEntity target) {
-        Vec3 from = this.brutalfly.position();
-        Vec3 eye = target.getEyePosition();
-        Vec3 visibleless = null;
-        double bob = Mth.sin((float) (this.brutalfly.orbitAngle * 1.5D)) * ORBIT_BOB;
-        for (double radiusScale : ORBIT_RADIUS_SCALES) {
-            double radius = this.currentStrafeRadius * radiusScale;
-            double x = target.getX() + Math.cos(this.brutalfly.orbitAngle) * radius;
-            double z = target.getZ() + Math.sin(this.brutalfly.orbitAngle) * radius;
-            for (double heightOffset : ORBIT_HEIGHT_OFFSETS) {
-                double y = target.getY() + Math.max(ORBIT_MIN_HEIGHT, this.currentFlightHeight + heightOffset + bob);
-                if (!this.isFlightPointClear(x, y, z)) {
-                    continue;
-                }
-                Vec3 candidate = new Vec3(x, y, z);
-                if (!this.isFlightRouteClear(from, candidate, 4.0D)) {
-                    continue;
-                }
-                if (this.hasClearSightFrom(candidate, eye)) {
-                    return candidate;
-                }
-                if (visibleless == null) {
-                    visibleless = candidate;
-                }
+    private static Vec3 catmullRom(Vec3 p0, Vec3 p1, Vec3 p2, Vec3 p3, double u) {
+        double u2 = u * u;
+        double u3 = u2 * u;
+        return p1.scale(2.0D)
+                .add(p2.subtract(p0).scale(u))
+                .add(p0.scale(2.0D).subtract(p1.scale(5.0D)).add(p2.scale(4.0D)).subtract(p3).scale(u2))
+                .add(p1.scale(3.0D).subtract(p0).subtract(p2.scale(3.0D)).add(p3).scale(u3))
+                .scale(0.5D);
+    }
+
+    private static Vec3 along(List<Vec3> curve, double[] arc, double distance) {
+        if (distance <= 0.0D) {
+            return curve.getFirst();
+        }
+        for (int i = 1; i < arc.length; i++) {
+            if (arc[i] >= distance) {
+                double span = arc[i] - arc[i - 1];
+                double f = span <= 0.0D ? 0.0D : (distance - arc[i - 1]) / span;
+                return curve.get(i - 1).lerp(curve.get(i), f);
             }
         }
-        return visibleless;
-    }
-
-    private boolean hasClearSightFrom(Vec3 bodyPosition, Vec3 eye) {
-        Vec3 viewpoint = bodyPosition.add(0.0D, this.brutalfly.getBbHeight() * 0.5D, 0.0D);
-        return this.brutalfly.level().clip(new ClipContext(viewpoint, eye, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.brutalfly)).getType() == HitResult.Type.MISS;
-    }
-
-    private void startNewStrafeCycle(FightPhase phase) {
-        this.strafeTicks = phase.minStrafeTicks + this.brutalfly.getRandom().nextInt(phase.maxStrafeTicks - phase.minStrafeTicks + 1);
-        this.wantedStrafeRadius = phase.minRadius + this.brutalfly.getRandom().nextDouble() * (phase.maxRadius - phase.minRadius);
-        this.wantedFlightHeight = phase.minHeight + this.brutalfly.getRandom().nextDouble() * (phase.maxHeight - phase.minHeight);
-        if (this.brutalfly.getRandom().nextFloat() < ORBIT_FLIP_CHANCE) {
-            this.orbitDirection *= -1.0F;
-        }
-    }
-
-    double flightTopSpeed(double speedModifier) {
-        return this.brutalfly.getAttributeValue(Attributes.FLYING_SPEED) * speedModifier * FLY_SPEED_SCALE;
+        return curve.getLast();
     }
 }

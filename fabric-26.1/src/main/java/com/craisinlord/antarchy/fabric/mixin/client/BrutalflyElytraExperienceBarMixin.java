@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.fabric.mixin.client;
 
+import com.craisinlord.antarchy.content.client.SpringyBootsClientHandler;
 import com.craisinlord.antarchy.content.item.BrutalflyElytraItem;
+import com.craisinlord.antarchy.content.item.SpringyBootsItem;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.client.Minecraft;
@@ -17,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class BrutalflyElytraExperienceBarMixin {
     @Inject(method = "nextContextualInfoState", at = @At("RETURN"), cancellable = true)
     private void antarchy$hideExperienceBarForBrutalfly(CallbackInfoReturnable<Object> cir) {
-        if (cir.getReturnValue() instanceof Enum<?> info && info.name().equals("EXPERIENCE") && antarchy$isBrutalflyFlying()) {
+        if (cir.getReturnValue() instanceof Enum<?> info && info.name().equals("EXPERIENCE") && antarchy$hidesExperience()) {
             cir.setReturnValue(antarchy$emptyInfo(info));
         }
     }
@@ -35,13 +37,14 @@ public abstract class BrutalflyElytraExperienceBarMixin {
             )
     )
     private void antarchy$hideExperienceLevelForBrutalfly(GuiGraphicsExtractor graphics, Font font, int experienceLevel, Operation<Void> original) {
-        if (!antarchy$isBrutalflyFlying()) {
+        if (!antarchy$hidesExperience()) {
             original.call(graphics, font, experienceLevel);
         }
     }
 
-    private static boolean antarchy$isBrutalflyFlying() {
+    private static boolean antarchy$hidesExperience() {
         LocalPlayer player = Minecraft.getInstance().player;
-        return player != null && BrutalflyElytraItem.isWearingBrutalflyElytra(player) && player.isFallFlying();
+        return player != null && (BrutalflyElytraItem.isWearingBrutalflyElytra(player) && player.isFallFlying()
+                || SpringyBootsItem.isWearingSpringyBoots(player) && SpringyBootsClientHandler.isCharging());
     }
 }

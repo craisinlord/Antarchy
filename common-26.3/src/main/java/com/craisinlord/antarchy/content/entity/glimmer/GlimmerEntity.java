@@ -292,15 +292,11 @@ public class GlimmerEntity extends TamableAnimal implements GeoEntity {
         if (ticks <= 0) {
             return 1.0F;
         }
-        return Mth.clamp((ticks - partialTick) / (float) FADE_DURATION_TICKS, 0.0F, 1.0F);
+        return Math.clamp((ticks - partialTick) / (float) FADE_DURATION_TICKS, 0.0F, 1.0F);
     }
 
     public boolean isFollowingOwner() {
         return this.entityData.get(FOLLOWING);
-    }
-
-    public boolean isAbilityOnCooldown() {
-        return this.abilityCooldownTicks > 0;
     }
 
     public void startAbilityCooldown() {
@@ -318,7 +314,7 @@ public class GlimmerEntity extends TamableAnimal implements GeoEntity {
             return 0.0F;
         }
         int ticks = this.entityData.get(ABILITY_COOLDOWN);
-        return Mth.clamp((ticks - partialTick) / (float) max, 0.0F, 1.0F);
+        return Math.clamp((ticks - partialTick) / (float) max, 0.0F, 1.0F);
     }
 
     public float getLastOwnerExhaustion() {
@@ -418,7 +414,7 @@ public class GlimmerEntity extends TamableAnimal implements GeoEntity {
     }
 
     public GlimmerVariant getVariant() {
-        int ordinal = Mth.clamp(this.entityData.get(VARIANT), 0, GLIMMER_VARIANTS.length - 1);
+        int ordinal = Math.clamp(this.entityData.get(VARIANT), 0, GLIMMER_VARIANTS.length - 1);
         return GLIMMER_VARIANTS[ordinal];
     }
 

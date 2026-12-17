@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity.lucid;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import java.util.function.Supplier;
 import net.minecraft.core.Holder;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -88,7 +89,7 @@ public class LucidBoltEntity extends ThrowableProjectile implements GeoEntity {
                     target.hurt(this.damageSources().magic(), (float) BASE_DAMAGE);
                 }
 
-                if (invertedEffectSupplier != null) {
+                if (invertedEffectSupplier != null && !QueenCageLayout.isInCage(target)) {
                     target.addEffect(new MobEffectInstance(invertedEffectSupplier.get(), INVERTED_EFFECT_DURATION, 0, false, true));
                 }
             }

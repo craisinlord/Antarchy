@@ -1,0 +1,77 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:brutalfly_tornado_cloud",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "brutalfly/tornado_cloud"
+      }
+    },
+    "components": {
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": true,
+        "velocity": false
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": "8 + 24 * math.clamp(variable.emitter_age / 2.8, 0, 1)",
+        "max_particles": 105
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 9.55
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "2.6 + 0.55 * variable.particle_random_4"
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "((0.65 + 5.7 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1) * (0.72 + 0.28 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1)) + 0.65 * variable.particle_random_3) * (0.62 + 0.38 * math.clamp(variable.emitter_age / 2.8, 0, 1))) * math.cos(variable.particle_random_1 * 360 - variable.particle_age * (370 + 115 * variable.particle_random_2))",
+          "-(0.65 + 16.7 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1))",
+          "((0.65 + 5.7 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1) * (0.72 + 0.28 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1)) + 0.65 * variable.particle_random_3) * (0.62 + 0.38 * math.clamp(variable.emitter_age / 2.8, 0, 1))) * math.sin(variable.particle_random_1 * 360 - variable.particle_age * (370 + 115 * variable.particle_random_2))"
+        ],
+        "rotation": "7 * math.sin(variable.particle_age * 290 + variable.particle_random_1 * 360)"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.95 + 2.35 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1)) * (0.83 + 0.34 * variable.particle_random_3)",
+          "(0.46 + 1.12 * math.clamp(variable.particle_age / variable.particle_lifetime, 0, 1)) * (0.83 + 0.34 * variable.particle_random_3)"
+        ],
+        "facing_camera_mode": "lookat_y",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 32,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            64,
+            32
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "0.88 * math.clamp(variable.particle_age / 0.20, 0, 1) * math.clamp((variable.particle_lifetime - variable.particle_age) / 0.65, 0, 1)"
+        ]
+      }
+    }
+  }
+}

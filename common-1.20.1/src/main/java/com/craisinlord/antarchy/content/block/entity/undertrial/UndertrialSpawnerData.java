@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.util.random.SimpleWeightedRandomList;
+import net.minecraft.util.random.WeightedEntry;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -35,6 +36,7 @@ public class UndertrialSpawnerData {
     public static final String TAG_SPAWN_DATA = "spawn_data";
     private static final String TAG_NEXT_MOB_SPAWNS_AT = "next_mob_spawns_at";
     private static final int DELAY_BETWEEN_PLAYER_SCANS = 20;
+    private static final String WAVE_KEY = "AntarchyWave";
     protected final Set<UUID> detectedPlayers = new HashSet<>();
     protected final Set<UUID> currentMobs = new HashSet<>();
     protected long cooldownEndsAt;
@@ -260,6 +262,10 @@ public class UndertrialSpawnerData {
     }
 
     protected UndertrialSpawnData getOrCreateNextSpawnData(UndertrialSpawner spawner, RandomSource random) {
+        return this.pickFromWave(this.pickNextSpawnData(spawner, random), spawner, random);
+    }
+
+    private UndertrialSpawnData pickNextSpawnData(UndertrialSpawner spawner, RandomSource random) {
         if (this.nextSpawnData.isPresent()) {
             return this.nextSpawnData.get();
         }
@@ -270,6 +276,35 @@ public class UndertrialSpawnerData {
         this.nextSpawnData = Optional.of(picked.orElseGet(UndertrialSpawnData::new));
         spawner.markUpdated();
         return this.nextSpawnData.get();
+    }
+
+    private UndertrialSpawnData pickFromWave(UndertrialSpawnData original, UndertrialSpawner spawner, RandomSource random) {
+        UndertrialSpawnerConfig config = spawner.getConfig();
+        SimpleWeightedRandomList<UndertrialSpawnData> potentials = config.spawnPotentialsDefinition();
+        int waves = 0;
+        for (WeightedEntry.Wrapper<UndertrialSpawnData> entry : potentials.unwrap()) {
+            waves = Math.max(waves, entry.getData().entityToSpawn().getInt(WAVE_KEY));
+        }
+        if (waves <= 0) {
+            return original;
+        }
+        int total = Math.max(1, config.calculateTargetTotalMobs(this.detectedPlayers.size()));
+        int wave = Math.min(waves, 1 + this.totalMobsSpawned * waves / total);
+        if (original != null && original.entityToSpawn().getInt(WAVE_KEY) == wave) {
+            return original;
+        }
+        SimpleWeightedRandomList.Builder<UndertrialSpawnData> builder = SimpleWeightedRandomList.builder();
+        for (WeightedEntry.Wrapper<UndertrialSpawnData> entry : potentials.unwrap()) {
+            if (entry.getData().entityToSpawn().getInt(WAVE_KEY) == wave) {
+                builder.add(entry.getData(), entry.getWeight().asInt());
+            }
+        }
+        Optional<UndertrialSpawnData> waveData = builder.build().getRandomValue(random);
+        if (waveData.isEmpty()) {
+            return original;
+        }
+        this.nextSpawnData = waveData;
+        return waveData.get();
     }
 
     public Entity getOrCreateDisplayEntity(UndertrialSpawner spawner, Level level, UndertrialSpawnerState state) {

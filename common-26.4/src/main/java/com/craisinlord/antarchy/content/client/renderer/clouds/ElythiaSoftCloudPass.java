@@ -17,6 +17,7 @@ import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
 import com.mojang.renderpearl.api.pipeline.BlendFunction;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import com.mojang.renderpearl.api.pipeline.RenderPassLayout;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.renderpearl.api.pipeline.UniformType;
 import com.mojang.renderpearl.api.textures.FilterMode;
@@ -47,6 +48,8 @@ final class ElythiaSoftCloudPass {
     private static final float HAZE_STRENGTH = 0.55F;
     private static final int FRAME_BYTES = (MAX_CLEARINGS + 2) * 16;
     private static final int COMPOSITE_BYTES = 4 * 16;
+    private static final GpuFormat COVERAGE_FORMAT = GpuFormat.RGBA16_FLOAT;
+    private static final RenderPassLayout COVERAGE_LAYOUT = RenderPassLayout.simple("Antarchy soft cloud coverage", COVERAGE_FORMAT);
     private static final RenderPipeline COVERAGE_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(Antarchy.id("pipeline/elythia_soft_cloud_coverage"))
             .withVertexShader(Antarchy.id("core/elythia_soft_cloud_coverage"))
@@ -62,7 +65,7 @@ final class ElythiaSoftCloudPass {
             .build();
     private static final RenderPipeline COMPOSITE_PIPELINE = RenderPipeline.builder(RenderPipelines.GLOBALS_SNIPPET)
             .withLocation(Antarchy.id("pipeline/elythia_soft_cloud_composite"))
-            .withVertexShader("core/screenquad")
+            .withVertexShader("core/screentriangle")
             .withFragmentShader(Antarchy.id("core/elythia_soft_cloud_composite"))
             .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
             .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
@@ -107,15 +110,15 @@ final class ElythiaSoftCloudPass {
             return;
         }
         try {
-            renderPasses(draws, viewMatrix, frame, compositeTarget);
+            renderPasses(draws, viewMatrix, frame, Minecraft.getInstance().gameRenderer.mainRenderTarget(), compositeTarget);
         } catch (RuntimeException exception) {
             Antarchy.LOGGER.error("Failed to render Elythia soft clouds, falling back to solid clouds", exception);
             failed = true;
         }
     }
 
-    private static void renderPasses(List<Draw> draws, Matrix4fc viewMatrix, Frame frame, @Nullable RenderTarget compositeTarget) {
-        RenderTarget main = Minecraft.getInstance().gameRenderer.mainRenderTarget();
+    private static void renderPasses(List<Draw> draws, Matrix4fc viewMatrix, Frame frame, RenderTarget main,
+                                     @Nullable RenderTarget compositeTarget) {
         int width = Math.max(1, Math.round(main.width * RESOLUTION_SCALE));
         int height = Math.max(1, Math.round(main.height * RESOLUTION_SCALE));
         if (!ensureTarget(width, height)) {
@@ -164,7 +167,7 @@ final class ElythiaSoftCloudPass {
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuffer = indices.getBuffer(maxIndices);
 
-        try (RenderPass pass = encoder.createRenderPass(() -> "Antarchy Elythia soft cloud coverage", RenderPassLayouts.COLOR_ONLY, coverage.getColorTextureView(), Optional.<Vector4fc>of(new Vector4f(0.0F, 0.0F, 0.0F, 0.0F)))) {
+        try (RenderPass pass = encoder.createRenderPass(() -> "Antarchy Elythia soft cloud coverage", COVERAGE_LAYOUT, coverage.getColorTextureView(), Optional.<Vector4fc>of(new Vector4f(0.0F, 0.0F, 0.0F, 0.0F)))) {
             pass.setPipeline(RenderSystem.getCompiledPipeline(COVERAGE_PIPELINE, pass.activeSubpass()));
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("InSampler", main.getDepthTextureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
@@ -199,7 +202,7 @@ final class ElythiaSoftCloudPass {
         if (coverageTarget != null) {
             coverageTarget.destroyBuffers();
         }
-        coverageTarget = new TextureTarget("Antarchy Elythia soft cloud coverage", width, height, GpuFormat.RGBA16_FLOAT, null);
+        coverageTarget = new TextureTarget("Antarchy Elythia soft cloud coverage", width, height, COVERAGE_FORMAT, null);
         return true;
     }
 

@@ -10,6 +10,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.component.TypedEntityData;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -69,7 +70,7 @@ public final class UndertrialSpawnerBlock extends BaseEntityBlock {
         }
         if (level.getBlockEntity(pos) instanceof UndertrialSpawnerBlockEntity spawner) {
             if (!level.isClientSide()) {
-                spawner.setSpawnEntity(SpawnEggItem.getType(stack));
+                spawner.setSpawnEntity(TypedEntityData.getType(stack));
             }
             return InteractionResult.SUCCESS;
         }

@@ -1,0 +1,83 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:water_explosion_crest_03",
+      "basic_render_parameters": {
+        "material": "particles_alpha",
+        "texture": "vfx/water_explosion/water_crest"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.06
+      },
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": true
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 1.42
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "0.22495*(0.38+3.4*(1-(1-math.clamp(variable.particle_age/0.26,0,1))*(1-math.clamp(variable.particle_age/0.26,0,1)))+1.1*math.clamp((variable.particle_age-0.39)/0.88,0,1))",
+          "-(((0.45+2.7*(1-(1-math.clamp(variable.particle_age/0.26,0,1))*(1-math.clamp(variable.particle_age/0.26,0,1))))*(1-0.83*math.clamp((variable.particle_age-0.39)/0.88,0,1)))*0.43+0.06)",
+          "0.97437*(0.38+3.4*(1-(1-math.clamp(variable.particle_age/0.26,0,1))*(1-math.clamp(variable.particle_age/0.26,0,1)))+1.1*math.clamp((variable.particle_age-0.39)/0.88,0,1))"
+        ],
+        "direction": [
+          0.22495,
+          0.64,
+          0.97437
+        ]
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(((0.75+2.25*(1-(1-math.clamp(variable.particle_age/0.26,0,1))*(1-math.clamp(variable.particle_age/0.26,0,1))))*(1+0.12*math.clamp((variable.particle_age-0.39)/0.88,0,1))))*math.clamp((variable.particle_lifetime-variable.particle_age)/0.26,0,1)",
+          "(((0.45+2.7*(1-(1-math.clamp(variable.particle_age/0.26,0,1))*(1-math.clamp(variable.particle_age/0.26,0,1))))*(1-0.83*math.clamp((variable.particle_age-0.39)/0.88,0,1))))*math.clamp((variable.particle_lifetime-variable.particle_age)/0.26,0,1)"
+        ],
+        "facing_camera_mode": "direction_z",
+        "uv": {
+          "texture_width": 64,
+          "texture_height": 64,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            64,
+            64
+          ]
+        },
+        "direction": {
+          "mode": "derive_from_velocity",
+          "min_speed_threshold": 0.01
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      }
+    }
+  }
+}

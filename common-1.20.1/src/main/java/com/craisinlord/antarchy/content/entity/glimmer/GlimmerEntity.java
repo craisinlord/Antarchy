@@ -291,10 +291,6 @@ public class GlimmerEntity extends TamableAnimal implements GeoEntity {
         return this.entityData.get(FOLLOWING);
     }
 
-    public boolean isAbilityOnCooldown() {
-        return this.abilityCooldownTicks > 0;
-    }
-
     public void startAbilityCooldown() {
         this.setAbilityCooldown(this.getVariant().getBehavior().abilityCooldownTicks());
     }

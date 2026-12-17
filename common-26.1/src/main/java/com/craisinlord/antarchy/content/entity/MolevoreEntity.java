@@ -10,7 +10,6 @@ import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
@@ -153,6 +152,8 @@ public class MolevoreEntity extends Monster implements GeoEntity {
 
     private int actionTicks;
     private int animatedActionSerial;
+    @Nullable
+    private ClipClockController<MolevoreEntity> clip;
     private int attackCooldown;
     private int idleDigCooldown;
     private int flinchLockout;
@@ -237,7 +238,12 @@ public class MolevoreEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>("main_controller", ANIMATION_TRANSITION_TICKS, this::mainAnimController));
+        this.clip = new ClipClockController<>("main_controller", ANIMATION_TRANSITION_TICKS, this::mainAnimController);
+        controllers.add(this.clip);
+    }
+
+    public double swipeTick() {
+        return this.clip == null || this.getActionState() != ACTION_CLAW_SWIPE ? ClipClockController.NOT_PLAYING : this.clip.clipTick();
     }
 
     private PlayState mainAnimController(AnimationTest<MolevoreEntity> state) {

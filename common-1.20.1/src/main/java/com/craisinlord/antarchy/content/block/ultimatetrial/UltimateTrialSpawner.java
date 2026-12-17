@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.block.ultimatetrial;
 
 import com.craisinlord.antarchy.content.entity.HoverboardEntity;
+import com.craisinlord.antarchy.content.entity.MobGearScaling;
 import com.craisinlord.antarchy.mixins.MobEquipmentDropChanceInvoker;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
@@ -198,6 +199,7 @@ public final class UltimateTrialSpawner {
             mob.setPersistenceRequired();
             spawnData.getEquipment().ifPresent(table -> equip(mob, level, table));
         }
+        MobGearScaling.equipTrialSpawn(entity);
         if (!level.tryAddFreshEntityWithPassengers(entity)) {
             return Optional.empty();
         }

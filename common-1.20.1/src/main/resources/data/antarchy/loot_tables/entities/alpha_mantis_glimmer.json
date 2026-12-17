@@ -41,14 +41,6 @@
           "type": "minecraft:item",
           "functions": [
             {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 3.0,
-                "max": 5.0
-              }
-            },
-            {
               "function": "minecraft:looting_enchant",
               "count": {
                 "type": "minecraft:uniform",
@@ -61,6 +53,25 @@
         }
       ],
       "rolls": 1.0,
+      "conditions": [
+        {
+          "condition": "minecraft:killed_by_player"
+        }
+      ]
+    },
+    {
+      "bonus_rolls": 0.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "antarchy:mantis_claw"
+        }
+      ],
+      "rolls": {
+        "type": "minecraft:uniform",
+        "min": 2.0,
+        "max": 4.0
+      },
       "conditions": [
         {
           "condition": "minecraft:killed_by_player"

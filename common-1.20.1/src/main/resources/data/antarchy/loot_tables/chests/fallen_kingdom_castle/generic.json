@@ -129,18 +129,8 @@
           "weight": 6
         },
         {
-          "type": "minecraft:item",
-          "functions": [
-            {
-              "count": {
-                "type": "minecraft:uniform",
-                "max": 3.0,
-                "min": 1.0
-              },
-              "function": "minecraft:set_count"
-            }
-          ],
-          "name": "antarchy:duct_tape",
+          "type": "minecraft:loot_table",
+          "name": "antarchy:helpers/duct_tape_3",
           "weight": 4
         },
         {

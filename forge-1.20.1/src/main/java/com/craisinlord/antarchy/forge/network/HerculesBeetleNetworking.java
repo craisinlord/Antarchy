@@ -78,7 +78,9 @@ public final class HerculesBeetleNetworking {
                 return;
             }
             if (player.getVehicle() instanceof HerculesBeetleEntity beetle) {
-                if (payload.pressing()) {
+                if (payload.cancelled()) {
+                    beetle.cancelMountedCharge(player);
+                } else if (payload.pressing()) {
                     beetle.startMountedCharge(player);
                 } else {
                     beetle.releaseMountedCharge(player);

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.fabric.registry;
 
+import com.craisinlord.antarchy.content.item.FissionHeartItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateMaceItem;
 import com.craisinlord.antarchy.content.item.StatueItem;
 import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
@@ -23,7 +24,7 @@ import com.craisinlord.antarchy.content.item.ultimate.UltimateCrossbowItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateHoeItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimatePickaxeItem;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateSwordItem;
-import com.craisinlord.antarchy.content.item.ultimate.UtlimateShovelItem;
+import com.craisinlord.antarchy.content.item.ultimate.UltimateShovelItem;
 import com.craisinlord.antarchy.content.portalgun.PortalGunVariant;
 import com.craisinlord.antarchy.fabric.item.DeferredSpawnEggItem;
 import net.minecraft.core.Direction;
@@ -521,8 +522,6 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> TITANIUM_GRATE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TITANIUM_GRATE, new Item.Properties().rarity(Rarity.UNCOMMON));
     public static final DeferredItem<Item> ULTIMATE_TRIAL_KEY = ITEMS.register("ultimate_trial_key",
             () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
-    public static final DeferredItem<Item> BROOD_KEY = ITEMS.register("brood_key",
-            () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<BannerPatternItem> ANT_BANNER_PATTERN = ITEMS.register("ant_banner_pattern",
             () -> new BannerPatternItem(TagKey.create(Registries.BANNER_PATTERN, Antarchy.id("pattern_item/ant")),
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
@@ -731,15 +730,8 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> CRYSTALLIZED_AMBER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.CRYSTALLIZED_AMBER);
     public static final DeferredItem<BlockItem> BROOD_WOMB_ITEM = ITEMS.register("brood_womb",
             () -> new BlockItem(AntarchyFabricBlocks.BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<BlockItem> ELDER_BROOD_WOMB_ITEM = ITEMS.register("elder_brood_womb",
-            () -> new BlockItem(AntarchyFabricBlocks.ELDER_BROOD_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final DeferredItem<BlockItem> WAKING_WOMB_ITEM = ITEMS.register("waking_womb",
-            () -> new BlockItem(AntarchyFabricBlocks.WAKING_WOMB.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final DeferredItem<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.SPIRACLE);
     public static final DeferredItem<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.VILLI);
-    public static final DeferredItem<BlockItem> BROOD_NERVE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BROOD_NERVE);
-    public static final DeferredItem<BlockItem> ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.ANTENNAE);
-    public static final DeferredItem<BlockItem> TALL_ANTENNAE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.TALL_ANTENNAE);
 
     public static final DeferredItem<BlockItem> POLISHED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.POLISHED_NYXITE);
 
@@ -884,6 +876,7 @@ public final class AntarchyFabricItems {
     public static final DeferredItem<BlockItem> DREAM_CAMPFIRE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.DREAM_CAMPFIRE);
 
     public static final DeferredItem<BlockItem> BED_BUG_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.BED_BUG_EGG);
+    public static final DeferredItem<BlockItem> CATERKILLER_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.CATERKILLER_EGG);
     public static final DeferredItem<BlockItem> CRAWLING_BLIGHT_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyFabricBlocks.CRAWLING_BLIGHT_EGG);
     public static final DeferredItem<BlockItem> PRINCE_EGG_ITEM = ITEMS.register("prince_egg",
             () -> new BlockItem(AntarchyFabricBlocks.PRINCE_EGG.get(), new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
@@ -1279,8 +1272,8 @@ public final class AntarchyFabricItems {
                     -3.0F
             ));
 
-    public static final DeferredItem<UtlimateShovelItem> ULTIMATE_SHOVEL = ITEMS.register("ultimate_shovel",
-            () -> new UtlimateShovelItem(
+    public static final DeferredItem<UltimateShovelItem> ULTIMATE_SHOVEL = ITEMS.register("ultimate_shovel",
+            () -> new UltimateShovelItem(
                     ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateShovelAttackDamage,
@@ -1374,8 +1367,8 @@ public final class AntarchyFabricItems {
             () -> new RoyalAssailantArmorItem(Holder.direct(AntarchyFabricMisc.ROYAL_ASSAILANT_ARMOR_MATERIAL.get()), ArmorItem.Type.BOOTS,
                     new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
 
-    public static final DeferredItem<Item> FISSION_HEART = ITEMS.registerSimpleItem("fission_heart",
-            new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant());
+    public static final DeferredItem<FissionHeartItem> FISSION_HEART = ITEMS.register("fission_heart",
+            () -> new FissionHeartItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
     public static final DeferredItem<Item> ANTZILLA_SCALE = ITEMS.registerSimpleItem("antzilla_scale",
             new Item.Properties().rarity(Rarity.RARE).fireResistant());
     public static final DeferredItem<Item> ANTZILLA_PINCER = ITEMS.registerSimpleItem("antzilla_pincer",
@@ -1669,6 +1662,8 @@ public final class AntarchyFabricItems {
 
     public static final DeferredItem<DeferredSpawnEggItem> BED_BUG_SPAWN_EGG = ITEMS.register("bed_bug_spawn_egg",
             () -> new DeferredSpawnEggItem(AntarchyFabricEntities.BED_BUG, 0x3B2218, 0x611111, new Item.Properties()));
+    public static final DeferredItem<DeferredSpawnEggItem> CATERKILLER_SPAWN_EGG = ITEMS.register("caterkiller_spawn_egg",
+            () -> new DeferredSpawnEggItem(AntarchyFabricEntities.CATERKILLER, 0xB9C98A, 0x5E7A33, new Item.Properties()));
 
     public static final DeferredItem<DeferredSpawnEggItem> LUCID_SPAWN_EGG = ITEMS.register("lucid_spawn_egg",
             () -> new DeferredSpawnEggItem(AntarchyFabricEntities.LUCID, 0xE53935, 0xF4D03F, new Item.Properties().rarity(Rarity.RARE)));
@@ -1875,5 +1870,4 @@ public final class AntarchyFabricItems {
     public static Ingredient ultimateRepairIngredient() {
         return Ingredient.of(TITANIUM_INGOT.get());
     }
-
 }

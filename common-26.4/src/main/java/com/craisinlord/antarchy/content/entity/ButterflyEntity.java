@@ -18,10 +18,12 @@ import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
 import java.util.EnumSet;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -47,7 +49,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
-import net.minecraft.world.entity.ai.control.LookControl;
+import net.minecraft.world.entity.ai.control.StandardLookControl;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -344,10 +346,6 @@ public class ButterflyEntity extends Animal implements GeoEntity, GlimmerEcho {
         this.cropsGrownSincePollination = 0;
     }
 
-    public boolean hasSavedFlowerPos() {
-        return this.savedFlowerPos != null;
-    }
-
     public boolean isFlowerValid(BlockPos pos) {
         return this.level().isLoaded(pos) && this.isValidPollinationBlock(this.level().getBlockState(pos));
     }
@@ -490,21 +488,17 @@ public class ButterflyEntity extends Animal implements GeoEntity, GlimmerEcho {
     }
 
     @Override
-    protected void checkFallDamage(double distance, boolean onGround, BlockState state, BlockPos pos) {
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
     }
 
     @Override
-    protected void jumpInLiquid(TagKey<Fluid> fluidTag) {
+    protected void jumpInLiquid(List<Holder<Fluid>> fluidTypes) {
         this.setDeltaMovement(this.getDeltaMovement().add(GravityRotationUtil.vecPlayerToWorld(0.0D, 0.01D, 0.0D, GravityApi.getGravityDirection(this))));
     }
 
     @Override
     protected boolean omnidirectionalAirMover() {
         return true;
-    }
-
-    public boolean isFlying() {
-        return !this.onGround();
     }
 
     private void setActivityState(ActivityState state) {
@@ -568,7 +562,7 @@ public class ButterflyEntity extends Animal implements GeoEntity, GlimmerEcho {
         protected abstract boolean canButterflyContinueToUse();
     }
 
-    private final class ButterflyLookControl extends LookControl {
+    private final class ButterflyLookControl extends StandardLookControl {
         private ButterflyLookControl(Mob mob) {
             super(mob);
         }

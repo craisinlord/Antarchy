@@ -4,7 +4,7 @@ import net.minecraft.world.entity.Entity;
 
 public final class SyncedEntityFlags {
     public enum Flag {
-        JUDGMENT_MARKED,
+        KNEELING,
         ON_ANTIMETAL_RAIL
     }
 

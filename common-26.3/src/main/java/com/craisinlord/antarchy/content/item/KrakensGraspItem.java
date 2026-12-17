@@ -15,7 +15,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityTypes;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -69,7 +68,7 @@ public class KrakensGraspItem extends TridentItem {
         }
 
         var loyalty = registries.lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.LOYALTY);
-        int desiredLevel = Mth.clamp(AntarchySettings.krakensGraspInnateLoyaltyLevel(), 1, 3);
+        int desiredLevel = Math.clamp(AntarchySettings.krakensGraspInnateLoyaltyLevel(), 1, 3);
         if (EnchantmentHelper.getItemEnchantmentLevel(loyalty, stack) >= desiredLevel) {
             return;
         }
@@ -96,7 +95,7 @@ public class KrakensGraspItem extends TridentItem {
 
     public static void strikeLightning(LivingEntity target, ServerLevel level) {
         strikeLightningAt(level, target.getX(), target.getY(), target.getZ());
-        target.setInvulnerableTime(0);
+        target.damageCooldownTime = 0;
         target.hurtServer(level, level.damageSources().lightningBolt(), (float) AntarchySettings.krakensGraspLightningDamage());
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, target.getX(), target.getY(0.7D), target.getZ(), 10, 0.25D, 0.25D, 0.25D, 0.02D);
     }

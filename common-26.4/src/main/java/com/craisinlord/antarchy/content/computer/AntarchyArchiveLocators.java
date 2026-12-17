@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.computer;
 
 import com.craisinlord.antarchy.Antarchy;
-import com.craisinlord.antarchy.content.command.QueenLocateCommand;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageFinder;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGrid;
 import com.craisinlord.antos.api.archive.ArchiveLocatorRegistry;
@@ -17,7 +17,7 @@ public final class AntarchyArchiveLocators {
 
     public static void register() {
         ArchiveLocatorRegistry.register(Antarchy.id("queen"), (level, origin) -> {
-            QueenLocateCommand.NearestSite nearest = QueenLocateCommand.findNearestSite(level, origin.getX(), origin.getZ());
+            QueenCageFinder.NearestSite nearest = QueenCageFinder.findNearestSite(level, origin.getX(), origin.getZ());
             return nearest == null ? null : nearest.marker().getSpawnPos();
         });
         ArchiveLocatorRegistry.register(Antarchy.id("kings_tree"), (level, origin) -> {

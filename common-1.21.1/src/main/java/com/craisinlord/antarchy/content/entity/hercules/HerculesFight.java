@@ -232,7 +232,7 @@ public final class HerculesFight {
                 return;
             }
             if (strike.mark.live(now)) {
-                for (LivingEntity victim : this.level.getEntitiesOfClass(LivingEntity.class, strike.area(), this.boss::canFight)) {
+                for (LivingEntity victim : this.level.getEntitiesOfClass(LivingEntity.class, strike.area(), this.boss::canHarm)) {
                     if (strike.touches(victim)) {
                         strike.remember(victim);
                         this.hit(strike, victim);
@@ -304,7 +304,7 @@ public final class HerculesFight {
     boolean staysFair(GroundMark added) {
         List<GroundMark> before = new ArrayList<>();
         this.strikes.forEach(strike -> before.add(strike.mark));
-        return BossFightCore.staysFair(this.level, this::floor, this.boss::canFight, before, new GroundMark[]{added},
+        return BossFightCore.staysFair(this.level, this::floor, this.boss::canHarm, before, new GroundMark[]{added},
                 added.reach(), false, this.now(), -1);
     }
 
@@ -387,7 +387,7 @@ public final class HerculesFight {
     }
 
     List<LivingEntity> foes() {
-        return BossFightCore.foes(this.level, this.boss.position(), FOE_RANGE, this.boss::canFight, this.boss.getTarget());
+        return BossFightCore.foes(this.level, this.boss.position(), FOE_RANGE, this.boss::canHarm, this.boss.getTarget());
     }
 
     @Nullable
@@ -411,7 +411,7 @@ public final class HerculesFight {
 
     Vec3 targetSpot() {
         LivingEntity target = this.boss.getTarget();
-        return target != null && this.boss.canFight(target) ? this.onFloor(target.position()) : this.aimSpot();
+        return target != null && this.boss.canHarm(target) ? this.onFloor(target.position()) : this.aimSpot();
     }
 
     private Vec3 onFloor(Vec3 wanted) {
@@ -471,7 +471,11 @@ public final class HerculesFight {
             this.cue(show, () -> this.effects.dust(spot, size));
             this.unmarked(spot, size, show, strike, this.slamDamage() * 0.5F, 0.7D, () -> {
                 this.terrain.shred(spot, size + 0.3D, 3);
-                this.effects.burst(spot, 1.4D);
+                if (radius == 0.0D) {
+                    this.effects.burst(spot, 1.4D);
+                } else {
+                    this.effects.pop(spot);
+                }
                 this.shake(spot, 0.3F, 5);
             });
         }

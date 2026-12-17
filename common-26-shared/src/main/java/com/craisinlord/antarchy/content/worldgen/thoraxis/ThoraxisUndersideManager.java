@@ -71,6 +71,7 @@ public final class ThoraxisUndersideManager {
         }
 
         if (level.players().isEmpty()) {
+            QueenCageBarrier.tick(level);
             TrackingState existing = STATES.remove(level);
             if (existing != null) {
                 existing.clear();
@@ -79,6 +80,7 @@ public final class ThoraxisUndersideManager {
         }
 
         UltimateDungeonZones.tick(level);
+        QueenCageBarrier.tick(level);
         TrackingState tracking = STATES.computeIfAbsent(level, ignored -> new TrackingState());
 
         long startNanos = System.nanoTime();
@@ -106,6 +108,13 @@ public final class ThoraxisUndersideManager {
                 if (living instanceof Player) {
                     continue;
                 }
+                if (QueenCageLayout.isInCage(living)) {
+                    if (living.hasEffect(AntarchyObjects.INVERTED_EFFECT.get())) {
+                        refreshInvertedEffect(living);
+                    }
+                    QueenCagePlates.passThrough(living);
+                    continue;
+                }
                 boolean hasEffect = living.hasEffect(AntarchyObjects.INVERTED_EFFECT.get());
                 int threshold = hasEffect ? EXIT_UNDERSIDE_Y : ENTER_UNDERSIDE_Y;
                 if (hasEffect && inDungeon(living)) {
@@ -124,6 +133,9 @@ public final class ThoraxisUndersideManager {
                 continue;
             }
 
+            if (QueenCageLayout.isInCage(entity)) {
+                continue;
+            }
             UUID uuid = entity.getUUID();
             boolean tracked = tracking.forcedItems.contains(entity);
             boolean shouldInvert = (tracked ? entity.getY() < EXIT_UNDERSIDE_Y : entity.getY() < ENTER_UNDERSIDE_Y)
@@ -221,13 +233,21 @@ public final class ThoraxisUndersideManager {
     private static void tickPlayerTransitions(ServerLevel level, TrackingState tracking, long now) {
         tracking.playerCrossings.keySet().removeIf(uuid -> level.getPlayerByUUID(uuid) == null);
         for (ServerPlayer player : level.players()) {
+            if (!player.isSpectator() && QueenCageLayout.isInCage(player)) {
+                tracking.playerCrossings.remove(player.getUUID());
+                if (GravityApi.isGravityInverted(player) && !player.isPassenger()) {
+                    refreshInvertedEffect(player);
+                }
+                QueenCagePlates.passThrough(player);
+                continue;
+            }
             PlayerCrossing crossing = tracking.playerCrossings.get(player.getUUID());
             if (crossing != null) {
                 tickPlayerCrossing(player, crossing, tracking, now);
                 continue;
             }
 
-            if (player.isSpectator() || inDungeon(player)) {
+            if (player.isSpectator() || !level.hasChunkAt(player.blockPosition()) || inDungeon(player)) {
                 continue;
             }
 
@@ -329,10 +349,6 @@ public final class ThoraxisUndersideManager {
                 : swept.minY <= GRAVITY_FLIP_Y && swept.maxY > GRAVITY_FLIP_Y && velocity.y >= MIN_CROSSING_SPEED;
     }
 
-    private static boolean isUndersideEffect(MobEffectInstance effect) {
-        return effect.isAmbient() && !effect.isVisible();
-    }
-
     private static final class PlayerCrossing {
         private final boolean toUnderside;
         private int ticks;
@@ -357,7 +373,7 @@ public final class ThoraxisUndersideManager {
 
     private static void refreshInvertedEffect(LivingEntity living) {
         MobEffectInstance current = living.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
-        if (current == null || current.getDuration() <= EFFECT_REFRESH_THRESHOLD_TICKS) {
+        if (current == null || !current.isInfiniteDuration() && current.getDuration() <= EFFECT_REFRESH_THRESHOLD_TICKS) {
             living.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), EFFECT_DURATION_TICKS, 0, true, false, false));
         }
     }

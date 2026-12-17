@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity.antzilla;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -50,7 +51,15 @@ public final class AntzillaFeeding {
         if (this.digging > 0) {
             return InteractionResult.CONSUME;
         }
-        if (stack.is(AntarchyTags.Items.ANTZILLA_FOOD)) {
+        boolean food = stack.is(AntarchyTags.Items.ANTZILLA_FOOD);
+        if ((food || stack.is(AntarchyObjects.FISSION_HEART.get())) && !CavarynHordeManager.isCavaryn(this.ant.level())) {
+            if (!this.ant.level().isClientSide) {
+                this.ant.playSound(SoundEvents.VILLAGER_NO, 1.0F, 1.6F);
+                player.displayClientMessage(Component.translatable(food ? "message.antarchy.antzilla_food.not_in_cavaryn" : "message.antarchy.fission_heart.not_in_cavaryn"), true);
+            }
+            return InteractionResult.sidedSuccess(this.ant.level().isClientSide);
+        }
+        if (food) {
             if (!this.ant.level().isClientSide) {
                 this.eat(player, stack);
             }
@@ -79,6 +88,9 @@ public final class AntzillaFeeding {
         this.swell();
         this.ant.playSound(SoundEvents.GENERIC_EAT, 1.0F, 0.6F);
         this.puff(12);
+        if (this.ant.level() instanceof ServerLevel level) {
+            new AntzillaEffects(level).fed(this.ant.position(), this.ant.getScale());
+        }
     }
 
     private void burst() {
@@ -102,6 +114,9 @@ public final class AntzillaFeeding {
         }
         stack.consume(1, player);
         this.digging = DIG_TICKS;
+        if (this.ant.level() instanceof ServerLevel level) {
+            new AntzillaEffects(level).heartTaken(this.ant.position());
+        }
         this.ant.getNavigation().stop();
         this.ant.playSound(SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.7F);
     }
@@ -139,6 +154,7 @@ public final class AntzillaFeeding {
         }
         if (--this.digging == 0) {
             BlockPos at = this.ant.blockPosition();
+            new AntzillaEffects(level).groundOpens(this.ant.position());
             this.ant.discard();
             AntzillaEntity.summon(level, at, AntzillaEntity.Arrival.SUMMONED);
         }

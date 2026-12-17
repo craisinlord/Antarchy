@@ -52,7 +52,7 @@ public record DimensionalTearFeature() implements Feature {
                     Mth.nextInt(random, -24, 24),
                     Mth.nextInt(random, -16, 16)
             );
-            candidate = new BlockPos(candidate.getX(), Mth.clamp(candidate.getY(), minY, maxY), candidate.getZ());
+            candidate = new BlockPos(candidate.getX(), Math.clamp(candidate.getY(), minY, maxY), candidate.getZ());
             if (isUsablePocket(level, candidate)) {
                 return candidate;
             }

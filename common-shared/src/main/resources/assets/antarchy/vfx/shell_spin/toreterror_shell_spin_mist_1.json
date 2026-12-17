@@ -1,0 +1,75 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:toreterror_shell_spin_mist_1",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "vfx/shell_spin/foam_mist_1"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 1.35
+      },
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": true
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          0,
+          0,
+          0
+        ],
+        "direction": [
+          0,
+          -1,
+          0
+        ]
+      },
+      "minecraft:particle_initial_speed": 0,
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": 0.92
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "(3.2+1.0*variable.particle_random_2+1.9*variable.particle_age)*math.cos((360*variable.particle_random_1+45*variable.particle_age))",
+          "-(0.16+0.22*variable.particle_random_4+0.22*variable.particle_age)",
+          "(3.2+1.0*variable.particle_random_2+1.9*variable.particle_age)*math.sin((360*variable.particle_random_1+45*variable.particle_age))"
+        ]
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.30+0.34*variable.particle_random_3+0.42*variable.particle_age)",
+          "(0.30+0.34*variable.particle_random_3+0.42*variable.particle_age)*0.75"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 32,
+          "texture_height": 24,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            32,
+            24
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "0.24*math.clamp(variable.particle_age/0.11,0,1)*math.clamp((variable.particle_lifetime-variable.particle_age)/0.38,0,1)"
+        ]
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": 13,
+        "max_particles": 16
+      }
+    }
+  }
+}

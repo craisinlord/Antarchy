@@ -1,0 +1,58 @@
+{
+	"format_version": "1.8.0",
+	"animations": {
+		"idle": {
+			"loop": true,
+			"animation_length": 3.5,
+			"bones": {
+				"front1": {"rotation": {"vector": ["-1.36-1.36*math.sin(q.anim_time*102.8571+339)", 0, 0]}},
+				"front2": {"rotation": {"vector": ["-1.0*math.sin(q.anim_time*102.8571+238)", 0, 0]}},
+				"front3": {"rotation": {"vector": ["-1.04*math.sin(q.anim_time*102.8571+208)", 0, 0]}},
+				"front4": {"rotation": {"vector": ["-1.12*math.sin(q.anim_time*102.8571+178)", 0, 0]}},
+				"front5": {"rotation": {"vector": ["-1.22*math.sin(q.anim_time*102.8571+149)", 0, 0]}},
+				"front6": {"rotation": {"vector": ["-1.33*math.sin(q.anim_time*102.8571+122)", 0, 0]}},
+				"back1": {"rotation": {"vector": ["1.36+1.36*math.sin(q.anim_time*102.8571+339)", 0, 0]}},
+				"back2": {"rotation": {"vector": ["1.0*math.sin(q.anim_time*102.8571+238)", 0, 0]}},
+				"back3": {"rotation": {"vector": ["1.04*math.sin(q.anim_time*102.8571+208)", 0, 0]}},
+				"back4": {"rotation": {"vector": ["1.12*math.sin(q.anim_time*102.8571+178)", 0, 0]}},
+				"back5": {"rotation": {"vector": ["1.22*math.sin(q.anim_time*102.8571+149)", 0, 0]}},
+				"back6": {"rotation": {"vector": ["1.33*math.sin(q.anim_time*102.8571+122)", 0, 0]}}
+			}
+		},
+		"landing": {
+			"animation_length": 0.7,
+			"bones": {
+				"landing": {
+					"rotation": {"vector": [0, 0, "-10*math.sin(q.anim_time*1604.2818)*math.pow(1-q.anim_time/0.7,2)"]}
+				}
+			}
+		},
+		"hit": {
+			"animation_length": 0.7,
+			"bones": {
+				"hit": {
+					"rotation": {"vector": [0, 0, "-5*math.sin(q.anim_time*1604.2818)*math.pow(1-q.anim_time/0.7,2)"]}
+				}
+			}
+		},
+		"sink": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.9,
+			"bones": {
+				"banner": {
+					"position": {"0.0": {"vector": [0, 0, 0]}, "0.9": {"vector": [0, -136, 0], "easing": "easeInQuad"}}
+				}
+			}
+		},
+		"fall": {
+			"loop": "hold_on_last_frame",
+			"animation_length": 0.9,
+			"bones": {
+				"banner": {
+					"rotation": {"0.0": {"vector": [0, 0, 0]}, "0.4": {"vector": [88, 0, 0], "easing": "easeInQuad"}},
+					"scale": {"0.0": {"vector": [1, 1, 1]}, "0.4": {"vector": [1, 1, 1]}, "0.9": {"vector": [0, 0, 0]}}
+				}
+			}
+		}
+	}
+}

@@ -14,7 +14,6 @@ import net.minecraft.resources.ResourceLocation;
 
 public final class ParalyzedStonePlayerLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
     private static final ResourceLocation STONE_TEXTURE = new ResourceLocation("textures/block/stone.png");
-    private static final int STONE_TINT = 0xFFB1ADA4;
 
     public ParalyzedStonePlayerLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> renderer) {
         super(renderer);

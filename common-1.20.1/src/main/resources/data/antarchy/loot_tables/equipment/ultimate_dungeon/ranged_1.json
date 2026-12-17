@@ -17,7 +17,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -33,7 +33,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         }
@@ -55,7 +55,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -71,7 +71,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         }
@@ -93,7 +93,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -109,7 +109,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         }
@@ -131,7 +131,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -147,7 +147,7 @@
                 "min": 5,
                 "max": 12
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         }

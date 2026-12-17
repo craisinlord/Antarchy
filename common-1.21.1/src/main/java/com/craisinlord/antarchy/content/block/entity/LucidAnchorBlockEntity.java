@@ -60,10 +60,6 @@ public class LucidAnchorBlockEntity extends BlockEntity {
         return this.active;
     }
 
-    public int getPyramidLevel() {
-        return this.pyramidLevel;
-    }
-
     public int getBeamLength() {
         return this.beamLength;
     }

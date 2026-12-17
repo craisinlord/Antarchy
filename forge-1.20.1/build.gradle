@@ -96,6 +96,7 @@ dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
 
     implementation fg.deobf("software.bernie.geckolib:geckolib-forge-${minecraft_version}:${geckolib_version}")
+    compileOnly("com.eliotlash.mclib:mclib:20")
 
     implementation fg.deobf("com.craisinlord:anthology:${anthology_version}+1.20.1-forge")
 

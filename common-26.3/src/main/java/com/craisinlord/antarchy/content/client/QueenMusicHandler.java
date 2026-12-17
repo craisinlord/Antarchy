@@ -2,21 +2,32 @@ package com.craisinlord.antarchy.content.client;
 
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
 import java.util.Comparator;
+import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.resources.sounds.AbstractTickableSoundInstance;
 import net.minecraft.client.resources.sounds.SoundInstance;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.phys.AABB;
 
 public final class QueenMusicHandler {
     private static final double START_RADIUS = 256.0D;
     private static final double STOP_RADIUS = 320.0D;
     private static final float MUSIC_VOLUME_SCALE = 0.7F;
+    private static final float RISE_PER_TICK = 1.0F / 8.0F;
+    private static final float FADE_PER_TICK = 1.0F / 60.0F;
+    private static final int LINGER_TICKS = 200;
+    private static final int SEARCH_TICKS = 10;
     private static QueenMusicSound music;
+    private static ClientLevel heardIn;
+    private static int quietFor;
+    private static float gain;
+    private static List<QueenEntity> near = List.of();
+    private static int nextSearch;
 
     private QueenMusicHandler() {
     }
@@ -26,31 +37,48 @@ public final class QueenMusicHandler {
     }
 
     public static void tick(Minecraft minecraft, Supplier<SoundEvent> soundEventSupplier) {
-        if (minecraft.level == null || minecraft.player == null || minecraft.isPaused()
+        if (minecraft.level == null || minecraft.player == null || minecraft.level != heardIn
                 || !minecraft.player.isAlive() || minecraft.player.isRemoved()
                 || minecraft.player.isDeadOrDying() || minecraft.gui.screen() instanceof DeathScreen) {
-            reset(minecraft);
+            stop(minecraft);
+            heardIn = minecraft.level;
+            near = List.of();
+            nextSearch = 0;
+            return;
+        }
+        if (minecraft.isPaused()) {
             return;
         }
 
-        QueenEntity queen = minecraft.level.getEntitiesOfClass(
-                        QueenEntity.class,
-                        minecraft.player.getBoundingBox().inflate(STOP_RADIUS),
-                        entity -> entity.isQueenMusicActive() || entity.shouldPlayQueenMusic()
-                ).stream()
+        AABB earshot = minecraft.player.getBoundingBox().inflate(STOP_RADIUS);
+        if (--nextSearch <= 0) {
+            nextSearch = SEARCH_TICKS;
+            near = minecraft.level.getEntitiesOfClass(QueenEntity.class, earshot);
+        }
+        List<QueenEntity> queens = near.stream().filter(entity -> !entity.isRemoved() && entity.getBoundingBox().intersects(earshot)).toList();
+        QueenEntity queen = queens.stream()
+                .filter(entity -> entity.isQueenMusicActive() || entity.shouldPlayQueenMusic())
                 .min(Comparator.comparingDouble(entity -> entity.distanceToSqr(minecraft.player)))
                 .orElse(null);
+        if (music == null && queen == null) {
+            return;
+        }
 
-        if (queen == null) {
+        float wanted = gain;
+        if (queen != null) {
+            quietFor = 0;
+            wanted = reach(Math.sqrt(queen.distanceToSqr(minecraft.player)));
+        } else if (++quietFor > LINGER_TICKS || queens.stream().anyMatch(QueenEntity::isDeadOrDying)) {
+            quietFor = LINGER_TICKS;
+            wanted = 0.0F;
+        }
+        gain = wanted > gain ? Math.min(wanted, gain + RISE_PER_TICK) : Math.max(wanted, gain - FADE_PER_TICK);
+        if (gain <= 0.0F) {
             stop(minecraft);
             return;
         }
 
-        if (music != null && !minecraft.getSoundManager().isActive(music)) {
-            music = null;
-        }
-
-        if (music == null) {
+        if (music == null || !minecraft.getSoundManager().isActive(music)) {
             SoundEvent soundEvent;
             try {
                 soundEvent = soundEventSupplier.get();
@@ -62,16 +90,14 @@ public final class QueenMusicHandler {
             }
             minecraft.getMusicManager().stopPlaying();
             music = new QueenMusicSound(soundEvent);
+            music.setVolume(gain * MUSIC_VOLUME_SCALE);
             minecraft.getSoundManager().play(music);
         }
+        music.setVolume(gain * MUSIC_VOLUME_SCALE);
+    }
 
-        if (music != null) {
-            double distance = Math.sqrt(queen.distanceToSqr(minecraft.player));
-            float volume = distance <= START_RADIUS
-                    ? 1.0F
-                    : (float) Mth.clamp(1.0D - (distance - START_RADIUS) / (STOP_RADIUS - START_RADIUS), 0.0D, 1.0D);
-            music.setVolume(volume * MUSIC_VOLUME_SCALE);
-        }
+    private static float reach(double distance) {
+        return (float) Math.clamp(1.0D - (distance - START_RADIUS) / (STOP_RADIUS - START_RADIUS), 0.0D, 1.0D);
     }
 
     private static void stop(Minecraft minecraft) {
@@ -79,10 +105,8 @@ public final class QueenMusicHandler {
             minecraft.getSoundManager().stop(music);
             music = null;
         }
-    }
-
-    private static void reset(Minecraft minecraft) {
-        stop(minecraft);
+        quietFor = 0;
+        gain = 0.0F;
     }
 
     private static final class QueenMusicSound extends AbstractTickableSoundInstance {

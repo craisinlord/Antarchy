@@ -1,19 +1,19 @@
 package com.craisinlord.antarchy.fabric.content.fluid;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricBlocks;
-import com.craisinlord.antarchy.fabric.registry.AntarchyFabricItems;
-import com.craisinlord.antarchy.fabric.registry.AntarchyFabricMisc;
 import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.FluidTags;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelAccessor;
@@ -24,9 +24,7 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.material.FlowingFluid;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
@@ -39,8 +37,8 @@ public final class AntiwaterFluid extends FlowingFluid {
 
     public AntiwaterFluid() {
         super(Properties.of()
-                .bucketItem(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.ITEM,
-                        com.craisinlord.antarchy.Antarchy.id("antiwater_bucket")))
+                .bucketItem(ResourceKey.create(Registries.ITEM,
+                        Antarchy.id("antiwater_bucket")))
                 .soundEvent(SoundEvents.BUCKET_FILL)
                 .fallDistanceMultiplier(0.0F));
     }
@@ -231,8 +229,6 @@ public final class AntiwaterFluid extends FlowingFluid {
 
         super.tick(level, pos, blockState, state);
     }
-
-
 
     private boolean hasCeiling(Level level, BlockPos pos) {
         return level.getBlockState(pos.above()).isSolid();

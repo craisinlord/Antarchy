@@ -1,0 +1,77 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:emperor_venom_few_glimmer",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "vfx/emperor/venom_drop_glimmer"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 8
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_shape_point": {
+        "offset": [
+          "0.25*math.sqrt(variable.particle_random_2)*math.cos(360*variable.particle_random_1)",
+          0.1,
+          "0.25*math.sqrt(variable.particle_random_2)*math.sin(360*variable.particle_random_1)"
+        ],
+        "direction": [
+          0,
+          1,
+          0
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.lerp(0.45,0.75,variable.particle_random_4)"
+      },
+      "minecraft:particle_initial_speed": [
+        "math.lerp(0.8,2.6,variable.particle_random_2)*math.cos(360*variable.particle_random_1)",
+        "math.lerp(2.0,4.6,variable.particle_random_3)",
+        "math.lerp(0.8,2.6,variable.particle_random_2)*math.sin(360*variable.particle_random_1)"
+      ],
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -15,
+          0
+        ],
+        "linear_drag_coefficient": 0.0
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "math.lerp(0.07,0.14,variable.particle_random_3)",
+          "math.lerp(0.07,0.14,variable.particle_random_3)"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 16,
+          "texture_height": 16,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            16,
+            16
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "1.0*math.clamp(variable.particle_age/0.03,0,1)*math.clamp((variable.particle_lifetime-variable.particle_age)/0.12,0,1)"
+        ]
+      }
+    },
+    "antarchy_snowstorm": true,
+    "antarchy_bright": true
+  }
+}

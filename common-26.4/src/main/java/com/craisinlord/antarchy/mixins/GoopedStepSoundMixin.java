@@ -5,7 +5,6 @@ import com.craisinlord.antarchy.content.util.BlockSounds;
 import com.craisinlord.antarchy.content.effect.GoopedEffectHooks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;

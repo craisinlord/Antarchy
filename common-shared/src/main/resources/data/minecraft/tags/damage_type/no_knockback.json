@@ -17,6 +17,11 @@
     "antarchy:antzilla_belly",
     "antarchy:antzilla_emerge",
     "antarchy:antzilla_laser",
-    "antarchy:antzilla_meltdown"
+    "antarchy:antzilla_meltdown",
+    "antarchy:brutalfly_slam",
+    "antarchy:brutalfly_poison",
+    "antarchy:brutalfly_pollen",
+    "antarchy:brutalfly_razor",
+    "antarchy:brutalfly_grab"
   ]
 }

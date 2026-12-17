@@ -18,7 +18,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.state.LightmapRenderState;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -47,7 +46,7 @@ public abstract class ElythiaLightTextureMixin {
             return;
         }
         float strength = AntarchySettings.elythiaDreamShadowsEnabled()
-                ? (float) Mth.clamp(AntarchySettings.elythiaDreamShadowsStrength(), 0.0D, 1.0D)
+                ? (float) Math.clamp(AntarchySettings.elythiaDreamShadowsStrength(), 0.0D, 1.0D)
                 : 0.0F;
         float fungalDim = FungalReserveAtmosphere.lightDim();
         if (strength <= 0.0F && fungalDim <= 0.0F) {

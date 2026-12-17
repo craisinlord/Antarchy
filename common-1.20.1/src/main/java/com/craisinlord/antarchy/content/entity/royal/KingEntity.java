@@ -1,1125 +1,1192 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
-import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.antarchy.content.entity.royal.attack.RoyalAttackLane;
-import com.craisinlord.antarchy.content.entity.royal.attack.RoyalAttackScheduler;
-import com.craisinlord.antarchy.content.entity.royal.beam.RoyalBeamElement;
-import com.craisinlord.antarchy.content.entity.royal.decree.CloseQuartersDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.ComeNoCloserDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.DoNotFleeDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.FightMeCowardDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.HandsOffTheCrownDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.KneelDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.NoRespiteDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.RoyalDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.ShowNoMercyDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.SkyIsMineDecree;
-import com.craisinlord.antarchy.content.entity.royal.decree.StandYourGroundDecree;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.antarchy.content.boss.BossCombatUtil;
+import com.craisinlord.antarchy.content.boss.BossVfx;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.anthology.boss.ground.GroundMark;
+import com.craisinlord.anthology.boss.ground.GroundMarkSource;
+import com.craisinlord.anthology.boss.ground.GroundMarks;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
+import com.craisinlord.antarchy.content.entity.king.KingAnimationController;
+import com.craisinlord.antarchy.content.entity.king.KingDecree;
+import com.craisinlord.antarchy.content.entity.king.KingDefeat;
+import com.craisinlord.antarchy.content.entity.king.KingFight;
+import com.craisinlord.antarchy.content.entity.king.KingGaze;
+import com.craisinlord.antarchy.content.entity.king.KingHead;
+import com.craisinlord.antarchy.content.entity.king.KingHeads;
+import com.craisinlord.antarchy.content.entity.king.KingMove;
+import com.craisinlord.antarchy.content.entity.king.KingMultipartLayout;
+import com.craisinlord.antarchy.content.entity.king.KingOpening;
+import com.craisinlord.antarchy.content.entity.king.KingTrack;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerSite;
-import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
-import com.craisinlord.anthology.beam.BeamSettings;
-import com.craisinlord.anthology.beam.BeamTerrainMode;
-import java.util.ArrayDeque;
-import java.util.Collections;
-import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
+import com.craisinlord.anthology.gravity.GravityApi;
+import com.craisinlord.anthology.gravity.GravityRotationUtil;
+import com.craisinlord.anthology.multipart.MultipartEntityOwner;
+import com.craisinlord.anthology.multipart.MultipartLayout;
+import com.craisinlord.anthology.multipart.PassableParts;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.Locale;
 import java.util.UUID;
-import java.util.WeakHashMap;
-import java.util.function.Predicate;
-import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.protocol.game.ClientboundSetTitleTextPacket;
-import net.minecraft.network.protocol.game.ClientboundSetTitlesAnimationPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.tags.BlockTags;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.Mth;
-import net.minecraft.world.BossEvent;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
-import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.entity.projectile.Projectile;
-import net.minecraft.world.item.BowItem;
-import net.minecraft.world.item.CrossbowItem;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.GameRules;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.targeting.TargetingConditions;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
-import org.joml.Vector3f;
+import software.bernie.geckolib.animatable.GeoEntity;
+import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache;
+import software.bernie.geckolib.core.animation.AnimatableManager;
+import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class KingEntity extends RoyalBossEntity {
-    static final DustParticleOptions KING_GOLD_DUST =
-            new DustParticleOptions(new Vector3f(1.0F, 0.72F, 0.12F), 1.25F);
-    static final DustParticleOptions KING_WHITE_DUST =
-            new DustParticleOptions(new Vector3f(1.0F, 1.0F, 1.0F), 1.35F);
-    public enum Behavior {
-        AIRBORNE, SPRINTING, RETREATING, HUGGING, RANGED, KEEPING_FAR
-    }
+public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, GroundMarkSource, MultipartEntityOwner, PassableParts {
+    private static final EntityDataAccessor<Integer> BODY_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> FIRE_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> CROWN_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ICE_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> BODY_START = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> FIRE_START = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> CROWN_START = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> ICE_START = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> BODY_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> FIRE_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> CROWN_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> ICE_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<CompoundTag> MOTION = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<CompoundTag> MARKS = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> OPENING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> OPENING_UNTIL = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> STRIDING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> FIRE_GAZE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> CROWN_GAZE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ICE_GAZE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
 
-    private static final int STOMP_ANIMATION_IMPACT_TICKS = 16;
-    private static final double STOMP_TRIGGER_DISTANCE = 12.0D;
-    private static final int WING_GUST_WINDUP_TICKS = 14;
-    static final double WING_GUST_RADIUS = 22.0D;
-    private static final int CHAIN_LIGHTNING_INTERVAL = 12;
-    private static final int BEHAVIOR_SCORE_CAP = 12;
+    public static final int LAST_STAGE = 3;
+    public static final float GAMEPLAY_WIDTH = 28.0F;
+    public static final float GAMEPLAY_HEIGHT = 15.0F;
+    private static final float OPENING_DAMAGE_MULTIPLIER = 3.0F;
+    private static final float RECESS_SHARE = 0.6F;
+    private static final double HEAD_LOWERS = 1.4D;
+    private static final double HEAD_LOWER_RAMP = 0.4D;
     private static final double KING_DAMAGE_MULTIPLIER = 1.5D;
-    private static final double KING_FOLLOW_RANGE = 216.0D;
-    private static final double KING_MELEE_ATTACKER_REACH = 12.0D;
-    private static final int COME_NO_CLOSER_PARTICLE_INTERVAL = 4;
-    private static final int COME_NO_CLOSER_PARTICLE_COUNT = 40;
-    private static final int CLOSE_QUARTERS_APPROACH_TICKS = 160;
-    private static final int CLOSE_QUARTERS_WARNED_APPROACH_TICKS = 60;
-    private static final int CLOSE_QUARTERS_EXIT_GRACE_TICKS = 40;
-    private static final int PROJECTILE_PRESSURE_MAX = 60;
-    private static final int PROJECTILE_PRESSURE_PER_HIT = 10;
-    static final int LANDING_RETRY_TICKS = 40;
-    private static final Predicate<BlockState> LEAVES_STATE =
-            state -> state.is(BlockTags.LEAVES);
-    private static final double TREE_PATROL_MIN_OFFSET = 24.0D;
-    private static final double TREE_PATROL_MAX_OFFSET = 304.0D;
-    @Nullable
-    private Vec3 patrolCenter;
-    @Nullable
-    Vec3 treePatrolCenter;
-    @Nullable
-    Vec3 treePatrolWaypoint;
-    double treePatrolMinimumY;
-    double treePatrolMaximumY;
-    double treePatrolAngle;
-    boolean treePatrolBound;
-    private int patrolCooldownTicks;
-    @Nullable
-    Vec3 treePatrolProgressPosition;
-    int treePatrolProgressTicks;
-    int treePatrolFailures;
-    int treePatrolSearchCooldown;
-    int decreeCooldownTicks;
-    int activeDecreeTicks;
-    int decreeAnnouncementTicks;
-    int decreeResponseGraceTicks;
-    private int stompCooldownTicks;
-    private int wingGustCooldownTicks;
-    int fireballCooldownTicks = 80;
-    int iceballCooldownTicks = 120;
-    int iceSpikeCooldownTicks = 160;
-    int royalChargeOpeningDelayTicks = 35;
-    boolean royalChargeActive;
-    Vec3 royalChargeDirection = Vec3.ZERO;
-    final Set<UUID> royalChargeHitTargets = new HashSet<>();
-    boolean decreeRetreatPressure;
-    final Set<UUID> closeQuartersEntered = new HashSet<>();
-    final Map<UUID, Integer> closeQuartersOutsideTicks = new HashMap<>();
-    final Set<UUID> decreeRecipients = new HashSet<>();
-    final Set<UUID> decreeViolators = new HashSet<>();
-    final Set<UUID> decreeObedient = new HashSet<>();
-    final Map<UUID, Long> closeQuartersDeadlines = new HashMap<>();
-    long decreeInForceGameTime;
-    final ArrayDeque<UUID> pendingJudgmentTargets = new ArrayDeque<>();
-    final List<RoyalDecree> decrees = List.of(
-            new SkyIsMineDecree(), new DoNotFleeDecree(), new KneelDecree(), new CloseQuartersDecree(),
-            new ComeNoCloserDecree(), new FightMeCowardDecree(), new NoRespiteDecree(),
-            new StandYourGroundDecree(), new HandsOffTheCrownDecree(), new ShowNoMercyDecree());
-    int projectilePressure;
-    int groundAssaultCooldownTicks = 400;
-    KingLandingStage kingLandingStage = KingLandingStage.AERIAL;
-    @Nullable
-    Vec3 kingCombatWaypoint;
-    int kingStrafeDirection = 1;
-    int kingLandingRetryTicks;
-    int kingLandingSearchFailedTicks;
-    private long sealUntil;
-    private final Map<UUID, Long> judgmentCooldowns = new HashMap<>();
-    final Map<UUID, Long> lastPlayerDamageTime = new HashMap<>();
-    final Map<UUID, Integer> iceBuildup = new HashMap<>();
-    private final EnumMap<Behavior, Integer> behaviorScores = new EnumMap<>(Behavior.class);
-    @Nullable
-    RoyalDecree activeDecree;
-    private final KingPunishments punishments = new KingPunishments(this);
-    final KingDecrees royalDecrees = new KingDecrees(this);
-    final KingTreePatrol treePatrol = new KingTreePatrol(this);
-    private final KingCombatMovement combatMovement = new KingCombatMovement(this);
-    private final KingRoyalCharge royalCharge = new KingRoyalCharge(this);
-    private final KingElementalAttacks elementalAttacks = new KingElementalAttacks(this);
-    final KingBodyAttacks bodyAttacks = new KingBodyAttacks(this);
-    static final Set<KingEntity> NO_RESPITE_KINGS = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final double KING_FOLLOW_RANGE = 96.0D;
+    private static final float CLIENT_TURN_STEP = 30.0F;
+    private static final int SETTLE_RECHECK_TICKS = 10;
+    private static final double CULL_OUT = 22.0D;
+    private static final double CULL_UP = 24.0D;
+    private static final double STARS_BACK = 3.0D;
+    private static final double STARS_UP = 4.0D;
+    private static final int FEEDBACK_INTERVAL_TICKS = 10;
+    private static final int BASE_XP_REWARD = 600;
+    private static final int GLIMMER_XP_REWARD = BASE_XP_REWARD * 5;
+    private static final double LEASH_RADIUS = 96.0D;
+    private static final double TREE_LEASH_RADIUS = 300.0D;
+    private static final double HOME_REACHED = 4.0D;
+    private static final double RESET_PARTICIPANT_RADIUS = 96.0D;
+    private static final double WAKE_RANGE = 64.0D;
+    private static final int RESET_DELAY_TICKS = 240;
+    private static final double GLIMMER_ABANDON_RANGE = 64.0D;
+    private static final int GLIMMER_ABANDON_TICKS = 600;
+    private static final int PLAYER_KILL_MEMORY_TICKS = 100;
+    private static final int SETTLE_REACH = 48;
+    private static final double SETTLE_GAP = 0.02D;
+    private static final double FALL_ACCELERATION = 0.08D;
+    private static final int SETTLE_RETRY_TICKS = 10;
+    private static final int FOOTPRINT_POINTS = 8;
+    private static final double FOOTPRINT_RING = GAMEPLAY_WIDTH * 0.25D;
+    private static final double LOOT_CREDIT_RANGE = 128.0D;
+    private static final String HELD_LOOT_KEY = "HeldLoot";
+    private static final int[] HEAD_PARTS = {-1, KingHead.FIRE.ordinal(), KingHead.CROWN.ordinal(), KingHead.ICE.ordinal(), -1, -1, -1, -1};
+    private static final ResourceLocation GLIMMER_LOOT_TABLE = Antarchy.id("entities/king_glimmer");
 
-    enum KingLandingStage {
-        AERIAL,
-        TELEGRAPH,
-        DESCENT,
-        IMPACT,
-        GROUND_COMBAT,
-        TAKEOFF
-    }
+    private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final KingHeads heads = new KingHeads(this);
+    private final KingGaze gaze = new KingGaze();
+    private Vec3 settledAt = Vec3.ZERO;
+    private int settledTick;
+    @Nullable
+    private final KingFight fight;
+    @Nullable
+    private Entity[] multipartParts;
+    private List<GroundMark> marks = List.of();
+    @Nullable
+    private MotionPath path;
+    @Nullable
+    private Vec3 skippedPosition;
+    @Nullable
+    private KingHead struckHead;
+    private int lastFeedbackTick = -FEEDBACK_INTERVAL_TICKS;
+    @Nullable
+    private BlockPos encounterHome;
+    private boolean engaged;
+    private int disengageTicks;
+    private int glimmerAbandonTicks;
+    private int settleRetryAt;
+    private boolean glimmerHealthApplied;
+    private boolean holdingLoot;
+    private boolean killedByPlayer;
+    @Nullable
+    private UUID killer;
+    @Nullable
+    private DamageSource killingBlow;
 
     public KingEntity(EntityType<? extends KingEntity> entityType, Level level) {
         super(entityType, level);
+        this.xpReward = BASE_XP_REWARD;
+        this.fight = level instanceof ServerLevel serverLevel ? new KingFight(this, serverLevel) : null;
+        this.setPersistenceRequired();
+        this.setMaxUpStep((float) AntarchySettings.royalBossStepHeight());
     }
 
     public static AttributeSupplier.Builder createAttributes() {
-        return createBaseAttributes(AntarchySettings.kingHealth(),
-                        AntarchySettings.kingAttackDamage() * KING_DAMAGE_MULTIPLIER, AntarchySettings.kingArmor())
-                .add(Attributes.FOLLOW_RANGE, KING_FOLLOW_RANGE);
+        return Mob.createMobAttributes()
+                .add(Attributes.MAX_HEALTH, AntarchySettings.kingHealth())
+                .add(Attributes.ATTACK_DAMAGE, AntarchySettings.kingAttackDamage() * KING_DAMAGE_MULTIPLIER)
+                .add(Attributes.ARMOR, AntarchySettings.kingArmor())
+                .add(Attributes.FOLLOW_RANGE, KING_FOLLOW_RANGE)
+                .add(Attributes.MOVEMENT_SPEED, AntarchySettings.royalBossMovementSpeed())
+                .add(Attributes.FLYING_SPEED, AntarchySettings.royalBossMovementSpeed())
+                .add(Attributes.KNOCKBACK_RESISTANCE, AntarchySettings.royalBossKnockbackResistance());
     }
 
     @Override
-    public float scaleRoyalDamage(double damage) {
-        return super.scaleRoyalDamage(damage) * (float) KING_DAMAGE_MULTIPLIER;
+    protected void defineSynchedData() {
+        super.defineSynchedData();
+        this.entityData.define(BODY_MOVE, 0);
+        this.entityData.define(FIRE_MOVE, 0);
+        this.entityData.define(CROWN_MOVE, 0);
+        this.entityData.define(ICE_MOVE, 0);
+        this.entityData.define(BODY_START, 0L);
+        this.entityData.define(FIRE_START, 0L);
+        this.entityData.define(CROWN_START, 0L);
+        this.entityData.define(ICE_START, 0L);
+        this.entityData.define(BODY_SPEED, 1.0F);
+        this.entityData.define(FIRE_SPEED, 1.0F);
+        this.entityData.define(CROWN_SPEED, 1.0F);
+        this.entityData.define(ICE_SPEED, 1.0F);
+        this.entityData.define(MOTION, new CompoundTag());
+        this.entityData.define(MARKS, new CompoundTag());
+        this.entityData.define(FACING, 0.0F);
+        this.entityData.define(STAGE, 1);
+        this.entityData.define(BROKEN, 0);
+        this.entityData.define(OPENING, KingOpening.NONE.ordinal());
+        this.entityData.define(OPENING_UNTIL, 0L);
+        this.entityData.define(FLYING, false);
+        this.entityData.define(STRIDING, false);
+        this.entityData.define(GLIMMER_ECHO, false);
+        this.entityData.define(FIRE_GAZE, -1);
+        this.entityData.define(CROWN_GAZE, -1);
+        this.entityData.define(ICE_GAZE, -1);
     }
 
     @Override
-    protected double glimmerHealthMultiplier() {
-        return AntarchySettings.glimmerKingHealthMultiplier();
-    }
-
-    @Override
-    protected double glimmerDamageMultiplier() {
-        return AntarchySettings.glimmerKingDamageMultiplier();
-    }
-
-    @Override
-    protected double glimmerCooldownMultiplier() {
-        return AntarchySettings.glimmerKingCooldownMultiplier();
-    }
-
-    @Override
-    public void onGlimmerSummoned(ServerLevel level, GlimmerSite.Match site, ServerPlayer summoner) {
-        if (!site.is(GlimmerSite.KINGS_TREE)) {
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (!this.level().isClientSide) {
             return;
         }
-        BlockPos anchor = site.anchor();
-        int baseY = KingsTreeGridFeature.treeBaseY(level, anchor.getX(), anchor.getZ());
-        Vec3 center = new Vec3(anchor.getX() + 0.5D, 0.0D, anchor.getZ() + 0.5D);
-        double angle = Math.atan2(this.getZ() - center.z, this.getX() - center.x);
-        this.setTreePatrolHome(center, baseY + TREE_PATROL_MIN_OFFSET, baseY + TREE_PATROL_MAX_OFFSET,
-                Double.isFinite(angle) ? angle : 0.0D);
-    }
-
-    @Override
-    protected void onGlimmerFade() {
-        super.onGlimmerFade();
-        if (this.activeDecree != null) {
-            this.royalDecrees.endDecree(null);
-        }
-        this.pendingJudgmentTargets.clear();
-        this.punishments.clearExile();
-        this.punishments.clearTithe();
-        this.punishments.clearTargetShot();
-        this.punishments.clearSeal();
-    }
-
-    @Override
-    protected int maxConcurrentHeadAttacks(Phase phase) {
-        return phase.maxConcurrentHeadAttacks();
-    }
-
-    @Override
-    protected boolean blocksRoyalAttacksForMovement() {
-        return this.royalChargeActive
-                || this.kingLandingStage == KingLandingStage.TELEGRAPH
-                || this.kingLandingStage == KingLandingStage.DESCENT
-                || this.kingLandingStage == KingLandingStage.IMPACT
-                || this.kingLandingStage == KingLandingStage.TAKEOFF;
-    }
-
-    @Override
-    protected boolean blocksRoyalBeamScheduling() {
-        return this.royalChargeActive;
-    }
-
-    @Override
-    protected SoundEvent royalWingBuffetSound() {
-        return AntarchySoundEvents.KING_WING_FLAP.get();
-    }
-
-    @Override
-    protected boolean royalShouldFaceTarget(LivingEntity target) {
-        return !this.royalChargeActive;
-    }
-
-    @Override
-    protected void onRoyalStuck(LivingEntity target) {
-        switch (this.kingLandingStage) {
-            case GROUND_COMBAT -> this.combatMovement.beginKingTakeoff(target);
-            case TELEGRAPH, DESCENT -> {
-                this.combatMovement.resetKingCombatMovement();
-                this.kingLandingRetryTicks = LANDING_RETRY_TICKS;
-                this.groundAssaultCooldownTicks = Math.max(this.groundAssaultCooldownTicks, 160);
-                this.setRoyalFlying(true);
-            }
-            case AERIAL -> {
-                this.kingCombatWaypoint = null;
-                this.kingStrafeDirection *= -1;
-            }
-            default -> {
+        if (MARKS.equals(key)) {
+            this.marks = GroundMarks.load(this.entityData.get(MARKS));
+        } else if (MOTION.equals(key)) {
+            this.path = MotionPath.load(this.entityData.get(MOTION));
+            this.noPhysics = this.path != null;
+            if (this.path == null && this.skippedPosition != null) {
+                this.setPos(this.skippedPosition);
+                this.setOldPosAndRot();
+                this.skippedPosition = null;
             }
         }
     }
 
     @Override
-    protected void onRoyalPhaseTransitionStarted(Phase previousPhase, Phase nextPhase) {
-        this.attackScheduler.cancel(RoyalAttackLane.MOVEMENT);
-        this.royalChargeActive = false;
-        this.royalChargeDirection = Vec3.ZERO;
-        this.royalChargeHitTargets.clear();
-        if (this.activeDecree != null) {
-            this.royalDecrees.endDecree(null);
+    protected void registerGoals() {
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false, this::canTargetEntity) {
+            {
+                this.targetConditions = TargetingConditions.forCombat().range(WAKE_RANGE).ignoreLineOfSight().selector(KingEntity.this::canTargetEntity);
+            }
+        });
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, this::canTargetEntity));
+    }
+
+    @Override
+    public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        for (KingTrack track : KingTrack.ALL) {
+            controllers.add(new KingAnimationController(this, track));
         }
-        this.pendingJudgmentTargets.clear();
-        this.combatMovement.resetKingCombatMovement();
-        this.setRoyalFlying(true);
-        this.setDeltaMovement(this.getDeltaMovement().add(0.0D, 0.25D, 0.0D));
-        this.getNavigation().stop();
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.35D));
-        this.playRoyalSound(AntarchySoundEvents.KING_ROAR.get(), nextPhase == Phase.THREE ? 0.72F : 0.88F);
-        if (this.level() instanceof ServerLevel level) {
-            Component title = Component.translatable(nextPhase == Phase.TWO
-                            ? "boss.antarchy.king.phase_two" : "boss.antarchy.king.phase_three")
-                    .withStyle(style -> style.withColor(nextPhase == Phase.TWO
-                            ? ChatFormatting.GOLD : ChatFormatting.YELLOW).withBold(true));
-            for (ServerPlayer player : this.royalEncounterPlayers(level)) {
-                player.connection.send(new ClientboundSetTitlesAnimationPacket(5, 45, 10));
-                player.connection.send(new ClientboundSetTitleTextPacket(title));
+    }
+
+    @Override
+    public AnimatableInstanceCache getAnimatableInstanceCache() {
+        return this.geoCache;
+    }
+
+    @Override
+    public MultipartLayout anthology$getMultipartLayout() {
+        return KingMultipartLayout.INSTANCE;
+    }
+
+    @Override
+    @Nullable
+    public Entity[] anthology$getMultipartParts() {
+        return this.multipartParts;
+    }
+
+    @Override
+    public void anthology$setMultipartParts(@Nullable Entity[] parts) {
+        this.multipartParts = parts;
+    }
+
+    @Override
+    public void anthology$syncMultipartParts() {
+        MultipartEntityOwner.super.anthology$syncMultipartParts();
+        Entity[] parts = this.multipartParts;
+        if (parts == null) {
+            return;
+        }
+        double time = BossClock.now(this.level());
+        for (int i = 0; i < parts.length && i < HEAD_PARTS.length; i++) {
+            if (HEAD_PARTS[i] >= 0) {
+                double drop = this.lowered(KingHead.byId(HEAD_PARTS[i]), time) * HEAD_LOWERS;
+                if (drop > 0.0D) {
+                    parts[i].setPos(parts[i].getX(), parts[i].getY() - drop, parts[i].getZ());
+                }
             }
         }
     }
 
+    private double lowered(KingHead head, double time) {
+        double most = 0.0D;
+        for (KingTrack track : KingTrack.ALL) {
+            KingMove move = this.move(track);
+            double at = this.moveTime(track, time);
+            if (move.lowers(head, track.head()) && move.playing(at)) {
+                most = Math.max(most, Mth.clamp(Math.min(at, move.length() - at) / HEAD_LOWER_RAMP, 0.0D, 1.0D));
+            }
+        }
+        return most;
+    }
+
     @Override
-    protected void tickRoyalPhaseTransition(Phase nextPhase, int elapsedTicks, int remainingTicks) {
-        this.getNavigation().stop();
-        this.setDeltaMovement(this.getDeltaMovement().scale(0.7D));
-        if (this.level() instanceof ServerLevel level && elapsedTicks % 3 == 0) {
-            level.sendParticles(this.royalParticle(nextPhase == Phase.THREE ? KING_GOLD_DUST : ParticleTypes.ELECTRIC_SPARK),
-                    this.getX(), this.getY() + this.getBbHeight() * 0.55D, this.getZ(),
-                    18, this.getBbWidth() * 0.25D, this.getBbHeight() * 0.25D,
-                    this.getBbWidth() * 0.25D, 0.08D);
+    public boolean anthology$hurtMultipartPart(Entity part, DamageSource source, float amount) {
+        KingHead head = null;
+        Entity[] parts = this.multipartParts;
+        if (parts != null) {
+            for (int i = 0; i < parts.length && i < HEAD_PARTS.length; i++) {
+                if (parts[i] == part && HEAD_PARTS[i] >= 0) {
+                    head = KingHead.byId(HEAD_PARTS[i]);
+                }
+            }
+        }
+        if (head != null && this.broken(head)) {
+            return false;
+        }
+        this.struckHead = head;
+        try {
+            return this.hurt(source, amount);
+        } finally {
+            this.struckHead = null;
         }
     }
 
-    @Override
-    protected void onRoyalPhaseTransitionCompleted(Phase nextPhase) {
-        this.decreeCooldownTicks = 0;
-        this.groundAssaultCooldownTicks = nextPhase == Phase.THREE ? 0 : Math.min(this.groundAssaultCooldownTicks, 100);
-        if (nextPhase == Phase.THREE) {
-            this.fireballCooldownTicks = 0;
-            this.iceballCooldownTicks = 0;
-            this.iceSpikeCooldownTicks = 0;
-        }
+    public KingMove move(KingTrack track) {
+        return KingMove.byId(this.entityData.get(moveKey(track)));
     }
 
-    @Override
-    protected boolean managesOwnCombatLocomotion() {
-        return true;
+    public double moveTime(KingTrack track, double time) {
+        return (time - this.entityData.get(startKey(track))) / KingFight.TICKS * this.entityData.get(speedKey(track));
     }
 
-    public void setTreePatrolHome(Vec3 center, double minimumY, double maximumY, double angle) {
-        this.treePatrolCenter = center;
-        this.treePatrolMinimumY = minimumY;
-        this.treePatrolMaximumY = maximumY;
-        this.treePatrolAngle = angle;
-        this.treePatrolWaypoint = null;
-        this.treePatrolProgressPosition = null;
-        this.treePatrolProgressTicks = 0;
-        this.treePatrolFailures = 0;
-        this.treePatrolSearchCooldown = 0;
-        this.treePatrolBound = true;
+    public void startMove(KingTrack track, KingMove move, long start, float speed) {
+        this.entityData.set(moveKey(track), move.ordinal());
+        this.entityData.set(startKey(track), start);
+        this.entityData.set(speedKey(track), speed);
     }
 
-    public boolean isTreePatrolFor(Vec3 center) {
-        return this.treePatrolBound && this.treePatrolCenter != null
-                && this.treePatrolCenter.distanceToSqr(center) < 1.0D;
+    public void endMove(KingTrack track) {
+        this.entityData.set(moveKey(track), KingMove.NONE.ordinal());
     }
 
-    @Override
-    protected boolean shouldClearObstruction() {
-        return this.getTarget() != null;
-    }
-
-    @Override
-    protected String geoName() {
-        return "king";
-    }
-
-    @Override
-    protected boolean isFlyingBoss() {
-        return true;
-    }
-
-    @Override
-    protected BossEvent.BossBarColor bossBarColor() {
-        return BossEvent.BossBarColor.YELLOW;
-    }
-
-    @Override
-    protected SoundEvent royalIdleSound() {
-        return AntarchySoundEvents.KING_IDLE.get();
-    }
-
-    @Override
-    protected SoundEvent royalHurtSound() {
-        return AntarchySoundEvents.KING_HURT.get();
-    }
-
-    @Override
-    protected SoundEvent royalDeathSound() {
-        return AntarchySoundEvents.KING_DEATH.get();
-    }
-
-    @Override
-    protected SoundEvent royalFlyLoopSound() {
-        return AntarchySoundEvents.KING_FLY_LOOP.get();
-    }
-
-    @Override
-    protected SoundEvent royalBiteSound() {
-        return AntarchySoundEvents.KING_BITE.get();
-    }
-
-    @Override
-    protected SoundEvent royalBeamShootSound() {
-        return AntarchySoundEvents.KING_BEAM_SHOOT.get();
-    }
-
-    @Override
-    protected SoundEvent royalBeamStartSound() {
-        return AntarchySoundEvents.KING_BEAM_SHOOT.get();
-    }
-
-    @Override
-    protected SoundEvent royalBeamStartSound(RoyalHead head) {
-        return head.slot() == RoyalHead.Slot.LEFT
-                ? AntarchySoundEvents.KING_FIREBALL_SHOOT.get()
-                : AntarchySoundEvents.KING_BEAM_SHOOT.get();
-    }
-
-    @Override
-    protected float royalBeamStartSoundVolume(RoyalHead head) {
-        return head.slot() == RoyalHead.Slot.LEFT
-                ? 0.18F : (float) AntarchySettings.royalBossSoundVolume();
-    }
-
-    @Override
-    protected SoundEvent royalBeamLoopSound() {
-        return AntarchySoundEvents.KING_BEAM_SHOOT.get();
-    }
-
-    @Override
-    protected SoundEvent royalBeamEndSound() {
-        return AntarchySoundEvents.KING_BEAM_SHOOT.get();
-    }
-
-    @Override
-    protected BeamSettings royalBeamSettings() {
-        return new BeamSettings(AntarchySettings.kingBeamRange(), AntarchySettings.kingBeamTracking(), 7.5D,
-                AntarchySettings.kingBeamDurationTicks(), AntarchySettings.kingBeamTravelTicks(), AntarchySettings.kingBeamCooldownTicks(), 6.0F, 6.0F,
-                (float) AntarchySettings.kingBeamDamage(), 1.0F, 3, 100.0D,
-                (float) AntarchySettings.kingBeamTerrainRadius(), 4.0F, AntarchySettings.kingBeamTerrainCap(),
-                1.0F, 0.08F, 15.0F, true, true);
-    }
-
-    @Override
-    protected BeamTerrainMode royalBeamTerrainMode() {
-        return BeamTerrainMode.BUILD_ICE;
-    }
-
-    @Override
-    protected double royalBeamMinimumRange() {
-        return Math.min(AntarchySettings.kingBeamMinimumRange(), 28.0D);
-    }
-
-    @Override
-    protected boolean royalBeamUsesTrackedAim() {
-        return false;
-    }
-
-    @Override
-    protected BeamTerrainMode royalBeamTerrainMode(@Nullable RoyalHead head) {
-        return head != null && head.slot() == RoyalHead.Slot.RIGHT ? BeamTerrainMode.BUILD_ICE : BeamTerrainMode.NONE;
-    }
-
-    @Override
-    protected RoyalBeamElement royalBeamElement(@Nullable RoyalHead head) {
-        if (head == null) {
-            return RoyalBeamElement.GENERIC;
-        }
-        return switch (head.slot()) {
-            case LEFT -> RoyalBeamElement.FIRE;
-            case CENTER -> RoyalBeamElement.LIGHTNING;
-            case RIGHT -> RoyalBeamElement.ICE;
+    private static EntityDataAccessor<Integer> moveKey(KingTrack track) {
+        return switch (track) {
+            case BODY -> BODY_MOVE;
+            case FIRE -> FIRE_MOVE;
+            case CROWN -> CROWN_MOVE;
+            case ICE -> ICE_MOVE;
         };
     }
 
-    @Override
-    protected void tickRoyalBeamEffects(RoyalHead head, Vec3 start, Vec3 end) {
-        if (!(this.level() instanceof ServerLevel level)) {
-            return;
-        }
-        var particle = switch (head.slot()) {
-            case LEFT -> null;
-            case CENTER -> ParticleTypes.ELECTRIC_SPARK;
-            case RIGHT -> ParticleTypes.SNOWFLAKE;
+    private static EntityDataAccessor<Long> startKey(KingTrack track) {
+        return switch (track) {
+            case BODY -> BODY_START;
+            case FIRE -> FIRE_START;
+            case CROWN -> CROWN_START;
+            case ICE -> ICE_START;
         };
-        Vec3 direction = end.subtract(start);
-        double distance = direction.length();
-        if (particle != null && distance > 0.001D) {
-            direction = direction.scale(1.0D / distance);
-            for (double walked = 0.0D; walked <= distance; walked += 2.5D) {
-                Vec3 point = start.add(direction.scale(walked));
-                level.sendParticles(this.royalParticle(particle), point.x, point.y, point.z, 2, 0.12D, 0.12D, 0.12D, 0.01D);
-            }
-        }
-        LivingEntity target = head.target(this.level());
-        switch (head.slot()) {
-            case LEFT -> {
-                if (target != null && target.isAlive()) {
-                    target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 40));
-                }
-            }
-            case CENTER -> {
-                if (this.tickCount % CHAIN_LIGHTNING_INTERVAL == 0) {
-                    this.elementalAttacks.chainLightning(level, end);
-                }
-            }
-            case RIGHT -> {
-                if (target != null && target.isAlive()) {
-                    this.elementalAttacks.applyIceFreezePressure(target);
-                }
-            }
-        }
+    }
+
+    private static EntityDataAccessor<Float> speedKey(KingTrack track) {
+        return switch (track) {
+            case BODY -> BODY_SPEED;
+            case FIRE -> FIRE_SPEED;
+            case CROWN -> CROWN_SPEED;
+            case ICE -> ICE_SPEED;
+        };
+    }
+
+    public boolean isFlying() {
+        return this.entityData.get(FLYING);
+    }
+
+    public void setFlying(boolean flying) {
+        this.entityData.set(FLYING, flying);
+    }
+
+    public boolean isStriding() {
+        return this.entityData.get(STRIDING);
+    }
+
+    public void setStriding(boolean striding) {
+        this.entityData.set(STRIDING, striding);
+    }
+
+    public int brokenHeads() {
+        return this.entityData.get(BROKEN);
+    }
+
+    public boolean broken(KingHead head) {
+        return (this.brokenHeads() & head.bit()) != 0;
+    }
+
+    public void breakHead(KingHead head) {
+        this.entityData.set(BROKEN, this.brokenHeads() | head.bit());
+    }
+
+    public KingHeads heads() {
+        return this.heads;
     }
 
     @Override
-    public boolean canDamageWithRoyalAttack(LivingEntity target) {
-        if (target instanceof QueenEntity) {
-            return target.isAlive() && !this.isAlliedTo(target);
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(CULL_OUT, 0.0D, CULL_OUT).expandTowards(0.0D, CULL_UP, 0.0D);
+    }
+
+    private Vec3 starsOver(KingHead head) {
+        double angle = -Math.toRadians(this.yBodyRot);
+        Vec3 forward = new Vec3(Math.sin(angle), 0.0D, Math.cos(angle));
+        Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
+        return this.position().add(forward.scale(head.mouthAhead() - STARS_BACK)).add(right.scale(head.mouthOut()))
+                .add(0.0D, head.mouthUp() + STARS_UP, 0.0D);
+    }
+
+    public KingGaze gaze() {
+        return this.gaze;
+    }
+
+    @Nullable
+    public Entity gazeTarget(KingHead head) {
+        int id = this.entityData.get(gazeKey(head));
+        return id < 0 ? null : this.level().getEntity(id);
+    }
+
+    private static EntityDataAccessor<Integer> gazeKey(KingHead head) {
+        return switch (head) {
+            case FIRE -> FIRE_GAZE;
+            case CROWN -> CROWN_GAZE;
+            case ICE -> ICE_GAZE;
+        };
+    }
+
+    @Nullable
+    public KingFight fight() {
+        return this.fight;
+    }
+
+    public KingOpening openingAt(double time) {
+        return time < this.entityData.get(OPENING_UNTIL) ? KingOpening.byId(this.entityData.get(OPENING)) : KingOpening.NONE;
+    }
+
+    public void open(KingOpening opening, long until) {
+        this.entityData.set(OPENING, opening.ordinal());
+        this.entityData.set(OPENING_UNTIL, until);
+    }
+
+    public int stage() {
+        return this.entityData.get(STAGE);
+    }
+
+    public void raiseStage() {
+        int stage = 1;
+        if (this.broken(KingHead.FIRE)) {
+            stage++;
         }
-        return super.canDamageWithRoyalAttack(target);
+        if (this.broken(KingHead.ICE)) {
+            stage++;
+        }
+        this.entityData.set(STAGE, Mth.clamp(stage, 1, LAST_STAGE));
+    }
+
+    public boolean engaged() {
+        return this.engaged;
+    }
+
+    public int deathTicks() {
+        return this.deathTime;
+    }
+
+    public boolean hasPath() {
+        return this.path != null && BossClock.now(this.level()) < this.path.endTime();
+    }
+
+    public void followPath(MotionPath path) {
+        this.path = path;
+        this.noPhysics = true;
+        this.entityData.set(MOTION, path.save());
+    }
+
+    public void stopPath() {
+        if (this.path == null) {
+            return;
+        }
+        this.path = null;
+        this.noPhysics = false;
+        this.entityData.set(MOTION, new CompoundTag());
+        this.setDeltaMovement(Vec3.ZERO);
+    }
+
+    private void settle() {
+        if (this.path != null && BossClock.now(this.level()) >= this.path.endTime()) {
+            Vec3 end = this.path.end();
+            this.stopPath();
+            this.setPos(end);
+        }
+        if (this.path != null || this.isDeadOrDying() || this.isFlying() || this.tickCount < this.settleRetryAt) {
+            return;
+        }
+        if (this.onGround() && this.position().equals(this.settledAt) && this.tickCount - this.settledTick < SETTLE_RECHECK_TICKS) {
+            return;
+        }
+        double floor = this.footprintFloor(this.getX(), this.getY(), this.getZ());
+        if (Double.isNaN(floor)) {
+            this.settleRetryAt = this.tickCount + SETTLE_RETRY_TICKS;
+            this.fallWithoutFloor();
+            return;
+        }
+        double drop = Math.abs(this.getY() - floor);
+        if (drop < SETTLE_GAP) {
+            if (this.getY() != floor) {
+                this.setPos(this.getX(), floor, this.getZ());
+            }
+            this.setOnGround(true);
+            this.settledAt = this.position();
+            this.settledTick = this.tickCount;
+            return;
+        }
+        long ticks = Math.max(1L, Math.round(Math.sqrt(2.0D * drop / FALL_ACCELERATION)));
+        this.followPath(MotionPath.from(BossClock.now(this.level()), this.position())
+                .to(ticks, new Vec3(this.getX(), floor, this.getZ()), MotionPath.Ease.IN).build());
+    }
+
+    private void fallWithoutFloor() {
+        if (!this.level().hasChunk(Mth.floor(this.getX()) >> 4, Mth.floor(this.getZ()) >> 4)) {
+            return;
+        }
+        double target = this.getY() - SETTLE_REACH;
+        if (target > this.level().getMinBuildHeight() + 1) {
+            long ticks = Math.max(1L, Math.round(Math.sqrt(2.0D * SETTLE_REACH / FALL_ACCELERATION)));
+            this.followPath(MotionPath.from(BossClock.now(this.level()), this.position())
+                    .to(ticks, new Vec3(this.getX(), target, this.getZ()), MotionPath.Ease.IN).build());
+            return;
+        }
+        BlockPos home = this.encounterHome;
+        if (home != null && this.level().hasChunkAt(home)) {
+            this.puff();
+            Vec3 destination = Vec3.atBottomCenterOf(home);
+            this.moveTo(destination.x, destination.y, destination.z, this.getYRot(), this.getXRot());
+            this.setDeltaMovement(Vec3.ZERO);
+            this.puff();
+        }
+    }
+
+    private double footprintFloor(double x, double y, double z) {
+        double best = this.columnFloor(Mth.floor(x), Mth.floor(z), y);
+        for (int i = 0; i < FOOTPRINT_POINTS; i++) {
+            double angle = Mth.TWO_PI * i / FOOTPRINT_POINTS;
+            double height = this.columnFloor(Mth.floor(x + Math.sin(angle) * FOOTPRINT_RING), Mth.floor(z + Math.cos(angle) * FOOTPRINT_RING), y);
+            if (!Double.isNaN(height) && (Double.isNaN(best) || height > best)) {
+                best = height;
+            }
+        }
+        return best;
+    }
+
+    private double columnFloor(int x, int z, double fromY) {
+        double near = GroundSurface.height(this.level(), x, z, fromY, false);
+        if (!Double.isNaN(near) || !this.level().hasChunk(x >> 4, z >> 4)) {
+            return near;
+        }
+        int from = Mth.floor(fromY);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int drop = GroundSurface.REACH_DOWN + 1; drop <= SETTLE_REACH; drop++) {
+            VoxelShape shape = GroundSurface.shape(this.level(), pos.set(x, from - drop, z));
+            if (!shape.isEmpty()) {
+                return pos.getY() + shape.max(Direction.Axis.Y);
+            }
+        }
+        return Double.NaN;
+    }
+
+    @Override
+    public boolean isNoGravity() {
+        return true;
+    }
+
+    public void showMarks(List<GroundMark> marks) {
+        this.marks = List.copyOf(marks);
+        this.entityData.set(MARKS, GroundMarks.save(marks));
+    }
+
+    @Override
+    public List<GroundMark> groundMarks() {
+        return this.marks;
+    }
+
+    public void turnTo(double angle, float maxDegrees) {
+        float desired = (float) -Math.toDegrees(angle);
+        this.entityData.set(FACING, Mth.wrapDegrees(Mth.approachDegrees(this.entityData.get(FACING), desired, maxDegrees)));
+    }
+
+    public Vec3 facing() {
+        double angle = -Math.toRadians(this.entityData.get(FACING));
+        return new Vec3(Math.sin(angle), 0.0D, Math.cos(angle));
+    }
+
+    public Vec3 footing(Vec3 at) {
+        double height = this.footprintFloor(at.x, at.y, at.z);
+        if (Double.isNaN(height)) {
+            height = GroundSurface.height(this.level(), Mth.floor(at.x), Mth.floor(at.z), this.getY(), false);
+        }
+        return new Vec3(at.x, Double.isNaN(height) ? at.y : height, at.z);
+    }
+
+    public Vec3 groundAt(Vec3 at) {
+        int x = Mth.floor(at.x);
+        int z = Mth.floor(at.z);
+        double height = this.columnFloor(x, z, at.y);
+        if (Double.isNaN(height)) {
+            height = GroundSurface.height(this.level(), x, z, this.getY(), false);
+        }
+        return new Vec3(at.x, Double.isNaN(height) ? at.y : height, at.z);
+    }
+
+    public void shove(LivingEntity victim, Vec3 away, double lift) {
+        double resist = 1.0D - victim.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+        if (resist <= 0.0D) {
+            return;
+        }
+        Vec3 up = GravityRotationUtil.vecPlayerToWorld(new Vec3(0.0D, lift, 0.0D), GravityApi.getGravityDirection(victim));
+        Vec3 push = new Vec3(away.x, 0.0D, away.z).add(up);
+        GravityApi.setWorldVelocity(victim, GravityApi.getWorldVelocity(victim).add(push.scale(resist)));
+        victim.hurtMarked = true;
+    }
+
+    public boolean canTargetEntity(@Nullable LivingEntity entity) {
+        if (entity == null || !entity.isAlive() || entity == this) {
+            return false;
+        }
+        if (entity instanceof KingEntity || entity instanceof RoyalMountEntity || entity instanceof QueenEntity) {
+            return false;
+        }
+        if (entity instanceof Player player) {
+            return !player.isCreative() && !player.isSpectator() && this.level().getDifficulty() != Difficulty.PEACEFUL;
+        }
+        return entity instanceof Mob && entity.isAttackable() && !this.isAlliedTo(entity);
+    }
+
+    @Override
+    public boolean canAttack(LivingEntity target) {
+        return this.canTargetEntity(target) && this.withinLeash(target) && super.canAttack(target);
+    }
+
+    public boolean withinLeash(Entity entity) {
+        if (this.fight != null && this.fight.tree().hasHome()) {
+            return entity.distanceTo(this) < TREE_LEASH_RADIUS;
+        }
+        return entity.distanceToSqr(this) <= LEASH_RADIUS * LEASH_RADIUS;
     }
 
     @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide || this.isRemoved()) {
+        if (!this.level().isClientSide) {
+            this.tickFight();
+            this.settle();
+        }
+        if (this.path != null) {
+            this.setPos(this.path.at(BossClock.now(this.level())));
+            this.setDeltaMovement(Vec3.ZERO);
+            this.setOnGround(!this.isFlying());
+            this.resetFallDistance();
+        }
+        this.holdFacing();
+        KingOpening opening = this.openingAt(this.level().getGameTime());
+        KingHead stunned = opening == KingOpening.ALL ? KingHead.CROWN : opening.head();
+        BossVfx.stunStars(this, stunned != null, stunned == null ? this.position() : this.starsOver(stunned));
+    }
+
+    private void holdFacing() {
+        if (this.isDeadOrDying()) {
             return;
         }
-        if (!this.isDeadOrDying()) {
-            this.treePatrol.tickRoyalBoundary((ServerLevel) this.level());
-        }
-        if (this.tickCount % 10 == 0 && this.isRoyalFlying() && this.getDeltaMovement().horizontalDistanceSqr() > 0.01D) {
-            this.clearLeavesAhead((ServerLevel) this.level());
-        }
-        this.tickComeNoCloserIndicator();
-        this.punishments.tickRoyalPunishment();
-        this.punishments.tickPendingExileAnimation();
-        long gameTime = this.level().getGameTime();
-        if (!this.judgmentCooldowns.isEmpty()) {
-            this.judgmentCooldowns.entrySet().removeIf(entry -> entry.getValue() <= gameTime);
-        }
-        if (!this.lastPlayerDamageTime.isEmpty()) {
-            this.lastPlayerDamageTime.entrySet().removeIf(entry -> gameTime - entry.getValue() > 600L);
-        }
-        if (!this.iceBuildup.isEmpty()) {
-            ServerLevel serverLevel = (ServerLevel) this.level();
-            this.iceBuildup.entrySet().removeIf(entry -> serverLevel.getEntity(entry.getKey()) == null);
-            if (this.iceBuildup.size() > 16) this.iceBuildup.clear();
-        }
-        if (this.tickCount % 10 == 0 && this.projectilePressure > 0) {
-            this.projectilePressure--;
-        }
-        if (this.tickCount % 40 == 0) {
-            this.bumpBehavior(Behavior.RANGED, -1);
-        }
-        if (this.tickCount % 20 == 0 && this.getArrowCount() > 6) {
-            this.setArrowCount(6);
-        }
-        if (this.royalChargeOpeningDelayTicks > 0) {
-            this.royalChargeOpeningDelayTicks--;
-        }
-        if (this.kingLandingRetryTicks > 0) {
-            this.kingLandingRetryTicks--;
-        }
-        if (this.kingLandingSearchFailedTicks > 0) {
-            this.kingLandingSearchFailedTicks--;
-        }
-        if (!this.isDeadOrDying()) {
-            if (this.fireballCooldownTicks > 0) this.fireballCooldownTicks--;
-            if (this.iceballCooldownTicks > 0) this.iceballCooldownTicks--;
-            if (this.iceSpikeCooldownTicks > 0) this.iceSpikeCooldownTicks--;
-        }
-        if (this.isRoyalPhaseTransitionActive()) {
+        float facing = this.entityData.get(FACING);
+        float yaw = this.level().isClientSide ? Mth.approachDegrees(this.yBodyRot, facing, CLIENT_TURN_STEP) : facing;
+        this.setYRot(yaw);
+        this.yBodyRot = yaw;
+        this.setYHeadRot(yaw);
+    }
+
+    private void tickFight() {
+        this.heads.tick();
+        if (this.isDeadOrDying() || this.fight == null) {
             return;
+        }
+        if (this.isGlimmerEcho()) {
+            GlimmerEchoes.tickAmbient(this, 3, 6);
+            if (this.tickGlimmerAbandonment()) {
+                return;
+            }
+        }
+        this.tickEncounter();
+        this.fight.tree().tickMelting();
+        if (this.engaged) {
+            this.fight.tick();
+        } else if (this.fight.tree().hasHome()) {
+            this.fight.tree().patrol(BossClock.now(this.level()));
+        }
+        for (KingHead head : KingHead.values()) {
+            LivingEntity watched = this.fight.gazeFor(head);
+            this.entityData.set(gazeKey(head), watched == null ? -1 : watched.getId());
+        }
+        this.getNavigation().stop();
+    }
+
+    private void tickEncounter() {
+        if (this.encounterHome == null) {
+            this.encounterHome = this.blockPosition();
         }
         LivingEntity target = this.getTarget();
-        if (target != null && target.isAlive() && !this.isDeadOrDying() && this.level() instanceof ServerLevel level) {
-            this.trackBehavior(target);
-            this.royalDecrees.tickPendingJudgments(level);
-            this.royalDecrees.tickDecree(level, target);
-            this.combatMovement.tickKingCombatMovement(target);
-            if (!this.blocksRoyalAttacksForMovement()) {
-                this.tickKingWholeBody(level, target);
+        if (target != null && (!this.canTargetEntity(target) || !this.withinLeash(target))) {
+            this.setTarget(null);
+            target = null;
+        }
+        if (target != null) {
+            if (!this.engaged) {
+                this.engaged = true;
+                this.heads.fill(this.getHealth());
+                this.heads.show(true);
+                this.stopPath();
+                this.playSound(AntarchySoundEvents.KING_ROAR.get(), 5.0F, 1.0F);
             }
-            this.treePatrol.applyRoyalBoundaryPull();
-            this.stabilizeKingRotation();
+            this.disengageTicks = 0;
             return;
         }
-
-        if (this.isDeadOrDying() || !(this.level() instanceof ServerLevel)) {
+        if (!this.engaged) {
             return;
         }
-        this.royalDecrees.tickPendingJudgments((ServerLevel) this.level());
-        if (this.activeDecree != null) {
-            this.royalDecrees.tickDecree((ServerLevel) this.level(), null);
-        }
-        this.setRoyalFlying(true);
-        this.combatMovement.resetKingCombatMovement();
-        this.decreeRetreatPressure = false;
-        if (this.treePatrolBound && this.treePatrolCenter != null) {
-            this.treePatrol.tickTreePatrol();
-            this.treePatrol.applyRoyalBoundaryPull();
+        if (this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
+            this.disengageTicks = 0;
             return;
         }
-        if (this.patrolCenter == null || this.position().distanceToSqr(this.patrolCenter) > 64.0D * 64.0D) {
-            this.patrolCenter = this.position();
-        }
-        if (this.patrolCooldownTicks-- <= 0) {
-            this.patrolCooldownTicks = 100 + this.random.nextInt(100);
-            this.playRoyalSound(AntarchySoundEvents.KING_WING_FLAP.get(), 0.9F + this.random.nextFloat() * 0.15F);
-            double angle = this.random.nextDouble() * Math.PI * 2.0D;
-            double radius = 12.0D + this.random.nextDouble() * 18.0D;
-            double px = this.patrolCenter.x + Math.cos(angle) * radius;
-            double pz = this.patrolCenter.z + Math.sin(angle) * radius;
-            double py = this.groundYBelow(px, pz) + FLYING_PREFERRED_HOVER + this.random.nextDouble() * 5.0D;
-            this.getMoveControl().setWantedPosition(px, py, pz, 1.0D);
+        if (++this.disengageTicks >= RESET_DELAY_TICKS) {
+            this.resetEncounter();
         }
     }
 
-    private void tickComeNoCloserIndicator() {
-        boolean keepOut = this.activeDecree instanceof ComeNoCloserDecree;
-        boolean closeQuarters = this.activeDecree instanceof CloseQuartersDecree;
-        if ((!keepOut && !closeQuarters)
-                || this.tickCount % COME_NO_CLOSER_PARTICLE_INTERVAL != 0
-                || !(this.level() instanceof ServerLevel serverLevel)) {
-            return;
-        }
-        double radius = keepOut ? this.comeNoCloserRadius() : this.closeQuartersRadius();
-        for (int index = 0; index < COME_NO_CLOSER_PARTICLE_COUNT; index++) {
-            double angle = (Math.PI * 2.0D * index) / COME_NO_CLOSER_PARTICLE_COUNT;
-            double x = this.getX() + Math.cos(angle) * radius;
-            double z = this.getZ() + Math.sin(angle) * radius;
-            serverLevel.sendParticles(this.royalParticle(keepOut ? ParticleTypes.END_ROD : KING_GOLD_DUST),
-                    x, this.getY() + 0.25D, z,
-                    1, 0.0D, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    @Override
-    protected boolean ignoresRoyalAltitudeCeiling() {
-        return this.treePatrolBound && this.treePatrolCenter != null && this.getTarget() == null;
-    }
-
-    @Override
-    protected boolean allowsRoyalTeleport() {
-        return this.activeDecree == null;
-    }
-
-    @Override
-    protected boolean isRoyalTeleportDestinationValid(double x, double z) {
-        if (!this.treePatrolBound || this.treePatrolCenter == null) {
-            return true;
-        }
-        double boundaryRadius = Math.max(32.0D, AntarchySettings.royalBoundaryRadius()) - this.getBbWidth() * 0.5D;
-        double dx = x - this.treePatrolCenter.x;
-        double dz = z - this.treePatrolCenter.z;
-        return dx * dx + dz * dz <= boundaryRadius * boundaryRadius;
-    }
-
-    @Override
-    protected boolean canRoyalReprisalTeleport(LivingEntity target) {
-        if (!super.canRoyalReprisalTeleport(target)
-                || this.royalChargeActive || this.kingLandingStage != KingLandingStage.AERIAL) {
-            return false;
-        }
-        if (!this.treePatrolBound || this.treePatrolCenter == null) {
-            return true;
-        }
-        double boundaryRadius = Math.max(32.0D, AntarchySettings.royalBoundaryRadius());
-        return target.position().subtract(this.treePatrolCenter).multiply(1.0D, 0.0D, 1.0D).lengthSqr()
-                <= boundaryRadius * boundaryRadius;
-    }
-
-    @Override
-    protected void onRoyalReprisalTeleport() {
-        this.combatMovement.resetKingCombatMovement();
-    }
-
-    private void clearLeavesAhead(ServerLevel level) {
-        if (this.isGlimmerEcho() || !level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
-            return;
-        }
-        Vec3 movement = this.getDeltaMovement().normalize().scale(1.5D);
-        AABB forward = this.getBoundingBox().move(movement).inflate(0.2D, 0.0D, 0.2D);
-        if (!RoyalSectionScan.mayContain(level, forward, LEAVES_STATE)) {
-            return;
-        }
-        BlockPos min = BlockPos.containing(forward.minX, forward.minY, forward.minZ);
-        BlockPos max = BlockPos.containing(forward.maxX, forward.maxY, forward.maxZ);
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int y = min.getY(); y <= max.getY(); y++) {
-            for (int x = min.getX(); x <= max.getX(); x++) {
-                for (int z = min.getZ(); z <= max.getZ(); z++) {
-                    cursor.set(x, y, z);
-                    if (level.getBlockState(cursor).is(BlockTags.LEAVES)) {
-                        level.destroyBlock(cursor, true, this);
-                        return;
-                    }
-                }
-            }
-        }
-    }
-
-    private void stabilizeKingRotation() {
-        if (this.royalFacingPoint() != null) {
-            return;
-        }
-        Vec3 movement = this.getDeltaMovement().multiply(1.0D, 0.0D, 1.0D);
-        if (movement.lengthSqr() < 0.0025D) {
-            return;
-        }
-        float desiredYaw = (float) (Mth.atan2(movement.z, movement.x) * 180.0D / Math.PI) - 90.0F;
-        float turn = Mth.clamp(Mth.wrapDegrees(desiredYaw - this.getYRot()), -7.0F, 7.0F);
-        this.setYRot(this.getYRot() + turn);
-        this.yBodyRot = this.getYRot();
-    }
-
-    public void requestCloseQuartersAssault(LivingEntity target) {
-        if (target != null && target.isAlive() && this.isRoyalFlying() && this.getTarget() != null
-                && this.kingLandingStage == KingLandingStage.AERIAL
-                && this.kingLandingRetryTicks <= 0
-                && this.kingLandingSearchFailedTicks <= 0) {
-            this.combatMovement.beginKingLanding(target);
-        }
-    }
-
-    public RoyalDecree.Evaluation evaluateCloseQuarters(LivingEntity target) {
-        UUID targetId = target.getUUID();
-        double dx = target.getX() - this.getX();
-        double dz = target.getZ() - this.getZ();
-        double distanceSquared = dx * dx + dz * dz;
-        if (distanceSquared <= this.closeQuartersRadius() * this.closeQuartersRadius()) {
-            this.closeQuartersEntered.add(targetId);
-            this.closeQuartersOutsideTicks.remove(targetId);
-            return RoyalDecree.Evaluation.COMPLIANT;
-        }
-        if (!this.closeQuartersEntered.contains(targetId)) {
-            return this.closeQuartersApproachRemaining(target) <= 0
-                    ? RoyalDecree.Evaluation.VIOLATED : RoyalDecree.Evaluation.COMPLIANT;
-        }
-        int outsideTicks = this.closeQuartersOutsideTicks.merge(targetId, 1, Integer::sum);
-        return outsideTicks > CLOSE_QUARTERS_EXIT_GRACE_TICKS
-                ? RoyalDecree.Evaluation.VIOLATED : RoyalDecree.Evaluation.COMPLIANT;
-    }
-
-    public int closeQuartersCountdownTicks(LivingEntity target) {
-        if (this.closeQuartersEntered.contains(target.getUUID())) {
-            return -1;
-        }
-        return Math.max(0, this.closeQuartersApproachRemaining(target));
-    }
-
-    private int closeQuartersApproachRemaining(LivingEntity target) {
-        Long deadline = this.closeQuartersDeadlines.get(target.getUUID());
-        if (deadline != null) {
-            return (int) (deadline - this.level().getGameTime());
-        }
-        return CLOSE_QUARTERS_APPROACH_TICKS - this.royalDecrees.activeDecreeElapsedTicks();
-    }
-
-    public void onCloseQuartersWarned(LivingEntity target) {
-        UUID id = target.getUUID();
-        this.closeQuartersOutsideTicks.remove(id);
-        this.closeQuartersEntered.remove(id);
-        this.closeQuartersDeadlines.put(id, this.level().getGameTime() + CLOSE_QUARTERS_WARNED_APPROACH_TICKS);
-    }
-
-    public boolean debugActivateDecree(String id, ServerPlayer target) {
-        for (RoyalDecree decree : this.decrees) {
-            String decreeId = decree.translationKey().substring(decree.translationKey().lastIndexOf('.') + 1);
-            if (decreeId.equalsIgnoreCase(id.replace('-', '_'))) {
-                this.royalDecrees.endDecree(this.getTarget());
-                this.royalDecrees.setActiveDecree(decree);
-                this.royalDecrees.startDecreeTimers((ServerLevel) this.level());
-                this.decreeCooldownTicks = 0;
-                this.royalDecrees.clearDecreeParticipantState();
-                this.projectRoyalSound(AntarchySoundEvents.KING_DECREE.get(), 1.15F, 1.0F, target);
-                this.royalDecrees.broadcastActiveDecree((ServerLevel) this.level());
+    private boolean hasParticipantWithin(double range) {
+        for (Player player : this.level().players()) {
+            if (this.canTargetEntity(player) && this.distanceToSqr(player) <= range * range) {
                 return true;
             }
         }
         return false;
     }
 
-    public boolean debugTriggerPunishment(RoyalPunishmentType type, ServerPlayer target) {
-        if (!(this.level() instanceof ServerLevel level) || !target.isAlive() || target.level() != level) {
+    private void resetEncounter() {
+        if (this.fight == null) {
+            return;
+        }
+        this.fight.cancel();
+        this.fight.chooser().reset();
+        this.fight.clearLeftovers();
+        for (KingTrack track : KingTrack.ALL) {
+            this.endMove(track);
+        }
+        this.entityData.set(BROKEN, 0);
+        this.entityData.set(STAGE, 1);
+        this.heads.reset();
+        this.heads.show(false);
+        this.open(KingOpening.NONE, 0L);
+        this.engaged = false;
+        this.disengageTicks = 0;
+        this.setHealth(this.getMaxHealth());
+        if (this.fight.tree().hasHome()) {
+            this.setFlying(true);
+            return;
+        }
+        this.setFlying(false);
+        BlockPos home = this.encounterHome;
+        if (home != null && this.level().hasChunkAt(home) && this.distanceToSqr(Vec3.atBottomCenterOf(home)) > HOME_REACHED * HOME_REACHED) {
+            this.puff();
+            Vec3 destination = Vec3.atBottomCenterOf(home);
+            this.moveTo(destination.x, destination.y, destination.z, this.getYRot(), this.getXRot());
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+        this.puff();
+    }
+
+    private void puff() {
+        if (this.level() instanceof ServerLevel level) {
+            level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + 2.0D, this.getZ(), 60, 6.0D, 2.0D, 6.0D, 0.05D);
+        }
+    }
+
+    private boolean tickGlimmerAbandonment() {
+        if (this.tickCount % 20 != 0) {
             return false;
         }
-        switch (type) {
-            case ROYAL_EXILE -> {
-                this.punishments.clearExile();
-                this.punishments.exileTarget = target;
-                this.punishments.exileTicks = 25;
-                return true;
-            }
-            case ROYAL_TITHE -> {
-                this.punishments.startTithe(target);
-                return true;
-            }
-            case KINGS_TARGET -> {
-                ServerPlayer victim = level.players().stream()
-                        .filter(candidate -> candidate != target && candidate.isAlive() && candidate.distanceToSqr(target) <= 4096.0D)
-                        .min((left, right) -> Double.compare(left.distanceToSqr(target), right.distanceToSqr(target)))
-                        .orElse(null);
-                if (victim == null) {
-                    return false;
-                }
-                ItemStack ranged = findRoyalRangedItem(target);
-                if (ranged.isEmpty()) {
-                    return false;
-                }
-                target.displayClientMessage(Component.literal("The King chooses your target."), true);
-                this.punishments.startTargetShot(target, victim);
-                return true;
-            }
-            case KINGS_SEAL -> {
-                this.sealUntil = level.getGameTime() + 100L;
-                target.displayClientMessage(Component.literal("The King seals your inventory."), true);
-                level.sendParticles(this.royalParticle(KING_GOLD_DUST), target.getX(), target.getY() + 1.0D, target.getZ(),
-                        30, 0.6D, 1.0D, 0.6D, 0.1D);
-                this.punishments.startSeal(target);
-                return true;
-            }
+        if (GlimmerEchoes.hasPlayerWithin(this, GLIMMER_ABANDON_RANGE)) {
+            this.glimmerAbandonTicks = 0;
+            return false;
         }
+        this.glimmerAbandonTicks += 20;
+        if (this.glimmerAbandonTicks < GLIMMER_ABANDON_TICKS) {
+            return false;
+        }
+        if (this.fight != null) {
+            this.fight.cancel();
+            this.fight.clearLeftovers();
+        }
+        GlimmerEchoes.fadeAway(this);
+        return true;
+    }
+
+    public void setTreePatrolHome(Vec3 center, double minimumY, double maximumY, double angle) {
+        if (this.fight != null) {
+            this.fight.tree().setHome(center, minimumY, angle);
+            this.setFlying(true);
+        }
+    }
+
+    public boolean isTreePatrolFor(Vec3 center) {
+        return this.fight != null && this.fight.tree().isFor(center);
+    }
+
+    @Override
+    public boolean isGlimmerEcho() {
+        return this.entityData.get(GLIMMER_ECHO);
+    }
+
+    @Override
+    public void setGlimmerEcho(boolean glimmerEcho) {
+        this.entityData.set(GLIMMER_ECHO, glimmerEcho);
+        this.xpReward = glimmerEcho ? GLIMMER_XP_REWARD : BASE_XP_REWARD;
+    }
+
+    @Override
+    public float glimmerEchoDamageMultiplier() {
+        return this.isGlimmerEcho() ? (float) AntarchySettings.glimmerKingDamageMultiplier() : 1.0F;
+    }
+
+    @Override
+    public void onGlimmerSummoned(ServerLevel level, GlimmerSite.Match site, ServerPlayer summoner) {
+    }
+
+    @Override
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnReason, @Nullable SpawnGroupData spawnData, @Nullable CompoundTag tag) {
+        SpawnGroupData data = super.finalizeSpawn(level, difficulty, spawnReason, spawnData, tag);
+        this.entityData.set(FACING, this.getYRot());
+        this.applyGlimmerHealth();
+        return data;
+    }
+
+    private void applyGlimmerHealth() {
+        if (!this.isGlimmerEcho() || this.glimmerHealthApplied) {
+            return;
+        }
+        this.glimmerHealthApplied = true;
+        AttributeInstance maxHealth = this.getAttribute(Attributes.MAX_HEALTH);
+        if (maxHealth != null) {
+            maxHealth.setBaseValue(maxHealth.getBaseValue() * Math.max(0.1D, AntarchySettings.glimmerKingHealthMultiplier()));
+            this.setHealth(this.getMaxHealth());
+        }
+    }
+
+    @Override
+    protected Component getTypeName() {
+        return this.isGlimmerEcho() ? Component.translatable("entity.antarchy.king.glimmer") : super.getTypeName();
+    }
+
+    @Override
+    protected ResourceLocation getDefaultLootTable() {
+        return this.isGlimmerEcho() ? GLIMMER_LOOT_TABLE : super.getDefaultLootTable();
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if (source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN) || source.is(DamageTypes.FALL) || source.is(DamageTypes.LIGHTNING_BOLT)) {
+            return false;
+        }
+        if (this.level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return super.hurt(source, amount);
+        }
+        if (source.getEntity() instanceof KingEntity) {
+            return false;
+        }
+        if (BossCombatUtil.isMagicWarded(this) && BossCombatUtil.isMagicBurstSource(source)) {
+            amount *= 1.0F - (float) AntarchySettings.bossMagicWardReductionFraction();
+        }
+        if (!this.engaged && source.getEntity() instanceof LivingEntity attacker && this.canTargetEntity(attacker)) {
+            this.setTarget(attacker);
+            this.tickEncounter();
+        }
+        this.heads.fill(this.getHealth());
+        KingHead head = this.struckHead;
+        KingOpening opening = this.openingAt(this.level().getGameTime());
+        if (opening != KingOpening.NONE && this.fight != null && source.getEntity() instanceof Player breaker && this.fight.court().barred(breaker)) {
+            opening = KingOpening.NONE;
+        }
+        KingHead inPlay = this.heads.inPlay();
+        if (opening == KingOpening.CHEST) {
+            head = inPlay;
+            amount *= OPENING_DAMAGE_MULTIPLIER;
+        } else if (opening == KingOpening.ALL && (head == null || !this.broken(head))) {
+            head = head == null ? inPlay : head;
+            amount *= OPENING_DAMAGE_MULTIPLIER;
+        } else if (opening != KingOpening.NONE && opening.head() != null && !this.broken(opening.head())) {
+            head = opening.head();
+            amount *= OPENING_DAMAGE_MULTIPLIER;
+        } else {
+            if (head == null) {
+                head = inPlay;
+                amount = this.heads.bodyShare(amount);
+            }
+            amount *= this.fight != null && source.getEntity() instanceof Player player && this.fight.court().steadfast(player, this.level().getGameTime())
+                    ? OPENING_DAMAGE_MULTIPLIER : RECESS_SHARE;
+        }
+        if (head == null || this.broken(head) || this.heads.shielded(head)) {
+            this.glance();
+            return false;
+        }
+        KingHead struck = this.struckHead;
+        this.struckHead = head;
+        boolean hurt;
+        try {
+            hurt = super.hurt(source, amount);
+        } finally {
+            this.struckHead = struck;
+        }
+        if (hurt && source.getEntity() instanceof LivingEntity attacker && this.getTarget() == null && this.canTargetEntity(attacker)) {
+            this.setTarget(attacker);
+        }
+        return hurt;
+    }
+
+    @Override
+    protected void actuallyHurt(DamageSource source, float amount) {
+        float before = this.getHealth();
+        super.actuallyHurt(source, amount);
+        if (this.fight == null) {
+            return;
+        }
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            KingHead inPlay = this.heads.inPlay();
+            if (inPlay != null) {
+                this.heads.wound(inPlay, before - this.getHealth());
+            }
+            return;
+        }
+        KingHead head = this.struckHead;
+        if (head == null) {
+            return;
+        }
+        float lost = before - this.getHealth();
+        boolean gone = this.heads.wound(head, lost);
+        this.setHealth(head == KingHead.CROWN && gone ? 0.0F : Math.max(1.0F, this.heads.total()));
+        if (gone) {
+            this.fight.breakHead(head);
+        } else if (lost > 0.0F) {
+            this.fight.flinch(head);
+        }
+    }
+
+    private void glance() {
+        if (this.tickCount - this.lastFeedbackTick < FEEDBACK_INTERVAL_TICKS) {
+            return;
+        }
+        this.lastFeedbackTick = this.tickCount;
+        this.playSound(SoundEvents.SHIELD_BLOCK, 2.0F, 0.6F);
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
+    public boolean causeFallDamage(float fallDistance, float multiplier, DamageSource source) {
         return false;
     }
 
-    static ItemStack findRoyalRangedItem(ServerPlayer player) {
-        for (ItemStack stack : player.getInventory().items) {
-            if (stack.getItem() instanceof BowItem
-                    || stack.getItem() instanceof CrossbowItem) {
-                return stack;
-            }
-        }
-        return ItemStack.EMPTY;
-    }
-
-    private void trackBehavior(LivingEntity target) {
-        double distance = target.distanceTo(this);
-        this.bumpBehavior(Behavior.AIRBORNE, !target.onGround() && !target.isPassenger() ? 1 : -1);
-        this.bumpBehavior(Behavior.SPRINTING, target.isSprinting() ? 1 : -1);
-        this.bumpBehavior(Behavior.HUGGING, distance <= 10.0D ? 1 : -1);
-        this.bumpBehavior(Behavior.KEEPING_FAR, distance >= 22.0D ? 1 : -1);
-        this.bumpBehavior(Behavior.RETREATING, distance > 20.0D && target.getDeltaMovement().horizontalDistanceSqr() > 0.02D
-                && target.position().subtract(this.position()).dot(target.getDeltaMovement()) > 0.0D ? 1 : -1);
-    }
-
-    private void bumpBehavior(Behavior behavior, int delta) {
-        int updated = Math.max(0, Math.min(BEHAVIOR_SCORE_CAP, this.behaviorScores.getOrDefault(behavior, 0) + delta));
-        this.behaviorScores.put(behavior, updated);
-    }
-
-    public int behaviorScore(Behavior behavior) {
-        return this.behaviorScores.getOrDefault(behavior, 0);
-    }
-
-    public void setDecreeRetreatPressure(boolean value) {
-        this.decreeRetreatPressure = value;
-    }
-
-    private void tickKingWholeBody(ServerLevel level, LivingEntity target) {
-        if (this.isRoyalRecoveryActive()) {
+    @Override
+    public void travel(Vec3 travelVector) {
+        if (this.path != null) {
+            this.calculateEntityAnimation(false);
             return;
         }
-        boolean skyIsMine = this.activeDecree instanceof SkyIsMineDecree;
-        boolean forceFar = this.decreeRetreatPressure
-                || this.activeDecree instanceof ComeNoCloserDecree
-                ;
-
-        if (!forceFar && this.activeDecree == null && this.royalCharge.tryStartRoyalCharge(level, target)) {
-            return;
-        }
-
-        {
-            double distance = target.distanceTo(this);
-            if (this.attackScheduler.ready("stomp", RoyalAttackLane.BODY)
-                    && distance <= STOMP_TRIGGER_DISTANCE
-                    && this.beginRoyalAttack("stomp", RoyalAttackLane.BODY,
-                    this.bodyAttacks.stompCooldownForPhase(skyIsMine),
-                    this.bodyAttacks.stompWindupTicks(), 1, 18, new RoyalAttackScheduler.Action() {
-                        private boolean animated;
-                        @Override public void onStart() {
-                            KingEntity.this.playRoyalSound(AntarchySoundEvents.KING_ROAR.get(), 0.7F);
-                            if (KingEntity.this.bodyAttacks.stompWindupTicks() <= STOMP_ANIMATION_IMPACT_TICKS) {
-                                this.animated = true;
-                                KingEntity.this.triggerAnim("body_action", "stomp");
-                            }
-                        }
-                        @Override public void onWindup(int elapsedTicks, int remainingTicks) {
-                            if (!this.animated && remainingTicks <= STOMP_ANIMATION_IMPACT_TICKS) {
-                                this.animated = true;
-                                KingEntity.this.triggerAnim("body_action", "stomp");
-                            }
-                            KingEntity.this.bodyAttacks.tickStompWindup(level, elapsedTicks, remainingTicks);
-                        }
-                        @Override public void onActive(int elapsedTicks) {
-                            KingEntity.this.bodyAttacks.performStomp(level, target);
-                        }
-                    })) {
-                if (skyIsMine) {
-                    this.getMoveControl().setWantedPosition(this.getX(), target.getY(), this.getZ(), 1.2D);
-                }
-            } else if (this.attackScheduler.ready("wing_gust", RoyalAttackLane.BODY)
-                    && distance <= WING_GUST_RADIUS && (forceFar || this.random.nextInt(this.phase() == Phase.ONE ? 3 : 2) == 0)
-                    && this.beginRoyalAttack("wing_gust", RoyalAttackLane.BODY, this.bodyAttacks.wingGustCooldownForPhase(),
-                    WING_GUST_WINDUP_TICKS, 1, this.animationRecovery(55, WING_GUST_WINDUP_TICKS, 1, 16), new RoyalAttackScheduler.Action() {
-                        @Override public void onStart() {
-                            KingEntity.this.triggerAnim("wing_action", "wing_gust");
-                            KingEntity.this.playRoyalSound(AntarchySoundEvents.KING_WING_FLAP.get(), 0.85F);
-                        }
-                        @Override public void onActive(int elapsedTicks) {
-                            KingEntity.this.bodyAttacks.performWingGust(level, target);
-                        }
-                    })) {
-            } else if (this.attackScheduler.ready("royal_muster", RoyalAttackLane.BODY)
-                    && !this.bodyAttacks.findRoyalMusterTargets(level).isEmpty()
-                    && (forceFar || this.random.nextInt(this.phase() == Phase.THREE ? 3 : 4) == 0)
-                    && this.beginRoyalAttack("royal_muster", RoyalAttackLane.BODY,
-                    AntarchySettings.kingRoyalMusterCooldownTicks(),
-                    AntarchySettings.kingRoyalMusterWindupTicks(), 1,
-                    this.animationRecovery(59, AntarchySettings.kingRoyalMusterWindupTicks(), 1, 20),
-                    new RoyalAttackScheduler.Action() {
-                        @Override public void onStart() {
-                            KingEntity.this.triggerAnim("body_action", "minion_spawn");
-                            KingEntity.this.playRoyalSound(AntarchySoundEvents.KING_DECREE_CAST.get(), 0.34F, 0.72F);
-                            level.sendParticles(KingEntity.this.royalParticle(KING_GOLD_DUST),
-                                    KingEntity.this.getX(), KingEntity.this.getY() + 2.0D, KingEntity.this.getZ(),
-                                    36, 5.0D, 2.0D, 5.0D, 0.12D);
-                        }
-                        @Override public void onActive(int elapsedTicks) {
-                            KingEntity.this.bodyAttacks.performRoyalMuster(level);
-                        }
-                        @Override public void onComplete() {
-                            KingEntity.this.playRoyalSound(AntarchySoundEvents.KING_ROAR.get(), 0.62F);
-                        }
-                    })) {
-            }
-        }
-
-        if (forceFar && target.distanceTo(this) < 18.0D) {
-            Vec3 away = this.position().subtract(target.position()).normalize().scale(24.0D);
-            double ax = this.getX() + away.x;
-            double az = this.getZ() + away.z;
-            double ay = this.groundYBelow(ax, az) + FLYING_PREFERRED_HOVER + 6.0D;
-            this.getMoveControl().setWantedPosition(ax, ay, az, 1.3D);
-        }
-
-        this.elementalAttacks.tickKingElementalProjectiles(level, target);
+        super.travel(Vec3.ZERO);
     }
 
     @Override
-    protected boolean beginRoyalAttack(String id, RoyalAttackLane lane, int cooldownTicks, int windupTicks,
-                                       int activeTicks, int recoveryTicks, RoyalAttackScheduler.Action action) {
-        if (this.activeDecree != null && this.activeDecree.suppressesAttack(id)) {
-            return false;
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+        if (this.path != null) {
+            this.skippedPosition = new Vec3(x, y, z);
+            return;
         }
-        return super.beginRoyalAttack(id, lane, cooldownTicks, windupTicks, activeTicks, recoveryTicks, action);
+        super.lerpTo(x, y, z, yRot, xRot, steps, teleport);
     }
 
     @Override
-    protected void onRoyalKnockedBack(LivingEntity living) {
-        this.royalDecrees.markDecreeDisplaced(living);
+    public void knockback(double strength, double x, double z) {
     }
 
-    public void clearActiveDecree() {
-        this.clearActiveDecree(null);
+    @Override
+    public void push(double x, double y, double z) {
     }
 
-    public void clearActiveDecree(@Nullable LivingEntity target) {
-        this.royalDecrees.endDecree(target);
+    @Override
+    public boolean isPushable() {
+        return false;
     }
 
-    public void violateDecree(ServerPlayer player) {
-        if (this.activeDecree == null || !player.isAlive() || !this.decreeViolators.add(player.getUUID())) {
-            return;
-        }
-        player.addEffect(new MobEffectInstance(
-                AntarchyObjects.ROYAL_VITALITY_PENALTY_EFFECT.get(), Math.max(20, AntarchySettings.royalDecreeViolationPenaltyTicks()), 0, false, false, false));
-        player.setHealth(Math.min(player.getHealth(), player.getMaxHealth()));
-        this.projectRoyalSound(AntarchySoundEvents.KING_JUDGEMENT.get(), 1.1F, 1.0F, player);
-        player.displayClientMessage(Component.empty(), true);
-        this.royalDecrees.sendDecreeViolationTitle(player);
-        this.pendingJudgmentTargets.add(player.getUUID());
+    @Override
+    public boolean isPushedByFluid() {
+        return false;
     }
 
-    public boolean blocksHealing() {
-        return this.activeDecree instanceof NoRespiteDecree;
-    }
-
-    public double comeNoCloserRadius() {
-        return Math.max(4.0D, AntarchySettings.royalComeNoCloserRadius());
-    }
-
-    public double closeQuartersRadius() {
-        return Math.max(8.0D, AntarchySettings.royalCloseQuartersRadius());
-    }
-
-    public void resetDecreeDamageClock(LivingEntity target) {
-        this.lastPlayerDamageTime.put(target.getUUID(), this.level().getGameTime());
-    }
-
-    public long ticksSincePlayerDamage(LivingEntity target) {
-        long last = this.lastPlayerDamageTime.getOrDefault(target.getUUID(), 0L);
-        return this.level().getGameTime() - last;
-    }
-
-    public void invokeJudgment(LivingEntity target) {
-        if (target == null || !target.isAlive() || this.isDeadOrDying() || target.level() != this.level()) {
-            return;
-        }
-        long now = this.level().getGameTime();
-        if (this.judgmentCooldowns.getOrDefault(target.getUUID(), 0L) <= now) {
-            this.judgmentCooldowns.put(target.getUUID(), now + this.scaledRoyalCooldown(20));
-            this.projectRoyalSound(AntarchySoundEvents.KING_JUDGEMENT.get(), 1.1F, 1.0F, target);
-            target.hurt(this.damageSources().magic(), this.scaleRoyalDamage(6.0D));
-        }
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
     }
 
     @Override
     public void die(DamageSource damageSource) {
-        if (!this.level().isClientSide) {
-            if (this.activeDecree != null) {
-                this.royalDecrees.endDecree(null);
-            }
-            this.pendingJudgmentTargets.clear();
-            this.royalChargeActive = false;
-            this.royalChargeDirection = Vec3.ZERO;
-            this.royalChargeHitTargets.clear();
+        if (!this.dead && this.fight != null && !this.level().isClientSide) {
+            this.fight.cancel();
+            this.fight.clearLeftovers();
+            this.fight.defeat().begin();
         }
         super.die(damageSource);
     }
 
     @Override
-    public boolean hurt(DamageSource source, float amount) {
-        if (!this.level().isClientSide && source.getEntity() instanceof LivingEntity attacker) {
-            long gameTime = this.level().getGameTime();
-            this.lastPlayerDamageTime.put(attacker.getUUID(), gameTime);
-            if (attacker instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null) {
-                this.lastPlayerDamageTime.put(ownable.getOwnerUUID(), gameTime);
-            }
-            if (attacker instanceof ServerPlayer favoredPlayer && this.royalDecrees.hasRoyalFavor(favoredPlayer)) {
-                amount *= (float) Math.max(1.0D, AntarchySettings.royalFavorDamageMultiplier());
-                if (this.level() instanceof ServerLevel favorLevel) {
-                    favorLevel.sendParticles(ParticleTypes.ENCHANTED_HIT, this.getX(), this.getY() + this.getBbHeight() * 0.6D,
-                            this.getZ(), 10, this.getBbWidth() * 0.3D, 0.6D, this.getBbWidth() * 0.3D, 0.2D);
-                }
-            }
-            boolean projectile = source.getDirectEntity() instanceof Projectile
-                    || attacker.distanceTo(this) > this.getBbWidth() * 0.5D + KING_MELEE_ATTACKER_REACH;
-            this.bumpBehavior(projectile ? Behavior.RANGED : Behavior.HUGGING, 2);
-            if (projectile) {
-                this.projectilePressure = Math.min(PROJECTILE_PRESSURE_MAX,
-                        this.projectilePressure + PROJECTILE_PRESSURE_PER_HIT);
-                if (this.isRoyalFlying() && !(this.activeDecree instanceof CloseQuartersDecree)) {
-                    if (this.projectilePressure >= 40) {
-                        amount *= 0.55F;
-                    } else if (this.projectilePressure >= 20) {
-                        amount *= 0.75F;
-                    }
-                }
-            }
-            if (attacker instanceof ServerPlayer player && this.activeDecree != null
-                    && this.decreeRecipients.contains(player.getUUID())
-                    && !this.decreeObedient.contains(player.getUUID())
-                    && this.decreeResponseGraceTicks <= 0
-                    && this.decreeAnnouncementTicks <= 0
-                    && !this.isDecreeExemptHit(source, gameTime)) {
-                if (this.activeDecree instanceof CloseQuartersDecree && projectile
-                        || this.activeDecree instanceof ComeNoCloserDecree && !projectile
-                        || this.activeDecree instanceof HandsOffTheCrownDecree) {
-                    this.royalDecrees.breachDecree(player);
-                }
-            }
+    protected void tickDeath() {
+        this.deathTime++;
+        if (!(this.level() instanceof ServerLevel level) || this.fight == null) {
+            return;
         }
-        return super.hurt(source, amount);
+        KingDefeat defeat = this.fight.defeat();
+        defeat.tick(this.deathTime);
+        if (defeat.landed(this.deathTime) && this.deathTime >= defeat.landedAt() + KingDefeat.LOOT_TICK_AFTER_LANDING) {
+            this.releaseLoot(level);
+        }
+        if (defeat.landed(this.deathTime) && this.deathTime >= defeat.landedAt() + KingDefeat.AFTER_LANDING && !this.isRemoved()) {
+            level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + 2.0D, this.getZ(), 80, 6.0D, 1.5D, 6.0D, 0.04D);
+            this.remove(RemovalReason.KILLED);
+        }
     }
 
-    private boolean isDecreeExemptHit(DamageSource source, long gameTime) {
-        if (source.is(DamageTypes.THORNS)) {
-            return true;
+    @Override
+    protected void dropAllDeathLoot(DamageSource source) {
+        this.holdingLoot = true;
+        this.killingBlow = source;
+        this.killedByPlayer = this.lastHurtByPlayerTime > 0;
+        this.killer = this.killedByPlayer && this.lastHurtByPlayer != null ? this.lastHurtByPlayer.getUUID() : null;
+    }
+
+    private void releaseLoot(ServerLevel level) {
+        if (!this.holdingLoot) {
+            return;
         }
-        return source.getDirectEntity() instanceof Projectile shot
-                && gameTime - shot.tickCount < this.decreeInForceGameTime;
+        this.holdingLoot = false;
+        Player credited = this.killer == null ? null : level.getServer().getPlayerList().getPlayer(this.killer);
+        if (credited == null && this.killer != null) {
+            credited = level.getNearestPlayer(this, LOOT_CREDIT_RANGE);
+        }
+        this.lastHurtByPlayer = credited;
+        this.lastHurtByPlayerTime = this.killedByPlayer ? PLAYER_KILL_MEMORY_TICKS : 0;
+        DamageSource source = this.killingBlow;
+        if (source == null) {
+            source = credited != null ? this.damageSources().playerAttack(credited) : this.damageSources().generic();
+        }
+        super.dropAllDeathLoot(source);
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        if (this.fight != null && reason.shouldDestroy() && !this.isRemoved()) {
+            this.fight.cancel();
+            this.fight.clearLeftovers();
+        }
+        super.remove(reason);
+        this.heads.removeAllPlayers();
+    }
+
+    @Override
+    @Nullable
+    protected SoundEvent getAmbientSound() {
+        return this.engaged ? null : AntarchySoundEvents.KING_IDLE.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return AntarchySoundEvents.KING_HURT.get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return AntarchySoundEvents.KING_DEATH.get();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 4.0F;
+    }
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        this.heads.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.heads.removePlayer(player);
     }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
-        tag.putBoolean("TreePatrolBound", this.treePatrolBound);
-        if (this.treePatrolCenter != null) {
-            tag.putDouble("TreePatrolCenterX", this.treePatrolCenter.x);
-            tag.putDouble("TreePatrolCenterY", this.treePatrolCenter.y);
-            tag.putDouble("TreePatrolCenterZ", this.treePatrolCenter.z);
-            tag.putDouble("TreePatrolMinimumY", this.treePatrolMinimumY);
-            tag.putDouble("TreePatrolMaximumY", this.treePatrolMaximumY);
-            tag.putDouble("TreePatrolAngle", this.treePatrolAngle);
+        if (this.path != null) {
+            Vec3 landing = this.path.end();
+            tag.put("Pos", this.newDoubleList(landing.x, landing.y, landing.z));
+        }
+        tag.putInt("Stage", this.stage());
+        tag.putInt("BrokenHeads", this.brokenHeads());
+        tag.putBoolean("Engaged", this.engaged);
+        tag.putBoolean("Flying", this.isFlying());
+        tag.putBoolean("GlimmerHealthApplied", this.glimmerHealthApplied);
+        tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
+        tag.putFloat("Facing", this.entityData.get(FACING));
+        if (this.encounterHome != null) {
+            tag.putLong("EncounterHome", this.encounterHome.asLong());
+        }
+        this.heads.save(tag);
+        if (this.fight != null) {
+            this.fight.tree().save(tag);
+            this.fight.law().save(tag);
+        }
+        if (this.holdingLoot) {
+            CompoundTag loot = new CompoundTag();
+            loot.putBoolean("KilledByPlayer", this.killedByPlayer);
+            if (this.killer != null) {
+                loot.putUUID("Killer", this.killer);
+            }
+            tag.put(HELD_LOOT_KEY, loot);
         }
     }
 
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        if (tag.getBoolean("TreePatrolBound") && tag.contains("TreePatrolCenterX")
-                && tag.contains("TreePatrolCenterY") && tag.contains("TreePatrolCenterZ")) {
-            this.setTreePatrolHome(
-                    new Vec3(tag.getDouble("TreePatrolCenterX"), tag.getDouble("TreePatrolCenterY"), tag.getDouble("TreePatrolCenterZ")),
-                    tag.getDouble("TreePatrolMinimumY"), tag.getDouble("TreePatrolMaximumY"), tag.getDouble("TreePatrolAngle"));
+        this.glimmerHealthApplied = tag.getBoolean("GlimmerHealthApplied");
+        this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
+        this.entityData.set(BROKEN, tag.getInt("BrokenHeads"));
+        this.entityData.set(STAGE, Mth.clamp(tag.contains("Stage", Tag.TAG_INT) ? tag.getInt("Stage") : 1, 1, LAST_STAGE));
+        this.entityData.set(FACING, tag.contains("Facing") ? tag.getFloat("Facing") : this.getYRot());
+        this.setFlying(tag.getBoolean("Flying"));
+        this.engaged = tag.getBoolean("Engaged");
+        this.encounterHome = tag.contains("EncounterHome") ? BlockPos.of(tag.getLong("EncounterHome")) : null;
+        this.heads.load(tag);
+        this.heads.show(this.engaged);
+        if (this.fight != null) {
+            this.fight.tree().load(tag);
+            this.fight.law().load(tag);
+        }
+        if (tag.contains(HELD_LOOT_KEY, Tag.TAG_COMPOUND)) {
+            CompoundTag loot = tag.getCompound(HELD_LOOT_KEY);
+            this.holdingLoot = true;
+            this.killedByPlayer = loot.getBoolean("KilledByPlayer");
+            this.killer = loot.hasUUID("Killer") ? loot.getUUID("Killer") : null;
         }
     }
 
-    public static boolean blocksHealingAround(LivingEntity target) {
-        if (target.level().isClientSide || NO_RESPITE_KINGS.isEmpty()) {
+    public boolean debugActivateDecree(String id, ServerPlayer target) {
+        if (this.fight == null) {
             return false;
         }
-        AABB area = target.getBoundingBox().inflate(128.0D);
-        Iterator<KingEntity> kings = NO_RESPITE_KINGS.iterator();
-        while (kings.hasNext()) {
-            KingEntity king = kings.next();
-            if (king.isRemoved() || !king.blocksHealing()) {
-                kings.remove();
-                continue;
-            }
-            if (king.level() == target.level() && king.isAlive() && king.getBoundingBox().intersects(area)) {
-                return true;
-            }
+        KingDecree decree;
+        try {
+            decree = KingDecree.valueOf(id.toUpperCase(Locale.ROOT));
+        } catch (IllegalArgumentException exception) {
+            return false;
         }
-        return false;
+        this.setTarget(target);
+        this.tickEncounter();
+        return this.fight.chooser().speak(decree, target);
     }
 }

@@ -14,11 +14,14 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.LivingEntityRenderer;
 import net.minecraft.client.renderer.entity.player.AvatarRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Pose;
@@ -172,7 +175,7 @@ public final class ElythiaEchoes {
         PlayerModel model = (PlayerModel) ((LivingEntityRenderer) renderer).getModel();
         model.setupAnim(state);
 
-        int light = state.lightCoords;
+        int light = LightCoordsUtil.getLightCoords(minecraft.level, BlockPos.containing(x, y + 1.0D, z));
         Identifier skin = renderer.getTextureLocation(state);
         var renderType = RenderTypes.entityTranslucent(skin);
         int color = ARGB.colorFromFloat(alpha, (TINT >> 16 & 0xFF) / 255.0F, (TINT >> 8 & 0xFF) / 255.0F, (TINT & 0xFF) / 255.0F);
@@ -181,7 +184,7 @@ public final class ElythiaEchoes {
         poseStack.mulPose(new Matrix4f().rotation(Axis.YP.rotationDegrees(180.0F - bodyYaw)));
         poseStack.scale(-PLAYER_SCALE, -PLAYER_SCALE, PLAYER_SCALE);
         poseStack.translate(0.0F, -1.501F, 0.0F);
-        collector.submitModel(model, state, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, color, null, state.outlineColor);
+        collector.submitModel(model, state, poseStack, renderType, light, OverlayTexture.NO_OVERLAY, color, null, EntityRenderState.NO_OUTLINE);
         poseStack.popPose();
     }
 
@@ -269,9 +272,9 @@ public final class ElythiaEchoes {
 
     private static float alpha(Replay current, float age) {
         float total = (REPLAY_SAMPLES - 1) * SAMPLE_INTERVAL;
-        float fadeIn = Mth.clamp(age / FADE_TICKS, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp((total - age) / FADE_TICKS, 0.0F, 1.0F);
-        float vanish = current.vanishAt < 0 ? 1.0F : Mth.clamp(1.0F - (age - current.vanishAt) / VANISH_TICKS, 0.0F, 1.0F);
+        float fadeIn = Math.clamp(age / FADE_TICKS, 0.0F, 1.0F);
+        float fadeOut = Math.clamp((total - age) / FADE_TICKS, 0.0F, 1.0F);
+        float vanish = current.vanishAt < 0 ? 1.0F : Math.clamp(1.0F - (age - current.vanishAt) / VANISH_TICKS, 0.0F, 1.0F);
         return BASE_ALPHA * fadeIn * fadeOut * vanish;
     }
 

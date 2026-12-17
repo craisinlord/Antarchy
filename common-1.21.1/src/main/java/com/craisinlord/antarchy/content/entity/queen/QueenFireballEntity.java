@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.anthology.boss.MotionPath;
@@ -38,6 +39,7 @@ public class QueenFireballEntity extends QueenPropEntity implements GeoEntity, G
     private static final EntityDataAccessor<Boolean> DEFLECTED = SynchedEntityData.defineId(QueenFireballEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation BURN = RawAnimation.begin().thenLoop("idle");
     private static final int MAX_LIFE_TICKS = 20 * 60;
+    private static final int EMBER_TICKS = 2;
     private static final int LINGER_TICKS = 100;
     private static final int RETURN_TICKS = 100;
     private static final double RETURN_SPEED = 1.4D;
@@ -104,9 +106,10 @@ public class QueenFireballEntity extends QueenPropEntity implements GeoEntity, G
         }
         double spread = 0.4D * this.size();
         Vec3 center = this.center();
-        level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 2, spread, spread, spread, 0.0D);
-        level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.CRIT), center.x, center.y, center.z, 16, spread, spread, spread, 0.5D);
-        level.sendParticles(ParticleTypes.LARGE_SMOKE, center.x, center.y, center.z, 8, spread, spread, spread, 0.05D);
+        if (this.deflected()) {
+            BossVfx.play(level, BossVfx.QUEEN_BURST, center, 0.7F);
+        }
+        level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.CRIT), center.x, center.y, center.z, 8, spread, spread, spread, 0.5D);
         level.playSound(null, center.x, center.y, center.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE,
                 1.2F, 1.1F + this.random.nextFloat() * 0.2F);
         this.discard();
@@ -126,6 +129,9 @@ public class QueenFireballEntity extends QueenPropEntity implements GeoEntity, G
             Vec3 place = this.placeAt(now);
             if (place != null) {
                 this.place(place);
+            }
+            if (this.tickCount % EMBER_TICKS == 0 && !this.isGlimmerEcho()) {
+                BossVfx.queenEmber(this.level(), this.center(), this.size());
             }
             return;
         }

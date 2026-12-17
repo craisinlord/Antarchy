@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.horde;
 
+import com.craisinlord.antarchy.content.enchantment.ImplantBond;
 import com.craisinlord.antarchy.content.util.BlockSounds;
 
 import com.craisinlord.antarchy.Antarchy;
@@ -7,7 +8,11 @@ import com.craisinlord.antarchy.content.AntarchyGameRules;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.advancement.AntarchyAdvancementTriggers;
+import com.craisinlord.antarchy.content.brood.BroodEncounterManager;
 import com.craisinlord.antarchy.content.entity.JerryEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaHiveEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaHordeVisit;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.HerculesBeetleImpactShakePayload;
 import com.craisinlord.antarchy.content.network.HordeIntensityPayload;
@@ -53,6 +58,7 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -61,6 +67,7 @@ import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class CavarynHordeManager {
@@ -94,7 +101,6 @@ public final class CavarynHordeManager {
     private static final int BLOCK_BREAK_ATTENTION = 0;
     private static final int STALE_ATTENTION_PRUNE_TICKS = 20 * 60 * 20;
     private static final int PLAYER_CHECK_INTERVAL = 20;
-    private static final int AREA_ATTENTION_INTERVAL = 20 * 45;
     private static final int DORMANT_ATTENTION_DECAY_INTERVAL = 20 * 15;
     private static final int DORMANT_MIN_SPAWN_INTERVAL = 20 * 50;
     private static final int DORMANT_RANDOM_SPAWN_INTERVAL = 20 * 35;
@@ -125,12 +131,13 @@ public final class CavarynHordeManager {
     private static final int HUNTING_LEVEL = ATTENTION_THRESHOLD * 2 / 3;
     private static final int STAGE_DROP_MARGIN = 8;
     private static final int ANSWER_COOLDOWN_TICKS = 20 * 6;
+    private static final int QUIET_AFTER_ANTZILLA_TICKS = 72000;
 
     private CavarynHordeManager() {
     }
 
     public static void tick(ServerLevel level) {
-        com.craisinlord.antarchy.content.brood.BroodEncounterManager.tick(level);
+        BroodEncounterManager.tick(level);
         if (!level.dimension().equals(CAVARYN)) {
             return;
         }
@@ -150,20 +157,6 @@ public final class CavarynHordeManager {
         }
     }
 
-    public static void changeBroodAttention(ServerPlayer player, int amount) {
-        if (!(player.level() instanceof ServerLevel level) || !isCavaryn(level) || !hordesEnabled(level)
-                || !isValidHordeTarget(player) || !isHordeBiome(level, player.blockPosition())) {
-            return;
-        }
-        if (amount > 0) {
-            addAttention(level, player, amount);
-        } else {
-            HordeData data = get(level);
-            data.players.computeIfAbsent(player.getUUID(), ignored -> new PlayerAttention()).fade(-amount);
-            data.setDirty();
-        }
-    }
-
     public static boolean isCavaryn(Level level) {
         return level.dimension().equals(CAVARYN);
     }
@@ -172,19 +165,15 @@ public final class CavarynHordeManager {
         if (amount <= 0 || !(player.level() instanceof ServerLevel level) || !level.dimension().equals(CAVARYN) || !hordesEnabled(level)) {
             return;
         }
-        if (!isValidHordeTarget(player) || !isHordeBiome(level, player.blockPosition()) || isPlayerInActiveEncounter(level, player)) {
+        if (!isValidHordeTarget(player) || !isHordeBiome(level, player.blockPosition()) || isPlayerInActiveEncounter(level, player)
+                || broodShelters(level, player)) {
             return;
         }
         addAttention(level, player, scaleActionAttention(level, amount));
     }
 
-    public static void addAttentionNear(ServerLevel level, BlockPos pos, double radius, int amount) {
-        double radiusSqr = radius * radius;
-        for (ServerPlayer player : level.players()) {
-            if (player.blockPosition().distSqr(pos) <= radiusSqr) {
-                addActionAttention(player, amount);
-            }
-        }
+    private static boolean broodShelters(ServerLevel level, ServerPlayer player) {
+        return BroodEncounterManager.get(level).shelters(level, player);
     }
 
     public static float pressureNear(ServerLevel level, BlockPos pos, double radius) {
@@ -206,14 +195,32 @@ public final class CavarynHordeManager {
         return Math.clamp(highest / (float) ATTENTION_THRESHOLD, 0.0F, 1.0F);
     }
 
+    public static void quietAfterAntzilla(ServerLevel level) {
+        if (!level.dimension().equals(CAVARYN)) {
+            return;
+        }
+        HordeData data = get(level);
+        data.quietUntil = level.getGameTime() + QUIET_AFTER_ANTZILLA_TICKS;
+        data.encounters.clear();
+        data.players.values().forEach(attention -> attention.fade(ATTENTION_THRESHOLD));
+        data.setDirty();
+    }
+
+    private static boolean antzillaFight(ServerLevel level, BlockPos pos) {
+        return AntzillaHiveEntity.fightNear(level, Vec3.atCenterOf(pos));
+    }
+
     public static void recordMobKill(ServerPlayer player, LivingEntity killed) {
+        if (ImplantBond.isHatchling(killed)) {
+            return;
+        }
         if (!(player.level() instanceof ServerLevel level) || !level.dimension().equals(CAVARYN) || !hordesEnabled(level)) {
             return;
         }
         if (!isValidHordeTarget(player) || !isHordeBiome(level, player.blockPosition())) {
             return;
         }
-        if (isPlayerInActiveEncounter(level, player)) {
+        if (isPlayerInActiveEncounter(level, player) || broodShelters(level, player)) {
             return;
         }
         addAttention(level, player, scaleActionAttention(level, killed instanceof Enemy || killed.getType().getCategory() == MobCategory.MONSTER ? HOSTILE_KILL_ATTENTION : MOB_KILL_ATTENTION));
@@ -227,7 +234,8 @@ public final class CavarynHordeManager {
         if (!level.dimension().equals(CAVARYN) || !hordesEnabled(level)) {
             return;
         }
-        if (!isValidHordeTarget(player) || !isHordeBiome(level, pos) || isPlayerInActiveEncounter(level, player)) {
+        if (!isValidHordeTarget(player) || !isHordeBiome(level, pos) || isPlayerInActiveEncounter(level, player)
+                || broodShelters(level, player)) {
             return;
         }
         int amount = scaleActionAttention(level, isEggOrNest(brokenState) ? EGG_OR_NEST_BREAK_ATTENTION : BLOCK_BREAK_ATTENTION);
@@ -248,7 +256,6 @@ public final class CavarynHordeManager {
         PlayerAttention attention = data.players.computeIfAbsent(player.getUUID(), ignored -> new PlayerAttention());
         attention.attention = TIGERS_EYE_TRIGGER_LEVEL;
         attention.areaKey = areaKey(player.blockPosition());
-        attention.areaTicks = 0;
         attention.lastSeenGameTime = level.getGameTime();
         data.setDirty();
         AntarchyNetwork.sendToPlayer(player, new HordeIntensityPayload(attention.attention / (float) ATTENTION_THRESHOLD));
@@ -316,7 +323,6 @@ public final class CavarynHordeManager {
         }
         attention.attention = clampedLevel;
         attention.areaKey = areaKey(player.blockPosition());
-        attention.areaTicks = 0;
         attention.lastSeenGameTime = level.getGameTime();
         if (attention.attention < ATTENTION_THRESHOLD) {
             data.encounters.removeIf(encounter -> encounter.center.distSqr(player.blockPosition()) <= GROUP_RADIUS_BLOCKS * GROUP_RADIUS_BLOCKS);
@@ -358,30 +364,30 @@ public final class CavarynHordeManager {
             }
 
             attention.lastSeenGameTime = gameTime;
+            if (antzillaFight(level, player.blockPosition())) {
+                attention.fade(10);
+                data.encounters.removeIf(encounter -> encounter.center.distSqr(player.blockPosition()) <= GROUP_RADIUS_BLOCKS * GROUP_RADIUS_BLOCKS);
+                data.setDirty();
+                AntarchyNetwork.sendToPlayer(player, new HordeIntensityPayload(0.0F));
+                continue;
+            }
             boolean recentlyDisturbed = gameTime - attention.lastDisturbanceGameTime < DISTURBANCE_HOLD_TICKS;
             BlockPos pos = player.blockPosition();
             long currentArea = areaKey(pos);
             if (attention.areaKey != currentArea) {
                 attention.areaKey = currentArea;
-                attention.areaTicks = 0;
                 if (!recentlyDisturbed) {
                     attention.fade(8);
                 }
                 data.setDirty();
-            } else if (!isPlayerInActiveEncounter(level, player)) {
-                attention.areaTicks += PLAYER_CHECK_INTERVAL;
-                if (attention.areaTicks >= AREA_ATTENTION_INTERVAL) {
-                    attention.areaTicks = 0;
-                    attention.add(6);
-                    data.setDirty();
-                } else if (!recentlyDisturbed && gameTime % DORMANT_ATTENTION_DECAY_INTERVAL == 0L) {
-                    attention.fade(1);
-                    data.setDirty();
-                }
+            } else if (!isPlayerInActiveEncounter(level, player)
+                    && !recentlyDisturbed && gameTime % DORMANT_ATTENTION_DECAY_INTERVAL == 0L) {
+                attention.fade(1);
+                data.setDirty();
             }
 
             Encounter encounter = findNearbyEncounter(data, player.blockPosition());
-            boolean broodSuppressed = com.craisinlord.antarchy.content.brood.BroodEncounterManager.get(level).suppresses(level, player);
+            boolean broodSuppressed = BroodEncounterManager.get(level).suppresses(level, player);
             if (!broodSuppressed && encounter == null && attention.attention >= ATTENTION_THRESHOLD) {
                 startEncounter(level, data, player);
                 encounter = findNearbyEncounter(data, player.blockPosition());
@@ -502,8 +508,7 @@ public final class CavarynHordeManager {
             return true;
         }
         for (UUID uuid : encounter.herculesIds) {
-            Entity entity = level.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+            if (herculesFate(level, encounter, uuid) == HerculesFate.ALIVE_OR_UNKNOWN) {
                 return false;
             }
         }
@@ -515,16 +520,53 @@ public final class CavarynHordeManager {
             return false;
         }
         for (UUID uuid : encounter.herculesIds) {
-            Entity entity = level.getEntity(uuid);
-            if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+            if (herculesFate(level, encounter, uuid) != HerculesFate.KILLED) {
                 return false;
             }
         }
         return true;
     }
 
+    private static HerculesFate herculesFate(ServerLevel level, Encounter encounter, UUID uuid) {
+        if (encounter.herculesLeft.contains(uuid)) {
+            return HerculesFate.LEFT;
+        }
+        Entity entity = level.getEntity(uuid);
+        if (entity instanceof LivingEntity living && living.isAlive() && !living.isRemoved()) {
+            long seen = living.blockPosition().asLong();
+            Long previous = encounter.herculesLastSeen.put(uuid, seen);
+            if (previous == null || previous != seen) {
+                get(level).setDirty();
+            }
+            return HerculesFate.ALIVE_OR_UNKNOWN;
+        }
+        if (entity != null) {
+            return HerculesFate.KILLED;
+        }
+        long lastSeen = encounter.herculesLastSeen.getOrDefault(uuid, encounter.center.asLong());
+        return level.areEntitiesLoaded(ChunkPos.pack(BlockPos.of(lastSeen))) ? HerculesFate.KILLED : HerculesFate.ALIVE_OR_UNKNOWN;
+    }
+
+    public static void herculesLeft(ServerLevel level, UUID uuid) {
+        HordeData data = get(level);
+        for (Encounter encounter : data.encounters) {
+            if (encounter.herculesIds.contains(uuid) && encounter.herculesLeft.add(uuid)) {
+                data.setDirty();
+            }
+        }
+    }
+
+    private enum HerculesFate {
+        ALIVE_OR_UNKNOWN,
+        KILLED,
+        LEFT
+    }
+
     private static void addAttention(ServerLevel level, ServerPlayer player, int amount) {
         HordeData data = get(level);
+        if (level.getGameTime() < data.quietUntil || antzillaFight(level, player.blockPosition())) {
+            return;
+        }
         PlayerAttention attention = data.players.computeIfAbsent(player.getUUID(), ignored -> new PlayerAttention());
         attention.lastSeenGameTime = level.getGameTime();
         attention.areaKey = areaKey(player.blockPosition());
@@ -704,11 +746,17 @@ public final class CavarynHordeManager {
             warnHercules(level, encounter.center, targets);
         }
 
+        AntzillaEntity antzilla = FINAL_HORDE.equals(horde) ? AntzillaHordeVisit.roll(level, encounter.center) : null;
+        if (antzilla != null) {
+            encounter.herculesIds.add(antzilla.getUUID());
+            encounter.herculesTimeoutAt = Math.max(encounter.herculesTimeoutAt, level.getGameTime() + AntzillaHordeVisit.timeoutTicks());
+        }
+
         List<TargetedSpawnChoice> choices = buildTargetedSpawnList(level, horde, targets, players, false);
         int spawned = 0;
         for (TargetedSpawnChoice choice : choices) {
             boolean tracked = choice.choice().trackCompletion();
-            if (!tracked && spawned >= capacity) {
+            if (tracked && antzilla != null || !tracked && spawned >= capacity) {
                 continue;
             }
             int rounds = tracked ? TRACKED_SPAWN_ROUNDS : 1;
@@ -843,7 +891,7 @@ public final class CavarynHordeManager {
     }
 
     private static boolean isValidFloorSpawn(ServerLevel level, BlockPos pos) {
-        if (pos.getY() >= level.getMaxY() - ROOF_BEDROCK_LAYERS) {
+        if (pos.getY() >= level.getMaxY() + 1 - ROOF_BEDROCK_LAYERS) {
             return false;
         }
         BlockPos below = pos.below();
@@ -954,7 +1002,6 @@ public final class CavarynHordeManager {
         for (PlayerAttention attention : data.players.values()) {
             if (BlockPos.of(attention.areaKey).distSqr(center) <= GROUP_RADIUS_BLOCKS * GROUP_RADIUS_BLOCKS) {
                 attention.attention = Math.max(0, attention.attention - amount);
-                attention.areaTicks = 0;
             }
         }
     }
@@ -998,6 +1045,7 @@ public final class CavarynHordeManager {
         private final Map<UUID, PlayerAttention> players = new HashMap<>();
         private final List<Encounter> encounters = new ArrayList<>();
         private final Map<Long, Long> areaSpawnCooldowns = new HashMap<>();
+        private long quietUntil;
 
         static HordeData create() {
             return new HordeData();
@@ -1005,6 +1053,7 @@ public final class CavarynHordeManager {
 
         static HordeData load(CompoundTag tag) {
             HordeData data = new HordeData();
+            data.quietUntil = tag.getLongOr("QuietUntil", 0L);
             for (Tag rawEntry : tag.getListOrEmpty(PLAYERS_KEY)) {
                 if (!(rawEntry instanceof CompoundTag entry)) {
                     continue;
@@ -1050,6 +1099,7 @@ public final class CavarynHordeManager {
                 areaCooldownList.add(areaTag);
             }
             tag.put(AREA_SPAWN_COOLDOWNS_KEY, areaCooldownList);
+            tag.putLong("QuietUntil", this.quietUntil);
             return tag;
         }
 
@@ -1068,7 +1118,6 @@ public final class CavarynHordeManager {
 
     private static final class PlayerAttention {
         private int attention;
-        private int areaTicks;
         private long areaKey;
         private long lastSeenGameTime;
         private long lastDisturbanceGameTime;
@@ -1081,13 +1130,11 @@ public final class CavarynHordeManager {
 
         private void fade(int amount) {
             this.attention = Math.max(0, this.attention - amount);
-            this.areaTicks = Math.max(0, this.areaTicks - PLAYER_CHECK_INTERVAL);
         }
 
         private CompoundTag save() {
             CompoundTag tag = new CompoundTag();
             tag.putInt("Attention", this.attention);
-            tag.putInt("AreaTicks", this.areaTicks);
             tag.putLong("AreaKey", this.areaKey);
             tag.putLong("LastSeenGameTime", this.lastSeenGameTime);
             tag.putLong("LastDisturbanceGameTime", this.lastDisturbanceGameTime);
@@ -1098,7 +1145,6 @@ public final class CavarynHordeManager {
         private static PlayerAttention load(CompoundTag tag) {
             PlayerAttention attention = new PlayerAttention();
             attention.attention = tag.getIntOr("Attention", 0);
-            attention.areaTicks = tag.getIntOr("AreaTicks", 0);
             attention.areaKey = tag.getLongOr("AreaKey", 0L);
             attention.lastSeenGameTime = tag.getLongOr("LastSeenGameTime", 0L);
             attention.lastDisturbanceGameTime = tag.getLongOr("LastDisturbanceGameTime", 0L);
@@ -1121,6 +1167,8 @@ public final class CavarynHordeManager {
         private final Set<UUID> targets = new HashSet<>();
         private final Set<UUID> hordeMobIds = new HashSet<>();
         private final Set<UUID> herculesIds = new HashSet<>();
+        private final Set<UUID> herculesLeft = new HashSet<>();
+        private final Map<UUID, Long> herculesLastSeen = new HashMap<>();
 
         private CompoundTag save() {
             CompoundTag tag = new CompoundTag();
@@ -1137,6 +1185,15 @@ public final class CavarynHordeManager {
             tag.put("Targets", uuidList(this.targets));
             tag.put("HordeMobs", uuidList(this.hordeMobIds));
             tag.put("Hercules", uuidList(this.herculesIds));
+            tag.put("HerculesLeft", uuidList(this.herculesLeft));
+            ListTag lastSeen = new ListTag();
+            this.herculesLastSeen.forEach((uuid, pos) -> {
+                CompoundTag entry = new CompoundTag();
+                entry.store("Id", UUIDUtil.CODEC, uuid);
+                entry.putLong("Pos", pos);
+                lastSeen.add(entry);
+            });
+            tag.put("HerculesLastSeen", lastSeen);
             return tag;
         }
 
@@ -1155,6 +1212,11 @@ public final class CavarynHordeManager {
             readUuidList(tag.getListOrEmpty("Targets"), encounter.targets);
             readUuidList(tag.getListOrEmpty("HordeMobs"), encounter.hordeMobIds);
             readUuidList(tag.getListOrEmpty("Hercules"), encounter.herculesIds);
+            readUuidList(tag.getListOrEmpty("HerculesLeft"), encounter.herculesLeft);
+            for (Tag rawEntry : tag.getListOrEmpty("HerculesLastSeen")) {
+                CompoundTag entry = (CompoundTag) rawEntry;
+                encounter.herculesLastSeen.put(entry.read("Id", UUIDUtil.CODEC).orElseThrow(), entry.getLongOr("Pos", 0L));
+            }
             return encounter;
         }
 

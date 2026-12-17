@@ -135,7 +135,7 @@ public final class ElythiaBasinFill implements DensityFunction {
     }
 
     private static double smooth(double t) {
-        double clamped = Mth.clamp(t, 0.0D, 1.0D);
+        double clamped = Math.clamp(t, 0.0D, 1.0D);
         return clamped * clamped * (3.0D - 2.0D * clamped);
     }
 

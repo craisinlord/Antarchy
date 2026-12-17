@@ -16,8 +16,6 @@ import software.bernie.geckolib.renderer.GeoRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public final class GoopedGeoLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
-    private static final int GOOPED_TINT = 0x6632FF55;
-
     public GoopedGeoLayer(GeoRenderer<T> renderer) {
         super(renderer);
     }

@@ -7,7 +7,6 @@ import com.mojang.serialization.codecs.RecordCodecBuilder;
 import it.unimi.dsi.fastutil.longs.Long2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -272,7 +271,7 @@ public record LucidAntiwaterPoolFeature(
             return sourceState;
         }
 
-        int clamped = Mth.clamp(level, 1, 7);
+        int clamped = Math.clamp(level, 1, 7);
         return sourceState.setValue(LiquidBlock.LEVEL, clamped);
     }
 

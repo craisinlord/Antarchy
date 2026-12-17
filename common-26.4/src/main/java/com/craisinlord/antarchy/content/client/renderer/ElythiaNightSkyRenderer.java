@@ -1,7 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
-import net.minecraft.client.renderer.SkyRenderer;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
@@ -108,7 +108,7 @@ public final class ElythiaNightSkyRenderer {
     private ElythiaNightSkyRenderer() {
     }
 
-    public static void render(Matrix4f modelViewMatrix, long dayTime, double time, float partialTick, float starBrightness) {
+    public static void render(RenderPass renderPass, Matrix4f modelViewMatrix, long dayTime, double time, float partialTick, float starBrightness) {
         float night = Math.clamp(starBrightness * 2.0F, 0.0F, 1.0F);
         if (night <= 0.05F) {
             return;
@@ -119,13 +119,13 @@ public final class ElythiaNightSkyRenderer {
         }
         float constellationBrightness = Math.min(1.0F, starBrightness * 2.0F);
         AntarchySkyDraw.draw("Antarchy Elythia constellations", CONSTELLATION_PIPELINE, constellationStars, modelViewMatrix,
-                new Vector4f(constellationBrightness, constellationBrightness, constellationBrightness, constellationBrightness), null);
+                new Vector4f(constellationBrightness, constellationBrightness, constellationBrightness, constellationBrightness), null, renderPass);
         BufferBuilder buffer = AntarchySkyDraw.begin(PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION_COLOR);
         renderAurora(buffer, timeOfDay, time, night, partialTick);
         renderMeteors(buffer, time, night, partialTick);
         MeshData mesh = buffer.build();
         if (mesh != null) {
-            AntarchySkyDraw.draw("Antarchy Elythia aurora and meteors", ADDITIVE_PIPELINE, mesh, modelViewMatrix, AntarchySkyDraw.WHITE, null);
+            AntarchySkyDraw.draw("Antarchy Elythia aurora and meteors", ADDITIVE_PIPELINE, mesh, modelViewMatrix, AntarchySkyDraw.WHITE, null, renderPass);
         }
     }
 

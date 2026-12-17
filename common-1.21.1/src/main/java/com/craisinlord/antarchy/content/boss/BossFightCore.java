@@ -19,6 +19,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class BossFightCore {
+    private static final float MOST_RAISED = 40.0F;
     public static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FAIRNESS_MARGIN = 6.0D;
 
@@ -145,7 +146,18 @@ public final class BossFightCore {
         }
         float kept = absorbed(level, victim, source, damage);
         float wanted = (float) (damage * Math.pow(Math.max(kept, 0.001F) / damage, Math.max(0.0D, softening)));
-        if (kept >= wanted) {
+        return raisedTo(level, victim, source, damage, wanted, mostRaised);
+    }
+
+    public static float atLeast(ServerLevel level, LivingEntity victim, DamageSource source, float damage, double share) {
+        if (damage <= 0.0F || !(victim instanceof Player)) {
+            return damage;
+        }
+        return raisedTo(level, victim, source, damage, (float) (damage * share), MOST_RAISED);
+    }
+
+    private static float raisedTo(ServerLevel level, LivingEntity victim, DamageSource source, float damage, float wanted, float mostRaised) {
+        if (absorbed(level, victim, source, damage) >= wanted) {
             return damage;
         }
         float low = damage;

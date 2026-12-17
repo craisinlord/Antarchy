@@ -12,11 +12,13 @@ import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.anthology.boss.ground.GroundMarkSource;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
+import com.craisinlord.antarchy.content.entity.ClipClockController;
 import com.craisinlord.antarchy.content.entity.ConfiguredMobSpawnUtil;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.item.BasiliskStatues;
 import java.util.ArrayList;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -77,6 +79,7 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -179,6 +182,8 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
 
     private int clientActionAge;
     private int clientSerial = -1;
+    private int lastSerial = -1;
+    @Nullable private ClipClockController<BasiliskEntity> clip;
     @Nullable
     private GroundMark stareMark;
 
@@ -601,11 +606,6 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
 
     private void sweep(ServerLevel level, int t) {
         Vec3 forward = BasiliskStare.forward(this.lockedYaw);
-        Vec3 right = new Vec3(-forward.z, 0, forward.x);
-        double part = (t - SWEEP_HIT_FROM) / (double) (SWEEP_HIT_TO - SWEEP_HIT_FROM);
-        double angle = Math.PI * (0.5D + part);
-        Vec3 tip = this.position().add(right.scale(Math.sin(angle) * -6.0D)).add(forward.scale(Math.cos(angle) * 6.0D)).add(0.0D, 0.6D, 0.0D);
-        level.sendParticles(ParticleTypes.SWEEP_ATTACK, tip.x, tip.y, tip.z, 1, 0.0D, 0.0D, 0.0D, 0.0D);
         if (t == SWEEP_HIT_FROM) {
             this.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 1.4F, 0.6F);
         }
@@ -780,7 +780,7 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
         }
         Vec3 eyes = apex.add(0.0D, 3.4D, 0.0D);
         return level.clip(new ClipContext(eyes, spot.add(0.0D, 1.6D, 0.0D), ClipContext.Block.VISUAL, ClipContext.Fluid.NONE,
-                net.minecraft.world.phys.shapes.CollisionContext.empty())).getType() == HitResult.Type.MISS;
+                CollisionContext.empty())).getType() == HitResult.Type.MISS;
     }
 
     public float stareYaw() {
@@ -797,11 +797,13 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 3, this::mainController)
-                .setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>()));
+        this.clip = new ClipClockController<>(this, "main", 3, this::mainController);
+        controllers.add(this.clip.setSoundKeyframeHandler(new AutoPlayingSoundKeyframeHandler<>()));
     }
 
-    private int lastSerial = -1;
+    public double sweepTick() {
+        return this.clip == null || this.animation() != ANIM_SWEEP ? ClipClockController.NOT_PLAYING : this.clip.clipTick();
+    }
 
     private PlayState mainController(AnimationState<BasiliskEntity> state) {
         AnimationController<BasiliskEntity> controller = state.getController();
@@ -1035,6 +1037,11 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
         this.stopActiveMovement();
     }
 
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
     private static final class BasiliskMoveControl extends MoveControl {
         private BasiliskMoveControl(Mob mob) {
             super(mob);
@@ -1084,7 +1091,7 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
 
     private final class BasiliskFightGoal extends Goal {
         private BasiliskFightGoal() {
-            this.setFlags(java.util.EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
         }
 
         @Override

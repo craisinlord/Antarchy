@@ -93,6 +93,10 @@ public class KingHeadEntity extends Entity implements GeoEntity {
         return Mth.clamp((float) ((time - this.entityData.get(START)) / this.entityData.get(FALL_TICKS)), 0.0F, 1.0F);
     }
 
+    public double landedFor(double time) {
+        return Math.max(0.0D, time - this.entityData.get(START) - this.entityData.get(FALL_TICKS));
+    }
+
     public Vec3 placeAt(double time) {
         Vec3 from = new Vec3(this.entityData.get(FROM));
         Vec3 rest = new Vec3(this.entityData.get(REST));

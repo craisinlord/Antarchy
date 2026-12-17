@@ -13,7 +13,6 @@ import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -192,10 +191,6 @@ public final class SeashellBlockEntity extends RandomizableContainerBlockEntity 
         if (this.transitionTicksRemaining <= 0) {
             this.visualOpen = this.isEffectivelyOpen();
         }
-    }
-
-    public boolean isVisualOpen() {
-        return this.visualOpen;
     }
 
     public List<DisplayedStack> getDisplayedStacks() {

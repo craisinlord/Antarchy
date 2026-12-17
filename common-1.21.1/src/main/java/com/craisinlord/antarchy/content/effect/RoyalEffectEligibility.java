@@ -21,10 +21,6 @@ public final class RoyalEffectEligibility {
         return RoyalEffectHooks.dilatedHolder() != null && instance.is(RoyalEffectHooks.dilatedHolder());
     }
 
-    public static boolean isContracted(MobEffectInstance instance) {
-        return RoyalEffectHooks.contractedHolder() != null && instance.is(RoyalEffectHooks.contractedHolder());
-    }
-
     public static boolean canApplyCommanded(LivingEntity entity) {
         return entity instanceof Mob mob
                 && !(entity instanceof Player)

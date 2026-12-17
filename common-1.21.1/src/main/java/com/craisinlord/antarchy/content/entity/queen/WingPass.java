@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.entity.queen;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.anthology.boss.ground.GroundMark;
-import java.util.List;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -34,8 +33,10 @@ final class WingPass extends QueenBodyAttack {
         Vec3 up = new Vec3(0.0D, RISE * this.up(), 0.0D);
         Vec3 aim = this.aim();
         double angle = QueenFight.angleTo(start, aim);
-        double length = Math.max(RISE, this.fight.floor().reach(start, angle, CROSS));
-        Vec3 end = this.ground(start.add(QueenFight.heading(angle).scale(length)));
+        double reach = Math.max(RISE, this.floor().reach(start, angle, CROSS));
+        Vec3 far = this.fight.awayFromWall(this.fight.inside(start.add(QueenFight.heading(angle).scale(reach))));
+        Vec3 end = this.fight.cage() == null ? this.fight.landing(far) : this.ground(far);
+        double length = Math.max(RISE, end.subtract(start).horizontalDistance());
         this.boss.setFlying(true);
         this.play(QueenTrack.BODY, QueenMove.GUST, 0.0D);
         this.sound(AntarchySoundEvents.QUEEN_FLY_LOOP.get(), start, 4.0F, 1.0F);
@@ -48,12 +49,12 @@ final class WingPass extends QueenBodyAttack {
                 .to(this.tick(this.crossUntil) - now, end.add(up), MotionPath.Ease.LINEAR)
                 .to(this.tick(this.crossUntil + LAND) - now, end, MotionPath.Ease.IN)
                 .build());
+        this.touchDown(this.crossUntil + LAND);
         this.at(this.crossUntil + LAND, () -> {
-            this.boss.setFlying(false);
             this.fight.effects().crash(end, 6.0D);
             this.fight.effects().shake(0.8F, 10);
         });
-        this.until(this.crossUntil + LAND + 0.3D);
+        this.until(this.crossUntil + LAND + QueenMove.LAND.length() - QueenMove.SLAM);
     }
 
     @Override
@@ -66,6 +67,9 @@ final class WingPass extends QueenBodyAttack {
         LivingEntity below = null;
         double best = Double.MAX_VALUE;
         for (LivingEntity foe : this.fight.foes()) {
+            if (this.fight.upOf(foe) != this.up()) {
+                continue;
+            }
             double distance = foe.distanceToSqr(this.boss);
             if (distance < best) {
                 best = distance;
@@ -76,10 +80,10 @@ final class WingPass extends QueenBodyAttack {
             return;
         }
         GroundMark mark = this.circle(below.position(), FireballRain.RADIUS, time, time + FireballRain.FLIGHT, 0.1D);
-        if (!this.fight.canWarnAt(now) || !this.fight.staysFair(List.of(mark))) {
+        if (!this.fight.canWarnAt(now) || !this.fair(mark)) {
             return;
         }
         Vec3 belly = this.boss.position().add(0.0D, 4.0D * this.up(), 0.0D);
-        FireballRain.lob(this, belly, mark);
+        FireballRain.lob(this, belly, mark, false);
     }
 }

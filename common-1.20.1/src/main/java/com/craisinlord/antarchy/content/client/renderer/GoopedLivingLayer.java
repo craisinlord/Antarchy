@@ -14,8 +14,6 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.LivingEntity;
 
 public final class GoopedLivingLayer<T extends LivingEntity, M extends EntityModel<T>> extends RenderLayer<T, M> {
-    private static final int GOOPED_TINT = 0x6632FF55;
-
     public GoopedLivingLayer(RenderLayerParent<T, M> renderer) {
         super(renderer);
     }

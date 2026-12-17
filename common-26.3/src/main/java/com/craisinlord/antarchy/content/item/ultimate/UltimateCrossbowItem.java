@@ -91,7 +91,7 @@ public class UltimateCrossbowItem extends CrossbowItem {
         int useTicks = getUseDuration(stack, livingEntity) - timeLeft;
         int maxTicks = getAdjustedChargeDuration(stack, livingEntity);
 
-        int arrowsToLoad = Mth.clamp(
+        int arrowsToLoad = Math.clamp(
                 (int) Math.floor((double) useTicks / maxTicks * MAX_ARROWS), 0, MAX_ARROWS);
         if (arrowsToLoad == 0) {
             return false;

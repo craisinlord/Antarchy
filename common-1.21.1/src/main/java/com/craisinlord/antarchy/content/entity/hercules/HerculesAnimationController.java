@@ -59,6 +59,9 @@ public final class HerculesAnimationController extends AnimationController<Hercu
         this.actionTick = now - this.animatable.actionStart();
         this.cut = current == HerculesAction.NONE ? null : current.cutAt(this.actionTick);
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        if (this.cut != null && this.transitionLength == 0.0D && this.getAnimationState() == State.TRANSITIONING) {
+            super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        }
     }
 
     @Override
@@ -67,10 +70,7 @@ public final class HerculesAnimationController extends AnimationController<Hercu
         if (this.cut == null || this.currentAnimation == null || this.getAnimationState() != State.RUNNING) {
             return played;
         }
-        double time = this.cut.clipTick(this.actionTick);
-        if (this.blends()) {
-            time = Math.max(this.cut.clipFrom(), this.cut.clipFrom() + (time - this.cut.clipFrom() - BLEND_TICKS) * 2.0D);
-        }
-        return Mth.clamp(time, 0.0D, this.currentAnimation.animation().length() - LAST_FRAME_MARGIN);
+        double caughtUp = this.blends() ? Math.max(0.0D, (this.actionTick - BLEND_TICKS) * 2.0D) : this.actionTick;
+        return Mth.clamp(this.cut.clipTick(caughtUp), 0.0D, this.currentAnimation.animation().length() - LAST_FRAME_MARGIN);
     }
 }

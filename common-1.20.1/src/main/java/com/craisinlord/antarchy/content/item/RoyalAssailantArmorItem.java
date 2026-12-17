@@ -29,6 +29,8 @@ import org.jetbrains.annotations.Nullable;
 public class RoyalAssailantArmorItem extends ArmorItem {
     private final Type armorType;
 
+    private static final String TOGGLED_INVERSION_TAG = "antarchy.toggled_inversion";
+
     public RoyalAssailantArmorItem(ArmorMaterial material, Type type, Properties properties) {
         super(material, type, properties.durability(ArmorDurability.forType(type, AntarchySettings.royalArmorDurabilityMultiplier())));
         this.armorType = type;
@@ -139,12 +141,17 @@ public class RoyalAssailantArmorItem extends ArmorItem {
         MobEffectInstance existing = player.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
         if (existing != null && existing.isInfiniteDuration()) {
             player.removeEffect(AntarchyObjects.INVERTED_EFFECT.get());
+            player.removeTag(TOGGLED_INVERSION_TAG);
         } else {
+            player.addTag(TOGGLED_INVERSION_TAG);
             player.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), -1, 0, false, false, true));
         }
     }
 
     private static void clearToggledInversion(LivingEntity entity) {
+        if (!entity.removeTag(TOGGLED_INVERSION_TAG)) {
+            return;
+        }
         MobEffectInstance existing = entity.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
         if (existing != null && existing.isInfiniteDuration()) {
             entity.removeEffect(AntarchyObjects.INVERTED_EFFECT.get());

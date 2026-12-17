@@ -1,0 +1,50 @@
+{
+ "length": 5.45,
+ "loop": false,
+ "keys": [
+  [
+   0.02,
+   "water_explosion/water_explosion_core_1"
+  ],
+  [
+   0.03,
+   "water_explosion/water_explosion_core_2"
+  ],
+  [
+   0.04,
+   "water_explosion/water_explosion_core_3"
+  ],
+  [
+   0.05,
+   "water_explosion/water_explosion_crest_01"
+  ],
+  [
+   0.06,
+   "water_explosion/water_explosion_surface"
+  ],
+  [
+   0.09,
+   "water_explosion/water_explosion_crest_03"
+  ],
+  [
+   0.13,
+   "water_explosion/water_explosion_crest_05"
+  ],
+  [
+   0.16,
+   "water_explosion/water_explosion_spray"
+  ],
+  [
+   0.17,
+   "water_explosion/water_explosion_crest_07"
+  ],
+  [
+   0.21,
+   "water_explosion/water_explosion_crest_09"
+  ],
+  [
+   0.28,
+   "water_explosion/water_explosion_foam_break"
+  ]
+ ]
+}

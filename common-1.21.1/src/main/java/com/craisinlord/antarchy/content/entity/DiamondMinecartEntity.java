@@ -81,20 +81,6 @@ public class DiamondMinecartEntity extends Minecart {
         builder.define(SYNCED_FACING, 2);
     }
 
-    public float getSyncedSpeed() {
-        return this.entityData.get(SYNCED_SPEED);
-    }
-
-    public Direction getSyncedFacing() {
-        int idx = this.entityData.get(SYNCED_FACING);
-        return switch (idx) {
-            case 0 -> Direction.NORTH;
-            case 1 -> Direction.EAST;
-            case 3 -> Direction.WEST;
-            default -> Direction.SOUTH;
-        };
-    }
-
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);
@@ -283,7 +269,7 @@ public class DiamondMinecartEntity extends Minecart {
         if (!consumeRailFromInventory(rider)) {
             if (!this.railWarningCooldown) {
                 rider.displayClientMessage(
-                        Component.literal("The Diamond Minecart is out of rails!"),
+                        Component.translatable("message.antarchy.diamond_minecart.out_of_rails"),
                         true
                 );
                 this.railWarningCooldown = true;

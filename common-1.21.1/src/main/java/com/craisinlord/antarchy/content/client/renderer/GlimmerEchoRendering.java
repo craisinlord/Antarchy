@@ -20,7 +20,6 @@ public final class GlimmerEchoRendering {
     public static final float GLIMMER_RED = 0.62F;
     public static final float GLIMMER_GREEN = 0.88F;
     public static final float GLIMMER_BLUE = 1.0F;
-    public static final int GLIMMER_RGB = 0x9EE0FF;
     private static final float GLIMMER_ALPHA = 0.78F;
     private static final Color GLIMMER_COLOR = Color.ofRGBA(1.0F, 1.0F, 1.0F, GLIMMER_ALPHA);
     static final int GLIMMER_EMISSIVE_COLOR = ((int) (GLIMMER_ALPHA * 255.0F) << 24) | 0xFFFFFF;

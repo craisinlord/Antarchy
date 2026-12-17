@@ -16,7 +16,6 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.LivingEntity;
@@ -69,7 +68,7 @@ public class PortalGunProjectileRenderer extends EntityRenderer<PortalGunProject
         if (cameraDistance < HIDDEN_DISTANCE) {
             return;
         }
-        float fade = (float) Mth.clamp((cameraDistance - HIDDEN_DISTANCE) / (FADE_DISTANCE - HIDDEN_DISTANCE), 0.0D, 1.0D);
+        float fade = (float) Math.clamp((cameraDistance - HIDDEN_DISTANCE) / (FADE_DISTANCE - HIDDEN_DISTANCE), 0.0D, 1.0D);
         int color = state.color;
         float red = (color >> 16 & 0xFF) / 255.0F;
         float green = (color >> 8 & 0xFF) / 255.0F;
@@ -147,7 +146,7 @@ public class PortalGunProjectileRenderer extends EntityRenderer<PortalGunProject
                 && livingShooter.getOffhandItem().getItem() instanceof PortalGunItem;
         double sideSign = rightHanded != offhand ? 1.0D : -1.0D;
         Vec3 muzzle = eye.add(look.scale(MUZZLE_FORWARD)).add(right.scale(MUZZLE_SIDE * sideSign)).add(down.scale(MUZZLE_DOWN));
-        double blend = Mth.clamp(age / MUZZLE_TICKS, 0.0F, 1.0F);
+        double blend = Math.clamp(age / MUZZLE_TICKS, 0.0F, 1.0F);
         return muzzle.lerp(entityPos, blend * blend);
     }
 

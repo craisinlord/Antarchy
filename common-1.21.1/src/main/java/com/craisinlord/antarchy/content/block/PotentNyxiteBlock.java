@@ -221,11 +221,6 @@ public class PotentNyxiteBlock extends BaseEntityBlock {
         return Direction.UP;
     }
 
-    public static boolean hasAntiwaterOnSide(LevelAccessor level, BlockPos pos, Direction direction) {
-        FluidState fluidState = level.getFluidState(pos.relative(direction));
-        return fluidState.isSource() && AntarchyFluidChecks.isAntiwater(fluidState);
-    }
-
     public static boolean hasGasFluid(LevelAccessor level, BlockPos pos, Direction direction) {
         FluidState fluidState = level.getFluidState(pos.relative(direction));
         return fluidState.isSource() && AntarchyFluidChecks.isAntiwater(fluidState);

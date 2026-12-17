@@ -62,6 +62,7 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
+import software.bernie.geckolib.animation.AnimationController;
 import software.bernie.geckolib.animation.AnimationState;
 import software.bernie.geckolib.animation.PlayState;
 import software.bernie.geckolib.animation.RawAnimation;
@@ -112,6 +113,11 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final RawAnimation IDLE_ANIM   = RawAnimation.begin().thenLoop("Idle");
     private static final RawAnimation WALK_ANIM   = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
+    private static final RawAnimation BOW_ANIM    = RawAnimation.begin().thenPlayAndHold("bow");
+    private static final RawAnimation RIDE_ANIM   = RawAnimation.begin().thenLoop("ride");
+    private static final RawAnimation SLEEP_ANIM  = RawAnimation.begin().thenLoop("sleep");
+    private static final RawAnimation TUMBLE_ANIM = RawAnimation.begin().thenPlay("tumble");
+    private static final double TUMBLE_CLIP_TICKS = 20.0D;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -557,11 +563,30 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new SmallScorpionAnimationController(this, this::mainController)
                 .triggerableAnim("attack", ATTACK_ANIM));
+        controllers.add(new AnimationController<>(this, "stance", 0, this::stanceController));
+    }
+
+    private PlayState stanceController(AnimationState<ScorpionEntity> state) {
+        RawAnimation pose = !this.enlisted() ? null : switch (this.stance()) {
+            case RIDE -> RIDE_ANIM;
+            case SLEEP -> SLEEP_ANIM;
+            case TUMBLE -> TUMBLE_ANIM;
+            default -> null;
+        };
+        if (pose == null) {
+            state.getController().forceAnimationReset();
+            return PlayState.STOP;
+        }
+        state.getController().setAnimationSpeed(pose == TUMBLE_ANIM ? TUMBLE_CLIP_TICKS / Math.max(1, this.stanceTicks()) : 1.0D);
+        return state.setAndContinue(pose);
     }
 
     private PlayState mainController(AnimationState<ScorpionEntity> state) {
         if (this.enlisted()) {
             SmallStance stance = this.stance();
+            if (stance == SmallStance.BOW) {
+                return state.setAndContinue(BOW_ANIM);
+            }
             return state.setAndContinue(stance == SmallStance.AIM || stance == SmallStance.RUN ? ATTACK_ANIM
                     : stance == SmallStance.WAIT && this.pace > 0.02D ? WALK_ANIM : IDLE_ANIM);
         }
@@ -639,11 +664,6 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     public void setSummonOwner(@Nullable UUID summonOwner) {
         this.summonOwner = summonOwner;
-    }
-
-    @Nullable
-    public UUID getSummonOwner() {
-        return this.summonOwner;
     }
 
     public boolean isSummonedFor(UUID ownerId) {

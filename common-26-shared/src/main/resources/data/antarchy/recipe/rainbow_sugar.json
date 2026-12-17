@@ -1,8 +1,14 @@
 {
   "type": "minecraft:crafting_shapeless",
+  "category": "misc",
   "ingredients": [
+    "antarchy:tigers_eye",
+    "minecraft:diamond",
+    "minecraft:amethyst_shard",
+    "minecraft:emerald",
+    "antarchy:blood_crystal_shard",
     "minecraft:sugar",
-    "antarchy:uranium_nugget",
+    "antarchy:uranium_ingot",
     "antarchy:high_fructose_corn_syrup"
   ],
   "result": {

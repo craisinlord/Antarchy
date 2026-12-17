@@ -89,7 +89,7 @@ public class TyphoniteSpikeFeature extends Feature<TyphoniteSpikeConfiguration> 
         if (canGrowUp) {
             int maxLength = this.getMaxLength(config, ceiling, floor);
             if (downLength > 0) {
-                upLength = Mth.clamp(
+                upLength = Math.clamp(
                         downLength + Mth.randomBetweenInclusive(random, -config.maxHeightDifference(), config.maxHeightDifference()),
                         0,
                         maxLength
@@ -180,7 +180,7 @@ public class TyphoniteSpikeFeature extends Feature<TyphoniteSpikeConfiguration> 
                 1.0D
         );
         int sampled = Math.round((float) (mean + random.nextGaussian() * config.heightDeviation()));
-        return Mth.clamp(sampled, 1, maxHeight);
+        return Math.clamp(sampled, 1, maxHeight);
     }
 
     private double getChanceOfColumn(int radius, int dx, int dz, TyphoniteSpikeConfiguration config) {

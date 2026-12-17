@@ -68,10 +68,6 @@ public class SpitBugProjectileEntity extends ThrowableItemProjectile {
         return false;
     }
 
-    public void setDirectHitDamage(float directHitDamage) {
-        this.directHitDamage = directHitDamage;
-    }
-
     private boolean isOwnersMinion(Entity entity) {
         Entity owner = this.getOwner();
         return owner != null && entity instanceof ScorpionEntity scorpion && scorpion.isSummonedFor(owner.getUUID());

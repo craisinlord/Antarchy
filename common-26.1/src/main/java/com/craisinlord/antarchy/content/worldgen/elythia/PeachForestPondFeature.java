@@ -42,7 +42,7 @@ public class PeachForestPondFeature extends Feature<PeachForestPondConfiguration
         }
 
         int radiusX = Mth.nextInt(random, config.minRadius(), config.maxRadius());
-        int radiusZ = Mth.clamp(radiusX + random.nextInt(3) - 1, config.minRadius(), config.maxRadius());
+        int radiusZ = Math.clamp(radiusX + random.nextInt(3) - 1, config.minRadius(), config.maxRadius());
         int depth = Mth.nextInt(random, config.minDepth(), config.maxDepth());
         double[] edgeNoise = generateEdgeNoise(random);
         boolean placed = false;

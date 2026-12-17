@@ -9,27 +9,46 @@ import net.minecraft.resources.Identifier;
 
 public class AlphaMantisModel extends GeoModel<AlphaMantisEntity> {
     public static final DataTicket<Boolean> GLIMMER_ECHO = DataTicket.create("antarchy_alpha_mantis_glimmer_echo", Boolean.class);
-    private static final Identifier NORMAL_TEXTURE = Antarchy.id("textures/entity/mantis_alpha.png");
-    private static final Identifier GLIMMER_TEXTURE = Antarchy.id("textures/entity/glimmer/alpha_mantis_glimmer.png");
+    public static final DataTicket<Boolean> TORN = DataTicket.create("antarchy_alpha_mantis_torn", Boolean.class);
+    private static final Identifier ID = Antarchy.id("alpha_mantis");
+    private static final Identifier TEXTURE = skin("alpha_mantis");
+    private static final Identifier TORN_TEXTURE = skin("alpha_mantis_torn");
+    private static final Identifier GLIMMER_TEXTURE = skin("alpha_mantis_glimmer");
+    private static final Identifier TORN_GLIMMER_TEXTURE = skin("alpha_mantis_torn_glimmer");
+    private static final Identifier EMISSIVE_TEXTURE = skin("alpha_mantis_glimmer_emissive");
+    private static final Identifier TORN_EMISSIVE_TEXTURE = skin("alpha_mantis_torn_glimmer_emissive");
+
+    private static Identifier skin(String name) {
+        return Antarchy.id("textures/entity/alpha_mantis/" + name + ".png");
+    }
+
+    public static Identifier emissiveTexture(GeoRenderState renderState) {
+        return renderState.getOrDefaultGeckolibData(TORN, false) ? TORN_EMISSIVE_TEXTURE : EMISSIVE_TEXTURE;
+    }
 
     @Override
     public void addAdditionalStateData(AlphaMantisEntity animatable, Object relatedObject, GeoRenderState renderState) {
         super.addAdditionalStateData(animatable, relatedObject, renderState);
         renderState.addGeckolibData(GLIMMER_ECHO, animatable.isGlimmerEcho());
+        renderState.addGeckolibData(TORN, animatable.isTorn());
     }
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return Antarchy.id("mantis");
+        return ID;
     }
 
     @Override
     public Identifier getTextureResource(GeoRenderState renderState) {
-        return renderState.getOrDefaultGeckolibData(GLIMMER_ECHO, false) ? GLIMMER_TEXTURE : NORMAL_TEXTURE;
+        boolean torn = renderState.getOrDefaultGeckolibData(TORN, false);
+        if (renderState.getOrDefaultGeckolibData(GLIMMER_ECHO, false)) {
+            return torn ? TORN_GLIMMER_TEXTURE : GLIMMER_TEXTURE;
+        }
+        return torn ? TORN_TEXTURE : TEXTURE;
     }
 
     @Override
     public Identifier getAnimationResource(AlphaMantisEntity animatable) {
-        return Antarchy.id("mantis");
+        return ID;
     }
 }

@@ -3,13 +3,14 @@ package com.craisinlord.antarchy.content.client.renderer;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.AntzillaModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreakLayer;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaAction;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaPart;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.SheetedDecalTextureGenerator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -18,6 +19,8 @@ import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -39,19 +42,22 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
+    private static final int[][] LIGHT_PROBES = {{0, 0, 0}, {0, 3, 0}, {0, 6, 0}, {4, 2, 0}, {-4, 2, 0}, {0, 2, 4}, {0, 2, -4}, {0, 9, 0}};
     private static final ResourceLocation LASER_CORE = Antarchy.id("textures/entity/antzilla/laser_core.png");
     private static final ResourceLocation LASER_OUTER = Antarchy.id("textures/entity/antzilla/laser_outer.png");
-    private static final ResourceLocation LASER_FLARE = Antarchy.id("textures/entity/antzilla/laser_flare.png");
-    private static final int FLARE_FRAMES = 4;
-    private static final float MOUTH_FLARE = 1.6F;
-    private static final float IMPACT_FLARE = 2.2F;
     private static final float HAZE_WIDTH = 1.4F;
     private static final float BEAM_SWELL_TICKS = 5.0F;
-    private static final float BEAM_SCROLL = 0.35F;
     private static final float CORE_WIDTH = 0.28F;
     private static final float OUTER_WIDTH = 0.7F;
+    private static final float SEGMENT_LENGTH = 3.0F;
+    private static final float PULSE = 0.08F;
+    private static final float PULSE_SPACING = 0.7F;
+    private static final float PULSE_SPEED = 1.3F;
+    private static final float GLOW_FADE_V = 0.375F;
     private static final double SCREAM_HOT_FROM = 0.4D;
     private static final double SCREAM_HOT_UNTIL = 14.5D;
+
+    private final BladeStreakLayer<AntzillaEntity> streaks = BladeStreaks.antzilla(this);
 
     public AntzillaRenderer(EntityRendererProvider.Context context) {
         super(context, new AntzillaModel());
@@ -59,6 +65,7 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         this.addRenderLayer(new EmissiveLayer(this));
         this.addRenderLayer(new OpeningLayer(this));
         this.addRenderLayer(new CrackLayer(this));
+        this.addRenderLayer(this.streaks);
     }
 
     @Override
@@ -67,10 +74,10 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
             return false;
         }
         LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null && entity.heldId() == player.getId()) {
+        if (player != null && entity.heldId() == player.getId() || entity.storm(0.0F) > 0.0F) {
             return true;
         }
-        return super.shouldRender(entity, frustum, x, y, z);
+        return this.streaks.isShowing(entity) || super.shouldRender(entity, frustum, x, y, z);
     }
 
     private static PoseStack.Pose replay(PoseStack replay, Matrix4f pose, Matrix3f normal) {
@@ -91,12 +98,38 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
     }
 
     @Override
+    protected int getBlockLightLevel(AntzillaEntity entity, BlockPos pos) {
+        return brightest(entity, pos, LightLayer.BLOCK);
+    }
+
+    @Override
+    protected int getSkyLightLevel(AntzillaEntity entity, BlockPos pos) {
+        return brightest(entity, pos, LightLayer.SKY);
+    }
+
+    private static int brightest(AntzillaEntity entity, BlockPos pos, LightLayer layer) {
+        BlockPos.MutableBlockPos at = new BlockPos.MutableBlockPos();
+        int best = 0;
+        for (int[] offset : LIGHT_PROBES) {
+            best = Math.max(best, entity.level().getBrightness(layer, at.setWithOffset(pos, offset[0], offset[1], offset[2])));
+            if (best >= 15) {
+                break;
+            }
+        }
+        return best;
+    }
+
+    @Override
     public void render(AntzillaEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        float storm = entity.storm(partialTick);
+        if (storm > 0.0F) {
+            AntzillaStormCloud.render(entity, storm, partialTick, poseStack, bufferSource);
+        }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         this.keepInClaw(entity);
-        Vector3f beam = entity.beam();
-        if (beam != null) {
-            this.drawBeam(entity, beam, partialTick, poseStack, bufferSource);
+        entity.showMouth(new Vec3(this.mouth(entity, entity.facingAngle())));
+        if (entity.beam() != null) {
+            this.drawBeam(entity, partialTick, poseStack, bufferSource);
         }
     }
 
@@ -136,65 +169,64 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
                 (float) (Math.cos(facing) * AntzillaEntity.LASER_MOUTH_AHEAD));
     }
 
-    private void drawBeam(AntzillaEntity entity, Vector3f beam, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource) {
-        double facing = entity.facingAngle();
-        float angle = entity.beamAngle(partialTick);
-        float pitch = beam.z;
-        Vector3f start = this.mouth(entity, facing);
-        Vector3f origin = new Vector3f((float) (Math.sin(facing) * AntzillaEntity.LASER_MOUTH_AHEAD), (float) AntzillaEntity.LASER_MOUTH_UP,
-                (float) (Math.cos(facing) * AntzillaEntity.LASER_MOUTH_AHEAD));
-        float level = Mth.cos(pitch);
-        Vector3f end = new Vector3f(Mth.sin(angle) * level, -Mth.sin(pitch), Mth.cos(angle) * level).mul(beam.y).add(origin);
+    private void drawBeam(AntzillaEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource) {
+        Vector3f start = this.mouth(entity, entity.facingAngle());
+        Vector3f end = entity.beamEnd(partialTick).toVector3f();
         float time = entity.tickCount + partialTick;
         float swell = Mth.clamp(entity.beamAge(partialTick) / BEAM_SWELL_TICKS, 0.0F, 1.0F);
         float flicker = 0.9F + 0.1F * Mth.sin(time * 2.3F) + 0.05F * Mth.sin(time * 5.1F);
-        float scroll = -time * BEAM_SCROLL;
         Matrix4f pose = poseStack.last().pose();
-        tube(bufferSource.getBuffer(RenderType.entityTranslucentEmissive(LASER_OUTER)), pose, start, end, HAZE_WIDTH * swell * flicker, scroll * 0.5F, 0x50FFFFFF);
-        tube(bufferSource.getBuffer(RenderType.entityTranslucentEmissive(LASER_OUTER)), pose, start, end, OUTER_WIDTH * swell * flicker, scroll, 0xC0FFFFFF);
-        tube(bufferSource.getBuffer(RenderType.entityTranslucentEmissive(LASER_CORE)), pose, start, end, CORE_WIDTH * swell, scroll * 1.5F, 0xFFFFFFFF);
-        int frame = (int) (time * 0.5F) % FLARE_FRAMES;
-        this.flare(bufferSource, poseStack, start, MOUTH_FLARE * swell * flicker, frame, time * 4.0F);
-        this.flare(bufferSource, poseStack, end, IMPACT_FLARE * swell * flicker, (frame + 2) % FLARE_FRAMES, -time * 6.0F);
+        Vector3f eye = this.entityRenderDispatcher.camera.getPosition().subtract(entity.getPosition(partialTick)).toVector3f();
+        ribbon(bufferSource.getBuffer(AntzillaRenderTypes.blast(LASER_OUTER)), pose, eye, start, end, HAZE_WIDTH * swell * flicker, time, true, 0x50FFFFFF);
+        ribbon(bufferSource.getBuffer(AntzillaRenderTypes.blast(LASER_OUTER)), pose, eye, start, end, OUTER_WIDTH * swell * flicker, time, true, 0xC0FFFFFF);
+        ribbon(bufferSource.getBuffer(AntzillaRenderTypes.blast(LASER_CORE)), pose, eye, start, end, CORE_WIDTH * swell, time, false, 0xFFFFFFFF);
     }
 
-    private static void tube(VertexConsumer consumer, Matrix4f pose, Vector3f from, Vector3f to, float width, float scroll, int color) {
+    private static void ribbon(VertexConsumer consumer, Matrix4f pose, Vector3f eye, Vector3f from, Vector3f to, float width, float time,
+                               boolean glow, int color) {
         Vector3f along = new Vector3f(to).sub(from);
         float length = along.length();
         if (length < 1.0E-3F || width <= 0.0F) {
             return;
         }
         along.div(length);
-        Vector3f across = new Vector3f(along).cross(Math.abs(along.y) > 0.95F ? new Vector3f(1.0F, 0.0F, 0.0F) : new Vector3f(0.0F, 1.0F, 0.0F)).normalize();
-        Vector3f other = new Vector3f(along).cross(across).normalize();
-        float repeat = length / 4.0F;
-        for (int k = 0; k < 3; k++) {
-            double turn = Math.PI * k / 3.0D;
-            Vector3f side = new Vector3f(across).mul((float) Math.cos(turn)).add(new Vector3f(other).mul((float) Math.sin(turn))).mul(width);
-            vertex(consumer, pose, from.x - side.x, from.y - side.y, from.z - side.z, 0.0F, scroll, color);
-            vertex(consumer, pose, from.x + side.x, from.y + side.y, from.z + side.z, 1.0F, scroll, color);
-            vertex(consumer, pose, to.x + side.x, to.y + side.y, to.z + side.z, 1.0F, scroll + repeat, color);
-            vertex(consumer, pose, to.x - side.x, to.y - side.y, to.z - side.z, 0.0F, scroll + repeat, color);
+        int segments = Math.max(1, Mth.ceil(length / SEGMENT_LENGTH));
+        Vector3f lastPoint = new Vector3f(from);
+        Vector3f lastSide = side(along, eye, lastPoint, width, 0.0F, time);
+        for (int i = 1; i <= segments; i++) {
+            float distance = length * i / segments;
+            Vector3f point = new Vector3f(along).mul(distance).add(from);
+            Vector3f side = side(along, eye, point, width, distance, time);
+            if (glow) {
+                strip(consumer, pose, lastPoint, lastSide, point, side, -1.0F, color);
+                strip(consumer, pose, lastPoint, lastSide, point, side, 1.0F, color);
+            } else {
+                vertex(consumer, pose, lastPoint.x - lastSide.x, lastPoint.y - lastSide.y, lastPoint.z - lastSide.z, 0.0F, 0.5F, color);
+                vertex(consumer, pose, lastPoint.x + lastSide.x, lastPoint.y + lastSide.y, lastPoint.z + lastSide.z, 1.0F, 0.5F, color);
+                vertex(consumer, pose, point.x + side.x, point.y + side.y, point.z + side.z, 1.0F, 0.5F, color);
+                vertex(consumer, pose, point.x - side.x, point.y - side.y, point.z - side.z, 0.0F, 0.5F, color);
+            }
+            lastPoint = point;
+            lastSide = side;
         }
     }
 
-    private void flare(MultiBufferSource bufferSource, PoseStack poseStack, Vector3f at, float size, int frame, float spin) {
-        if (size <= 0.0F) {
-            return;
+    private static void strip(VertexConsumer consumer, Matrix4f pose, Vector3f near, Vector3f nearSide, Vector3f far, Vector3f farSide,
+                              float sign, int color) {
+        vertex(consumer, pose, near.x, near.y, near.z, 0.5F, 0.0F, color);
+        vertex(consumer, pose, near.x + nearSide.x * sign, near.y + nearSide.y * sign, near.z + nearSide.z * sign, 0.5F, GLOW_FADE_V, color);
+        vertex(consumer, pose, far.x + farSide.x * sign, far.y + farSide.y * sign, far.z + farSide.z * sign, 0.5F, GLOW_FADE_V, color);
+        vertex(consumer, pose, far.x, far.y, far.z, 0.5F, 0.0F, color);
+    }
+
+    private static Vector3f side(Vector3f along, Vector3f eye, Vector3f point, float width, float distance, float time) {
+        Vector3f toEye = new Vector3f(eye).sub(point);
+        Vector3f side = new Vector3f(along).cross(toEye);
+        if (side.lengthSquared() < 1.0E-6F) {
+            side = new Vector3f(along).cross(Math.abs(along.y) > 0.95F ? new Vector3f(1.0F, 0.0F, 0.0F) : new Vector3f(0.0F, 1.0F, 0.0F));
         }
-        poseStack.pushPose();
-        poseStack.translate(at.x, at.y, at.z);
-        poseStack.mulPose(this.entityRenderDispatcher.cameraOrientation());
-        poseStack.mulPose(Axis.ZP.rotationDegrees(spin));
-        Matrix4f pose = poseStack.last().pose();
-        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucentEmissive(LASER_FLARE));
-        float top = frame / (float) FLARE_FRAMES;
-        float bottom = (frame + 1) / (float) FLARE_FRAMES;
-        vertex(consumer, pose, -size, -size, 0.0F, 0.0F, bottom, 0xFFFFFFFF);
-        vertex(consumer, pose, size, -size, 0.0F, 1.0F, bottom, 0xFFFFFFFF);
-        vertex(consumer, pose, size, size, 0.0F, 1.0F, top, 0xFFFFFFFF);
-        vertex(consumer, pose, -size, size, 0.0F, 0.0F, top, 0xFFFFFFFF);
-        poseStack.popPose();
+        float pulse = 1.0F + PULSE * Mth.sin(distance * PULSE_SPACING - time * PULSE_SPEED);
+        return side.normalize().mul(width * pulse);
     }
 
     private static void vertex(VertexConsumer consumer, Matrix4f pose, float x, float y, float z, float u, float v, int color) {
@@ -251,6 +283,7 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         private static final float DIMMEST = 0.16F;
         private static final float PULSE = 0.44F;
 
+        private Set<String> open = Set.of();
         private final List<GeoBone> bones = new ArrayList<>();
         private final List<Matrix4f> poses = new ArrayList<>();
         private final List<Matrix3f> normals = new ArrayList<>();
@@ -262,6 +295,7 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         @Override
         public void preRender(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                               MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            this.open = BONES.getOrDefault(animatable.openingAt(BossClock.renderTime(partialTick)), Set.of());
             this.bones.clear();
             this.poses.clear();
             this.normals.clear();
@@ -270,8 +304,7 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         @Override
         public void renderForBone(PoseStack poseStack, AntzillaEntity animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            Set<String> open = BONES.get(animatable.openingAt(BossClock.renderTime(partialTick)));
-            if (open == null || !open.contains(bone.getName())) {
+            if (!this.open.contains(bone.getName())) {
                 return;
             }
             this.bones.add(bone);
@@ -312,6 +345,8 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         private static final Map<AntzillaPart, Set<String>> CRACKED_BONES = crackedBones();
 
         private final List<Crack> found = new ArrayList<>();
+        private final int[] stages = new int[PARTS.length];
+        private boolean cracked;
 
         private CrackLayer(AntzillaRenderer renderer) {
             super(renderer);
@@ -321,15 +356,24 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         public void preRender(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                               MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
             this.found.clear();
+            this.cracked = false;
+            for (int i = 0; i < PARTS.length; i++) {
+                this.stages[i] = animatable.crackStage(PARTS[i]);
+                this.cracked |= this.stages[i] > 0 && this.stages[i] < AntzillaPart.BROKEN;
+            }
         }
 
         @Override
         public void renderForBone(PoseStack poseStack, AntzillaEntity animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            if (!this.cracked) {
+                return;
+            }
             Matrix4f pose = null;
             Matrix3f normal = null;
-            for (AntzillaPart part : PARTS) {
-                int stage = animatable.crackStage(part);
+            for (int i = 0; i < PARTS.length; i++) {
+                AntzillaPart part = PARTS[i];
+                int stage = this.stages[i];
                 if (stage <= 0 || stage >= AntzillaPart.BROKEN || !CRACKED_BONES.get(part).contains(bone.getName())) {
                     continue;
                 }

@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.block;
 
-import com.craisinlord.antarchy.content.AntarchyTags;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -66,14 +65,6 @@ public final class BluestoneSignalHelper {
             }
         }
         return signal;
-    }
-
-    public static boolean canBluestoneConnectTo(BlockState state) {
-        return state.is(AntarchyTags.Blocks.BLUESTONE_CONNECTABLE);
-    }
-
-    public static boolean isBluestoneComponent(BlockState state) {
-        return state.is(AntarchyTags.Blocks.BLUESTONE_COMPONENTS);
     }
 
     public static void updateBluestoneNeighbors(Level level, BlockPos pos) {

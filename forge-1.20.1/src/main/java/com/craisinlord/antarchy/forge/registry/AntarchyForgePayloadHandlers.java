@@ -1,6 +1,10 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.entity.swarm.AntSwarms;
+import com.craisinlord.antarchy.content.network.CommandAntSwarmPayload;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
+import com.craisinlord.antarchy.content.client.QueenCageClient;
+import com.craisinlord.antarchy.content.client.QueenCagePlatesClient;
 import com.craisinlord.antarchy.content.client.AntarchyGameClientState;
 import com.craisinlord.antarchy.content.client.BloodCrystalKatanaTrailClientState;
 import com.craisinlord.antarchy.content.client.BloodglassClientState;
@@ -14,23 +18,26 @@ import com.craisinlord.antarchy.content.client.ThrowbackClientState;
 import com.craisinlord.antarchy.content.client.TigerEyeCamouflageClientState;
 import com.craisinlord.antarchy.content.client.WormHookTetherClientState;
 import com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialClientEvents;
-import com.craisinlord.antarchy.content.effect.RoyalBoundaryManager;
+import com.craisinlord.antarchy.content.effect.RoyalKneelManager;
 import com.craisinlord.antarchy.content.entity.royal.RoyalMountEntity;
 import com.craisinlord.antarchy.content.item.GiantFryingPanItem;
 import com.craisinlord.antarchy.content.item.RoyalAssailantArmorItem;
 import com.craisinlord.antarchy.content.item.TigerEyeArmorUtil;
-import com.craisinlord.antarchy.content.network.ActivateRoyalBoundaryPayload;
+import com.craisinlord.antarchy.content.network.ActivateRoyalKneelPayload;
 import com.craisinlord.antarchy.content.network.AntTransitPayload;
 import com.craisinlord.antarchy.content.network.AntarchyGameNetworkHandler;
 import com.craisinlord.antarchy.content.network.AntarchyGamePayload;
 import com.craisinlord.antarchy.content.network.AntarchyGameResultPayload;
 import com.craisinlord.antarchy.content.network.BloodCrystalKatanaTrailPayload;
 import com.craisinlord.antarchy.content.network.BloodglassStatePayload;
+import com.craisinlord.antarchy.content.network.DriftPayload;
 import com.craisinlord.antarchy.content.network.ElythiaEchoTestPayload;
 import com.craisinlord.antarchy.content.network.ElythiaEventPayload;
 import com.craisinlord.antarchy.content.network.HordeIntensityPayload;
 import com.craisinlord.antarchy.content.network.KingJudgmentFlashPayload;
 import com.craisinlord.antarchy.content.network.OpenGiantFryingPanPayload;
+import com.craisinlord.antarchy.content.network.QueenCagesPayload;
+import com.craisinlord.antarchy.content.network.QueenPlatesPayload;
 import com.craisinlord.antarchy.content.network.RoyalMountActionPayload;
 import com.craisinlord.antarchy.content.network.RoyalMountVerticalPayload;
 import com.craisinlord.antarchy.content.network.ScorpionWhipTetherPayload;
@@ -75,6 +82,11 @@ public class AntarchyForgePayloadHandlers {
                 (payload, ctx) -> ctx.enqueueWork(() ->
                         ThrowbackClientState.update(payload.strength())
                 )
+        );
+        registrar.playToClient(
+                DriftPayload.TYPE,
+                DriftPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> payload.apply(ctx.player()))
         );
         registrar.playToClient(
                 ElythiaEchoTestPayload.TYPE,
@@ -128,6 +140,16 @@ public class AntarchyForgePayloadHandlers {
                         UltimateDungeonZones.receive(ctx.player().level(), payload.bounds()))
         );
         registrar.playToClient(
+                QueenCagesPayload.TYPE,
+                QueenCagesPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> QueenCageClient.receive(ctx.player().level(), payload.cages()))
+        );
+        registrar.playToClient(
+                QueenPlatesPayload.TYPE,
+                QueenPlatesPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> QueenCagePlatesClient.receive(ctx.player().level(), payload))
+        );
+        registrar.playToClient(
                 UltimateTrialEventPayload.TYPE,
                 UltimateTrialEventPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() ->
@@ -148,11 +170,24 @@ public class AntarchyForgePayloadHandlers {
                 )
         );
         registrar.playToServer(
-                ActivateRoyalBoundaryPayload.TYPE,
-                ActivateRoyalBoundaryPayload.STREAM_CODEC,
+                ActivateRoyalKneelPayload.TYPE,
+                ActivateRoyalKneelPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> {
                     if (ctx.player() instanceof ServerPlayer player) {
-                        RoyalBoundaryManager.activate(player);
+                        RoyalKneelManager.activate(player);
+                    }
+                })
+        );
+        registrar.playToServer(
+                CommandAntSwarmPayload.TYPE,
+                CommandAntSwarmPayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> {
+                    if (ctx.player() instanceof ServerPlayer player) {
+                        if (payload.rideWave()) {
+                            AntSwarms.rideWave(player);
+                        } else {
+                            AntSwarms.command(player);
+                        }
                     }
                 })
         );

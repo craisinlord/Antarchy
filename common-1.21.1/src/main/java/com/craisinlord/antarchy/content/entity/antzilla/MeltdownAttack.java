@@ -7,6 +7,7 @@ import net.minecraft.world.phys.Vec3;
 final class MeltdownAttack extends AntzillaAttack {
     static final double RADIUS = 31.0D;
     private static final double BLAST = 7.0D;
+    private static final double CHARGES = 0.8D;
 
     private Vec3 center;
 
@@ -35,26 +36,20 @@ final class MeltdownAttack extends AntzillaAttack {
         double gap = 0.9D;
         while (beat < BLAST - 0.2D) {
             float pitch = 0.8F + (float) (beat / BLAST) * 0.6F;
-            this.at(beat, () -> this.sound(AntzillaSounds.HEARTBEAT, 4.0F, pitch));
+            this.at(beat, () -> this.sound(AntzillaSounds.HEARTBEAT.get(), 4.0F, pitch));
             beat += gap;
             gap = Math.max(0.25D, gap * 0.85D);
         }
         this.center = center;
+        this.at(CHARGES, () -> this.fight.effects().meltdownCharge(this.boss, center));
     }
 
     private void explode() {
-        this.sound(AntzillaSounds.LAND, 8.0F, 0.4F);
+        this.sound(AntzillaSounds.MELTDOWN.get(), 8.0F, 1.0F);
         this.sound(SoundEvents.GENERIC_EXPLODE.value(), 8.0F, 0.5F);
         this.sound(SoundEvents.WARDEN_SONIC_BOOM, 6.0F, 0.6F);
         this.boss.shake(2.0F, 40);
         this.fight.effects().meltdown(this.center, RADIUS);
-    }
-
-    @Override
-    protected void everyTick(long now) {
-        if (this.boss.tickCount % 3 == 0) {
-            this.fight.effects().glow(this.boss.position().add(0.0D, 6.0D, 0.0D), 6);
-        }
     }
 
     @Override
@@ -63,6 +58,7 @@ final class MeltdownAttack extends AntzillaAttack {
             this.explode();
             this.boss.meltdownOver();
         } else {
+            this.fight.effects().meltdownCutOff(this.boss);
             this.boss.meltdownCutOff();
         }
     }

@@ -169,10 +169,6 @@ public class PortalGunProjectileEntity extends ThrowableItemProjectile {
         return this.entityData.get(SHOOTER_ID);
     }
 
-    public int getSyncedDistance() {
-        return this.entityData.get(DISTANCE);
-    }
-
     public int getMaxTravelDistance() {
         return this.entityData.get(MAX_TRAVEL_DISTANCE_DATA);
     }

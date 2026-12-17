@@ -1,0 +1,74 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:brutalfly_poison_spores",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "brutalfly/poison_spore"
+      }
+    },
+    "components": {
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": false
+      },
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": 12,
+        "max_particles": 19
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 2
+      },
+      "minecraft:emitter_shape_disc": {
+        "surface_only": true,
+        "direction": [
+          0,
+          0,
+          -1
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.65+0.65*variable.particle_random_4"
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "360*variable.particle_random_4",
+        "rotation_rate": 50
+      },
+      "minecraft:particle_motion_parametric": {
+        "relative_position": [
+          "(0.4+3.3*math.sqrt(variable.particle_random_2)+0.32*variable.particle_age)*math.cos(360*variable.particle_random_1+25*variable.particle_age*(variable.particle_random_4-0.5))",
+          "-(0.22+(0.32+0.8*variable.particle_random_3)*variable.particle_age)",
+          "(0.4+3.3*math.sqrt(variable.particle_random_2)+0.32*variable.particle_age)*math.sin(360*variable.particle_random_1+25*variable.particle_age*(variable.particle_random_4-0.5))"
+        ]
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "0.045+0.055*variable.particle_random_3",
+          "0.045+0.055*variable.particle_random_3"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 12,
+          "texture_height": 12,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            12,
+            12
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "0.86*math.clamp(variable.particle_age/0.1,0,1)*math.clamp((variable.particle_lifetime-variable.particle_age)/0.3,0,1)"
+        ]
+      }
+    }
+  }
+}

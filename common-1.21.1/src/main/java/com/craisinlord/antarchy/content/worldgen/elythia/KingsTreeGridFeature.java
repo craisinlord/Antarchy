@@ -61,7 +61,7 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
     private static final int TREE_MAX_X = 192;
     private static final int TREE_MIN_Z = -227;
     private static final int TREE_MAX_Z = 227;
-    private static final int TREE_BOTTOM_Y = -22;
+    public static final int TREE_BOTTOM_Y = -22;
     private static final int TREE_TOP_Y = 335;
 
     public KingsTreeGridFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -124,6 +124,7 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
                 centralTilePlaced |= tileX == 0 && tileZ == 0 && tilePlaced;
             }
         }
+        KingsCourtStructure.generate(level, treeBottomOrigin.offset(centerX, 0, centerZ), chunkBounds, random);
         if (centralTilePlaced) {
             queueTreeKing(level.getLevel(), centerX, centerZ, baseY);
         }
@@ -394,10 +395,6 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
     }
 
     private static ResourceLocation tileLocation(int tileX, int tileZ) {
-        return Antarchy.id("kings_tree_tiles/" + coordinateName(tileX) + "_" + coordinateName(tileZ));
-    }
-
-    private static String coordinateName(int coordinate) {
-        return coordinate < 0 ? "m" + -coordinate : "p" + coordinate;
+        return Antarchy.id("kings_tree_tiles/x" + tileX + "_z" + tileZ);
     }
 }

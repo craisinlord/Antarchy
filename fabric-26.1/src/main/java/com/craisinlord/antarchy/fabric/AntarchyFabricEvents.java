@@ -1,16 +1,19 @@
 package com.craisinlord.antarchy.fabric;
 
+import com.craisinlord.antarchy.content.fossil.FossilPools;
+import com.craisinlord.antarchy.content.item.ScorpionWhipTetherManager;
+import com.craisinlord.antarchy.content.network.BileDigestionRecipesPayload;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.command.AntarchyVoteReminder;
 import com.craisinlord.antarchy.content.command.CaterpillarCommand;
 import com.craisinlord.antarchy.content.command.CavarynCommand;
 import com.craisinlord.antarchy.content.command.DimensionResetCommand;
 import com.craisinlord.antarchy.content.command.DimensionalTearCommand;
 import com.craisinlord.antarchy.content.command.ElythiaCommand;
 import com.craisinlord.antarchy.content.command.PortalGunCommand;
-import com.craisinlord.antarchy.content.command.QueenLocateCommand;
+import com.craisinlord.antarchy.content.command.QueenCageCommand;
 import com.craisinlord.antarchy.content.command.RoyalCommand;
+import com.craisinlord.antarchy.content.command.MobGearCommand;
 import com.craisinlord.antarchy.content.command.ThoraxisCommand;
 import com.craisinlord.antarchy.content.dispenser.AnvilCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.BugSprayDispenseBehavior;
@@ -18,7 +21,6 @@ import com.craisinlord.antarchy.content.dispenser.RpoLauncherDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.SizeRayDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.SquidzookaDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.WaterCannonDispenseBehavior;
-import com.craisinlord.antarchy.content.entity.ReverieInversionSync;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenSquidSummons;
 import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
@@ -42,12 +44,18 @@ import com.craisinlord.antarchy.content.portalgun.PortalGunMoonAimSync;
 import com.craisinlord.antarchy.content.portalgun.PortalGunProjectileEntity;
 import com.craisinlord.antarchy.content.portalgun.PortalGunResetManager;
 import com.craisinlord.antarchy.content.portalgun.PortalGunSavedData;
+import com.craisinlord.antarchy.content.rules.AntiwaterRules;
+import com.craisinlord.antarchy.content.rules.DreadSleepRules;
+import com.craisinlord.antarchy.content.rules.EffectRules;
+import com.craisinlord.antarchy.content.rules.FallenKingCrownRules;
+import com.craisinlord.antarchy.content.rules.PlayerActionRules;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.transit.AntTransit;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricBlocks;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricItems;
@@ -58,8 +66,10 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.loader.api.FabricLoader;
+import net.fabricmc.fabric.api.entity.event.v1.EntitySleepEvents;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.effect.ServerMobEffectEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.event.player.AttackBlockCallback;
@@ -75,7 +85,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.ComposterBlock;
@@ -91,23 +100,24 @@ public final class AntarchyFabricEvents {
     public static void register() {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> PortalGunProjectileEntity.releaseAllProjectileTickets());
         ServerLifecycleEvents.SERVER_STOPPING.register(PortalGunResetManager::clear);
+        CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> FossilPools.clearCache());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> AntArrivalScheduler.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> PortalGunMoonAimSync.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> AntTransit.clear());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> SharknadoManager.clearAll());
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> KingsTreeGridFeature.clearTileCache());
+        ServerLifecycleEvents.SYNC_DATA_PACK_CONTENTS.register((player, joined) -> BileDigestionRecipesPayload.send(player));
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            AntarchyVoteReminder.onPlayerLogin(handler.player, FabricLoader.getInstance().isModLoaded("boogaloo_core"));
             PortalGunSavedData.clearMissingGuns(handler.player);
             DimensionResetManager.onPlayerJoin(handler.player);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            AntarchyVoteReminder.register(dispatcher);
             CavarynCommand.register(dispatcher);
             CaterpillarCommand.register(dispatcher);
             DimensionalTearCommand.register(dispatcher);
-            QueenLocateCommand.register(dispatcher);
+            QueenCageCommand.register(dispatcher);
             RoyalCommand.register(dispatcher);
+            MobGearCommand.register(dispatcher);
         ElythiaCommand.register(dispatcher);
             ThoraxisCommand.register(dispatcher);
         DimensionResetCommand.register(dispatcher);
@@ -155,9 +165,27 @@ public final class AntarchyFabricEvents {
                 CavarynHordeManager.recordMobKill(killer, entity);
             }
             KrakenSquidSummons.onSquidDeath(entity);
+            FallenKingCrownRules.onKill(entity, damageSource);
+        });
+        ServerLivingEntityEvents.ALLOW_DAMAGE.register((entity, source, amount) -> !AntiwaterRules.cancelsFallDamage(entity, source));
+        EntitySleepEvents.ALLOW_SLEEPING.register((player, pos) ->
+                DreadSleepRules.preventsSleep(player) ? Player.BedSleepingProblem.OTHER_PROBLEM : null);
+        ServerMobEffectEvents.ALLOW_ADD.register((effect, entity, context) -> !EffectRules.blocks(entity, effect));
+        ServerMobEffectEvents.BEFORE_ADD.register((effect, entity, context) -> EffectRules.onInvertedStarting(entity, effect));
+        ServerMobEffectEvents.ALLOW_EARLY_REMOVE.register((effect, entity, context) -> !EffectRules.survivesCure(entity, effect));
+        ServerMobEffectEvents.AFTER_REMOVE.register((effect, entity, context) -> {
+            if (EffectRules.isInverted(effect)) {
+                EffectRules.onInvertedEnded(entity);
+            }
         });
 
         UseItemCallback.EVENT.register((player, world, hand) -> {
+            if (PlayerActionRules.whipPullsOnRightClick(player)) {
+                return InteractionResult.SUCCESS;
+            }
+            if (PlayerActionRules.isParalyzed(player)) {
+                return InteractionResult.FAIL;
+            }
             InteractionResult result = GiantFryingPanItem.handleMainHandUse(world, player, hand);
             if (result == InteractionResult.PASS) {
                 return InteractionResult.PASS;
@@ -167,8 +195,11 @@ public final class AntarchyFabricEvents {
                     : InteractionResult.FAIL;
         });
         UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
-                BasiliskChiselItem.tryPetrify(player, hand, entity));
+                PlayerActionRules.isParalyzed(player) ? InteractionResult.FAIL : BasiliskChiselItem.tryPetrify(player, hand, entity));
         AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) -> {
+            if (PlayerActionRules.whipBlocksAttack(player, entity) || PlayerActionRules.isParalyzed(player)) {
+                return InteractionResult.FAIL;
+            }
             if (player.getItemInHand(hand).getItem() instanceof PortalGunItem) {
                 return InteractionResult.FAIL;
             }
@@ -178,8 +209,14 @@ public final class AntarchyFabricEvents {
             return InteractionResult.PASS;
         });
         AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) -> {
+            if (PlayerActionRules.whipBlocksLeftClick(player) || PlayerActionRules.isParalyzed(player)) {
+                return InteractionResult.FAIL;
+            }
             if (player.getItemInHand(hand).getItem() instanceof PortalGunItem) {
                 return InteractionResult.FAIL;
+            }
+            if (player instanceof ServerPlayer serverPlayer) {
+                QueenCagePlates.struck(serverPlayer, pos);
             }
             return InteractionResult.PASS;
         });
@@ -189,7 +226,15 @@ public final class AntarchyFabricEvents {
             }
         });
 
-        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> KrakenRitualManager.tryStart(player, world, hand, hitResult.getBlockPos()));
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> {
+            if (PlayerActionRules.whipPullsOnRightClick(player)) {
+                return InteractionResult.SUCCESS;
+            }
+            if (PlayerActionRules.isParalyzed(player)) {
+                return InteractionResult.FAIL;
+            }
+            return KrakenRitualManager.tryStart(player, world, hand, hitResult.getBlockPos());
+        });
         ServerTickEvents.END_SERVER_TICK.register(server -> {
             AntTransit.tick(server);
             Set<UUID> activeThisTick = new HashSet<>();
@@ -204,13 +249,13 @@ public final class AntarchyFabricEvents {
                 ThrowbackZoneTracker.tick(level);
                 ElythiaRainGrowth.tick(level);
                 KingsTreeGridFeature.tickPendingSpawns(level);
-                KrakenRitualManager.tick(level);
                 tickInvertedPlayers(level, activeThisTick);
                 tickIchorPlayers(level);
                 tickBloodglassRecharge(level);
                 AttitudeAdjusterSlamManager.tick(level);
                 for (ServerPlayer player : level.players()) {
                     WormHookTetherManager.tick(player);
+                    ScorpionWhipTetherManager.tick(player);
                 }
             }
             AntArrivalScheduler.tick(server);
@@ -237,7 +282,6 @@ public final class AntarchyFabricEvents {
                     || GravityApi.isGravityForced(player)) {
                 GravityApi.setGravityDirection(player, GravityDirection.DOWN, INVERTED_CLEAR_TRANSITION);
             }
-            ReverieInversionSync.notifyNearby(player);
         }
     }
 

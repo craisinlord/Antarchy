@@ -68,11 +68,25 @@ public final class AntarchyKeyBindings {
             InputConstants.KEY_V,
             CATEGORY
     );
-    public static final KeyMapping ROYAL_BOUNDARY = new KeyMapping(
-            "key.antarchy.royal_boundary",
+    public static final KeyMapping ROYAL_KNEEL = new KeyMapping(
+            "key.antarchy.royal_kneel",
             KeyConflictContext.IN_GAME,
             InputConstants.Type.KEYSYM,
             InputConstants.KEY_B,
+            CATEGORY
+    );
+    public static final KeyMapping ANT_COMMAND = new KeyMapping(
+            "key.antarchy.ant_command",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_K,
+            CATEGORY
+    );
+    public static final KeyMapping ANT_WAVE = new KeyMapping(
+            "key.antarchy.ant_wave",
+            KeyConflictContext.IN_GAME,
+            InputConstants.Type.KEYSYM,
+            InputConstants.KEY_N,
             CATEGORY
     );
     public static final KeyMapping PORTAL_GUN_ZOOM = new KeyMapping(
@@ -102,7 +116,9 @@ public final class AntarchyKeyBindings {
         event.register(MOUNT_SIGNATURE);
         event.register(TIGERS_EYE_CAMOUFLAGE);
         event.register(ROYAL_INVERSION_TOGGLE);
-        event.register(ROYAL_BOUNDARY);
+        event.register(ROYAL_KNEEL);
+        event.register(ANT_COMMAND);
+        event.register(ANT_WAVE);
         event.register(PORTAL_GUN_ZOOM);
         event.register(PORTAL_GUN_RESET);
         AntarchyClientKeys.bind(new AntarchyClientKeys.Source() {
@@ -147,8 +163,18 @@ public final class AntarchyKeyBindings {
             }
 
             @Override
-            public boolean consumeRoyalBoundary() {
-                return consumeRoyalBoundaryPressed();
+            public boolean consumeRoyalKneel() {
+                return consumeRoyalKneelPressed();
+            }
+
+            @Override
+            public boolean consumeAntCommand() {
+                return consumeAntCommandPressed();
+            }
+
+            @Override
+            public boolean consumeAntWave() {
+                return consumeAntWavePressed();
             }
 
             @Override
@@ -187,8 +213,16 @@ public final class AntarchyKeyBindings {
         return ROYAL_INVERSION_TOGGLE.consumeClick();
     }
 
-    public static boolean consumeRoyalBoundaryPressed() {
-        return ROYAL_BOUNDARY.consumeClick();
+    public static boolean consumeRoyalKneelPressed() {
+        return ROYAL_KNEEL.consumeClick();
+    }
+
+    public static boolean consumeAntCommandPressed() {
+        return ANT_COMMAND.consumeClick();
+    }
+
+    public static boolean consumeAntWavePressed() {
+        return ANT_WAVE.consumeClick();
     }
 
     public static boolean consumePortalGunZoomPressed() {

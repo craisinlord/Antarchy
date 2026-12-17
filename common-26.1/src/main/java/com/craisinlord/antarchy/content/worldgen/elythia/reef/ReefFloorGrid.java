@@ -59,11 +59,11 @@ final class ReefFloorGrid {
     }
 
     int indexX(double x) {
-        return Mth.clamp(Mth.floor((x - this.originX) / STEP + 0.5D), 0, this.size - 1);
+        return Math.clamp(Mth.floor((x - this.originX) / STEP + 0.5D), 0, this.size - 1);
     }
 
     int indexZ(double z) {
-        return Mth.clamp(Mth.floor((z - this.originZ) / STEP + 0.5D), 0, this.size - 1);
+        return Math.clamp(Mth.floor((z - this.originZ) / STEP + 0.5D), 0, this.size - 1);
     }
 
     int height(Sampler sampler, int i, int j) {
@@ -178,8 +178,8 @@ final class ReefFloorGrid {
     }
 
     int at(double x, double z) {
-        double fx = Mth.clamp((x - this.originX) / STEP, 0.0D, this.size - 1.0D);
-        double fz = Mth.clamp((z - this.originZ) / STEP, 0.0D, this.size - 1.0D);
+        double fx = Math.clamp((x - this.originX) / STEP, 0.0D, this.size - 1.0D);
+        double fz = Math.clamp((z - this.originZ) / STEP, 0.0D, this.size - 1.0D);
         int ix = Math.min((int) fx, this.size - 2);
         int iz = Math.min((int) fz, this.size - 2);
         double tx = fx - ix;

@@ -11,7 +11,8 @@ import com.craisinlord.antarchy.content.block.entity.BluestoneComparatorBlockEnt
 import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DimensionalTearMarkerBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.DreamCampfireBlockEntity;
-import com.craisinlord.antarchy.content.block.entity.FossilBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.CrystallizedAmberBlockEntity;
+import com.craisinlord.antarchy.content.block.entity.SpiracleBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.HushweedBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.LucidAnchorBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.PortalGunPortalBaseBlockEntity;
@@ -72,6 +73,30 @@ public final class AntarchyNeoforgeBlocks {
     public static final DeferredBlock<QueenTrailSpawnMarkerBlock> QUEEN_TRAIL_SPAWN_MARKER = BLOCKS.register("queen_trail_spawn_marker",
             id -> new QueenTrailSpawnMarkerBlock(AntarchyNeoforgeBlocks::queenTrailSpawnMarkerBlockEntityType,
                     copyOf(id, Blocks.BEDROCK).noLootTable()));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_SMOOTH_DREAM_SANDSTONE = BLOCKS.register("sealed_smooth_dream_sandstone",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.SAND, SoundType.STONE, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_CUT_DREAM_SANDSTONE = BLOCKS.register("sealed_cut_dream_sandstone",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.SAND, SoundType.STONE, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_DREAM_SANDSTONE = BLOCKS.register("sealed_dream_sandstone",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.SAND, SoundType.STONE, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_CHISELED_DREAM_SANDSTONE = BLOCKS.register("sealed_chiseled_dream_sandstone",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.SAND, SoundType.STONE, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_NYXITE_BRICKS = BLOCKS.register("sealed_nyxite_bricks",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_CHISELED_NYXITE = BLOCKS.register("sealed_chiseled_nyxite",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_POLISHED_NYXITE = BLOCKS.register("sealed_polished_nyxite",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_PALE_NYXITE = BLOCKS.register("sealed_pale_nyxite",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.COLOR_PINK, SoundType.NETHER_BRICKS, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_NYXITE = BLOCKS.register("sealed_nyxite",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.COLOR_PURPLE, SoundType.NETHER_BRICKS, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_DREAM_SAND = BLOCKS.register("sealed_dream_sand",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.SAND, SoundType.STONE, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEALED_BLOOD_CRYSTAL_BLOCK = BLOCKS.register("sealed_blood_crystal_block",
+            id -> new QueenCageSealBlock(false, queenCageSeal(id, MapColor.COLOR_RED, SoundType.AMETHYST, false)));
+    public static final DeferredBlock<QueenCageSealBlock> SEAL_GLASS = BLOCKS.register("seal_glass",
+            id -> new QueenCageSealBlock(true, queenCageSeal(id, MapColor.COLOR_MAGENTA, SoundType.GLASS, true)));
     public static final DeferredBlock<DuplicatorLogBlock> DUPLICATOR_LOG = BLOCKS.register("duplicator_log",
             id -> new DuplicatorLogBlock(copyOf(id, Blocks.OAK_LOG).randomTicks()));
     public static final DeferredBlock<OuranwoodLogBlock> OURANWOOD_LOG = BLOCKS.register("ouranwood_log",
@@ -132,8 +157,6 @@ public final class AntarchyNeoforgeBlocks {
             id -> new SeashellBlock(copyOf(id, Blocks.TURTLE_EGG).noOcclusion()));
     public static final DeferredBlock<LucidAnchorBlock> LUCID_ANCHOR = BLOCKS.register("lucid_anchor",
             id -> new LucidAnchorBlock(copyOf(id, Blocks.BEACON).strength(3.0F)));
-    public static final DeferredBlock<FossilBlock> MYRMITE_FOSSIL = BLOCKS.register("myrmite_fossil", id -> new FossilBlock(nyxiteProperties(id)));
-    public static final DeferredBlock<FossilBlock> BROODSTONE_FOSSIL = BLOCKS.register("broodstone_fossil", id -> new FossilBlock(broodstoneProperties(id)));
     public static final DeferredBlock<StatueBlock> STATUE = BLOCKS.register("statue",
             id -> new StatueBlock(propertiesOf(id).mapColor(MapColor.STONE).strength(1.5F, 6.0F).sound(SoundType.STONE).noOcclusion().dynamicShape()));
     public static final DeferredBlock<CritterCageBlock> CRITTER_CAGE_BLOCK = BLOCKS.register("critter_cage_block",
@@ -596,12 +619,12 @@ public final class AntarchyNeoforgeBlocks {
             id -> createOre(id, Blocks.DEEPSLATE_DIAMOND_ORE, 3, 7, MapColor.DIAMOND));
     public static final DeferredBlock<Block> BROODSTONE_EMERALD_ORE = BLOCKS.register("broodstone_emerald_ore",
             id -> createOre(id, Blocks.DEEPSLATE_EMERALD_ORE, 3, 7, MapColor.EMERALD));
-    public static final DeferredBlock<BroodWombBlock> BROOD_WOMB = BLOCKS.register("brood_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.BLOCK)));
-    public static final DeferredBlock<BroodWombBlock> WAKING_WOMB = BLOCKS.register("waking_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.BLOCK)));
-    public static final DeferredBlock<BroodWombBlock> ELDER_BROOD_WOMB = BLOCKS.register("elder_brood_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.BLOCK)));
-    public static final DeferredBlock<AntennaeBlock> ANTENNAE = BLOCKS.register("antennae", id -> new AntennaeBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(0.2F).noCollision().noOcclusion().sound(SoundType.WEEPING_VINES)));
-    public static final DeferredBlock<TallAntennaeBlock> TALL_ANTENNAE = BLOCKS.register("tall_antennae", id -> new TallAntennaeBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(0.2F).noCollision().noOcclusion().sound(SoundType.WEEPING_VINES)));
-    public static final DeferredBlock<VilliBlock> VILLI = BLOCKS.register("villi", id -> new VilliBlock(BlockBehaviour.Properties.of().setId(net.minecraft.resources.ResourceKey.create(Registries.BLOCK, id)).strength(0.4F).sound(SoundType.SLIME_BLOCK).noOcclusion()));
+    public static final DeferredBlock<BroodWombBlock> BROOD_WOMB = BLOCKS.register("brood_womb", id -> new BroodWombBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id)).strength(2.0F).sound(SoundType.HONEY_BLOCK).noOcclusion().pushReaction(PushReaction.BLOCK)));
+    static {
+        BLOCKS.addAlias(Antarchy.id("waking_womb"), Antarchy.id("brood_womb"));
+        BLOCKS.addAlias(Antarchy.id("elder_brood_womb"), Antarchy.id("brood_womb"));
+    }
+    public static final DeferredBlock<VilliBlock> VILLI = BLOCKS.register("villi", id -> new VilliBlock(BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id)).strength(0.4F).sound(SoundType.SLIME_BLOCK).noOcclusion()));
     public static final DeferredBlock<RotatedPillarBlock> CHITIN_BLOCK = BLOCKS.register("chitin_block",
             id -> new RotatedPillarBlock(copyOf(id, Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
     public static final DeferredBlock<UmbralMossBlock> UMBRAL_MOSS_BLOCK = BLOCKS.register("umbral_moss_block",
@@ -614,8 +637,10 @@ public final class AntarchyNeoforgeBlocks {
             id -> new UmbralMossCarpetBlock(copyOf(id, Blocks.MOSS_CARPET).noOcclusion()));
     public static final DeferredBlock<AmberLichenBlock> AMBER_LICHEN = BLOCKS.register("amber_lichen",
             id -> new AmberLichenBlock(copyOf(id, Blocks.GLOW_LICHEN).lightLevel(state -> 4)));
-    public static final DeferredBlock<Block> BILE_VEIN = BLOCKS.register("bile_vein",
-            id -> new Block(copyOf(id, Blocks.NETHERRACK).lightLevel(state -> 2)));
+    public static final DeferredBlock<BileVeinBlock> BILE_VEIN = BLOCKS.register("bile_vein",
+            id -> new BileVeinBlock(copyOf(id, Blocks.NETHERRACK).lightLevel(state -> 2)));
+    public static final DeferredBlock<CrystallizedAmberBlock> CRYSTALLIZED_AMBER = BLOCKS.register("crystallized_amber", id -> new CrystallizedAmberBlock(copyOf(id, Blocks.HONEY_BLOCK).mapColor(MapColor.COLOR_ORANGE).strength(1.5F, 3.0F).sound(SoundType.HONEY_BLOCK).requiresCorrectToolForDrops().noOcclusion().pushReaction(PushReaction.BLOCK)));
+    public static final DeferredBlock<SpiracleBlock> SPIRACLE = BLOCKS.register("spiracle", id -> new SpiracleBlock(copyOf(id, Blocks.BONE_BLOCK).requiresCorrectToolForDrops()));
     public static final DeferredBlock<CreepvineBlock> CREEPVINE = BLOCKS.register("creepvine",
             id -> new CreepvineBlock(copyOf(id, Blocks.VINE)));
     public static final DeferredBlock<BlushMossBlock> BLUSH_MOSS_BLOCK = BLOCKS.register("blush_moss_block",
@@ -815,6 +840,7 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
             id -> new OuranwoodSquirrelNestBlock(copyOf(id, Blocks.COARSE_DIRT).noLootTable()));
     public static final DeferredBlock<BrutalflyCocoonSpawnerBlock> BRUTALFLY_COCOON_SPAWNER = BLOCKS.register("brutalfly_cocoon_spawner",
             id -> new BrutalflyCocoonSpawnerBlock(propertiesOf(id).noCollision().instabreak().noLootTable()));
+    public static final DeferredBlock<CaterkillerEggBlock> CATERKILLER_EGG = BLOCKS.register("caterkiller_egg", id -> new CaterkillerEggBlock(copyOf(id, Blocks.TURTLE_EGG)));
     public static final DeferredBlock<HushweedBlock> HUSHWEED = BLOCKS.register("hushweed",
             id -> new HushweedBlock(copyOf(id, Blocks.AZALEA).noCollision().noOcclusion()));
     public static final DeferredBlock<HangingCreeprootsBlock> HANGING_CREEPROOTS = BLOCKS.register("hanging_creeproots",
@@ -1131,8 +1157,7 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     (pos, state) -> new PotentNyxiteBlockEntity(pos, state, AntarchyNeoforgeItems::potentNyxiteBlockEntityType),
                     POTENT_NYXITE.get()
             ));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("brood_womb", () -> new BlockEntityType<>(com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity::new, BROOD_WOMB.get(), WAKING_WOMB.get(), ELDER_BROOD_WOMB.get()));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity>> ANTENNAE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("antennae", () -> new BlockEntityType<>(com.craisinlord.antarchy.content.block.entity.AntennaeBlockEntity::new, ANTENNAE.get(), TALL_ANTENNAE.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity>> BROOD_WOMB_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("brood_womb", () -> new BlockEntityType<>(com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity::new, BROOD_WOMB.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SeashellBlockEntity>> SEASHELL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("seashell",
             () -> new BlockEntityType<>(
                     SeashellBlockEntity::new,
@@ -1143,7 +1168,8 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
                     LucidAnchorBlockEntity::new,
                     LUCID_ANCHOR.get()
             ));
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FossilBlockEntity>> FOSSIL_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("fossil", () -> new BlockEntityType<>(FossilBlockEntity::new, MYRMITE_FOSSIL.get(), BROODSTONE_FOSSIL.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CrystallizedAmberBlockEntity>> CRYSTALLIZED_AMBER_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("crystallized_amber", () -> new BlockEntityType<>(CrystallizedAmberBlockEntity::new, CRYSTALLIZED_AMBER.get()));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SpiracleBlockEntity>> SPIRACLE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("spiracle", () -> new BlockEntityType<>(SpiracleBlockEntity::new, SPIRACLE.get()));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StatueBlockEntity>> STATUE_BLOCK_ENTITY = BLOCK_ENTITY_TYPES.register("statue",
             () -> new BlockEntityType<>(
                     StatueBlockEntity::new,
@@ -1209,6 +1235,23 @@ public static final DeferredBlock<Block> ROCKITE = BLOCKS.register("rockite",
 
     static BlockBehaviour.Properties copyOf(Identifier id, BlockBehaviour block) {
         return BlockBehaviour.Properties.ofFullCopy(block).setId(blockKey(id));
+    }
+
+    private static BlockBehaviour.Properties queenCageSeal(Identifier id, MapColor color, SoundType sound, boolean clear) {
+        BlockBehaviour.Properties properties = BlockBehaviour.Properties.of().setId(blockKey(id))
+                .mapColor(color)
+                .sound(sound)
+                .strength(-1.0F, 3600000.0F)
+                .noLootTable()
+                .pushReaction(PushReaction.BLOCK)
+                .isValidSpawn((state, level, pos, type) -> false);
+        if (clear) {
+            properties = properties.noOcclusion()
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos) -> false);
+        }
+        return properties;
     }
 
     private static BlockEntityType<UndertrialSpawnerBlockEntity> undertrialSpawnerBlockEntityType() {

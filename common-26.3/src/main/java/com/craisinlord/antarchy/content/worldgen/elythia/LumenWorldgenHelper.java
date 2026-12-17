@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import net.minecraft.core.BlockPos;
 import net.minecraft.tags.BlockTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
@@ -61,7 +60,7 @@ final class LumenWorldgenHelper {
         if (!lumenBlockState.hasProperty(LiquidBlock.LEVEL)) {
             return lumenBlockState;
         }
-        return lumenBlockState.setValue(LiquidBlock.LEVEL, Mth.clamp(level, 0, 15));
+        return lumenBlockState.setValue(LiquidBlock.LEVEL, Math.clamp(level, 0, 15));
     }
 
     static void scheduleFluidTick(WorldGenLevel level, BlockPos pos) {

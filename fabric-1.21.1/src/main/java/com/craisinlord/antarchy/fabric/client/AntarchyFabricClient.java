@@ -6,6 +6,7 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyAnthologyHooks;
 import com.craisinlord.antarchy.content.client.QueenMusicHandler;
 import com.craisinlord.antarchy.content.client.game.AntarchyComputerGames;
+import com.craisinlord.antarchy.content.client.vfx.VfxEmitter;
 import com.craisinlord.antarchy.fabric.client.SeparateLargeItemModels;
 import com.craisinlord.antarchy.fabric.network.AntarchyFabricClientNetworking;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricSounds;
@@ -29,7 +30,7 @@ public final class AntarchyFabricClient implements ClientModInitializer {
         Antarchy.physicalClient = true;
         AntarchyAnthologyHooks.registerClient();
         ModelLoadingPlugin.register(plugin -> plugin.addModels(SeparateLargeItemModels.all()));
-        ClientTickEvents.END_CLIENT_TICK.register(client -> QueenMusicHandler.tick(client, AntarchyFabricSounds.THE_QUEEN));
+        ClientTickEvents.END_CLIENT_TICK.register(client -> QueenMusicHandler.tick(client, AntarchyFabricSounds.QUEEN_THEME_LOOP));
         AntarchyFabricClientNetworking.register();
         AntarchyFabricClientBootstrap.register();
         AntarchyComputerGames.register();
@@ -43,7 +44,10 @@ public final class AntarchyFabricClient implements ClientModInitializer {
             public CompletableFuture<Void> reload(PreparableReloadListener.PreparationBarrier barrier, ResourceManager manager,
                                                   ProfilerFiller prepareProfiler, ProfilerFiller applyProfiler,
                                                   Executor prepareExecutor, Executor applyExecutor) {
-                return barrier.wait(null).thenRunAsync(TigerEyeCamouflageClientHandler::clearClientCaches, applyExecutor);
+                return barrier.wait(null).thenRunAsync(() -> {
+                    TigerEyeCamouflageClientHandler.clearClientCaches();
+                    VfxEmitter.clearClientCaches();
+                }, applyExecutor);
             }
         });
     }

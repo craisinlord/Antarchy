@@ -9,16 +9,7 @@
           "children": [
             {
               "type": "minecraft:item",
-              "condition": {
-                "type": "minecraft:match_tool",
-                "predicate": {
-                  "components": {
-                    "minecraft:enchantments": {
-                      "minecraft:silk_touch": 1
-                    }
-                  }
-                }
-              },
+              "condition": "minecraft:tool/can_silk_touch",
               "name": "antarchy:star_coral"
             },
             {

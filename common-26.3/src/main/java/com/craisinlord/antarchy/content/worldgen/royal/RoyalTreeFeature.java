@@ -97,7 +97,7 @@ public record RoyalTreeFeature(
 
         int radius = config.canopyRadius().sample(random);
         int layers = config.canopyLayers().sample(random);
-        int limbs = Mth.clamp(config.strutCount().sample(random), 0, 4);
+        int limbs = Math.clamp(config.strutCount().sample(random), 0, 4);
 
         int leaderX = topOffset[0] + random.nextInt(2);
         int leaderZ = topOffset[1] + random.nextInt(2);
@@ -137,7 +137,7 @@ public record RoyalTreeFeature(
             clumpSizes.add(new int[]{clumpRadius, up, down});
         }
 
-        int branches = Mth.clamp(config.branchCount().sample(random), 0, 8);
+        int branches = Math.clamp(config.branchCount().sample(random), 0, 8);
         int branchSpan = Math.max(1, height - 6);
         for (int b = 0; b < branches; b++) {
             int startY = 3 + random.nextInt(branchSpan);
@@ -356,7 +356,7 @@ public record RoyalTreeFeature(
     }
 
     private static float smoothstep(float edge0, float edge1, float x) {
-        float t = Mth.clamp((x - edge0) / (edge1 - edge0), 0.0F, 1.0F);
+        float t = Math.clamp((x - edge0) / (edge1 - edge0), 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 }

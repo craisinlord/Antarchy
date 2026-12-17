@@ -322,7 +322,7 @@ public class WindVortexEntity extends Entity {
         Vec3 incoming = this.travelVelocity.lengthSqr() > 1.0E-6D
                 ? this.travelVelocity
                 : this.getDeltaMovement();
-        double speed = Mth.clamp(incoming.length(), 0.2D, 0.9D);
+        double speed = Math.clamp(incoming.length(), 0.2D, 0.9D);
         Vec3 flow = incoming;
         Vec3 tangent = incoming.subtract(normal.scale(incoming.dot(normal)));
         if (tangent.lengthSqr() < 1.0E-6D) {
@@ -444,7 +444,7 @@ public class WindVortexEntity extends Entity {
         if (axisDistance < -1.0D || axisDistance > height + 2.0D) {
             return;
         }
-        double along = Mth.clamp(axisDistance, 0.0D, height);
+        double along = Math.clamp(axisDistance, 0.0D, height);
         double currentProgress = height <= 0.0D ? 1.0D : along / height;
         double captureProgress = mode == VortexMode.LENS_PULL ? 1.0D - currentProgress : currentProgress;
         double shapeProgress = mode == VortexMode.LENS_PULL ? 1.0D - currentProgress : currentProgress;
@@ -492,7 +492,7 @@ public class WindVortexEntity extends Entity {
         double lensLivingBoost = lensMode && entity instanceof LivingEntity ? 1.6D : 1.0D;
         double playerScale = (entity instanceof Player ? 1.8D : 1.35D) * lensLivingBoost;
         double pull = this.pullStrength * playerScale * (entity.isShiftKeyDown() ? 0.5D : 1.0D);
-        double massScale = Mth.clamp(1.35D / Math.max(0.35D, entity.getBbWidth() * entity.getBbHeight()), 0.28D, 1.0D);
+        double massScale = Math.clamp(1.35D / Math.max(0.35D, entity.getBbWidth() * entity.getBbHeight()), 0.28D, 1.0D);
         double spin = (0.24D + progress * 0.34D) * massScale * playerScale;
         double axialSpeed = switch (mode) {
             case LENS_PULL -> -(0.18D + (1.0D - progress) * 0.18D) * massScale;
@@ -535,7 +535,7 @@ public class WindVortexEntity extends Entity {
         double horizontal = Math.max(0.08D, radialVector.length());
         Vec3 radial = radialVector.lengthSqr() < 1.0E-6D ? basis.sideA : radialVector.scale(1.0D / horizontal);
         Vec3 tangent = basis.axis.cross(radial).normalize();
-        double scale = this.launchStrength * Mth.clamp(this.getVortexHeight() / 5.0D, 0.5D, 2.5D);
+        double scale = this.launchStrength * Math.clamp(this.getVortexHeight() / 5.0D, 0.5D, 2.5D);
         this.setWorldVelocity(entity, tangent.scale(0.72D * scale * ENTITY_FORCE_SPEED_SCALE)
                 .add(radial.scale(0.34D * scale * ENTITY_FORCE_SPEED_SCALE))
                 .add(basis.axis.scale((0.78D + progress * 0.28D) * scale * ENTITY_FORCE_SPEED_SCALE)));
@@ -559,7 +559,7 @@ public class WindVortexEntity extends Entity {
         if (this.damageOverride >= 0.0F) {
             return this.damageOverride;
         }
-        return (float) (2.0D * Mth.clamp(this.getTopRadius() / 1.5D, 0.5D, 3.0D));
+        return (float) (2.0D * Math.clamp(this.getTopRadius() / 1.5D, 0.5D, 3.0D));
     }
 
     private int gatherReturnAtAge() {
@@ -572,8 +572,8 @@ public class WindVortexEntity extends Entity {
         Vec3 toOwner = target.subtract(entity.position());
         double distance = toOwner.length();
         Vec3 direction = distance < 1.0E-4D ? new Vec3(0.0D, 1.0D, 0.0D) : toOwner.scale(1.0D / distance);
-        double arc = Mth.clamp(distance * 0.06D, 0.25D, 1.1D) * ENTITY_FORCE_SPEED_SCALE;
-        double power = this.launchStrength * Mth.clamp(distance / 6.0D, 0.6D, 2.0D) * ENTITY_FORCE_SPEED_SCALE;
+        double arc = Math.clamp(distance * 0.06D, 0.25D, 1.1D) * ENTITY_FORCE_SPEED_SCALE;
+        double power = this.launchStrength * Math.clamp(distance / 6.0D, 0.6D, 2.0D) * ENTITY_FORCE_SPEED_SCALE;
         Vec3 gravityUp = Vec3.atLowerCornerOf(
                 GravityRotationUtil.getGravityDownDirection(entity).getOpposite().getUnitVec3i());
         this.setWorldVelocity(entity, direction.scale(power).add(gravityUp.scale(arc)));
@@ -638,7 +638,7 @@ public class WindVortexEntity extends Entity {
     }
 
     public VortexMode getMode() {
-        int ordinal = Mth.clamp(this.entityData.get(MODE), 0, VortexMode.values().length - 1);
+        int ordinal = Math.clamp(this.entityData.get(MODE), 0, VortexMode.values().length - 1);
         return VortexMode.values()[ordinal];
     }
 
@@ -656,14 +656,6 @@ public class WindVortexEntity extends Entity {
     public Vec3 getAxis() {
         Vec3 axis = new Vec3(this.entityData.get(AXIS_X), this.entityData.get(AXIS_Y), this.entityData.get(AXIS_Z));
         return axis.lengthSqr() < 1.0E-6D ? new Vec3(0.0D, 1.0D, 0.0D) : axis.normalize();
-    }
-
-    public int getVortexAge() {
-        return this.age;
-    }
-
-    public int getVortexDurationTicks() {
-        return this.durationTicks;
     }
 
     public void setVortexDurationTicks(int durationTicks) {
@@ -726,7 +718,7 @@ public class WindVortexEntity extends Entity {
         if (!this.isFadingOut()) {
             return 1.0F;
         }
-        return Mth.clamp((this.fadeOutTicksRemaining - partialTick) / (float) FADE_OUT_TICKS, 0.0F, 1.0F);
+        return Math.clamp((this.fadeOutTicksRemaining - partialTick) / (float) FADE_OUT_TICKS, 0.0F, 1.0F);
     }
 
     @Override
@@ -745,7 +737,7 @@ public class WindVortexEntity extends Entity {
         this.pullStrength = input.getDoubleOr(PULL_STRENGTH_KEY, 0.0D);
         this.launchStrength = input.getDoubleOr(LAUNCH_STRENGTH_KEY, 0.0D);
         this.setDamaging(input.getBooleanOr(DAMAGING_KEY, false));
-        this.setMode(VortexMode.values()[Mth.clamp(input.getIntOr(MODE_KEY, 0), 0, VortexMode.values().length - 1)]);
+        this.setMode(VortexMode.values()[Math.clamp(input.getIntOr(MODE_KEY, 0), 0, VortexMode.values().length - 1)]);
         this.setAxis(new Vec3(input.getFloatOr(AXIS_X_KEY, 0.0F), input.getFloatOr(AXIS_Y_KEY, 0.0F), input.getFloatOr(AXIS_Z_KEY, 0.0F)));
         this.travelling = input.getBooleanOr(TRAVELLING_KEY, false);
         this.homing = input.getBooleanOr(HOMING_KEY, false);

@@ -135,7 +135,7 @@
                 "min": 12.0,
                 "max": 24.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },

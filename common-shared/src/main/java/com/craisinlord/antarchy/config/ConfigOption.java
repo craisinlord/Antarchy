@@ -14,7 +14,6 @@ public abstract class ConfigOption<O extends ConfigOption<O>> {
     private final String[] comment;
     private Section fabricSection;
     private boolean onFabric = true;
-    private boolean present = true;
 
     ConfigOption(String name, Section section, List<String> path, String[] comment) {
         this.name = name;
@@ -52,10 +51,6 @@ public abstract class ConfigOption<O extends ConfigOption<O>> {
         return onFabric;
     }
 
-    boolean present() {
-        return present;
-    }
-
     public abstract ValueType type();
 
     public abstract Object value();
@@ -69,11 +64,6 @@ public abstract class ConfigOption<O extends ConfigOption<O>> {
 
     O tomlOnly() {
         onFabric = false;
-        return self();
-    }
-
-    O when(boolean condition) {
-        present = condition;
         return self();
     }
 

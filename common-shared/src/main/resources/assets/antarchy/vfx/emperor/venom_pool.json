@@ -1,0 +1,48 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:emperor_venom_pool",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "vfx/emperor/venom_pool"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 1
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 1
+      },
+      "minecraft:emitter_shape_point": {},
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "variable.emitter_reach"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          1.0667,
+          1.0667
+        ],
+        "uv": {
+          "texture_width": 16,
+          "texture_height": 16
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": {
+          "interpolant": "v.particle_age / v.particle_lifetime",
+          "gradient": {
+            "0.0": "#00FFFFFF",
+            "0.04": "#E6FFFFFF",
+            "0.93": "#E6FFFFFF",
+            "1.0": "#00FFFFFF"
+          }
+        }
+      }
+    },
+    "antarchy_snowstorm": true,
+    "antarchy_bright": true,
+    "antarchy_ground": true
+  }
+}

@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public final class StatueStoneTextures {
@@ -90,7 +89,7 @@ public final class StatueStoneTextures {
     }
 
     private static int shade(int channel, float shade) {
-        return Mth.clamp(Math.round(channel * shade), 0, 255);
+        return Math.clamp(Math.round(channel * shade), 0, 255);
     }
 
     @Nullable

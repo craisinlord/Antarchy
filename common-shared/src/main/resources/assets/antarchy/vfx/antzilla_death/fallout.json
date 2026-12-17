@@ -1,0 +1,86 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:antzilla_death_fallout",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "vfx/antzilla_death/ash_fleck"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_steady": {
+        "spawn_rate": 100,
+        "max_particles": 500
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 3
+      },
+      "minecraft:emitter_shape_disc": {
+        "offset": [
+          0,
+          "math.random(45,80)",
+          0
+        ],
+        "radius": 50,
+        "direction": [
+          "math.random(90,-90)",
+          -8,
+          "math.random(90,-90)"
+        ]
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.random(4,10)"
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "(variable.particle_random_4-0.5)*75",
+        "rotation_rate": "(variable.particle_random_3-0.5)*14"
+      },
+      "minecraft:particle_initial_speed": "math.random(1,5)",
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -1,
+          0
+        ],
+        "linear_drag_coefficient": 1
+      },
+      "minecraft:particle_kill_plane": [
+        0,
+        1,
+        0,
+        0
+      ],
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "math.lerp(0.23,0.40,variable.particle_random_4)",
+          "math.lerp(0.23,0.40,variable.particle_random_4)"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 8,
+          "texture_height": 8,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            8,
+            8
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": {
+          "interpolant": "v.particle_age / v.particle_lifetime",
+          "gradient": {
+            "0.0": "#00FFFFFF",
+            "0.3": "#ffffffff",
+            "1.0": "#00000000"
+          }
+        }
+      }
+    },
+    "antarchy_snowstorm": true
+  }
+}

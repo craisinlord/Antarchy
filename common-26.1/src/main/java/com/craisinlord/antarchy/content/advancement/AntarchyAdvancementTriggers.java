@@ -13,7 +13,6 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 
 public final class AntarchyAdvancementTriggers {
-    private static final EventInstance EMPTY = new EventInstance(Optional.empty(), Optional.empty(), Optional.empty(), Optional.empty());
     private static final Codec<EventInstance> CODEC = RecordCodecBuilder.create(instance -> instance.group(
             ContextAwarePredicate.CODEC.optionalFieldOf("player").forGetter(EventInstance::player),
             Codec.STRING.optionalFieldOf("direction").forGetter(EventInstance::direction),

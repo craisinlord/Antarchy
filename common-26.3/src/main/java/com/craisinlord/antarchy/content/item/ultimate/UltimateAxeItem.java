@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.item.ultimate;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.item.AntarchyItemProperties;
 import java.util.function.Consumer;
 import java.util.function.DoubleSupplier;
 import net.minecraft.core.BlockPos;
@@ -24,7 +25,9 @@ public class UltimateAxeItem extends Item {
     private final float attackSpeed;
 
     public UltimateAxeItem(ToolMaterial material, Item.Properties properties, DoubleSupplier attackDamage, float attackSpeed) {
-        super(properties.axe(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.ultimateAxeAttackSpeed()));
+        super(AntarchyItemProperties.configAttributes(
+                properties.axe(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.ultimateAxeAttackSpeed()),
+                () -> AntarchyItemProperties.toolAttributes(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.ultimateAxeAttackSpeed())));
         this.material = material;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;

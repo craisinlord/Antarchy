@@ -15,8 +15,8 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 final class AlphaMantisOpeningLayer extends GeoRenderLayer<AlphaMantisEntity> {
-    private static final Set<String> BODY = Set.of("body", "waist", "abdomen", "neck", "head");
-    private static final String CLAW = "leftClaw";
+    private static final Set<String> BODY = Set.of("body", "torso2", "torso", "abdomen", "neck", "head");
+    private static final String CLAW = "left_razor";
     private static final double PULSE_SPEED = 0.4D;
     private static final int PULSE_STEPS = 4;
     private static final float DIMMEST = 0.28F;

@@ -1,0 +1,26 @@
+{
+ "length": 1.9,
+ "loop": false,
+ "keys": [
+  [
+   0.05,
+   "cannon_water_trails/cannon_water_core"
+  ],
+  [
+   0.075,
+   "cannon_water_trails/cannon_water_ribbons"
+  ],
+  [
+   0.1,
+   "cannon_water_trails/cannon_water_white_current"
+  ],
+  [
+   0.125,
+   "cannon_water_trails/cannon_water_spray"
+  ],
+  [
+   0.15,
+   "cannon_water_trails/cannon_water_muzzle_foam"
+  ]
+ ]
+}

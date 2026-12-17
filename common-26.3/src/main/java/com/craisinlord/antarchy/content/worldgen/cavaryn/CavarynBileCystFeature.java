@@ -8,7 +8,6 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
@@ -55,7 +54,7 @@ public record CavarynBileCystFeature() implements Feature {
             int x = origin.getX() + random.nextInt(SEARCH_RADIUS * 2 + 1) - SEARCH_RADIUS;
             int z = origin.getZ() + random.nextInt(SEARCH_RADIUS * 2 + 1) - SEARCH_RADIUS;
             int y = origin.getY() + random.nextInt(VERTICAL_SCAN * 2 + 1) - VERTICAL_SCAN;
-            y = Mth.clamp(y, level.getMinY() + 6, level.getMaxY() - 5);
+            y = Math.clamp(y, level.getMinY() + 6, level.getMaxY() - 5);
             mutable.set(x, y, z);
 
             if (!isSolid(level, mutable)) {
@@ -147,6 +146,9 @@ public record CavarynBileCystFeature() implements Feature {
         for (BlockPos cystPos : placed) {
             for (Direction dir : Direction.values()) {
                 BlockPos adj = cystPos.relative(dir);
+                if (!CavarynWriteZone.canReadNeighborhood(level, adj)) {
+                    continue;
+                }
                 BlockState adjState = level.getBlockState(adj);
                 if ((adjState.isAir() || adjState.canBeReplaced())
                         && !CavarynFoliageGuard.isFoliageNearby(level, adj)
@@ -162,6 +164,9 @@ public record CavarynBileCystFeature() implements Feature {
     }
 
     private static boolean isSolid(WorldGenLevel level, BlockPos pos) {
+        if (!CavarynWriteZone.canReadNeighborhood(level, pos)) {
+            return false;
+        }
         BlockState state = level.getBlockState(pos);
         return blocksMotion(state) && !state.is(Blocks.BEDROCK) && state.getFluidState().isEmpty()
                 && !CavarynFoliageGuard.isFoliageNearby(level, pos);

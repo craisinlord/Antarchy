@@ -6,8 +6,7 @@ import com.craisinlord.antarchy.content.entity.DorrieEntity;
 import com.craisinlord.antarchy.content.menu.DorrieInventoryMenu;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
+import net.minecraft.client.gui.screens.social.EntityPortraitWidget;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
@@ -20,9 +19,6 @@ public class DorrieInventoryScreen extends AbstractContainerScreen<DorrieInvento
 
     private static final int CHEST_SLOTS_TEX_WIDTH = 90;
     private static final int CHEST_SLOTS_TEX_HEIGHT = 54;
-
-    private float xMouse;
-    private float yMouse;
 
     public DorrieInventoryScreen(DorrieInventoryMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title, 176, 166);
@@ -45,7 +41,7 @@ public class DorrieInventoryScreen extends AbstractContainerScreen<DorrieInvento
 
         DorrieEntity dorrie = this.menu.dorrie();
         if (dorrie != null) {
-            InventoryScreen.extractEntityInInventoryFollowsMouse(
+            EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
                     guiGraphics,
                     left + 8,
                     top + 18,
@@ -53,17 +49,9 @@ public class DorrieInventoryScreen extends AbstractContainerScreen<DorrieInvento
                     top + 70,
                     24,
                     0.25F,
-                    this.xMouse,
-                    this.yMouse,
                     dorrie
             );
         }
     }
 
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
-        this.xMouse = guiGraphics.mouseX();
-        this.yMouse = guiGraphics.mouseY();
-        super.extractRenderState(guiGraphics);
-    }
 }

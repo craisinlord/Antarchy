@@ -48,7 +48,7 @@ public class NadirTreeFeature extends Feature<NadirTreeConfiguration> {
         Map<BlockPos, Direction.Axis> logs = new LinkedHashMap<>();
         Set<BlockPos> foliage = new LinkedHashSet<>();
 
-        int tierCount = Mth.clamp(2 + branchCount / 2, 3, 5);
+        int tierCount = Math.clamp(2 + branchCount / 2, 3, 5);
         int outerRadius = 4 + bottomRadius + random.nextInt(3);
 
         placeTrunk(spine, logs, random);
@@ -237,7 +237,7 @@ public class NadirTreeFeature extends Feature<NadirTreeConfiguration> {
         int bottom = Math.max(top + 1, spine.size() - 2);
         for (int tier = 0; tier < tierCount; tier++) {
             float progress = tierCount == 1 ? 0.0F : tier / (float) (tierCount - 1);
-            int index = Mth.clamp(Math.round(Mth.lerp(progress, top, bottom)), 0, spine.size() - 1);
+            int index = Math.clamp(Math.round(Mth.lerp(progress, top, bottom)), 0, spine.size() - 1);
             BlockPos hub = spine.get(index);
             int radius = Math.max(2, Math.round(Mth.lerp(progress, outerRadius, 2.0F)) + random.nextInt(2));
             int droop = 1 + random.nextInt(2);

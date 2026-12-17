@@ -6,6 +6,7 @@ import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.ThoraxisBubbleUpdatePayload;
 import com.craisinlord.antarchy.content.network.ThoraxisEventPayload;
 import com.craisinlord.antarchy.content.util.LegacySavedDataFiles;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.anthology.time.TimeDilationFieldEntity;
 import com.mojang.serialization.Codec;
@@ -82,6 +83,8 @@ public final class ThoraxisEvents extends SavedData {
     private static final float SLOW_BUBBLE_RATE = 0.12F;
     private static final float FAST_BUBBLE_RATE = 3.0F;
     private static final double BUBBLE_FIELD_CORE = 0.75D;
+    private static final double CAGE_GAP = 2.0D;
+    private static final double CAGE_SLOPE = 24.0D;
 
     private static final int SURGE_INTERVAL_TICKS = 100;
     private static final double SURGE_RADIUS = 40.0D;
@@ -333,7 +336,20 @@ public final class ThoraxisEvents extends SavedData {
             }
             Vec3 position = bubble.position(time);
             Entity field = fieldId == null ? null : level.getEntity(fieldId);
-            if (field != null) {
+            if (QueenCageLayout.touching(level, position, bubble.radius()) != null) {
+                if (!bubble.fading(time)) {
+                    bubble = bubble.withLife((int) (time - bubble.born()) + ThoraxisBubble.FADE_TICKS);
+                    this.bubbles.set(i, bubble);
+                    updated.add(bubble);
+                }
+                if (field != null) {
+                    field.discard();
+                }
+                if (fieldId != null) {
+                    HIDDEN_FIELDS.remove(fieldId);
+                    this.bubbleFields.remove(bubble.id());
+                }
+            } else if (field != null) {
                 field.setPos(position);
             } else if (level.isLoaded(BlockPos.containing(position))) {
                 this.createField(level, bubble, position, time);
@@ -391,6 +407,10 @@ public final class ThoraxisEvents extends SavedData {
         }
         RandomSource random = level.getRandom();
         double radius = bubble.radius();
+        QueenCageLayout cage = QueenCageLayout.touching(level, center, radius + CAGE_GAP);
+        if (cage != null) {
+            return offCage(bubble, cage, center, time);
+        }
         double fall = bubble.verticalVelocity(time) * down;
         if (blocked(level, center)) {
             return bubble.rebase(time, new Vec3(0.0D, -down, 0.0D), bubble.vx(), -down * MAX_HOP_SPEED, bubble.vz(), false);
@@ -410,7 +430,7 @@ public final class ThoraxisEvents extends SavedData {
                 }
             }
             if (hit) {
-                double hop = Mth.clamp(fall * RESTITUTION + random.nextDouble() * 0.03D, MIN_HOP_SPEED, MAX_HOP_SPEED);
+                double hop = Math.clamp(fall * RESTITUTION + random.nextDouble() * 0.03D, MIN_HOP_SPEED, MAX_HOP_SPEED);
                 double vx = bubble.vx();
                 double vz = bubble.vz();
                 double push = Math.sqrt(pushX * pushX + pushZ * pushZ);
@@ -435,6 +455,21 @@ public final class ThoraxisEvents extends SavedData {
             return bubble.rebase(time, Vec3.ZERO, Math.cos(angle) * speed, bubble.verticalVelocity(time), Math.sin(angle) * speed, false);
         }
         return bubble;
+    }
+
+    private static ThoraxisBubble offCage(ThoraxisBubble bubble, QueenCageLayout cage, Vec3 center, long time) {
+        Vec3 out = cage.inward(center.x, center.z).scale(-1.0D);
+        double into = Math.min(0.0D, bubble.vx() * out.x + bubble.vz() * out.z);
+        double vx = bubble.vx() - 2.0D * into * out.x;
+        double vz = bubble.vz() - 2.0D * into * out.z;
+        double away = vx * out.x + vz * out.z;
+        if (away < MAX_BUBBLE_SPEED) {
+            vx += (MAX_BUBBLE_SPEED - away) * out.x;
+            vz += (MAX_BUBBLE_SPEED - away) * out.z;
+        }
+        double fall = bubble.verticalVelocity(time);
+        boolean lands = Math.abs(center.y) > CAGE_SLOPE && fall * bubble.down() > 0.0D;
+        return bubble.rebase(time, Vec3.ZERO, vx, lands ? -bubble.down() * MIN_HOP_SPEED : fall, vz, lands || into < 0.0D);
     }
 
     private static boolean blocked(ServerLevel level, Vec3 point) {
@@ -483,7 +518,8 @@ public final class ThoraxisEvents extends SavedData {
             }
             double clearance = MIN_SPAWN_CLEARANCE + random.nextDouble() * (MAX_SPAWN_CLEARANCE - MIN_SPAWN_CLEARANCE);
             Vec3 position = new Vec3(x, ground - down * (radius + clearance), z);
-            if (ThoraxisBubble.down(position.y) != down || this.crowded(position, radius, time)) {
+            if (ThoraxisBubble.down(position.y) != down || this.crowded(position, radius, time)
+                    || QueenCageLayout.touching(level, position, radius + CAGE_GAP) != null) {
                 continue;
             }
             double heading = random.nextInt(100) < HOMING_CHANCE_PERCENT

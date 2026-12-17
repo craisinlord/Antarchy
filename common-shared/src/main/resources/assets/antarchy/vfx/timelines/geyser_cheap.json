@@ -1,0 +1,47 @@
+{
+ "length": 4.8,
+ "loop": false,
+ "cut": 1.35,
+ "keys": [
+  [
+   0.05,
+   "water_geyser/water_geyser_ground_wave_1"
+  ],
+  [
+   0.1,
+   "water_geyser/water_geyser_column_rise"
+  ],
+  [
+   0.15,
+   "water_geyser/water_geyser_eruption_front"
+  ],
+  [
+   0.2,
+   "water_geyser/water_geyser_base_splash"
+  ],
+  [
+   0.6,
+   "water_geyser/water_geyser_puddle_01"
+  ],
+  [
+   0.65,
+   "water_geyser/water_geyser_column_flow"
+  ],
+  [
+   0.7,
+   "water_geyser/water_geyser_crown_side"
+  ],
+  [
+   0.75,
+   "water_geyser/water_geyser_crown_surface"
+  ],
+  [
+   0.95,
+   "water_geyser/water_geyser_crown_cascade_1"
+  ],
+  [
+   3.1,
+   "water_geyser/water_geyser_column_breakup"
+  ]
+ ]
+}

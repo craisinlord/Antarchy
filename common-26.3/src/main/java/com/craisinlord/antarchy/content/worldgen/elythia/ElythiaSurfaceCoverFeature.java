@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
@@ -100,20 +99,6 @@ public class ElythiaSurfaceCoverFeature implements Feature {
             return Blocks.ROOTED_DIRT.defaultBlockState();
         }
         return Blocks.DIRT.defaultBlockState();
-    }
-
-    private static boolean isExposed(WorldGenLevel level, BlockPos pos) {
-        if (level.getBlockState(pos.above()).isAir()) {
-            return true;
-        }
-
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            if (level.getBlockState(pos.relative(direction)).isAir()) {
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private static boolean isSurfaceSoil(BlockState state) {

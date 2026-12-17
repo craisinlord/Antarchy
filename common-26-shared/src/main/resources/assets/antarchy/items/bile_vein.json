@@ -1,6 +1,6 @@
 {
   "model": {
     "type": "minecraft:model",
-    "model": "antarchy:item/bile_vein"
+    "model": "antarchy:block/bile_vein"
   }
 }

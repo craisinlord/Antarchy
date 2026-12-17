@@ -1,0 +1,46 @@
+{
+ "length": 3.65,
+ "loop": false,
+ "keys": [
+  [
+   0.05,
+   "ground_impact_dust/impact_dust_front_1"
+  ],
+  [
+   0.07,
+   "ground_impact_dust/impact_small_debris_1"
+  ],
+  [
+   0.08,
+   "ground_impact_dust/impact_dust_grains"
+  ],
+  [
+   0.1,
+   "ground_impact_dust/impact_dust_front_2"
+  ],
+  [
+   0.12,
+   "ground_impact_dust/impact_dust_billows_1"
+  ],
+  [
+   0.13,
+   "ground_impact_dust/impact_small_debris_2"
+  ],
+  [
+   0.15,
+   "ground_impact_dust/impact_dust_front_3"
+  ],
+  [
+   0.19,
+   "ground_impact_dust/impact_small_debris_3"
+  ],
+  [
+   0.21,
+   "ground_impact_dust/impact_dust_billows_2"
+  ],
+  [
+   0.32,
+   "ground_impact_dust/impact_dust_haze"
+  ]
+ ]
+}

@@ -211,7 +211,6 @@ final class KrakenSummoning extends KrakenAttack {
         }
     }
 
-    /** The riders take turns, so with several players each one gets something. */
     @Nullable
     private Player pickRider() {
         List<Player> riding = this.fight.players().stream().filter(player -> this.riders.containsKey(player.getUUID()) && this.fight.canHit(player)).toList();
@@ -221,7 +220,6 @@ final class KrakenSummoning extends KrakenAttack {
         return riding.get(this.picked++ % riding.size());
     }
 
-    /** A Missile Squid leaps out of the water by the wall and points at where the current is carrying you. It won't turn. */
     private void squid(Player victim, double strike, double tell) {
         Vec3 me = victim.position();
         Vec3 out = KrakenFight.flat(me.subtract(this.middle));
@@ -235,15 +233,14 @@ final class KrakenSummoning extends KrakenAttack {
         long hangs = fires - Math.round((tell + SETTLE) * KrakenFight.TICKS);
         long leaves = hangs - Math.round((LEAP - SETTLE) * KrakenFight.TICKS);
         KrakenMissile.launch(this.fight, victim, start, hang, leaves, hangs, fires, true);
-        KrakenEffects.splash(this.fight.level(), this.boss, new Vec3(hang.x, seaY, hang.z), 1.5D);
+        KrakenEffects.splash(this.fight.level(), new Vec3(hang.x, seaY, hang.z), 1.5D);
     }
 
-    /** An Octopus Bomb bobs up right beside you and rides the current with you, then swells and bursts. */
     private void bomb(KrakenWater.Whirl whirl, Player victim, double strike, double tell) {
         Vec3 spot = new Vec3(victim.getX(), this.fight.site().seaY() - BOMB_FLOAT, victim.getZ());
         long surfaces = this.fight.now();
         KrakenBomb.drift(this.fight, spot, surfaces, this.whirlTick(strike - tell), this.whirlTick(strike), BOMB_RADIUS);
-        KrakenEffects.splash(this.fight.level(), this.boss, spot, 1.0D);
+        KrakenEffects.splash(this.fight.level(), spot, 1.0D);
         this.soundAt(spot, SoundEvents.BUBBLE_COLUMN_UPWARDS_INSIDE, 2.0F, 1.2F);
     }
 
@@ -290,13 +287,12 @@ final class KrakenSummoning extends KrakenAttack {
         return KrakenFight.flat(player.position().subtract(this.middle)).length();
     }
 
-    /** Pulled into the middle: thrown back out to the wall. It doesn't hurt. */
     private void throwOut(Player player) {
         Vec3 away = KrakenFight.flat(player.position().subtract(this.middle));
         away = away.lengthSqr() < 1.0E-4D ? new Vec3(1.0D, 0.0D, 0.0D) : away.normalize();
         player.setDeltaMovement(away.x * THROW_OUT, THROW_UP, away.z * THROW_OUT);
         player.hurtMarked = true;
-        KrakenEffects.splash(this.fight.level(), this.boss, this.middle, 4.0D);
+        KrakenEffects.splash(this.fight.level(), this.middle, 4.0D);
         this.soundAt(this.middle, SoundEvents.GENERIC_SPLASH, 3.0F, 0.5F);
     }
 
@@ -305,7 +301,6 @@ final class KrakenSummoning extends KrakenAttack {
         this.phaseStart = now;
         if (phase == Phase.HUSH) {
             KrakenEffects.weather(this.fight.level(), STORM_TICKS, 0, false, false);
-            // the sea heaves up in a mound where it's about to break through
             this.boss.water().setSwell(new KrakenWater.Swell(this.middle, SWELL_RADIUS, SWELL_HEIGHT, now + Math.round((HUSH - SWELL_FROM) * KrakenFight.TICKS),
                     now + Math.round((HUSH - SWELL_PEAK) * KrakenFight.TICKS), now + Math.round((HUSH + SWELL_GONE) * KrakenFight.TICKS)));
             this.boss.waterChanged();
@@ -333,7 +328,7 @@ final class KrakenSummoning extends KrakenAttack {
         }
         this.soundAt(this.middle, AntarchySoundEvents.KRAKEN_SUMMON.get(), 8.0F, 1.0F);
         this.soundAt(this.middle, AntarchySoundEvents.KRAKEN_ROAR.get(), 8.0F, 0.8F);
-        KrakenEffects.splash(this.fight.level(), this.boss, this.middle, 16.0D);
+        KrakenEffects.splash(this.fight.level(), this.middle, 16.0D);
         KrakenEffects.bubbles(this.fight.level(), this.middle, 6.0D, 80);
         this.boss.shake(1.6F, 40);
         this.enter(Phase.SURFACING, now);

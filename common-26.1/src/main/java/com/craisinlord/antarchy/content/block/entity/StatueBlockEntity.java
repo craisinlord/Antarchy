@@ -12,7 +12,6 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -202,8 +201,8 @@ public class StatueBlockEntity extends BlockEntity {
     }
 
     private void refreshDerivedState() {
-        double width = Mth.clamp(this.pose.width(), MIN_SHAPE_SIZE, 1.0D);
-        double height = Mth.clamp(this.pose.height(), MIN_SHAPE_SIZE, MAX_SHAPE_HEIGHT);
+        double width = Math.clamp(this.pose.width(), MIN_SHAPE_SIZE, 1.0D);
+        double height = Math.clamp(this.pose.height(), MIN_SHAPE_SIZE, MAX_SHAPE_HEIGHT);
         double inset = (1.0D - width) * 0.5D;
         this.shape = Shapes.box(inset, 0.0D, inset, 1.0D - inset, height, 1.0D - inset);
         this.clientDisplayEntity = null;

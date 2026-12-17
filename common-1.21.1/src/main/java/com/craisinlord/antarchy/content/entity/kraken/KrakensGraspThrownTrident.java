@@ -60,6 +60,13 @@ public class KrakensGraspThrownTrident extends AbstractArrow implements ItemSupp
         }
 
         Entity owner = this.getOwner();
+        if (this.isNoPhysics() && owner != null && (!owner.isAlive() || owner.isSpectator()) && !this.level().isClientSide) {
+            if (this.pickup == Pickup.ALLOWED) {
+                this.spawnAtLocation(this.getPickupItem(), 0.1F);
+            }
+            this.discard();
+            return;
+        }
         int loyalty = this.effectiveLoyaltyLevel();
         if (loyalty > 0 && (this.dealtDamage || this.isNoPhysics()) && owner instanceof LivingEntity livingOwner && livingOwner.isAlive()) {
             this.setNoPhysics(true);

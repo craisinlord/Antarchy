@@ -16,7 +16,6 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 public final class ParalyzedStoneGeoLayer<T extends GeoAnimatable> extends GeoRenderLayer<T> {
     private static final ResourceLocation STONE_TEXTURE = new ResourceLocation("textures/block/stone.png");
-    private static final int STONE_TINT = 0xFFB1ADA4;
 
     public ParalyzedStoneGeoLayer(GeoRenderer<T> renderer) {
         super(renderer);

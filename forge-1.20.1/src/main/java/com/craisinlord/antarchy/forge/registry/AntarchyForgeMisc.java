@@ -1,17 +1,21 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.effect.IrradiatedMobEffect;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserBaseParticleOptions;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserParticleOptions;
+import com.craisinlord.antarchy.content.client.vfx.VfxOptions;
 import com.craisinlord.antarchy.content.effect.BleedingMobEffect;
 import com.craisinlord.antarchy.content.effect.TrialOmenMobEffect;
 import com.craisinlord.antarchy.content.effect.BloodMoonMobEffect;
 import com.craisinlord.antarchy.content.effect.BloodglassWardEffect;
 import com.craisinlord.antarchy.content.effect.CommandedMobEffect;
 import com.craisinlord.antarchy.content.effect.DreadMobEffect;
+import com.craisinlord.antarchy.content.effect.EmperorVenomMobEffect;
 import com.craisinlord.antarchy.content.effect.GlimmeringMobEffect;
 import com.craisinlord.antarchy.content.effect.GoopedMobEffect;
 import com.craisinlord.antarchy.content.effect.GrowthMobEffect;
+import com.craisinlord.antarchy.content.effect.LumenSoakedMobEffect;
 import com.craisinlord.antarchy.content.effect.ParalyzedMobEffect;
 import com.craisinlord.antarchy.content.effect.RemembranceMobEffect;
 import com.craisinlord.antarchy.content.effect.RoyalVitalityPenaltyEffect;
@@ -20,19 +24,19 @@ import com.craisinlord.antarchy.content.effect.ShrinkMobEffect;
 import com.craisinlord.antarchy.content.effect.StinkyMobEffect;
 import com.craisinlord.antarchy.content.enchantment.ChronosphereEnchantment;
 import com.craisinlord.antarchy.content.enchantment.FeatherRisingEnchantment;
+import com.craisinlord.antarchy.content.enchantment.ImplantEnchantment;
 import com.craisinlord.antarchy.content.entity.ElythiaFrog;
 import com.craisinlord.antarchy.content.menu.DorrieInventoryMenu;
 import com.craisinlord.antarchy.content.menu.GiantFryingPanMenu;
-import com.craisinlord.antarchy.content.menu.RoyalJudgmentMenu;
 import com.craisinlord.antarchy.content.recipe.AmericanizeRecipe;
 import com.craisinlord.antarchy.content.recipe.BigBerthaVariantRecipe;
-import com.craisinlord.antarchy.content.recipe.FossilCookingRecipes;
 import com.craisinlord.antarchy.content.recipe.PortalGunVariantRecipe;
 import com.craisinlord.antarchy.content.worldgen.OptionalBlockRule;
 import com.craisinlord.antarchy.content.worldgen.ants.BrownAntNestFeature;
 import com.craisinlord.antarchy.content.worldgen.ants.RainbowAntNestFeature;
 import com.craisinlord.antarchy.content.worldgen.ants.RedAntNestFeature;
 import com.craisinlord.antarchy.content.worldgen.ants.TermiteNestFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.BroodWombFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBileCystFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBileVeinFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynBiomeSource;
@@ -49,18 +53,23 @@ import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynRibcageDressingF
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynRibcageFunction;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynSpireDressingFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynSpireFunction;
+import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.AmberSpecimenFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynGutFixturesFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynWallAmberMossFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.CrystallizedAmberLumpFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynWormBoreDressingFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynWormBoreFunction;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.ChitinSpikeConfiguration;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.ChitinSpikeFeature;
-import com.craisinlord.antarchy.content.worldgen.cavaryn.FossilOreFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.GroundMoltingVinesFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.HangingCreeprootsFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.MoltingVinesFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.RollyCavesGiantCavernFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.SpitBugEggPatchFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.SpringbugEggCeilingFeature;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplatePiece;
+import com.craisinlord.antarchy.content.worldgen.cavaryn.TiledTemplateStructure;
 import com.craisinlord.antarchy.content.worldgen.elythia.*;
 import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaBasinFill;
 import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaButteFunction;
@@ -80,6 +89,8 @@ import com.craisinlord.antarchy.content.worldgen.ocean.StarCoralPatchFeature;
 import com.craisinlord.antarchy.content.worldgen.royal.*;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.*;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.GrandCavernStructure;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageGroundPiece;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageStructure;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisTerrainFunction;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideMountainsFunction;
 import com.craisinlord.antarchy.content.worldgen.truffalo.*;
@@ -112,15 +123,17 @@ import net.minecraft.world.flag.FeatureFlags;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.NoOpFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.levelgen.structure.placement.StructurePlacementType;
+import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.world.level.levelgen.structure.StructureType;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraftforge.eventbus.api.IEventBus;
@@ -170,8 +183,17 @@ public final class AntarchyForgeMisc {
     private static final DeferredRegister<Codec<? extends DensityFunction>> DENSITY_FUNCTION_TYPES = DeferredRegister.create(Registries.DENSITY_FUNCTION_TYPE, Antarchy.MODID);
     private static final DeferredRegister<StructurePlacementType<?>> STRUCTURE_PLACEMENTS = DeferredRegister.create(Registries.STRUCTURE_PLACEMENT, Antarchy.MODID);
     private static final DeferredRegister<StructureType<?>> STRUCTURE_TYPES = DeferredRegister.create(Registries.STRUCTURE_TYPE, Antarchy.MODID);
+    private static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Antarchy.MODID);
+    public static final RegistryObject<StructureType<TiledTemplateStructure>> TILED_TEMPLATE = STRUCTURE_TYPES.register("tiled_template",
+            () -> () -> TiledTemplateStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> TILED_TEMPLATE_PIECE = STRUCTURE_PIECES.register("tiled_template_piece",
+            () -> TiledTemplatePiece::new);
     public static final RegistryObject<StructureType<GrandCavernStructure>> GRAND_CAVERN = STRUCTURE_TYPES.register("grand_cavern",
             () -> () -> GrandCavernStructure.CODEC);
+    public static final RegistryObject<StructureType<QueenCageStructure>> QUEEN_CAGE = STRUCTURE_TYPES.register("queen_cage",
+            () -> () -> QueenCageStructure.CODEC);
+    public static final RegistryObject<StructurePieceType> QUEEN_CAGE_GROUND = STRUCTURE_PIECES.register("queen_cage_ground",
+            () -> QueenCageGroundPiece::new);
     private static final DeferredRegister<Codec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
     private static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Antarchy.MODID);
     private static final DeferredRegister<MenuType<?>> MENU_TYPES = DeferredRegister.create(Registries.MENU, Antarchy.MODID);
@@ -180,6 +202,8 @@ public final class AntarchyForgeMisc {
             () -> new FeatherRisingEnchantment());
     public static final RegistryObject<Enchantment> CHRONOSPHERE = ENCHANTMENTS.register("chronosphere",
             () -> new ChronosphereEnchantment());
+    public static final RegistryObject<Enchantment> IMPLANT = ENCHANTMENTS.register("implant",
+            () -> new ImplantEnchantment());
     private static final DeferredRegister<FrogVariant> FROG_VARIANTS =
             DeferredRegister.create(Registries.FROG_VARIANT, Antarchy.MODID);
     public static final RegistryObject<FrogVariant> ELYTHIA_FROG_VARIANT = FROG_VARIANTS.register(
@@ -188,15 +212,17 @@ public final class AntarchyForgeMisc {
     );
     private static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
             DeferredRegister.create(Registries.RECIPE_SERIALIZER, Antarchy.MODID);
+    private static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, Antarchy.MODID);
+    public static final RegistryObject<RecipeSerializer<BileDigestionRecipe>> BILE_DIGESTION_SERIALIZER =
+            RECIPE_SERIALIZERS.register("bile_digestion", () -> BileDigestionRecipe.SERIALIZER);
+    public static final RegistryObject<RecipeType<BileDigestionRecipe>> BILE_DIGESTION_RECIPE_TYPE =
+            RECIPE_TYPES.register("bile_digestion", () -> BileDigestionRecipe.TYPE);
 
     public static final RegistryObject<RecipeSerializer<AmericanizeRecipe>> AMERICANIZE_SERIALIZER =
             RECIPE_SERIALIZERS.register("americanize", () -> AmericanizeRecipe.SERIALIZER);
     public static final RegistryObject<RecipeSerializer<PortalGunVariantRecipe>> PORTAL_GUN_VARIANT_SERIALIZER =
             RECIPE_SERIALIZERS.register("portal_gun_variant", () -> PortalGunVariantRecipe.SERIALIZER);
-    public static final RegistryObject<RecipeSerializer<FossilCookingRecipes.Smelting>> FOSSIL_SMELTING_SERIALIZER =
-            RECIPE_SERIALIZERS.register("fossil_smelting", () -> FossilCookingRecipes.SMELTING_SERIALIZER);
-    public static final RegistryObject<RecipeSerializer<FossilCookingRecipes.Blasting>> FOSSIL_BLASTING_SERIALIZER =
-            RECIPE_SERIALIZERS.register("fossil_blasting", () -> FossilCookingRecipes.BLASTING_SERIALIZER);
     public static final RegistryObject<RecipeSerializer<BigBerthaVariantRecipe>> BIG_BERTHA_VARIANT_SERIALIZER =
             RECIPE_SERIALIZERS.register("big_bertha_variant", () -> BigBerthaVariantRecipe.SERIALIZER);
 
@@ -212,10 +238,6 @@ public final class AntarchyForgeMisc {
             "dorrie_inventory",
             () -> new MenuType<>(DorrieInventoryMenu::new, FeatureFlags.DEFAULT_FLAGS)
     );
-    public static final RegistryObject<MenuType<RoyalJudgmentMenu>> ROYAL_JUDGMENT_MENU = MENU_TYPES.register(
-            "royal_judgment",
-            () -> new MenuType<>(RoyalJudgmentMenu::new, FeatureFlags.DEFAULT_FLAGS)
-    );
     public static final RegistryObject<MenuType<GiantFryingPanMenu>> GIANT_FRYING_PAN_MENU = MENU_TYPES.register(
             "giant_frying_pan",
             () -> new MenuType<>(GiantFryingPanMenu::new, FeatureFlags.DEFAULT_FLAGS)
@@ -225,6 +247,8 @@ public final class AntarchyForgeMisc {
     public static final RegistryObject<BleedingMobEffect> BLEEDING = MOB_EFFECTS.register("bleeding", BleedingMobEffect::new);
     public static final RegistryObject<BloodMoonMobEffect> BLOOD_MOON = MOB_EFFECTS.register("blood_moon", BloodMoonMobEffect::new);
     public static final RegistryObject<SaucedMobEffect> SAUCED = MOB_EFFECTS.register("sauced", SaucedMobEffect::new);
+    public static final RegistryObject<IrradiatedMobEffect> IRRADIATED = MOB_EFFECTS.register("irradiated", IrradiatedMobEffect::new);
+    public static final RegistryObject<EmperorVenomMobEffect> EMPEROR_VENOM = MOB_EFFECTS.register("emperor_venom", EmperorVenomMobEffect::new);
     public static final RegistryObject<ParalyzedMobEffect> PARALYZED = MOB_EFFECTS.register("paralyzed", ParalyzedMobEffect::new);
     public static final RegistryObject<CommandedMobEffect> COMMANDED = MOB_EFFECTS.register("commanded", CommandedMobEffect::new);
     public static final RegistryObject<StinkyMobEffect> STINKY = MOB_EFFECTS.register("stinky", StinkyMobEffect::new);
@@ -235,6 +259,7 @@ public final class AntarchyForgeMisc {
     public static final RegistryObject<RoyalVitalityPenaltyEffect> ROYAL_VITALITY_PENALTY = MOB_EFFECTS.register("royal_vitality_penalty", RoyalVitalityPenaltyEffect::new);
     public static final RegistryObject<ShrinkMobEffect> SHRINKING_EFFECT = MOB_EFFECTS.register("shrinking", ShrinkMobEffect::new);
     public static final RegistryObject<GrowthMobEffect> GROWTH_EFFECT = MOB_EFFECTS.register("growth", GrowthMobEffect::new);
+    public static final RegistryObject<LumenSoakedMobEffect> LUMEN_SOAKED = MOB_EFFECTS.register("lumen_soaked", LumenSoakedMobEffect::new);
     public static final RegistryObject<RemembranceMobEffect> REMEMBRANCE = MOB_EFFECTS.register("remembrance", RemembranceMobEffect::new);
     public static final RegistryObject<TrialOmenMobEffect> TRIAL_OMEN = MOB_EFFECTS.register("trial_omen", TrialOmenMobEffect::new);
     public static final RegistryObject<Potion> REMEMBRANCE_POTION = POTIONS.register("remembrance",
@@ -318,9 +343,20 @@ public final class AntarchyForgeMisc {
             () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> REMEMBRANCE_MOTE = PARTICLE_TYPES.register("remembrance_mote",
             () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> LUMEN_DRIP = PARTICLE_TYPES.register("lumen_drip",
+            () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> BUG_SPRAY_PARTICLE = PARTICLE_TYPES.register("bug_spray",
             () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> NIGHTMARE_FIRE_FLAME = PARTICLE_TYPES.register("nightmare_fire_flame",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> SPIRACLE_FOG = PARTICLE_TYPES.register("spiracle_fog", () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ANTZILLA_ACID_PUFF = PARTICLE_TYPES.register("antzilla_acid_puff",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ANTZILLA_HOT_PUFF = PARTICLE_TYPES.register("antzilla_hot_puff",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> ANTZILLA_SMOKE_PUFF = PARTICLE_TYPES.register("antzilla_smoke_puff",
+            () -> new SimpleParticleType(true));
+    public static final RegistryObject<SimpleParticleType> KRAKEN_INK = PARTICLE_TYPES.register("kraken_ink",
             () -> new SimpleParticleType(true));
     public static final RegistryObject<SimpleParticleType> STINKY_GAS = PARTICLE_TYPES.register("stinky_gas",
             () -> new SimpleParticleType(true));
@@ -364,7 +400,10 @@ public final class AntarchyForgeMisc {
             () -> particleType(InvertedGeyserBaseParticleOptions.deserializer()));
     public static final RegistryObject<ParticleType<InvertedGeyserParticleOptions>> INVERTED_GEYSER_ERUPTION = PARTICLE_TYPES.register("inverted_geyser_eruption",
             () -> particleType(InvertedGeyserParticleOptions.deserializer()));
+    public static final RegistryObject<ParticleType<VfxOptions>> VFX = PARTICLE_TYPES.register("vfx",
+            () -> particleType(VfxOptions.deserializer()));
 
+    public static final RegistryObject<BroodWombFeature> BROOD_WOMB_FEATURE = FEATURES.register("brood_womb", () -> new BroodWombFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<RedAntNestFeature> RED_ANT_NEST_FEATURE = FEATURES.register("red_ant_nest",
             () -> new RedAntNestFeature(SimpleBlockConfiguration.CODEC));
     public static final RegistryObject<BrownAntNestFeature> BROWN_ANT_NEST_FEATURE = FEATURES.register("brown_ant_nest",
@@ -475,8 +514,8 @@ public final class AntarchyForgeMisc {
             () -> new FungalMushroomFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<ThoraxisTransitionThroatFeature> THORAXIS_TRANSITION_THROAT = FEATURES.register("thoraxis_transition_throat",
             ThoraxisTransitionThroatFeature::new);
-    public static final RegistryObject<QueenHavocTrailFeature> QUEEN_HAVOC_TRAIL = FEATURES.register("queen_havoc_trail",
-            QueenHavocTrailFeature::new);
+    public static final RegistryObject<NoOpFeature> QUEEN_HAVOC_TRAIL = FEATURES.register("queen_havoc_trail",
+            () -> new NoOpFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<ThoraxisRibColumnsFeature> THORAXIS_RIB_COLUMNS = FEATURES.register("thoraxis_rib_columns",
             () -> new ThoraxisRibColumnsFeature(ThoraxisRibColumnsConfiguration.CODEC));
     public static final RegistryObject<ThoraxisSpikeFeature> THORAXIS_SPIKE = FEATURES.register("thoraxis_spike",
@@ -491,8 +530,6 @@ public final class AntarchyForgeMisc {
             () -> new ChitinSpikeFeature(ChitinSpikeConfiguration.CODEC));
     public static final RegistryObject<CavarynBileVeinFeature> CAVARYN_BILE_VEINS = FEATURES.register("cavaryn_bile_veins",
             () -> new CavarynBileVeinFeature(NoneFeatureConfiguration.CODEC));
-    public static final RegistryObject<FossilOreFeature> FOSSIL_ORE = FEATURES.register("fossil_ore",
-            () -> new FossilOreFeature(OreConfiguration.CODEC));
     public static final RegistryObject<CavarynBileCystFeature> CAVARYN_BILE_CYSTS = FEATURES.register("cavaryn_bile_cysts",
             () -> new CavarynBileCystFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<CavarynCreepvineFeature> CAVARYN_CREEPVINE = FEATURES.register("cavaryn_creepvine",
@@ -571,12 +608,14 @@ public final class AntarchyForgeMisc {
         DENSITY_FUNCTION_TYPES.register(modEventBus);
         STRUCTURE_PLACEMENTS.register(modEventBus);
         STRUCTURE_TYPES.register(modEventBus);
+        STRUCTURE_PIECES.register(modEventBus);
         MATERIAL_RULES.register(modEventBus);
         ATTRIBUTES.register(modEventBus);
         MENU_TYPES.register(modEventBus);
         ENCHANTMENTS.register(modEventBus);
         FROG_VARIANTS.register(modEventBus);
         RECIPE_SERIALIZERS.register(modEventBus);
+        RECIPE_TYPES.register(modEventBus);
     }
 
     static ForgeFlowingFluid.Properties ichorProperties() {
@@ -660,6 +699,12 @@ public final class AntarchyForgeMisc {
             () -> new CavarynCarapaceRiftDressingFeature(NoneFeatureConfiguration.CODEC));
     public static final RegistryObject<CavarynBiowartGutDressingFeature> CAVARYN_BIOWART_GUT_DRESSING = FEATURES.register("cavaryn_biowart_gut_dressing",
             () -> new CavarynBiowartGutDressingFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<CavarynGutFixturesFeature> CAVARYN_GUT_FIXTURES = FEATURES.register("cavaryn_gut_fixtures",
+            () -> new CavarynGutFixturesFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<CrystallizedAmberLumpFeature> CRYSTALLIZED_AMBER_LUMP = FEATURES.register("crystallized_amber_lump",
+            () -> new CrystallizedAmberLumpFeature(NoneFeatureConfiguration.CODEC));
+    public static final RegistryObject<AmberSpecimenFeature> AMBER_SPECIMEN = FEATURES.register("amber_specimen",
+            () -> new AmberSpecimenFeature(NoneFeatureConfiguration.CODEC));
 
     public static final RegistryObject<ElythiaReefFeature> ELYTHIA_REEF = FEATURES.register("elythia_reef",
             () -> new ElythiaReefFeature(NoneFeatureConfiguration.CODEC));

@@ -1,7 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer.clouds;
 
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
-import net.minecraft.client.renderer.SkyRenderer;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;

@@ -7,7 +7,6 @@ import net.minecraft.client.renderer.LightmapRenderStateExtractor;
 import net.minecraft.client.renderer.state.LightmapRenderState;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -31,7 +30,7 @@ public abstract class CavarynHordeLightmapMixin {
             return;
         }
         Minecraft minecraft = Minecraft.getInstance();
-        float intensity = HordeClientState.intensity();
+        float intensity = HordeClientState.light();
         if (intensity <= 0.01F || minecraft.level == null || !minecraft.level.dimension().equals(ANTARCHY$CAVARYN)) {
             return;
         }
@@ -39,9 +38,9 @@ public abstract class CavarynHordeLightmapMixin {
         float hordeAmbient = 0.015F + 0.55F * intensity;
         Vector3fc ambient = renderState.ambientColor;
         renderState.ambientColor = new Vector3f(
-                Mth.clamp(ambient.x() + hordeAmbient * (1.0F - ambient.x()), 0.0F, 1.0F),
-                Mth.clamp(ambient.y() + hordeAmbient * (1.0F - ambient.y()), 0.0F, 1.0F),
-                Mth.clamp(ambient.z() + hordeAmbient * (1.0F - ambient.z()), 0.0F, 1.0F)
+                Math.clamp(ambient.x() + hordeAmbient * (1.0F - ambient.x()), 0.0F, 1.0F),
+                Math.clamp(ambient.y() + hordeAmbient * (1.0F - ambient.y()), 0.0F, 1.0F),
+                Math.clamp(ambient.z() + hordeAmbient * (1.0F - ambient.z()), 0.0F, 1.0F)
         );
     }
 }

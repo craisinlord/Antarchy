@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Interval;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
@@ -68,7 +67,7 @@ public record ElythiaRiverCoastFade(DensityFunction argument, DensityFunction co
                 return 0.0D;
             }
             double alignment = Math.abs(riverX * coastX + riverZ * coastZ) / Math.sqrt(river * coast);
-            double t = Mth.clamp((alignment - MIN_ALIGNMENT) / (MAX_ALIGNMENT - MIN_ALIGNMENT), 0.0D, 1.0D);
+            double t = Math.clamp((alignment - MIN_ALIGNMENT) / (MAX_ALIGNMENT - MIN_ALIGNMENT), 0.0D, 1.0D);
             return t * t * (3.0D - 2.0D * t);
         }
 

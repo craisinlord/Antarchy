@@ -22,6 +22,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.Color;
 
 public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
+    private static final double ARM_REACH = 36.0D;
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("kraken");
 
     private final KrakenGlowBatch danger = new KrakenGlowBatch();
@@ -39,7 +40,10 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
 
     @Override
     public boolean shouldRender(KrakenEntity animatable, Frustum frustum, double x, double y, double z) {
-        return !animatable.water().isEmpty() || super.shouldRender(animatable, frustum, x, y, z);
+        if (!animatable.water().isEmpty() && frustum.isVisible(animatable.water().bounds().inflate(1.0D))) {
+            return true;
+        }
+        return super.shouldRender(animatable, frustum, x, y, z) && frustum.isVisible(animatable.getBoundingBox().inflate(ARM_REACH));
     }
 
     @Override
@@ -50,10 +54,15 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
         }
         double time = BossClock.renderTime(partialTick);
         this.glow = entity.glowAt(time);
-        if (this.glow == KrakenAction.Glow.NONE) {
-            this.danger.skip();
-        } else {
+        if (this.glow != KrakenAction.Glow.NONE) {
             this.danger.begin(KrakenGlows.pink(time));
+        } else {
+            this.glow = entity.openAt(time);
+            if (this.glow == KrakenAction.Glow.NONE) {
+                this.danger.skip();
+            } else {
+                this.danger.begin(KrakenGlows.gold(time));
+            }
         }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         this.danger.skip();

@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "antarchy:queen_cage",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1473920571,
+    "spacing": 80,
+    "separation": 40
+  }
+}

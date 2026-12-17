@@ -15,8 +15,8 @@ import net.minecraft.world.entity.player.Player;
 import org.jetbrains.annotations.Nullable;
 
 public final class EmperorChooser {
-    public static final double FAR_DISTANCE = 10.0D;
-    public static final int FAR_TICKS = 60;
+    private static final double FAR_DISTANCE = 10.0D;
+    private static final int FAR_TICKS = 60;
     private static final Move[] OPENERS = {Move.TAIL, Move.TOSS, Move.STONE};
     private static final int REST_TICKS = 12;
     private static final int REST_SPREAD = 8;
@@ -67,7 +67,7 @@ public final class EmperorChooser {
     }
 
     @Nullable
-    public Player farthestLongest() {
+    private Player farthestLongest() {
         Player longest = null;
         int most = FAR_TICKS - 1;
         for (Player player : this.fight.players()) {
@@ -137,7 +137,7 @@ public final class EmperorChooser {
         double distance = target.distanceTo(this.boss);
         if (this.opener < OPENERS.length) {
             Move move = OPENERS[this.opener];
-            if (move == Move.STONE && this.small() == 0 || this.boss.stage() >= EmperorScorpionEntity.LAST_STAGE) {
+            if (move == Move.STONE && this.fight.small().limit() == 0 || this.boss.stage() >= EmperorScorpionEntity.LAST_STAGE) {
                 this.opener++;
                 return null;
             }
@@ -173,10 +173,6 @@ public final class EmperorChooser {
         return this.draw(choices);
     }
 
-    private int small() {
-        return this.fight.small().limit();
-    }
-
     private void offer(List<Choice> choices, Move move, double weight, @Nullable LivingEntity victim, double distance) {
         if (move != this.last && distance <= move.reach && this.fight.now() >= this.ready.getOrDefault(move, 0L) && this.enough(move)) {
             choices.add(new Choice(move, weight, victim));
@@ -184,7 +180,7 @@ public final class EmperorChooser {
     }
 
     private boolean enough(Move move) {
-        return this.fight.small().available().size() >= move.helpers && (move != Move.STONE || this.small() > 0);
+        return this.fight.small().available().size() >= move.helpers && (move != Move.STONE || this.fight.small().limit() > 0);
     }
 
     @Nullable

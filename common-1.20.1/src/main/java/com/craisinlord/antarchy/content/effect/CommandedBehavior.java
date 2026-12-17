@@ -110,13 +110,6 @@ public final class CommandedBehavior {
     }
 
     private static LivingEntity findCommanderTarget(Mob mob, Entity commander) {
-        if (mob instanceof CommandedEntityAccess access && access.antarchy$isRoyalInvested()
-                && commander instanceof Player player) {
-            LivingEntity marked = JudgmentMarkManager.markedTarget(player);
-            if (isValidTarget(mob, commander, marked)) {
-                return marked;
-            }
-        }
         LivingEntity target = commander instanceof Mob commanderMob ? commanderMob.getTarget() : null;
         if (isValidTarget(mob, commander, target)) {
             return target;

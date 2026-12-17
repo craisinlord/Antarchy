@@ -1,78 +1,81 @@
 package com.craisinlord.antarchy.content.entity.brutalfly;
 
-import com.craisinlord.antarchy.config.AntarchySettings;
+import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
-import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
-import net.minecraft.core.particles.ParticleTypes;
+import com.craisinlord.anthology.boss.BossClock;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
-import net.minecraft.world.item.Item;
-import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
-public class BrutalflyOrbEntity extends ThrowableItemProjectile implements GlimmerEcho {
-    private static final EntityDataAccessor<Integer> ORB_VARIANT =
-            SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> LINGERING =
-            SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
-            SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.BOOLEAN);
+public class BrutalflyOrbEntity extends Entity implements GlimmerEcho {
+    private static final EntityDataAccessor<Integer> VARIANT = SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Vector3fc> FROM = SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3fc> TO = SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Long> FIRE = SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> LAND = SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(BrutalflyOrbEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final double ARC = 0.18D;
+    private static final double LOWEST_ARC = 1.5D;
 
-    private static final String ORB_VARIANT_KEY = "OrbVariant";
-    private static final String LINGERING_KEY = "Lingering";
-    private static final String LINGER_TICKS_KEY = "LingerTicks";
-
-    private static final int MAX_FLIGHT_TICKS = 200;
-    private static final int MAX_LIFETIME_TICKS = 100;
-    private static final int GLIMMER_MAX_LIFETIME_TICKS = 150;
-    private static final float AREA_RADIUS = 2.75F;
-
-    private int lingeringTicks;
-
-    public BrutalflyOrbEntity(EntityType<? extends BrutalflyOrbEntity> entityType, Level level) {
-        super(entityType, level);
+    public BrutalflyOrbEntity(EntityType<? extends BrutalflyOrbEntity> type, Level level) {
+        super(type, level);
+        this.noPhysics = true;
     }
 
-    public BrutalflyOrbEntity(EntityType<? extends BrutalflyOrbEntity> entityType, LivingEntity owner, Level level) {
-        super(entityType, owner, level, new ItemStack(Items.SLIME_BALL));
+    static BrutalflyOrbEntity lob(ServerLevel level, BrutalflyEntity boss, Variant variant, Vec3 from, Vec3 to, long fire, long land) {
+        BrutalflyOrbEntity orb = new BrutalflyOrbEntity(AntarchyObjects.BRUTALFLY_ORB.get(), level);
+        orb.entityData.set(VARIANT, variant.ordinal());
+        orb.entityData.set(FROM, from.toVector3f());
+        orb.entityData.set(TO, to.toVector3f());
+        orb.entityData.set(FIRE, fire);
+        orb.entityData.set(LAND, Math.max(fire + 1L, land));
+        orb.entityData.set(GLIMMER_ECHO, boss.isGlimmerEcho());
+        orb.setPos(from);
+        return orb;
     }
 
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(ORB_VARIANT, OrbVariant.POISON.ordinal());
-        builder.define(LINGERING, false);
+        builder.define(VARIANT, Variant.POISON.ordinal());
+        builder.define(FROM, new Vector3f());
+        builder.define(TO, new Vector3f());
+        builder.define(FIRE, 0L);
+        builder.define(LAND, 1L);
         builder.define(GLIMMER_ECHO, false);
     }
 
-    public void setOrbVariant(OrbVariant variant) {
-        this.entityData.set(ORB_VARIANT, variant.ordinal());
+    public Variant variant() {
+        return Variant.byId(this.entityData.get(VARIANT));
     }
 
-    public OrbVariant getOrbVariant() {
-        int index = Mth.clamp(this.entityData.get(ORB_VARIANT), 0, OrbVariant.values().length - 1);
-        return OrbVariant.values()[index];
+    public Vec3 at(double time) {
+        long fire = this.entityData.get(FIRE);
+        double flight = Math.max(1L, this.entityData.get(LAND) - fire);
+        double done = Math.clamp((time - fire) / flight, 0.0D, 1.0D);
+        Vec3 from = new Vec3(this.entityData.get(FROM));
+        Vec3 to = new Vec3(this.entityData.get(TO));
+        double arc = Math.max(LOWEST_ARC, from.distanceTo(to) * ARC);
+        return from.lerp(to, done).add(0.0D, arc * 4.0D * done * (1.0D - done), 0.0D);
     }
 
-    public boolean isLingeringOrb() {
-        return this.entityData.get(LINGERING);
+    @Override
+    public void tick() {
+        super.tick();
+        long now = BossClock.now(this.level());
+        this.setPos(this.at(now));
+        if (!this.level().isClientSide() && now >= this.entityData.get(LAND)) {
+            this.discard();
+        }
     }
 
     @Override
@@ -85,26 +88,18 @@ public class BrutalflyOrbEntity extends ThrowableItemProjectile implements Glimm
         this.entityData.set(GLIMMER_ECHO, glimmerEcho);
     }
 
-    public float getOrbRadius(float partialTick) {
-        if (!this.isLingeringOrb()) {
-            return 0.55F;
-        }
-        float age = Math.min(1.0F, (this.lingeringTicks + partialTick) / 12.0F);
-        return 0.7F + AREA_RADIUS * age;
+    @Override
+    public boolean isPickable() {
+        return false;
     }
 
     @Override
-    protected double getDefaultGravity() {
-        return 0.0D;
+    public boolean shouldBeSaved() {
+        return false;
     }
 
     @Override
-    protected Item getDefaultItem() {
-        return Items.SLIME_BALL;
-    }
-
-    @Override
-    public boolean canBeCollidedWith(@Nullable Entity other) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         return false;
     }
 
@@ -114,153 +109,21 @@ public class BrutalflyOrbEntity extends ThrowableItemProjectile implements Glimm
     }
 
     @Override
-    public void tick() {
-        if (this.isLingeringOrb()) {
-            this.tickLingeringOrb();
-            return;
-        }
-
-        super.tick();
-
-        if (this.tickCount > MAX_FLIGHT_TICKS) {
-            this.discard();
-            return;
-        }
-
-        if (this.level().isClientSide()) {
-            this.spawnTravelParticles();
-        }
-    }
-
-    private void tickLingeringOrb() {
-        this.lingeringTicks++;
-
-        if (this.level().isClientSide()) {
-            this.spawnLingeringParticles();
-            return;
-        }
-
-        if (this.lingeringTicks % 5 == 0) {
-            this.applyAreaEffects();
-        }
-
-        if (this.lingeringTicks >= (this.isGlimmerEcho() ? GLIMMER_MAX_LIFETIME_TICKS : MAX_LIFETIME_TICKS)) {
-            this.discard();
-        }
-    }
-
-    private void applyAreaEffects() {
-        for (LivingEntity target : this.level().getEntitiesOfClass(
-                LivingEntity.class,
-                this.getBoundingBox().inflate(AREA_RADIUS, 1.75D, AREA_RADIUS),
-                entity -> entity.isAlive() && entity != this.getOwner()
-        )) {
-            switch (this.getOrbVariant()) {
-                case POISON -> target.addEffect(new MobEffectInstance(MobEffects.POISON, 60, 0, false, true));
-                case STICKY -> {
-                    target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 50, 3, false, true));
-                    target.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), new Vec3(0.35D, 0.2D, 0.35D));
-                }
-            }
-        }
-
-        if (this.level() instanceof ServerLevel serverLevel) {
-            double radius = this.getOrbRadius(0.0F) * 0.3D;
-            if (this.getOrbVariant() == OrbVariant.POISON) {
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.WITCH), this.getX(), this.getY() + 0.15D, this.getZ(), 3, radius, 0.1D, radius, 0.02D);
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.ITEM_SLIME), this.getX(), this.getY() + 0.25D, this.getZ(), 2, radius, 0.15D, radius, 0.0D);
-            } else {
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.FALLING_HONEY), this.getX(), this.getY() + 0.2D, this.getZ(), 4, radius, 0.15D, radius, 0.0D);
-                serverLevel.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.DRIPPING_HONEY), this.getX(), this.getY() + 0.1D, this.getZ(), 2, radius, 0.1D, radius, 0.0D);
-            }
-        }
+    protected void readAdditionalSaveData(ValueInput input) {
     }
 
     @Override
-    protected void onHitEntity(EntityHitResult result) {
-        if (!this.level().isClientSide() && result.getEntity() instanceof LivingEntity livingTarget) {
-            float directHitDamage = (float) AntarchySettings.brutalflySpitDamage();
-            Entity owner = this.getOwner();
-            if (owner instanceof BrutalflyEntity brutalfly) {
-                directHitDamage *= brutalfly.getDamageScale();
-            }
-            if (owner instanceof LivingEntity livingOwner) {
-                livingTarget.hurtServer((ServerLevel) this.level(), this.damageSources().mobProjectile(this, livingOwner), directHitDamage);
-            } else {
-                livingTarget.hurtServer((ServerLevel) this.level(), this.damageSources().magic(), directHitDamage);
-            }
-
-            if (this.getOrbVariant() == OrbVariant.POISON) {
-                livingTarget.addEffect(new MobEffectInstance(MobEffects.POISON, 100, 0, false, true));
-            } else {
-                livingTarget.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 80, 4, false, true));
-                livingTarget.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), new Vec3(0.3D, 0.2D, 0.3D));
-            }
-        }
-
-        this.beginLingering(result.getLocation());
+    protected void addAdditionalSaveData(ValueOutput output) {
     }
 
-    @Override
-    protected void onHitBlock(BlockHitResult result) {
-        this.beginLingering(result.getLocation());
-    }
-
-    private void beginLingering(Vec3 location) {
-        if (this.level().isClientSide() || this.isLingeringOrb()) {
-            return;
-        }
-
-        this.setPos(location.x, location.y + 0.1D, location.z);
-        this.entityData.set(LINGERING, true);
-        this.noPhysics = true;
-        this.lingeringTicks = 0;
-        this.setDeltaMovement(Vec3.ZERO);
-    }
-
-    private void spawnTravelParticles() {
-        if (this.getOrbVariant() == OrbVariant.POISON) {
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.WITCH), this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.ITEM_SLIME), this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
-        } else {
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.FALLING_HONEY), this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    private void spawnLingeringParticles() {
-        double radius = this.getOrbRadius(0.0F) * 0.28D;
-        if (this.getOrbVariant() == OrbVariant.POISON) {
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.WITCH), this.getX() + (this.random.nextDouble() - 0.5D) * radius, this.getY() + 0.15D, this.getZ() + (this.random.nextDouble() - 0.5D) * radius, 0.0D, 0.0D, 0.0D);
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.ITEM_SLIME), this.getX() + (this.random.nextDouble() - 0.5D) * radius, this.getY() + 0.2D, this.getZ() + (this.random.nextDouble() - 0.5D) * radius, 0.0D, 0.0D, 0.0D);
-        } else {
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.FALLING_HONEY), this.getX() + (this.random.nextDouble() - 0.5D) * radius, this.getY() + 0.1D, this.getZ() + (this.random.nextDouble() - 0.5D) * radius, 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    @Override
-    public void addAdditionalSaveData(ValueOutput tag) {
-        super.addAdditionalSaveData(tag);
-        tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
-        tag.putInt(ORB_VARIANT_KEY, this.getOrbVariant().ordinal());
-        tag.putBoolean(LINGERING_KEY, this.isLingeringOrb());
-        tag.putInt(LINGER_TICKS_KEY, this.lingeringTicks);
-    }
-
-    @Override
-    public void readAdditionalSaveData(ValueInput tag) {
-        super.readAdditionalSaveData(tag);
-        this.setGlimmerEcho(tag.getBooleanOr(GlimmerEchoes.SAVE_KEY, false));
-        this.setOrbVariant(OrbVariant.values()[Mth.clamp(tag.getIntOr(ORB_VARIANT_KEY, 0), 0, OrbVariant.values().length - 1)]);
-        this.entityData.set(LINGERING, tag.getBooleanOr(LINGERING_KEY, false));
-        this.lingeringTicks = Math.max(0, tag.getIntOr(LINGER_TICKS_KEY, 0));
-        this.noPhysics = this.isLingeringOrb();
-        if (this.isLingeringOrb()) {
-            this.setDeltaMovement(Vec3.ZERO);
-        }
-    }
-
-    public enum OrbVariant {
+    public enum Variant {
         POISON,
-        STICKY
+        STICKY;
+
+        private static final Variant[] VALUES = values();
+
+        static Variant byId(int id) {
+            return VALUES[Math.clamp(id, 0, VALUES.length - 1)];
+        }
     }
 }

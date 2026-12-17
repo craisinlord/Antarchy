@@ -12,6 +12,7 @@ import com.craisinlord.anthology.boss.ground.GroundMarkSource;
 import com.craisinlord.anthology.boss.ground.GroundMarks;
 import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.boss.BossFightCore;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAction;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAnimationController;
@@ -104,6 +105,7 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, FlyingAnimal, GlimmerEcho, GroundMarkSource {
+    private static final double HORN_CULL_MARGIN = 6.0D;
     private static final double ACTING_CULL_MARGIN = 12.0D;
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(HerculesBeetleEntity.class, EntityDataSerializers.INT);
@@ -480,6 +482,10 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         }
 
         if (this.level().isClientSide) {
+            HerculesAction action = this.action();
+            boolean stunned = action == HerculesAction.STUCK || action == HerculesAction.FLIP;
+            BossVfx.stunStars(this, stunned && action.openingAt(BossClock.now(this.level()) - this.actionStart()) != HerculesAction.Opening.NONE,
+                    this.dazedHead(action == HerculesAction.FLIP));
             return;
         }
 
@@ -663,8 +669,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
 
     @Override
     public AABB getBoundingBoxForCulling() {
-        AABB box = super.getBoundingBoxForCulling();
-        return this.isActing() ? box.inflate(ACTING_CULL_MARGIN) : box;
+        return super.getBoundingBoxForCulling().inflate(this.isActing() ? ACTING_CULL_MARGIN : HORN_CULL_MARGIN);
     }
 
     public HerculesMotion motion() {
@@ -778,6 +783,16 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         this.level().playSound(null, at.x, at.y, at.z, sound, this.getSoundSource(), volume, pitch);
     }
 
+    public void soundAlong(SoundEvent sound, float volume, float pitch) {
+        this.level().playSound(null, this, sound, this.getSoundSource(), volume, pitch);
+    }
+
+    private Vec3 dazedHead(boolean onBack) {
+        double angle = this.facingAngle();
+        double ahead = onBack ? -3.0D : 2.0D;
+        return this.position().add(Math.sin(angle) * ahead, onBack ? 3.4D : 3.6D, Math.cos(angle) * ahead);
+    }
+
     public void shake(Vec3 at, float strength, int ticks) {
         if (this.level() instanceof ServerLevel serverLevel) {
             CameraShakeSync.sendNearby(serverLevel, at, strength, ticks, SHAKE_RADIUS);
@@ -797,8 +812,12 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         return this.onGround() && !this.isFlying() && !this.isInBusyAnimation() && !this.isInWater() && !this.isInLava();
     }
 
-    public boolean canFight(LivingEntity target) {
-        return this.canHarm(target);
+    public boolean canRegroup() {
+        return !this.isInBusyAnimation();
+    }
+
+    public void foldWings() {
+        this.setFlying(false);
     }
 
     public boolean frenzied() {
@@ -869,15 +888,13 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
                 }
                 if (this.pendingChargeStart) {
                     this.pendingChargeStart = false;
-                    this.beginChargeStart(this.chargeDirection, this.pendingChargeDuration, this.pendingMountedCharge);
+                    this.beginChargeStart();
                     return;
                 }
             }
             case ANIM_CLOSE_WINGS -> this.setFlying(false);
             case ANIM_CHARGE_START -> this.beginChargeLoop();
             case ANIM_GET_UP -> this.setAnimationState(this.isFlying() ? ANIM_FLY : ANIM_IDLE);
-            case ANIM_CRY, ANIM_ATTACK, ANIM_FLY_ATTACK -> {
-            }
             default -> {
             }
         }
@@ -898,7 +915,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             this.setFlying(true);
             this.setNoGravity(true);
         }
-        this.noPhysics = true;
+        this.noPhysics = this.chargeBlockBreaker.breaksBlocks();
         this.fallDistance = 0.0F;
 
         double remainingDistance = Math.max(0.0D, this.chargeDistanceTarget - this.chargeDistanceTravelled);
@@ -914,9 +931,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             return;
         }
 
-        if (!this.isEmpoweredGlimmer()) {
-            this.chargeBlockBreaker.breakBlocksForChargePath(nextPosition);
-        }
+        this.chargeBlockBreaker.breakBlocksForChargePath(nextPosition);
         this.setDeltaMovement(move);
         this.move(MoverType.SELF, this.getDeltaMovement());
         this.lookInDirection(this.chargeDirection);
@@ -932,7 +947,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     }
 
     private void tickFlightState() {
-        if (!this.isVehicle() && this.isFlying() && this.onGround() && this.groundedTicks > 10 && this.getTarget() == null && !this.riderJumpPressed) {
+        if (!this.isVehicle() && this.isFlying() && this.onGround() && this.groundedTicks > 10 && this.getTarget() == null) {
             this.requestFlightStop();
         }
     }
@@ -1345,7 +1360,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
                 || this.getAnimationState() == ANIM_OPEN_WINGS
                 || this.getAnimationState() == ANIM_CHARGE
                 || this.getAnimationState() == ANIM_CHARGE_START
-                || !this.onGround()
+                || !this.onGround() && !(this.isInWater() && this.fightsForReal())
                 || this.flightCooldown > 0) {
             return;
         }
@@ -1390,13 +1405,11 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
 
     private void performRegularAttack(boolean flyingAttack) {
         LivingEntity target = this.attackTargetId == null ? null : this.findNearbyLivingEntity(this.attackTargetId);
-        boolean hit = false;
-        if (target != null && target.isAlive() && this.distanceToSqr(target) <= 49.0D) {
-            hit = this.hurtAndLaunchTarget(target, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE), flyingAttack ? 1.0D : 0.7D);
-        }
+        double knockback = flyingAttack ? 1.0D : 0.7D;
+        boolean hit = target != null && this.distanceToSqr(target) <= 49.0D && this.hurtAndLaunchTarget(target, knockback);
         if (!hit) {
             for (LivingEntity candidate : this.getFrontTargets(flyingAttack ? 6.0D : 5.0D, 2.5D)) {
-                if (this.hurtAndLaunchTarget(candidate, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE), flyingAttack ? 1.0D : 0.7D)) {
+                if (this.hurtAndLaunchTarget(candidate, knockback)) {
                     break;
                 }
             }
@@ -1413,24 +1426,26 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         return BossFightCore.capLanded(serverLevel, victim, source, raised, AntarchySettings.herculesBeetleMostHealthPerHit());
     }
 
-    private boolean hurtAndLaunchTarget(LivingEntity target, float damage, double horizontalKnockback) {
-        if (!this.canHarm(target)) {
+    private boolean hurtAndLaunchTarget(LivingEntity target, double knockback) {
+        if (!(this.level() instanceof ServerLevel serverLevel) || !this.canHarm(target)) {
             return false;
         }
-        boolean hurt = this.level() instanceof ServerLevel serverLevel
-                ? target.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), this.pierce(target, damage))
-                : target.hurt(this.damageSources().mobAttack(this), damage);
-        if (hurt) {
-            Vec3 push = this.toLocalPlane(target.position().subtract(this.position()));
-            if (push.lengthSqr() < 1.0E-4D) {
-                push = this.toLocalPlane(this.getLookAngle());
-            }
-            push = push.normalize().scale(horizontalKnockback);
-            Vec3 worldPush = this.toWorld(push.x, 1.25D, push.z);
-            target.setDeltaMovement(target.getDeltaMovement().add(worldPush.x, worldPush.y, worldPush.z));
-            target.hurtMarked = true;
+        float damage = this.pierce(target, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (!target.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), damage)) {
+            return false;
         }
-        return hurt;
+        this.launch(target, this.getLookAngle(), knockback, 1.25D);
+        return true;
+    }
+
+    private void launch(LivingEntity target, Vec3 fallbackDirection, double strength, double lift) {
+        Vec3 push = this.toLocalPlane(target.position().subtract(this.position()));
+        if (push.lengthSqr() < 1.0E-4D) {
+            push = this.toLocalPlane(fallbackDirection);
+        }
+        push = push.normalize().scale(strength);
+        target.setDeltaMovement(target.getDeltaMovement().add(this.toWorld(push.x, lift, push.z)));
+        target.hurtMarked = true;
     }
 
     void startCharge(Vec3 direction, int durationTicks, boolean mountedCharge) {
@@ -1450,13 +1465,10 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             }
             return;
         }
-        this.beginChargeStart(this.chargeDirection, this.pendingChargeDuration, mountedCharge);
+        this.beginChargeStart();
     }
 
-    private void beginChargeStart(Vec3 direction, int durationTicks, boolean mountedCharge) {
-        this.chargeDirection = direction.normalize();
-        this.pendingChargeDuration = durationTicks;
-        this.pendingMountedCharge = mountedCharge;
+    private void beginChargeStart() {
         this.setAnimationState(ANIM_CHARGE_START);
         this.actionTicks = CHARGE_START_TICKS;
         this.playSound(AntarchySoundEvents.HERCULES_BEETLE_CHARGE_START.get(), 1.3F, 0.7F);
@@ -1477,43 +1489,20 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     }
 
     private void finishChargeImpact() {
-        this.groundedMountedCharge = false;
         if (!(this.level() instanceof ServerLevel serverLevel)) {
-            this.chargeTicksRemaining = 0;
-            this.noPhysics = false;
-            this.updateAmbientAnimation();
             return;
         }
-
-        this.chargeTicksRemaining = 0;
-        this.noPhysics = false;
         this.setDeltaMovement(Vec3.ZERO);
 
         AABB impactBox = this.getBoundingBox().inflate(3.0D, 2.0D, 3.0D);
         float damage = (float) AntarchySettings.herculesBeetleChargeDamage() * this.glimmerEchoDamageMultiplier();
         for (LivingEntity victim : this.level().getEntitiesOfClass(LivingEntity.class, impactBox, this::canHarm)) {
-            if (victim == this) {
-                continue;
-            }
             if (victim.hurt(AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), this.pierce(victim, damage))) {
-                Vec3 push = this.toLocal(victim.position().subtract(this.position()));
-                if (push.lengthSqr() < 1.0E-4D) {
-                    push = this.toLocal(this.chargeDirection);
-                }
-                Vec3 horizontal = new Vec3(push.x, 0.0D, push.z);
-                if (horizontal.lengthSqr() < 1.0E-4D) {
-                    horizontal = this.toLocalPlane(this.getLookAngle());
-                }
-                horizontal = horizontal.normalize();
-                Vec3 worldPush = this.toWorld(horizontal.x * 1.25D, 0.9D, horizontal.z * 1.25D);
-                victim.setDeltaMovement(victim.getDeltaMovement().add(worldPush.x, worldPush.y, worldPush.z));
-                victim.hurtMarked = true;
+                this.launch(victim, this.chargeDirection, 1.25D, 0.9D);
             }
         }
 
-        if (!this.isEmpoweredGlimmer()) {
-            this.chargeBlockBreaker.breakBlocksForChargeImpact(serverLevel);
-        }
+        this.chargeBlockBreaker.breakBlocksForChargeImpact();
         if (this.isEmpoweredGlimmer()) {
             this.glimmerTrailing.recordGlimmerTrailPoint();
         }
@@ -1541,12 +1530,13 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     }
 
     boolean overGround() {
-        return !Double.isNaN(GroundSurface.height(this.level(), this.getBlockX(), this.getBlockZ(), this.getY()));
+        double ground = GroundSurface.height(this.level(), this.getBlockX(), this.getBlockZ(), this.getY());
+        return !Double.isNaN(ground) && this.level().getFluidState(BlockPos.containing(this.getX(), ground + 0.01D, this.getZ())).isEmpty();
     }
 
     private void broadcastImpactShake(ServerLevel level) {
         for (ServerPlayer player : level.players()) {
-            if (player.distanceToSqr(this) <= 48.0D * 48.0D) {
+            if (player.distanceToSqr(this) <= SHAKE_RADIUS * SHAKE_RADIUS) {
                 AntarchyNetwork.sendToPlayer(player, new HerculesBeetleImpactShakePayload(IMPACT_SHAKE_TICKS));
             }
         }
@@ -1585,6 +1575,12 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             return;
         }
         this.mountedChargeActive = true;
+    }
+
+    public void cancelMountedCharge(ServerPlayer player) {
+        if (this.canPlayerControl(player)) {
+            this.resetMountedChargeState();
+        }
     }
 
     public void releaseMountedCharge(ServerPlayer player) {
@@ -1749,7 +1745,13 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             this.stopFight();
         }
         super.die(source);
-        if (!this.level().isClientSide && this.dead && this.diesSlowly()) {
+        if (this.level().isClientSide || !this.dead) {
+            return;
+        }
+        this.setFlying(false);
+        this.setNoGravity(false);
+        this.noPhysics = false;
+        if (this.diesSlowly()) {
             this.startAction(HerculesAction.DEFEAT, this.level().getGameTime());
             this.sound(AntarchySoundEvents.HERCULES_BEETLE_CRY.get(), 2.4F, 0.6F);
         }
@@ -1835,7 +1837,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         return super.canAttack(target);
     }
 
-    boolean canHarm(@Nullable LivingEntity target) {
+    public boolean canHarm(@Nullable LivingEntity target) {
         if (target == null || !target.isAlive() || target == this || target == this.getControllingPassenger()) {
             return false;
         }
@@ -1856,7 +1858,6 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         float yaw = (float) (Mth.atan2(localDirection.z, localDirection.x) * (180.0D / Math.PI)) - 90.0F;
         this.setYRot(yaw);
         this.yBodyRot = yaw;
-        this.yHeadRot = yaw;
         this.setYHeadRot(yaw);
     }
 
@@ -1968,7 +1969,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         if (this.fight != null) {
             this.fight.chooser().load(tag);
         }
-        if (this.isChargeAnimationActive()) {
+        if (this.isInBusyAnimation()) {
             this.setAnimationState(this.isFlying() ? ANIM_FLY : ANIM_IDLE);
         }
         if (this.isKnockedDown() && this.getAnimationState() != ANIM_KNOCKED_DOWN_IDLE) {
@@ -2002,11 +2003,9 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     }
 
     private void tickMountedCharge() {
-        if (this.level().isClientSide) {
-            return;
-        }
         if (!(this.getControllingPassenger() instanceof ServerPlayer player) || !this.canPlayerControl(player)) {
             this.resetMountedChargeState();
+            this.riderJumpPressed = false;
             return;
         }
         if (!this.mountedChargeActive) {

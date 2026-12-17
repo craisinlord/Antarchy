@@ -1,0 +1,15 @@
+{
+  "name": "antarchy:queen_cage/east_wing",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "antarchy:queen_cage/east_wing",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "integrated_api:integrated_api_single_pool_element"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+{
+  "type": "antarchy:bile_digestion",
+  "ingredient": "minecraft:bone",
+  "result": {
+    "id": "minecraft:bone_meal",
+    "count": 3
+  },
+  "time": 100
+}

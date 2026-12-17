@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ElythiaWaterFogMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void antarchy$elythiaWater(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker,
-                                      float darkenWorldAmount, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+                                      float darkenWorldAmount, ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir) {
         if (!AntarchySettings.elythiaClearWater() || camera.getFogType() != FogType.WATER
                 || !level.dimension().equals(ThrowbackZones.ELYTHIA)) {
             return;

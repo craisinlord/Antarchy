@@ -21,6 +21,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -115,8 +116,9 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
     }
 
     private void impact(ServerLevel level) {
-        DamageSource source = this.damageSources().magic();
         Entity owner = this.ownerId == null ? null : level.getEntity(this.ownerId);
+        DamageSource source = owner instanceof LivingEntity livingOwner && !(owner instanceof Player)
+                ? this.damageSources().source(DamageTypes.MOB_ATTACK, this, livingOwner) : this.damageSources().magic();
         if (this.ownerId != null && owner == null) {
             return;
         }
@@ -125,9 +127,7 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
                         && entity.distanceToSqr(this.position()) <= this.customImpactRadius * this.customImpactRadius
                         && canHitOwnerTarget(owner, entity))) {
             float damage = this.customImpactDamage >= 0.0F ? this.customImpactDamage
-                    : owner instanceof RoyalBossEntity royalBoss
-                            ? royalBoss.scaleRoyalDamage(AntarchySettings.kingIceSpikeDamage())
-                            : (float) AntarchySettings.kingIceSpikeDamage();
+                    : (float) AntarchySettings.kingIceSpikeDamage();
             boolean hit = owner instanceof Player player && this.customImpactDamage >= 0.0F
                     ? RoyalGuardianSwordAbilities.applySecondaryDamage(player, living, damage)
                     : living.hurtServer(level, source, damage);
@@ -151,9 +151,6 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
         }
         if (target == owner || target.isAlliedTo(owner) || owner.isAlliedTo(target)) {
             return false;
-        }
-        if (owner instanceof RoyalBossEntity royalBoss) {
-            return royalBoss.canDamageWithRoyalAttack(target);
         }
         if (owner instanceof Player player) {
             return RoyalGuardianSwordAbilities.canDamageTarget(player, target, false);

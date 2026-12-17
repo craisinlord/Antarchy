@@ -10,6 +10,6 @@ public final class BroodFood {
     public static boolean accepts(ItemStack stack) {
         return !stack.isEmpty() && (stack.is(AntarchyTags.Items.BROOD_WOMB_FOOD)
                 || stack.has(DataComponents.FOOD)
-                || stack.has(net.minecraft.core.component.DataComponents.COMPOSTABLE));
+                || stack.has(DataComponents.COMPOSTABLE));
     }
 }

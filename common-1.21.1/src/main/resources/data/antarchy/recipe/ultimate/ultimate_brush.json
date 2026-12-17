@@ -2,22 +2,19 @@
   "type": "minecraft:crafting_shaped",
   "category": "equipment",
   "pattern": [
-    " T ",
-    "UBU",
-    " N "
+    " U ",
+    "TBT",
+    " T "
   ],
   "key": {
-    "T": {
-      "item": "antarchy:titanium_ingot"
-    },
     "U": {
-      "item": "antarchy:uranium_ingot"
+      "item": "antarchy:uranium_nugget"
+    },
+    "T": {
+      "item": "antarchy:titanium_nugget"
     },
     "B": {
       "item": "minecraft:brush"
-    },
-    "N": {
-      "item": "minecraft:netherite_ingot"
     }
   },
   "result": {

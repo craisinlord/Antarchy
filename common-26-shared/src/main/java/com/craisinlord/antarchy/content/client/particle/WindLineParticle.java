@@ -30,7 +30,7 @@ public final class WindLineParticle extends SingleQuadParticle {
     private WindLineParticle(ClientLevel level, double x, double y, double z, double velocityX, double gust, double velocityZ, SpriteSet sprites) {
         super(level, x, y, z, 0.0D, 0.0D, 0.0D, sprites.first());
         this.setSprite(sprites.get(this.random));
-        float strength = Mth.clamp((float) gust, 0.0F, 1.0F);
+        float strength = Math.clamp((float) gust, 0.0F, 1.0F);
         float speed = Mth.sqrt((float) (velocityX * velocityX + velocityZ * velocityZ));
         this.dirX = speed > 0.0F ? (float) velocityX / speed : 1.0F;
         this.dirZ = speed > 0.0F ? (float) velocityZ / speed : 0.0F;
@@ -70,8 +70,8 @@ public final class WindLineParticle extends SingleQuadParticle {
         float centerX = (float) (Mth.lerp(partialTick, this.xo, this.x) - eye.x);
         float centerY = (float) (Mth.lerp(partialTick, this.yo, this.y) - eye.y);
         float centerZ = (float) (Mth.lerp(partialTick, this.zo, this.z) - eye.z);
-        float progress = Mth.clamp((this.age + partialTick) / this.lifetime, 0.0F, 1.0F);
-        float fade = Math.min(Mth.clamp(progress / 0.25F, 0.0F, 1.0F), Mth.clamp((1.0F - progress) / 0.4F, 0.0F, 1.0F));
+        float progress = Math.clamp((this.age + partialTick) / this.lifetime, 0.0F, 1.0F);
+        float fade = Math.min(Math.clamp(progress / 0.25F, 0.0F, 1.0F), Math.clamp((1.0F - progress) / 0.4F, 0.0F, 1.0F));
         int color = ARGB.colorFromFloat(this.peakAlpha * fade * fade * (3.0F - 2.0F * fade), this.rCol, this.gCol, this.bCol);
         int light = this.getLightCoords(partialTick);
         float u0 = this.getU0();

@@ -20,6 +20,11 @@
     "SpringyBootsFallDamageMixin",
     "ThoraxisWaterBucketMixin",
     "entity.ParalyzedMobFreezeMixin",
+    "entity.IncomingDamageMixin",
+    "entity.EffectRulesMixin",
+    "entity.MilkCureMixin",
+    "entity.AntiwaterBreathMixin",
+    "entity.DreadSleepMixin",
     "WoodTypeInvoker"
   ],
   "client": [

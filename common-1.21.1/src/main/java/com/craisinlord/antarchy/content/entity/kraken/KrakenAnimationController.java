@@ -22,6 +22,7 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
     private static final Map<String, RawAnimation> CLIPS = new HashMap<>();
     private static final double FADE_SECONDS = FADE_TICKS / KrakenFight.TICKS;
+    private static final double HANDOVER_SECONDS = 0.15D;
     private static final double LONGEST_STEP = 0.25D;
     private static final double LAST_FRAME_MARGIN = 0.01D;
 
@@ -31,6 +32,8 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
     private double shownTime;
     private double weight;
     private double lastSeconds = Double.NaN;
+    private final Map<String, double[]> left = new HashMap<>();
+    private double handover = 1.0D;
 
     public KrakenAnimationController(KrakenEntity kraken) {
         super(kraken, "action", 0, KrakenAnimationController::choose);
@@ -56,9 +59,29 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
         double seconds = ticks / KrakenFight.TICKS;
         double step = Double.isNaN(this.lastSeconds) ? 0.0D : Mth.clamp(seconds - this.lastSeconds, 0.0D, LONGEST_STEP);
         this.lastSeconds = seconds;
+        KrakenAction.Cut next = this.takingOver(ticks);
+        if (next != null) {
+            super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+            this.leavePose();
+            this.shown = next;
+            this.handover = 0.0D;
+        }
         this.follow(ticks, step);
+        if (next != null) {
+            super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        }
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
-        this.blendOverIdle();
+        this.blend();
+    }
+
+    @Nullable
+    private KrakenAction.Cut takingOver(double ticks) {
+        KrakenAction action = this.animatable.action();
+        if (this.shown == null || action == KrakenAction.NONE || this.animatable.actionStart() != this.shownStart) {
+            return null;
+        }
+        KrakenAction.Cut cut = action.cutAt(this.animatable.actionTime(ticks));
+        return cut != null && cut != this.shown && cut.takesOver() ? cut : null;
     }
 
     private void follow(double ticks, double step) {
@@ -70,7 +93,7 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
         if (live) {
             this.shownTime = cut.clipTime(time);
         }
-        boolean wanted = cut != null && cut.clip() != null && time < action.cutEnd(cut) - FADE_SECONDS;
+        boolean wanted = cut != null && cut.clip() != null && time < action.fadeFrom(cut, FADE_SECONDS);
         if (this.shown == null && wanted) {
             this.shown = cut;
             this.shownStart = start;
@@ -81,6 +104,7 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
         }
         double target = live && wanted ? 1.0D : 0.0D;
         double rate = step / FADE_SECONDS;
+        this.handover = Math.min(1.0D, this.handover + step / HANDOVER_SECONDS);
         this.weight = target > this.weight ? Math.min(target, this.weight + rate) : Math.max(target, this.weight - rate);
         if (this.weight <= 0.0D && target <= 0.0D) {
             this.shown = null;
@@ -101,15 +125,44 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
         return this.currentAnimation != null && clip.equals(this.currentAnimation.animation().name());
     }
 
-    private void blendOverIdle() {
+    private void leavePose() {
+        this.left.clear();
+        EasingType easing = this.overrideEasingTypeFunction.apply(this.animatable);
+        for (BoneAnimationQueue queue : this.getBoneAnimationQueues().values()) {
+            AnimationPoint x = queue.rotationXQueue().peek();
+            AnimationPoint y = queue.rotationYQueue().peek();
+            AnimationPoint z = queue.rotationZQueue().peek();
+            if (x != null && y != null && z != null) {
+                this.left.put(queue.bone().getName(), new double[]{EasingType.lerpWithOverride(x, easing), EasingType.lerpWithOverride(y, easing), EasingType.lerpWithOverride(z, easing)});
+            }
+        }
+    }
+
+    private void blend() {
         if (this.shown == null || this.getAnimationState() == State.STOPPED) {
             return;
         }
-        double share = this.weight * this.weight * (3.0D - 2.0D * this.weight);
-        if (share >= 1.0D) {
-            return;
-        }
         EasingType easing = this.overrideEasingTypeFunction.apply(this.animatable);
+        if (this.handover < 1.0D) {
+            this.blendOverLeft(smooth(this.handover), easing);
+        }
+        if (this.weight < 1.0D) {
+            this.blendOverIdle(smooth(this.weight), easing);
+        }
+    }
+
+    private void blendOverLeft(double share, @Nullable EasingType easing) {
+        for (BoneAnimationQueue queue : this.getBoneAnimationQueues().values()) {
+            double[] pose = this.left.get(queue.bone().getName());
+            if (pose != null) {
+                mix(queue.rotationXQueue(), pose[0], share, easing);
+                mix(queue.rotationYQueue(), pose[1], share, easing);
+                mix(queue.rotationZQueue(), pose[2], share, easing);
+            }
+        }
+    }
+
+    private void blendOverIdle(double share, @Nullable EasingType easing) {
         for (BoneAnimationQueue queue : this.getBoneAnimationQueues().values()) {
             GeoBone bone = queue.bone();
             BoneSnapshot rest = bone.getInitialSnapshot();
@@ -126,6 +179,10 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
             mix(queue.scaleYQueue(), scaled ? bone.getScaleY() : rest.getScaleY(), share, easing);
             mix(queue.scaleZQueue(), scaled ? bone.getScaleZ() : rest.getScaleZ(), share, easing);
         }
+    }
+
+    private static double smooth(double f) {
+        return f * f * (3.0D - 2.0D * f);
     }
 
     private static void mix(AnimationPointQueue queue, double under, double share, @Nullable EasingType easing) {

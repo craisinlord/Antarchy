@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
-import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
@@ -13,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class StoneAttack extends EmperorAttack {
-    static final int STINGS_TO_BREAK = 3;
-    static final double PATIENCE_SECONDS = 15.0D;
+    private static final int STINGS_TO_BREAK = 3;
+    private static final double PATIENCE_SECONDS = 15.0D;
     private static final int RING = 4;
     private static final double RING_RADIUS = 8.2D;
     private static final double BODY = 2.6D;
@@ -91,7 +90,7 @@ final class StoneAttack extends EmperorAttack {
         if (!riders.isEmpty()) {
             scorpion = riders.getFirst();
             this.small.leap(scorpion, this.ring[number], this.tick(2.3D + number * 0.12D), 3.0D, false);
-        } else if (this.posts.size() < FEWEST || this.posts.size() < this.called()) {
+        } else if (this.posts.size() < FEWEST) {
             scorpion = this.small.emerge(this.ring[number]);
         } else {
             return;
@@ -100,10 +99,6 @@ final class StoneAttack extends EmperorAttack {
             this.small.reserve(scorpion);
             this.posts.put(scorpion, this.ring[number]);
         }
-    }
-
-    private int called() {
-        return this.posts.size() >= FEWEST ? 0 : Math.max(FEWEST, AntarchySettings.emperorScorpionMaxSummonedScorpions());
     }
 
     @Nullable
@@ -165,7 +160,7 @@ final class StoneAttack extends EmperorAttack {
         double reach = this.reachesHim(scorpion.position(), angle);
         double strike = this.time() + TELL;
         Vec3 contact = EmperorFight.off(scorpion.position(), angle, Math.max(0.0D, reach)).add(0.0D, 1.4D, 0.0D);
-        boolean sent = this.small.dart(scorpion, angle, reach < 0.0D ? LINE : reach, this.tick(strike), this.span(0.2D), 0, true,
+        boolean sent = this.small.dart(scorpion, angle, reach < 0.0D ? LINE : reach, this.tick(strike), this.span(0.2D), true,
                 reach < 0.0D ? null : () -> this.crack(contact));
         if (sent) {
             this.at(strike + 0.6D, () -> {

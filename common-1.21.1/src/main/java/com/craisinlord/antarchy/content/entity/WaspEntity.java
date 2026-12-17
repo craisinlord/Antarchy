@@ -158,11 +158,6 @@ public class WaspEntity extends Monster implements GeoEntity, FlyingAnimal {
         this.hivePos = pos;
     }
 
-    @Nullable
-    public BlockPos getHivePos() {
-        return this.hivePos;
-    }
-
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
         super.addAdditionalSaveData(tag);

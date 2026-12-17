@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.worldgen.thoraxis;
 
+import java.util.List;
 import com.craisinlord.antarchy.Antarchy;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
@@ -36,9 +37,13 @@ public record ThoraxisIchorLakeFeature() implements Feature {
         int chunkMinZ = origin.getZ() >> 4 << 4;
         boolean placedAny = false;
         BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
+        List<QueenCageLayout> cages = QueenCageGround.nearbyCages(level);
 
         for (int x = chunkMinX; x < chunkMinX + 16; x++) {
             for (int z = chunkMinZ; z < chunkMinZ + 16; z++) {
+                if (QueenCageGround.nearCage(cages, x, z, QueenCageGround.RING)) {
+                    continue;
+                }
                 for (int y = LAKE_FLOOR_Y; y <= LAKE_SURFACE_Y; y++) {
                     mutable.set(x, y, z);
                     BlockState current = level.getBlockState(mutable);

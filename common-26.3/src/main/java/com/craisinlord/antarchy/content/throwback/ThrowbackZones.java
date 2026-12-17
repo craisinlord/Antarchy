@@ -113,7 +113,7 @@ public final class ThrowbackZones {
     }
 
     private static float strengthFor(float distance, float core, float reach) {
-        float linear = Mth.clamp(1.0F - (distance - core) / (reach - core), 0.0F, 1.0F);
+        float linear = Math.clamp(1.0F - (distance - core) / (reach - core), 0.0F, 1.0F);
         return linear * linear * (3.0F - 2.0F * linear);
     }
 }

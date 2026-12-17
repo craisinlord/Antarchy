@@ -37,10 +37,6 @@ public enum ElythiaEvent {
         return this.name().toLowerCase(Locale.ROOT);
     }
 
-    public boolean isAurora() {
-        return this == AURORA || this == GRAND_AURORA || this == PRISM_AURORA;
-    }
-
     public static ElythiaEvent byOrdinal(int ordinal) {
         return ordinal >= 0 && ordinal < VALUES.length ? VALUES[ordinal] : NONE;
     }

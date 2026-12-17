@@ -302,12 +302,6 @@ public final class SharknadoManager {
         return new Vec3(x, y, z);
     }
 
-    @Nullable
-    public Vec3 getCentroid(UUID sharknadoId) {
-        SharknadoEntry entry = tornadoes.get(sharknadoId);
-        return entry == null ? null : entry.getOrbitCenter();
-    }
-
     public boolean isInSharknado(UUID sharkUuid) {
         return sharkToTornado.containsKey(sharkUuid);
     }

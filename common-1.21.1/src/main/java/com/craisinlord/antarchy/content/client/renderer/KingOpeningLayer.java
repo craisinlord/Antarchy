@@ -8,7 +8,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -23,7 +22,6 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 final class KingOpeningLayer extends GeoRenderLayer<KingEntity> {
-    private static final Set<String> BODY = Set.of("Torso", "R_tight", "R_leg", "R_foot", "L_tight", "L_leg", "L_foot", "Tail", "Tail2", "Tail3", "Tail4");
     private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
     private static final double PULSE_SPEED = 0.4D;
     private static final int PULSE_STEPS = 4;
@@ -81,10 +79,18 @@ final class KingOpeningLayer extends GeoRenderLayer<KingEntity> {
     }
 
     private static boolean opens(KingOpening opening, GeoBone bone) {
-        KingHead head = opening.head();
-        if (head == null) {
-            return BODY.contains(bone.getName());
+        if (opening == KingOpening.ALL) {
+            for (KingHead head : KingHead.values()) {
+                if (under(head, bone)) {
+                    return true;
+                }
+            }
+            return false;
         }
+        return opening.head() != null && under(opening.head(), bone);
+    }
+
+    private static boolean under(KingHead head, GeoBone bone) {
         for (GeoBone link = bone; link != null; link = link.getParent()) {
             if (link.getName().equals(head.stumpBone())) {
                 return true;

@@ -1,0 +1,24 @@
+{
+  "replace": false,
+  "values": [
+    "antarchy:red_ant",
+    "antarchy:brown_ant",
+    "antarchy:rainbow_ant",
+    "antarchy:termite",
+    "antarchy:mantis",
+    "antarchy:alpha_mantis",
+    "antarchy:scorpion",
+    "antarchy:emperor_scorpion",
+    {
+      "id": "antarchy:antzilla",
+      "required": false
+    },
+    "antarchy:bed_bug",
+    "antarchy:stink_bug",
+    "antarchy:springbug",
+    "antarchy:spit_bug",
+    "antarchy:crawling_blight",
+    "antarchy:skulking_fright",
+    "antarchy:manticore"
+  ]
+}

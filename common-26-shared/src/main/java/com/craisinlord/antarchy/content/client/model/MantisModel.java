@@ -9,7 +9,8 @@ import net.minecraft.resources.Identifier;
 
 public class MantisModel extends GeoModel<MantisEntity> {
     public static final DataTicket<Boolean> GLIMMER_ECHO = DataTicket.create("antarchy_mantis_glimmer_echo", Boolean.class);
-    private static final Identifier NORMAL_TEXTURE = Antarchy.id("textures/entity/mantis.png");
+    private static final Identifier ID = Antarchy.id("mantis");
+    private static final Identifier NORMAL_TEXTURE = Antarchy.id("textures/entity/mantis/mantis.png");
     private static final Identifier GLIMMER_TEXTURE = Antarchy.id("textures/entity/glimmer/mantis_glimmer.png");
 
     @Override
@@ -20,7 +21,7 @@ public class MantisModel extends GeoModel<MantisEntity> {
 
     @Override
     public Identifier getModelResource(GeoRenderState renderState) {
-        return Antarchy.id("mantis");
+        return ID;
     }
 
     @Override
@@ -30,6 +31,6 @@ public class MantisModel extends GeoModel<MantisEntity> {
 
     @Override
     public Identifier getAnimationResource(MantisEntity animatable) {
-        return Antarchy.id("mantis");
+        return ID;
     }
 }

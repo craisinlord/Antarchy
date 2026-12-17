@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.AlphaMantisModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreakLayer;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
 import com.craisinlord.antarchy.content.entity.mantis.MantisAction;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -18,27 +20,28 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.Color;
 
 public class AlphaMantisRenderer extends GeoEntityRenderer<AlphaMantisEntity> {
-    private static final float SCALE = 1.875F;
     private static final int GLOW_LIGHT = 0xF000F0;
+
+    private final BladeStreakLayer<AlphaMantisEntity> streaks = BladeStreaks.alphaMantis(this);
 
     public AlphaMantisRenderer(EntityRendererProvider.Context context) {
         super(context, new AlphaMantisModel());
         this.shadowRadius = 1.5F;
-        this.withScale(SCALE);
         this.addRenderLayer(new GlimmerLayer(this));
         this.addRenderLayer(new AlphaMantisOpeningLayer(this));
+        this.addRenderLayer(this.streaks);
     }
 
     @Override
     public boolean shouldRender(AlphaMantisEntity animatable, Frustum frustum, double x, double y, double z) {
-        return animatable.isActing() || super.shouldRender(animatable, frustum, x, y, z);
+        return animatable.isActing() || this.streaks.isShowing(animatable) || super.shouldRender(animatable, frustum, x, y, z);
     }
 
     @Override
     protected void applyRotations(AlphaMantisEntity animatable, PoseStack poseStack, float ageInTicks, float rotationYaw, float partialTick, float nativeScale) {
         double sink = animatable.motion().sink(partialTick);
         if (sink != 0.0D) {
-            poseStack.translate(0.0D, sink / SCALE, 0.0D);
+            poseStack.translate(0.0D, sink, 0.0D);
         }
         super.applyRotations(animatable, poseStack, ageInTicks, rotationYaw, partialTick, nativeScale);
     }

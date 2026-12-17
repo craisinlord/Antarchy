@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
-import com.craisinlord.antarchy.content.effect.RoyalEffectHooks;
 import com.craisinlord.anthology.time.client.ContractionAfterimages;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -28,7 +27,7 @@ public final class TemporalContractionGeoLayer<T extends GeoAnimatable> extends 
                        MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
                        int packedLight, int packedOverlay) {
         if (!(animatable instanceof Entity entity) || !(entity instanceof LivingEntity living)
-                || living.isInvisible() || !living.hasEffect(RoyalEffectHooks.contractedHolder())) return;
+                || !ContractionAfterimages.isActive(living)) return;
         Deque<ContractionAfterimages.Sample> samples = ContractionAfterimages.samples(living);
         if (samples == null || samples.isEmpty()) {
             return;
@@ -54,7 +53,7 @@ public final class TemporalContractionGeoLayer<T extends GeoAnimatable> extends 
                 continue;
             }
             Vector3f local = inverse.transformDirection(new Vector3f((float) dx, (float) dy, (float) dz));
-            int color = ((int) (0.42F * fade * 255.0F) & 0xFF) << 24 | 0x8FE6B4;
+            int color = ((int) (0.42F * fade * 255.0F) & 0xFF) << 24 | ContractionAfterimages.colorFor(entity);
             poseStack.pushPose(); poseStack.translate(local.x, local.y, local.z);
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, consumer,
                     partialTick, 0xF000F0, packedOverlay,

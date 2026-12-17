@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.compat.entity.EntityReach;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.rules.TamedBossRules;
 import com.craisinlord.antarchy.content.block.entity.CritterCageBlockEntity;
 import com.craisinlord.antarchy.content.component.AntarchyItemTag;
 import com.craisinlord.antarchy.content.entity.CritterCageProjectileEntity;
@@ -155,7 +156,7 @@ public class CritterCageItem extends Item {
         }
 
         EntityType<?> type = this.getEntityType(stack);
-        return type != null ? type.getDescription() : Component.literal("Unknown");
+        return type != null ? type.getDescription() : Component.translatable("message.antarchy.critter_cage.unknown");
     }
 
     public EntityType<?> getEntityType(ItemStack stack) {
@@ -203,7 +204,7 @@ public class CritterCageItem extends Item {
         if (entity.isPassenger() || entity.isVehicle() || !entity.getPassengers().isEmpty()) {
             return false;
         }
-        if (entity.getType().is(AntarchyTags.Entities.CRITTER_CAGE_BLACKLIST)) {
+        if (entity.getType().is(AntarchyTags.Entities.CRITTER_CAGE_BLACKLIST) && !TamedBossRules.isPet(entity)) {
             return false;
         }
 

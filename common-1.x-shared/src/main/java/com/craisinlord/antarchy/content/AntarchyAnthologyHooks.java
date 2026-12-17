@@ -131,6 +131,9 @@ public final class AntarchyAnthologyHooks {
         if (!(field.owner() instanceof QueenEntity)) {
             return false;
         }
+        if (ThoraxisUndersideManager.isThoraxis(entity.level()) && field.getY() * entity.getBoundingBox().getCenter().y < 0.0D) {
+            return true;
+        }
         if (entity instanceof LivingEntity living && !RoyalEffectEligibility.canApplyDilated(living)) {
             return true;
         }

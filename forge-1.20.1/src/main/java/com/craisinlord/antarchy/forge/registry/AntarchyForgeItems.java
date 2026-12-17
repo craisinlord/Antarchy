@@ -1,5 +1,8 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.item.FissionHeartItem;
+import com.craisinlord.antarchy.content.item.antzilla.BigAntoniaItem;
+import com.craisinlord.antarchy.content.item.antzilla.AntzillaArmorItem;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.block.entity.AntNestBlockEntity;
@@ -8,6 +11,7 @@ import com.craisinlord.antarchy.content.block.entity.WaspNestBlockEntity;
 import com.craisinlord.antarchy.content.entity.SizeRayProjectileEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerSigilTarget;
 import com.craisinlord.antarchy.content.item.*;
+import com.craisinlord.antarchy.content.item.UltimateBrushItem;
 import com.craisinlord.antarchy.content.item.AntarchyBoatItem;
 import com.craisinlord.antarchy.content.item.AntarchyChestBoatItem;
 import com.craisinlord.antarchy.content.item.BloodCrystalAppleItem;
@@ -79,6 +83,15 @@ public final class AntarchyForgeItems {
             () -> Ingredient.of(AntarchyForgeItems.HERCULES_HORN.get())
     );
 
+    private static final Tier ANTZILLA_TIER = new SimpleToolTier(
+            AntarchySettings.royalWeaponDurability(),
+            12.0F,
+            0.0F,
+            Tiers.NETHERITE.getLevel(),
+            AntarchySettings.royalWeaponEnchantability(),
+            () -> Ingredient.of(AntarchyForgeItems.ANTZILLA_SCALE.get())
+    );
+
     public static final Tier ROYAL_GUARDIAN_TIER = new SimpleToolTier(
             AntarchySettings.royalWeaponDurability(),
             12.0F,
@@ -146,6 +159,15 @@ public final class AntarchyForgeItems {
             0.0F,
             0.0F,
             "royal_assailant"
+    );
+    private static final ArmorMaterial ANTZILLA_ARMOR_MATERIAL = armorMaterial(
+            new EnumMap<>(ArmorItem.Type.class),
+            AntarchySettings.royalArmorEnchantability(),
+            SoundEvents.ARMOR_EQUIP_NETHERITE,
+            () -> Ingredient.of(AntarchyForgeItems.ANTZILLA_SCALE.get()),
+            0.0F,
+            0.0F,
+            "radiant"
     );
     private static final ArmorMaterial BLOOD_CRYSTAL_ARMOR_MATERIAL = armorMaterial(
             createBloodCrystalArmorDefense(),
@@ -259,6 +281,19 @@ public final class AntarchyForgeItems {
     public static final RegistryObject<BlockItem> SPIDER_LILY_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.SPIDER_LILY);
     public static final RegistryObject<BlockItem> GIANT_LILY_PAD_ITEM = ITEMS.register("giant_lily_pad",
             () -> new GiantLilyPadItem(AntarchyForgeBlocks.GIANT_LILY_PAD.get(), new Item.Properties()));
+    public static final RegistryObject<FossilItem> SKULL_FOSSIL = ITEMS.register("skull_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> CLAW_FOSSIL = ITEMS.register("claw_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> FEATHER_FOSSIL = ITEMS.register("feather_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> TENTACLE_FOSSIL = ITEMS.register("tentacle_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> SHELL_FOSSIL = ITEMS.register("shell_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> LIMB_FOSSIL = ITEMS.register("limb_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> FIN_FOSSIL = ITEMS.register("fin_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> HORN_FOSSIL = ITEMS.register("horn_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> SCALE_FOSSIL = ITEMS.register("scale_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.COMMON)));
+    public static final RegistryObject<FossilItem> EGG_FOSSIL = ITEMS.register("egg_fossil", () -> new FossilItem(new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<BlockItem> VILLI_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.VILLI);
+    public static final RegistryObject<BlockItem> SPIRACLE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.SPIRACLE);
+    public static final RegistryObject<BlockItem> BROOD_WOMB_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.BROOD_WOMB);
     public static final RegistryObject<BlockItem> SEASHELL_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.SEASHELL);
     public static final RegistryObject<BlockItem> LUCID_ANCHOR_ITEM = ITEMS.register("lucid_anchor",
             () -> new LucidAnchorBlockItem(AntarchyForgeBlocks.LUCID_ANCHOR.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
@@ -635,10 +670,7 @@ public final class AntarchyForgeItems {
             () -> new BlockItem(AntarchyForgeBlocks.BROODSTONE_DIAMOND_ORE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
     public static final RegistryObject<BlockItem> BROODSTONE_EMERALD_ORE_ITEM = ITEMS.register("broodstone_emerald_ore",
             () -> new BlockItem(AntarchyForgeBlocks.BROODSTONE_EMERALD_ORE.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<FossilBlockItem> MYRMITE_FOSSIL_ITEM = ITEMS.register("myrmite_fossil",
-            () -> new FossilBlockItem(AntarchyForgeBlocks.MYRMITE_FOSSIL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
-    public static final RegistryObject<FossilBlockItem> BROODSTONE_FOSSIL_ITEM = ITEMS.register("broodstone_fossil",
-            () -> new FossilBlockItem(AntarchyForgeBlocks.BROODSTONE_FOSSIL.get(), new Item.Properties().rarity(Rarity.UNCOMMON)));
+    public static final RegistryObject<BlockItem> CRYSTALLIZED_AMBER_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.CRYSTALLIZED_AMBER);
     public static final RegistryObject<BlockItem> POLISHED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.POLISHED_NYXITE);
     public static final RegistryObject<BlockItem> CHISELED_NYXITE_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.CHISELED_NYXITE);
     public static final RegistryObject<BlockItem> NYXITE_BRICKS_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.NYXITE_BRICKS);
@@ -784,6 +816,7 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
     public static final RegistryObject<BlockItem> SPIT_BUG_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.SPIT_BUG_EGG);
     public static final RegistryObject<BlockItem> JERRY_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.JERRY_EGG);
     public static final RegistryObject<BlockItem> SKULKING_FRIGHT_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.SKULKING_FRIGHT_EGG);
+    public static final RegistryObject<BlockItem> CATERKILLER_EGG_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.CATERKILLER_EGG);
     public static final RegistryObject<BlockItem> WASP_NEST_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.WASP_NEST);
     public static final RegistryObject<BlockItem> HUSHWEED_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.HUSHWEED);
     public static final RegistryObject<BlockItem> HANGING_CREEPROOTS_ITEM = ITEMS.registerSimpleBlockItem(AntarchyForgeBlocks.HANGING_CREEPROOTS);
@@ -1072,6 +1105,8 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
             () -> new UltimateSwordItem(ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateSwordAttackDamage, -2.4F));
+    public static final RegistryObject<UltimateBrushItem> ULTIMATE_BRUSH = ITEMS.register("ultimate_brush",
+            () -> new UltimateBrushItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<UltimatePickaxeItem> ULTIMATE_PICKAXE = ITEMS.register("ultimate_pickaxe",
             () -> new UltimatePickaxeItem(ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
@@ -1080,8 +1115,8 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
             () -> new UltimateAxeItem(ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateAxeAttackDamage, -3.0F));
-    public static final RegistryObject<UtlimateShovelItem> ULTIMATE_SHOVEL = ITEMS.register("ultimate_shovel",
-            () -> new UtlimateShovelItem(ULTIMATE_TIER,
+    public static final RegistryObject<UltimateShovelItem> ULTIMATE_SHOVEL = ITEMS.register("ultimate_shovel",
+            () -> new UltimateShovelItem(ULTIMATE_TIER,
                     new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant(),
                     AntarchySettings::ultimateShovelAttackDamage, -3.0F));
     public static final RegistryObject<UltimateHoeItem> ULTIMATE_HOE = ITEMS.register("ultimate_hoe",
@@ -1125,6 +1160,28 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
             () -> new RoyalAssailantArmorItem(ROYAL_ASSAILANT_ARMOR_MATERIAL, ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<RoyalAssailantArmorItem> ROYAL_ASSAILANT_BOOTS = ITEMS.register("royal_assailant_boots",
             () -> new RoyalAssailantArmorItem(ROYAL_ASSAILANT_ARMOR_MATERIAL, ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+
+    public static final RegistryObject<FissionHeartItem> FISSION_HEART = ITEMS.register("fission_heart",
+            () -> new FissionHeartItem(new Item.Properties().stacksTo(16).rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<Item> ANTZILLA_SCALE = ITEMS.registerSimpleItem("antzilla_scale",
+            new Item.Properties().rarity(Rarity.RARE).fireResistant());
+    public static final RegistryObject<Item> ANTZILLA_PINCER = ITEMS.registerSimpleItem("antzilla_pincer",
+            new Item.Properties().rarity(Rarity.EPIC).fireResistant());
+    public static final RegistryObject<AntzillaArmorItem> ANTZILLA_HELMET = ITEMS.register("antzilla_helmet",
+            () -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL, ArmorItem.Type.HELMET, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<AntzillaArmorItem> ANTZILLA_CHESTPLATE = ITEMS.register("antzilla_chestplate",
+            () -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL, ArmorItem.Type.CHESTPLATE, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<AntzillaArmorItem> ANTZILLA_LEGGINGS = ITEMS.register("antzilla_leggings",
+            () -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL, ArmorItem.Type.LEGGINGS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<AntzillaArmorItem> ANTZILLA_BOOTS = ITEMS.register("antzilla_boots",
+            () -> new AntzillaArmorItem(ANTZILLA_ARMOR_MATERIAL, ArmorItem.Type.BOOTS, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
+    public static final RegistryObject<BigAntoniaItem> BIG_ANTONIA = ITEMS.register("big_antonia",
+            () -> new BigAntoniaItem(ANTZILLA_TIER, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()) {
+                @Override
+                public void initializeClient(Consumer<IClientItemExtensions> consumer) {
+                    consumer.accept(AntarchyGeoItemExtensions.plain(this));
+                }
+            });
 
     public static final RegistryObject<RoyalGuardianSwordItem> ROYAL_GUARDIAN_SWORD = ITEMS.register("royal_guardian_sword",
             () -> new RoyalGuardianSwordItem(ROYAL_GUARDIAN_TIER, new Item.Properties().stacksTo(1).rarity(Rarity.EPIC).fireResistant()) {
@@ -1393,6 +1450,10 @@ public static final RegistryObject<BlockItem> POLISHED_ZEBRA_STONE_WALL_ITEM = I
             () -> new ForgeSpawnEggItem(AntarchyForgeEntities.REVERIE, 0xF2F2F2, 0xBFC3C7, new Item.Properties()));
     public static final RegistryObject<ForgeSpawnEggItem> BRUTALFLY_SPAWN_EGG = ITEMS.register("brutalfly_spawn_egg",
             () -> new ForgeSpawnEggItem(AntarchyForgeEntities.BRUTALFLY, 0x4A2214, 0xFF8A1D, new Item.Properties().rarity(Rarity.EPIC)));
+    public static final RegistryObject<ForgeSpawnEggItem> CATERKILLER_SPAWN_EGG = ITEMS.register("caterkiller_spawn_egg",
+            () -> new ForgeSpawnEggItem(AntarchyForgeEntities.CATERKILLER, 0xB9C98A, 0x5E7A33, new Item.Properties()));
+    public static final RegistryObject<ForgeSpawnEggItem> ANTZILLA_SPAWN_EGG = ITEMS.register("antzilla_spawn_egg",
+            () -> new ForgeSpawnEggItem(AntarchyForgeEntities.ANTZILLA, 0x2F3A24, 0x9BE04A, new Item.Properties()));
     public static final RegistryObject<ForgeSpawnEggItem> KING_SPAWN_EGG = ITEMS.register("king_spawn_egg",
             () -> new ForgeSpawnEggItem(AntarchyForgeEntities.KING, 0xFFFFFF, 0xD4AF37, new Item.Properties().rarity(Rarity.EPIC).fireResistant()));
     public static final RegistryObject<ForgeSpawnEggItem> QUEEN_SPAWN_EGG = ITEMS.register("queen_spawn_egg",

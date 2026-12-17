@@ -1,7 +1,5 @@
 package com.craisinlord.antarchy.content.command;
 
-import net.minecraft.commands.CommandPermissionLevels;
-
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.ElythiaEchoTestPayload;
@@ -11,8 +9,6 @@ import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaGenProfiler;
 import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaMassifFinder;
 import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaTerrainMap;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.io.IOException;
@@ -28,9 +24,12 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.stream.Collectors;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.IntegerArgument;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.ClickEvent;
 import net.minecraft.network.chat.Component;
@@ -59,11 +58,15 @@ public final class ElythiaCommand {
                                 .executes(ElythiaCommand::eventStatus)
                                 .then(Commands.literal("stop").executes(ElythiaCommand::eventStop))
                                 .then(Commands.literal("start")
-                                        .then(Commands.argument("type", StringArgumentType.word())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                                        Arrays.stream(ElythiaEvent.values())
-                                                                .filter(event -> event != ElythiaEvent.NONE)
-                                                                .map(ElythiaEvent::id), builder))
+                                        .then(Commands.argument("type", StringArgument.word())
+                                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+                                                    Arrays.stream(ElythiaEvent.values())
+                                                            .filter(event -> event != ElythiaEvent.NONE)
+                                                            .map(ElythiaEvent::id)
+                                                            .filter(id -> id.startsWith(builder.getRemainingLowerCase()))
+                                                            .forEach(builder::suggest);
+                                                    return builder.buildFuture();
+                                                }))
                                                 .executes(ElythiaCommand::eventStart))))
                         .then(Commands.literal("perf")
                                 .then(Commands.literal("start").executes(ElythiaCommand::perfStart))
@@ -74,16 +77,16 @@ public final class ElythiaCommand {
                                 .then(Commands.literal("next").executes(context -> massif(context, true))))
                         .then(Commands.literal("map")
                                 .executes(context -> map(context, DEFAULT_MAP_RADIUS, DEFAULT_MAP_STEP, false))
-                                .then(Commands.argument("radius", IntegerArgumentType.integer(16, 16384))
-                                        .executes(context -> map(context, IntegerArgumentType.getInteger(context, "radius"), DEFAULT_MAP_STEP, false))
-                                        .then(Commands.argument("step", IntegerArgumentType.integer(1, 64))
+                                .then(Commands.argument("radius", IntegerArgument.integer(16, 16384))
+                                        .executes(context -> map(context, IntegerArgument.getInteger(context, "radius"), DEFAULT_MAP_STEP, false))
+                                        .then(Commands.argument("step", IntegerArgument.integer(1, 64))
                                                 .executes(context -> map(context,
-                                                        IntegerArgumentType.getInteger(context, "radius"),
-                                                        IntegerArgumentType.getInteger(context, "step"), false))
+                                                        IntegerArgument.getInteger(context, "radius"),
+                                                        IntegerArgument.getInteger(context, "step"), false))
                                                 .then(Commands.literal("exact")
                                                         .executes(context -> map(context,
-                                                                IntegerArgumentType.getInteger(context, "radius"),
-                                                                IntegerArgumentType.getInteger(context, "step"), true))))))
+                                                                IntegerArgument.getInteger(context, "radius"),
+                                                                IntegerArgument.getInteger(context, "step"), true))))))
         );
     }
 
@@ -129,7 +132,7 @@ public final class ElythiaCommand {
         if (level == null) {
             return 0;
         }
-        String id = StringArgumentType.getString(context, "type");
+        String id = StringArgument.getString(context, "type");
         ElythiaEvent event = ElythiaEvent.byId(id);
         if (event == ElythiaEvent.NONE) {
             context.getSource().sendFailure(Component.literal("Unknown Elythia event: " + id));

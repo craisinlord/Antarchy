@@ -404,7 +404,7 @@ public final class TruffaloSpireFeature implements Feature {
         }
 
         double progress(int y) {
-            return Mth.clamp((y - this.ground) / (double) this.height, 0.0D, 1.0D);
+            return Math.clamp((y - this.ground) / (double) this.height, 0.0D, 1.0D);
         }
 
         double centerX(int y) {

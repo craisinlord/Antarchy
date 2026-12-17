@@ -54,6 +54,16 @@ public class BigAntoniaItem extends BigBerthaItem {
         return hurt;
     }
 
+    @Override
+    protected double nightmareBonusPercent() {
+        return AntarchySettings.bigBerthaNoneModeDamageBonusPercent();
+    }
+
+    @Override
+    protected double herculesBonusPercent() {
+        return AntarchySettings.bigBerthaNoneModeDamageBonusPercent();
+    }
+
     private void coat(ItemStack stack, LivingEntity target, Player player, ServerLevel level) {
         CompoundTag data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         UUID last = data.hasUUID(TARGET_KEY) ? data.getUUID(TARGET_KEY) : null;

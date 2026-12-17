@@ -1,0 +1,103 @@
+{
+  "has_precipitation": false,
+  "temperature": 0.45,
+  "downfall": 0.0,
+  "effects": {
+    "fog_color": 983040,
+    "water_color": 327680,
+    "water_fog_color": 0,
+    "sky_color": 524288,
+    "grass_color": 4211262,
+    "foliage_color": 4211262,
+    "mood_sound": {
+      "sound": "minecraft:ambient.cave",
+      "tick_delay": 1200000,
+      "block_search_extent": 8,
+      "offset": 2.0
+    },
+    "particle": {
+      "probability": 0.002,
+      "options": {
+        "type": "antarchy:orange_ash"
+      }
+    },
+    "music": {
+      "sound": "antarchy:music.game.cavaryn",
+      "min_delay": 600,
+      "max_delay": 1800,
+      "replace_current_music": true
+    }
+  },
+  "spawn_costs": {
+    "antarchy:hercules_beetle": {
+      "energy_budget": 0.2,
+      "charge": 15
+    }
+  },
+  "carvers": {
+    "air": [],
+    "liquid": []
+  },
+  "features": [
+    [],
+    [],
+    [],
+    [
+      "antarchy:cavaryn_worm_bore_dressing",
+      "antarchy:cavaryn_brood_nest_dressing",
+      "antarchy:cavaryn_brood_gallery_dressing",
+      "antarchy:cavaryn_glowcap_grotto_dressing",
+      "antarchy:cavaryn_moleworm_warren_dressing",
+      "antarchy:cavaryn_carapace_rift_dressing",
+      "antarchy:cavaryn_biowart_gut_dressing",
+      "antarchy:cavaryn_gut_fixtures"
+    ],
+    [],
+    [],
+    [
+      "antarchy:myrmite_coal_ore",
+      "antarchy:broodstone_uranium_ore",
+      "antarchy:broodstone_titanium_ore",
+      "antarchy:crystallized_amber_lump",
+      "antarchy:amber_specimen"
+    ],
+    [],
+    [
+      "antarchy:cavaryn_bile_veins",
+      "antarchy:cavaryn_bile_cysts",
+      "antarchy:cavaryn_chitin_spikes",
+      "antarchy:cavaryn_terror_egg_patch",
+      "antarchy:termite_nest_cavaryn"
+    ],
+    [
+      "antarchy:cavaryn_wall_amber_moss",
+      "antarchy:cavaryn_creepvine",
+      "antarchy:cavaryn_hanging_creeproots",
+      "antarchy:brood_womb"
+    ]
+  ],
+  "creature_spawn_probability": 0.98,
+  "spawners": {
+    "monster": [],
+    "creature": [
+      {
+        "type": "antarchy:rolly_polly",
+        "weight": 320,
+        "minCount": 4,
+        "maxCount": 8
+      },
+      {
+        "type": "antarchy:stink_bug",
+        "weight": 420,
+        "minCount": 4,
+        "maxCount": 8
+      }
+    ],
+    "ambient": [],
+    "axolotls": [],
+    "underground_water_creature": [],
+    "water_creature": [],
+    "water_ambient": [],
+    "misc": []
+  }
+}

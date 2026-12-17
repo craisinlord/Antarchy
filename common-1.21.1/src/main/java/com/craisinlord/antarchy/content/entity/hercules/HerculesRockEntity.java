@@ -295,12 +295,7 @@ public class HerculesRockEntity extends Entity {
 
     @Override
     public void tick() {
-        this.xOld = this.getX();
-        this.yOld = this.getY();
-        this.zOld = this.getZ();
-        this.xo = this.getX();
-        this.yo = this.getY();
-        this.zo = this.getZ();
+        this.setOldPosAndRot();
         if (this.path != null) {
             this.setPos(this.path.at(BossClock.now(this.level())));
         }

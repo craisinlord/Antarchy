@@ -1,0 +1,14 @@
+{
+ "length": 2.5700000000000003,
+ "loop": false,
+ "keys": [
+  [
+   0.0,
+   "shell_spin/toreterror_shell_spin_speed_streak"
+  ],
+  [
+   0.06,
+   "shell_spin/toreterror_shell_spin_spray"
+  ]
+ ]
+}

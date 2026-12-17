@@ -8,7 +8,6 @@ import com.craisinlord.antarchy.content.network.GravityGunPrimaryPayload;
 import com.craisinlord.antarchy.content.network.GravityGunScrollPayload;
 import com.craisinlord.antarchy.content.network.TemporalTunerScrollPayload;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Mth;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
@@ -52,7 +51,7 @@ public final class GravityGunClientHandler {
         }
 
         if (Minecraft.getInstance().hasShiftDown() && TemporalTunerItem.isAvailable(mc.player)) {
-            double scrollAmount = Mth.clamp(event.getScrollDeltaY(), -1.0D, 1.0D);
+            double scrollAmount = Math.clamp(event.getScrollDeltaY(), -1.0D, 1.0D);
             if (Math.abs(scrollAmount) >= 1.0E-4D) {
                 ClientPacketDistributor.sendToServer(new TemporalTunerScrollPayload(scrollAmount * TemporalTunerItem.STEP));
                 event.setCanceled(true);
@@ -68,7 +67,7 @@ public final class GravityGunClientHandler {
             return;
         }
 
-        double scrollAmount = Mth.clamp(event.getScrollDeltaY(), -1.0D, 1.0D);
+        double scrollAmount = Math.clamp(event.getScrollDeltaY(), -1.0D, 1.0D);
         if (Math.abs(scrollAmount) < 1.0E-4D) {
             return;
         }

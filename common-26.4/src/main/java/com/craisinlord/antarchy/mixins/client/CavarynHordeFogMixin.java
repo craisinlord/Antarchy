@@ -26,7 +26,7 @@ public abstract class CavarynHordeFogMixin {
 
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void antarchy$hordeFogDistance(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker, float darkenWorldAmount,
-                                           ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+                                           ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir) {
         float intensity = HordeClientState.intensity();
         if (intensity <= 0.01F || camera.entity() == null || !camera.entity().level().dimension().equals(CAVARYN) || camera.getFogType() != FogType.NONE) {
             return;

@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.BloodglassClientState;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;

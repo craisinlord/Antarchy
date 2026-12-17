@@ -78,7 +78,8 @@ public class AntarchyForge {
         AntarchyObjects.setDoubleDamageChance(() -> AntarchyForgeMisc.attributeHolder(AntarchyForgeMisc.DOUBLE_DAMAGE_CHANCE));
         AntarchyObjects.setBloodglassMaxHearts(() -> AntarchyForgeMisc.attributeHolder(AntarchyForgeMisc.BLOODGLASS_MAX_HEARTS));
         AntarchyObjects.setBloodglassWard(() -> AntarchyForgeMisc.BLOODGLASS_WARD.get());
-        AntarchyEnchantments.bind(() -> AntarchyForgeMisc.FEATHER_RISING.get(), () -> AntarchyForgeMisc.CHRONOSPHERE.get());
+        AntarchyEnchantments.bind(() -> AntarchyForgeMisc.FEATHER_RISING.get(), () -> AntarchyForgeMisc.CHRONOSPHERE.get(),
+                () -> AntarchyForgeMisc.IMPLANT.get());
         AntarchySizeScaling.register(AntarchyForgeMisc.SHRINKING_EFFECT, AntarchyForgeMisc.GROWTH_EFFECT);
         AntarchyObjects.setGlimmeringEffect(() -> AntarchyForgeMisc.GLIMMERING.get());
         AntarchyObjects.setRemembranceEffect(() -> AntarchyForgeMisc.REMEMBRANCE.get());
@@ -86,6 +87,8 @@ public class AntarchyForge {
         AntarchyObjects.setBleedingEffect(() -> AntarchyForgeMisc.BLEEDING.get());
         AntarchyObjects.setBloodMoonEffect(() -> AntarchyForgeMisc.BLOOD_MOON.get());
         AntarchyObjects.setSaucedEffect(() -> AntarchyForgeMisc.SAUCED.get());
+        AntarchyObjects.setIrradiatedEffect(() -> AntarchyForgeMisc.IRRADIATED.get());
+        AntarchyObjects.setEmperorVenomEffect(() -> AntarchyForgeMisc.EMPEROR_VENOM.get());
     }
 
     private static boolean isModLoaded(String modId) {

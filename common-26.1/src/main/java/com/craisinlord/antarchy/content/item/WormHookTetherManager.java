@@ -13,7 +13,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
@@ -130,7 +129,7 @@ public final class WormHookTetherManager {
         if (reeling && dist > MIN_LEN) {
             Vec3 pull = towardPivot.scale(-REEL_PULL_STRENGTH);
             Vec3 reelMotion = getWorldMotion(player).add(pull);
-            reelMotion = new Vec3(reelMotion.x, Mth.clamp(reelMotion.y, -0.6D, 0.6D), reelMotion.z);
+            reelMotion = new Vec3(reelMotion.x, Math.clamp(reelMotion.y, -0.6D, 0.6D), reelMotion.z);
             setWorldMotion(player, reelMotion);
             player.hurtMarked = true;
             player.fallDistance = 0;
@@ -156,7 +155,7 @@ public final class WormHookTetherManager {
 
         Vec3 correction = towardPivot.scale(-overshoot * PULL_CORRECTION);
         Vec3 newMotion = motion.add(correction);
-        newMotion = new Vec3(newMotion.x, Mth.clamp(newMotion.y, -1.0D, 1.0D), newMotion.z);
+        newMotion = new Vec3(newMotion.x, Math.clamp(newMotion.y, -1.0D, 1.0D), newMotion.z);
         setWorldMotion(player, newMotion);
         player.hurtMarked = true;
         player.fallDistance = 0;

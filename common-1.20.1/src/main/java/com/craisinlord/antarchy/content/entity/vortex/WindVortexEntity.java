@@ -652,14 +652,6 @@ public class WindVortexEntity extends Entity {
         return axis.lengthSqr() < 1.0E-6D ? new Vec3(0.0D, 1.0D, 0.0D) : axis.normalize();
     }
 
-    public int getVortexAge() {
-        return this.age;
-    }
-
-    public int getVortexDurationTicks() {
-        return this.durationTicks;
-    }
-
     public void setVortexDurationTicks(int durationTicks) {
         this.durationTicks = Math.max(1, durationTicks);
     }

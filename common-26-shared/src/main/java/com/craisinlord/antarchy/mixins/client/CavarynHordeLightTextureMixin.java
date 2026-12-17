@@ -6,7 +6,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.dimension.DimensionType;
 import org.spongepowered.asm.mixin.Mixin;
@@ -24,13 +23,13 @@ public abstract class CavarynHordeLightTextureMixin {
     @Inject(method = "getBrightness", at = @At("RETURN"), cancellable = true)
     private static void antarchy$hordeAmbientBrightness(DimensionType dimensionType, int lightLevel, CallbackInfoReturnable<Float> cir) {
         Minecraft minecraft = Minecraft.getInstance();
-        float intensity = HordeClientState.intensity();
+        float intensity = HordeClientState.light();
         if (intensity <= 0.01F || minecraft.level == null || !minecraft.level.dimension().equals(CAVARYN)) {
             return;
         }
 
         float original = cir.getReturnValue();
         float hordeAmbient = 0.015F + 0.55F * intensity;
-        cir.setReturnValue(Mth.clamp(original + hordeAmbient * (1.0F - original), 0.0F, 1.0F));
+        cir.setReturnValue(Math.clamp(original + hordeAmbient * (1.0F - original), 0.0F, 1.0F));
     }
 }

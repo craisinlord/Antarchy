@@ -18,11 +18,8 @@ public class MantisClawItem extends SwordItem {
     private static final int DEFAULT_ATTACK_DAMAGE = 7;
     private static final float DEFAULT_ATTACK_SPEED = -2.4F;
 
-    private final Tier tier;
-
     public MantisClawItem(Tier tier, Item.Properties properties) {
         super(tier, DEFAULT_ATTACK_DAMAGE, DEFAULT_ATTACK_SPEED, properties);
-        this.tier = tier;
     }
 
     public static boolean isDualWielding(LivingEntity entity) {

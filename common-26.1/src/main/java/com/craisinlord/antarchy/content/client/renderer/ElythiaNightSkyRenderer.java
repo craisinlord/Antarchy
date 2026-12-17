@@ -107,7 +107,7 @@ public final class ElythiaNightSkyRenderer {
     }
 
     public static void render(Matrix4f modelViewMatrix, long dayTime, double time, float partialTick, float starBrightness) {
-        float night = Mth.clamp(starBrightness * 2.0F, 0.0F, 1.0F);
+        float night = Math.clamp(starBrightness * 2.0F, 0.0F, 1.0F);
         if (night <= 0.05F) {
             return;
         }
@@ -367,7 +367,7 @@ public final class ElythiaNightSkyRenderer {
     }
 
     private static float smooth(float value) {
-        float t = Mth.clamp(value, 0.0F, 1.0F);
+        float t = Math.clamp(value, 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 

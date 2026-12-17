@@ -1,0 +1,33 @@
+{
+  "name": "antarchy:queen_cage/floor",
+  "fallback": "minecraft:empty",
+  "elements": [
+    {
+      "weight": 1,
+      "element": {
+        "location": "antarchy:queen_cage/floor1",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "integrated_api:integrated_api_single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "antarchy:queen_cage/floor2",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "integrated_api:integrated_api_single_pool_element"
+      }
+    },
+    {
+      "weight": 1,
+      "element": {
+        "location": "antarchy:queen_cage/floor3",
+        "processors": "minecraft:empty",
+        "projection": "rigid",
+        "element_type": "integrated_api:integrated_api_single_pool_element"
+      }
+    }
+  ]
+}

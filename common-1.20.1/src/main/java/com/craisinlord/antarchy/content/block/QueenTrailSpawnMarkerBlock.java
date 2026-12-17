@@ -14,12 +14,11 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 
 public final class QueenTrailSpawnMarkerBlock extends BaseEntityBlock {
-    private final Supplier<? extends BlockEntityType<QueenTrailSpawnMarkerBlockEntity>> type;
+    private final Supplier<? extends BlockEntityType<QueenTrailSpawnMarkerBlockEntity>> blockEntityTypeSupplier;
 
-    public QueenTrailSpawnMarkerBlock(Supplier<? extends BlockEntityType<QueenTrailSpawnMarkerBlockEntity>> type,
-                                      BlockBehaviour.Properties properties) {
+    public QueenTrailSpawnMarkerBlock(Supplier<? extends BlockEntityType<QueenTrailSpawnMarkerBlockEntity>> blockEntityTypeSupplier, BlockBehaviour.Properties properties) {
         super(properties);
-        this.type = type;
+        this.blockEntityTypeSupplier = blockEntityTypeSupplier;
     }
 
     @Override
@@ -29,7 +28,7 @@ public final class QueenTrailSpawnMarkerBlock extends BaseEntityBlock {
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
-        return new QueenTrailSpawnMarkerBlockEntity(pos, state, type);
+        return new QueenTrailSpawnMarkerBlockEntity(pos, state, this.blockEntityTypeSupplier);
     }
 
     @Override
@@ -37,8 +36,10 @@ public final class QueenTrailSpawnMarkerBlock extends BaseEntityBlock {
         if (level.isClientSide) {
             return null;
         }
-        return createTickerHelper(blockEntityType, type.get(), (tickLevel, tickPos, tickState, marker) -> {
-            if (tickLevel instanceof ServerLevel serverLevel) QueenTrailSpawnMarkerBlockEntity.serverTick(serverLevel, marker);
+        return createTickerHelper(blockEntityType, this.blockEntityTypeSupplier.get(), (tickLevel, tickPos, tickState, marker) -> {
+            if (tickLevel instanceof ServerLevel serverLevel) {
+                QueenTrailSpawnMarkerBlockEntity.serverTick(serverLevel, marker);
+            }
         });
     }
 }

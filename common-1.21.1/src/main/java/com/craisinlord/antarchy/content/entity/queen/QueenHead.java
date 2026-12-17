@@ -7,6 +7,8 @@ public enum QueenHead {
     LEFT(Law.SPACE, "bite_3", "shoot_3", "L_neck2", "L_neck", -1.0D, 22.4D, 8.3D, 11.1D, 10.9D, 13.5D, 5.1D),
     CENTER(Law.GRAVITY, "bite_1", "shoot_1", "neck3", "neck", 0.0D, 23.8D, 12.4D, 0.0D, 10.4D, 15.9D, 0.0D);
 
+    public static final double PEEK_HOLE = 10.0D;
+
     private static final QueenHead[] VALUES = values();
 
     private final Law law;
@@ -66,6 +68,14 @@ public enum QueenHead {
         return this.piece;
     }
 
+    public String headBone() {
+        return switch (this) {
+            case CENTER -> "head";
+            case RIGHT -> "R_head";
+            case LEFT -> "L_head";
+        };
+    }
+
     public String stumpBone() {
         return this.stump;
     }
@@ -96,6 +106,30 @@ public enum QueenHead {
 
     public double neckOut() {
         return this.neckOut * this.side;
+    }
+
+    public double plungeAhead() {
+        return this == CENTER ? 10.2D : 7.9D;
+    }
+
+    public double plungeUp() {
+        return this == CENTER ? -3.7D : -5.4D;
+    }
+
+    public double plungeOut() {
+        return 4.5D * this.side;
+    }
+
+    public double peekAhead() {
+        return this == CENTER ? 9.55D : 8.19D;
+    }
+
+    public double peekUp() {
+        return this == CENTER ? -5.45D : -6.84D;
+    }
+
+    public double peekOut() {
+        return 5.34D * this.side;
     }
 
     public int bit() {

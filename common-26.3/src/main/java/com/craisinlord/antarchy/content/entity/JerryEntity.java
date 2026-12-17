@@ -69,6 +69,7 @@ public class JerryEntity extends Monster implements GeoEntity {
     private static final String STAGE_KEY = "JerryStage";
     private static final String STAGE_AGE_KEY = "JerryStageAge";
     private static final int GROWTH_TICKS = 24000;
+    private static final int GROWTH_AMOUNT_SAMPLE_TICKS = 20;
     private static final int ATTACH_DAMAGE_INTERVAL = 20;
     private static final int ATTACK_ANIM_DURATION = 16;
 
@@ -79,6 +80,7 @@ public class JerryEntity extends Monster implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int stageAgeTicks;
+    private int cachedGrowthTickAmount;
     private int attachDamageTicks;
     private int attackCooldownTicks;
     private int alphaDiveCooldownTicks;
@@ -174,7 +176,10 @@ public class JerryEntity extends Monster implements GeoEntity {
         if (stage == Stage.GAMMA) {
             return;
         }
-        this.stageAgeTicks += this.growthTickAmount();
+        if (this.cachedGrowthTickAmount <= 0 || this.tickCount % GROWTH_AMOUNT_SAMPLE_TICKS == 0) {
+            this.cachedGrowthTickAmount = this.growthTickAmount();
+        }
+        this.stageAgeTicks += this.cachedGrowthTickAmount;
         if (this.stageAgeTicks < GROWTH_TICKS) {
             return;
         }
@@ -200,7 +205,7 @@ public class JerryEntity extends Monster implements GeoEntity {
             hordeLevel = Math.max(hordeLevel, CavarynHordeManager.getHordeLevel(player));
         }
 
-        float intensity = Mth.clamp(hordeLevel / (float) CavarynHordeManager.maxHordeLevel(), 0.0F, 1.0F);
+        float intensity = Math.clamp(hordeLevel / (float) CavarynHordeManager.maxHordeLevel(), 0.0F, 1.0F);
         return 1 + Math.round(intensity * intensity * 99.0F);
     }
 
@@ -495,7 +500,7 @@ public class JerryEntity extends Monster implements GeoEntity {
         if (fillIfNew && this.getHealth() <= 0.0F) {
             this.setHealth(this.getMaxHealth());
         } else {
-            this.setHealth(Mth.clamp((float) (this.getMaxHealth() * healthRatio), 1.0F, this.getMaxHealth()));
+            this.setHealth(Math.clamp((float) (this.getMaxHealth() * healthRatio), 1.0F, this.getMaxHealth()));
         }
     }
 

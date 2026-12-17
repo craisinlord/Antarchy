@@ -40,12 +40,8 @@ public final class CloudBlock extends Block implements BucketPickup {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        if (context instanceof EntityCollisionContext ecc) {
-            Entity entity = ecc.getEntity();
-            if (entity instanceof KingEntity
-                    || entity instanceof LivingEntity le && le.isShiftKeyDown()) {
-                return EMPTY;
-            }
+        if (context instanceof EntityCollisionContext ecc && ecc.getEntity() instanceof KingEntity) {
+            return EMPTY;
         }
         return Shapes.block();
     }

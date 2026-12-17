@@ -56,7 +56,7 @@ final class AirRaid extends HerculesAttack {
             return false;
         }
         this.act(0, HerculesAction.TAKE_OFF, 0);
-        this.at(0, () -> this.boss.sound(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.2F, 0.6F));
+        this.at(0, () -> this.boss.soundAlong(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.2F, 0.6F));
         this.each(0, LEAVE + 10, tick -> {
             if (tick % 3 == 0) {
                 this.fight.effects().wash(this.fight.floor().onGround(this.boss.getX(), this.boss.getZ()));
@@ -66,8 +66,8 @@ final class AirRaid extends HerculesAttack {
         this.at(LEAVE, () -> this.boss.follow(HerculesPath.flight(this.time(LEAVE), Vec3.ZERO, this.approach)));
         this.each(LEAVE, LAND, tick -> this.steer(tick));
         this.each(30, LAND, tick -> {
-            if (tick % 14 == 0) {
-                this.boss.sound(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.0F, 0.7F);
+            if (tick % 60 == 0) {
+                this.boss.soundAlong(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.0F, 0.7F);
             }
         });
         this.at(SWOOP_MARK, () -> this.fight.lane(this.swoopFrom, this.swoopAngle, HALF_WIDTH, SWOOP_LENGTH, this.time(SWOOP_MARK), this.time(SWOOP), 17,
@@ -372,10 +372,10 @@ final class AirRaid extends HerculesAttack {
         this.fight.lane(start, lane, HALF_WIDTH, LANDING_LENGTH, this.time(LAND_MARK), this.time(LAND), 19, this.fight.runDamage(), this.boss::position);
         this.at(LAND - 17, () -> this.forcedAngle = lane);
         this.act(LAND, HerculesAction.FLY_LAND, 0);
+        this.at(LAND - 1, () -> this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_HURT.get(), 1.6F, 0.7F));
         this.at(LAND + 4, () -> {
             this.fight.effects().burst(this.boss.position(), 2.2D);
             this.fight.shake(this.boss.position(), 0.8F, 14);
-            this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_HURT.get(), 1.6F, 0.7F);
             this.boss.follow(HerculesPath.overGround(MotionPath.from(this.time(LAND + 4), this.level(HerculesFight.off(start, lane, 7.5D, 0.0D), 0.0D))
                     .to(6.0D, this.level(HerculesFight.off(start, lane, 14.5D, 0.0D), 0.0D), MotionPath.Ease.LINEAR)
                     .to(10.0D, this.level(HerculesFight.off(start, lane, 19.0D, 0.0D), 0.0D), MotionPath.Ease.OUT).build()));

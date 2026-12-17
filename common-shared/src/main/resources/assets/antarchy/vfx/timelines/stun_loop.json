@@ -1,0 +1,42 @@
+{
+ "length": 3.5,
+ "loop": true,
+ "keys": [
+  [
+   0.05,
+   "stun_effect/stun_star_horizontal_1"
+  ],
+  [
+   0.1,
+   "stun_effect/stun_star_horizontal_2"
+  ],
+  [
+   0.15,
+   "stun_effect/stun_star_horizontal_3"
+  ],
+  [
+   0.2,
+   "stun_effect/stun_star_vertical_1"
+  ],
+  [
+   0.25,
+   "stun_effect/stun_star_vertical_2"
+  ],
+  [
+   0.3,
+   "stun_effect/stun_orbit_horizontal"
+  ],
+  [
+   0.35,
+   "stun_effect/stun_orbit_vertical"
+  ],
+  [
+   0.4,
+   "stun_effect/stun_glint_1"
+  ],
+  [
+   0.45,
+   "stun_effect/stun_glint_2"
+  ]
+ ]
+}

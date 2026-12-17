@@ -223,10 +223,6 @@ public final class AntarchyFabric implements ModInitializer {
         });
     }
 
-    private static final TagKey<Biome> CAVARYN_BIOMES = TagKey.create(
-            Registries.BIOME,
-            Antarchy.id("is_cavaryn")
-    );
     private static final TagKey<Biome> DORRIE_OVERWORLD_SPAWN_BIOMES = TagKey.create(
             Registries.BIOME,
             Antarchy.id("dorrie_overworld_spawn_biomes")

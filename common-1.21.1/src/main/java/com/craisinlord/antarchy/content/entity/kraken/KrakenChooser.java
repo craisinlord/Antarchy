@@ -201,7 +201,7 @@ final class KrakenChooser {
 
     private KrakenAttack make(Move move, LivingEntity victim) {
         return switch (move) {
-            case LASH -> new ArmLashAttack(this.fight, victim);
+            case LASH -> this.fight.aloft() && !victim.isFallFlying() ? new SwoopAttack(this.fight, victim) : new ArmLashAttack(this.fight, victim);
             case BELOW -> new FromBelowAttack(this.fight, victim);
             case SQUIDS -> new SquidVolleyAttack(this.fight, victim);
             case BOMB -> new BombThrowAttack(this.fight, victim);

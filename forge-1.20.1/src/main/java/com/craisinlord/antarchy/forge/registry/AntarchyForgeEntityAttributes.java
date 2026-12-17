@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.CrawlingBlightEntity;
@@ -8,6 +9,7 @@ import com.craisinlord.antarchy.content.entity.SkulkingFrightEntity;
 import com.craisinlord.antarchy.content.entity.ToreterrorEntity;
 import com.craisinlord.antarchy.content.entity.basilisk.BasiliskEntity;
 import com.craisinlord.antarchy.content.entity.brutalfly.BrutalflyEntity;
+import com.craisinlord.antarchy.content.entity.brutalfly.CaterkillerEntity;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
@@ -44,6 +46,7 @@ public class AntarchyForgeEntityAttributes {
         event.put(AntarchyForgeEntities.BUTTERFLY.get(), ButterflyEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.REVERIE.get(), ReverieEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.BRUTALFLY.get(), BrutalflyEntity.createAttributes().build());
+        event.put(AntarchyForgeEntities.CATERKILLER.get(), CaterkillerEntity.createAttributes().build());
 
         AttributeSupplier cowAttributes = Cow.createAttributes().build();
         event.put(AntarchyForgeEntities.APPLE_COW.get(), cowAttributes);
@@ -75,6 +78,7 @@ public class AntarchyForgeEntityAttributes {
         event.put(AntarchyForgeEntities.VORTEX.get(), VortexEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.SCORPION.get(), ScorpionEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.BASILISK.get(), BasiliskEntity.createAttributes().build());
+        event.put(AntarchyForgeEntities.ANTZILLA.get(), AntzillaEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.EMPEROR_SCORPION.get(), EmperorScorpionEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.TORETERROR.get(), ToreterrorEntity.createAttributes().build());
         event.put(AntarchyForgeEntities.CRAWLING_BLIGHT.get(), CrawlingBlightEntity.createAttributes().build());

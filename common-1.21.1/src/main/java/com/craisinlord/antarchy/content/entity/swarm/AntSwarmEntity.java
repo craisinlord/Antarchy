@@ -5,6 +5,8 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageTypes;
 import com.craisinlord.antarchy.content.entity.ant.BaseAntEntity;
+import com.craisinlord.anthology.gravity.GravityApi;
+import com.craisinlord.anthology.gravity.GravityDirection;
 import it.unimi.dsi.fastutil.ints.Int2BooleanOpenHashMap;
 import java.util.ArrayList;
 import java.util.List;
@@ -51,6 +53,9 @@ public class AntSwarmEntity extends Entity {
     private static final EntityDataAccessor<Integer> TARGET = SynchedEntityData.defineId(AntSwarmEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Vector3f> POINT = SynchedEntityData.defineId(AntSwarmEntity.class, EntityDataSerializers.VECTOR3);
 
+    private static final EntityDataAccessor<Float> WAVE_SPEED = SynchedEntityData.defineId(AntSwarmEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> SMASHES = SynchedEntityData.defineId(AntSwarmEntity.class, EntityDataSerializers.BOOLEAN);
+
     private static final ResourceLocation RIDE_SPEED = Antarchy.id("ant_swarm_ride_speed");
     private static final ResourceLocation RIDE_STEP = Antarchy.id("ant_swarm_ride_step");
 
@@ -67,6 +72,10 @@ public class AntSwarmEntity extends Entity {
     private static final int RIDE_GRACE_TICKS = 6;
     private static final int RIDE_AIR_TICKS = 10;
     private static final double RIDE_STEP_HEIGHT = 0.5D;
+    private static final int STILL_TICKS = 40;
+    private static final double STILL = 1.0D;
+    private static final double WAVE_ROOM = 2.6D;
+    private static final int SOFT_LANDING_TICKS = 60;
 
     private final List<ItemStack> carried = new ArrayList<>();
     private final List<AntBridgeEntity> bridge = new ArrayList<>();
@@ -77,6 +86,12 @@ public class AntSwarmEntity extends Entity {
     private int carriedXp;
     private int rideGrace;
     private int rideAirTicks;
+    private int still;
+    private Vec3 stillAt = Vec3.ZERO;
+    private boolean landing;
+    @Nullable
+    private AntWave wave;
+    final AntWaveRide ride = new AntWaveRide();
     private final AntColony colony = new AntColony();
     private final Int2BooleanOpenHashMap ownerAllows = new Int2BooleanOpenHashMap();
 
@@ -102,6 +117,8 @@ public class AntSwarmEntity extends Entity {
         builder.define(OWNER, -1);
         builder.define(TARGET, -1);
         builder.define(POINT, new Vector3f());
+        builder.define(WAVE_SPEED, 0.0F);
+        builder.define(SMASHES, false);
     }
 
     public AntSwarmState state() {
@@ -123,6 +140,14 @@ public class AntSwarmEntity extends Entity {
         return id < 0 ? null : this.level().getEntity(id);
     }
 
+    float waveSpeed() {
+        return this.entityData.get(WAVE_SPEED);
+    }
+
+    public boolean smashes() {
+        return this.entityData.get(SMASHES);
+    }
+
     public Vec3 point() {
         return new Vec3(this.entityData.get(POINT));
     }
@@ -131,6 +156,11 @@ public class AntSwarmEntity extends Entity {
     public void tick() {
         super.tick();
         if (this.level().isClientSide) {
+            if (this.state() == AntSwarmState.WAVE) {
+                AntWaveRide.track(this);
+            } else {
+                this.ride.letGo();
+            }
             return;
         }
         ServerPlayer wearer = this.wearer();
@@ -154,7 +184,9 @@ public class AntSwarmEntity extends Entity {
             case GATHER -> this.gather(wearer);
             case RETURN -> this.comeBack(wearer);
             case BRIDGE -> this.holdBridge(wearer);
+            case WAVE -> this.surf(wearer, fullSet);
         }
+        this.softenLanding(wearer);
         this.updateRide(wearer);
     }
 
@@ -166,7 +198,85 @@ public class AntSwarmEntity extends Entity {
         return level.getPlayerByUUID(this.ownerId) instanceof ServerPlayer player ? player : null;
     }
 
+    void toggleWave(ServerPlayer wearer) {
+        if (this.state() == AntSwarmState.WAVE) {
+            this.breakWave(wearer);
+            return;
+        }
+        if (!this.canFormWave(wearer)) {
+            refuse(wearer);
+            return;
+        }
+        this.letGo();
+        this.handOver(wearer);
+        this.colony.forEach(ant -> ant.colonyCarry(ItemStack.EMPTY));
+        this.still = 0;
+        this.rideGrace = 0;
+        this.wave = new AntWave();
+        this.entityData.set(WAVE_SPEED, (float) AntarchySettings.antzillaArmorWaveSpeed());
+        this.entityData.set(SMASHES, AntWave.smashes(wearer));
+        this.setState(AntSwarmState.WAVE);
+        AntWaveRide.track(this);
+        this.level().playSound(null, wearer.getX(), wearer.getY(), wearer.getZ(), SoundEvents.RAVAGER_STEP, SoundSource.PLAYERS, 1.5F, 0.6F);
+    }
+
+    private boolean canFormWave(ServerPlayer wearer) {
+        return AntSwarms.fullSet(wearer) && wearer.onGround() && canRide(wearer)
+                && GravityApi.getGravityDirection(wearer) == GravityDirection.DOWN
+                && this.colony.ants().size() * 2 >= this.ants()
+                && this.level().noCollision(wearer, wearer.getBoundingBox().expandTowards(0.0D, WAVE_ROOM, 0.0D));
+    }
+
+    private void surf(ServerPlayer wearer, boolean fullSet) {
+        this.still++;
+        if (wearer.position().distanceTo(this.stillAt) > STILL) {
+            this.still = 0;
+            this.stillAt = wearer.position();
+        }
+        this.setPos(wearer.position());
+        this.colony.tuckUnder(wearer);
+        wearer.resetFallDistance();
+        this.rideGrace = fullSet && canRide(wearer) ? 0 : this.rideGrace + 1;
+        if (this.wave == null || this.rideGrace > RIDE_GRACE_TICKS || this.still > STILL_TICKS) {
+            this.breakWave(wearer);
+            return;
+        }
+        this.wave.roll(wearer, this.smashes());
+    }
+
+    private void breakWave(ServerPlayer wearer) {
+        this.wave = null;
+        this.landing = true;
+        this.colony.surface(wearer);
+        this.setState(AntSwarmState.FOLLOW);
+    }
+
+    private void softenLanding(ServerPlayer wearer) {
+        if (!this.landing || this.state() == AntSwarmState.WAVE) {
+            return;
+        }
+        wearer.resetFallDistance();
+        this.landing = this.stateTicks < SOFT_LANDING_TICKS && (this.stateTicks < 3 || !wearer.onGround());
+    }
+
+    void rally(ServerPlayer wearer, LivingEntity enemy) {
+        AntSwarmState state = this.state();
+        if (state == AntSwarmState.ATTACK && this.target() == enemy) {
+            this.stateTicks = 0;
+            return;
+        }
+        if (state != AntSwarmState.FOLLOW && state != AntSwarmState.RIDE || enemy.distanceTo(wearer) > COMMAND_RANGE || !canBite(wearer, enemy)) {
+            return;
+        }
+        this.setState(AntSwarmState.ATTACK);
+        this.entityData.set(TARGET, enemy.getId());
+    }
+
     void command(ServerPlayer wearer) {
+        if (this.state() == AntSwarmState.WAVE) {
+            this.breakWave(wearer);
+            return;
+        }
         if (this.state().busy()) {
             this.recall();
             return;
@@ -183,8 +293,12 @@ public class AntSwarmEntity extends Entity {
         } else if (aim.getType() == HitResult.Type.BLOCK) {
             this.sendOut(wearer, aim.getLocation(), AntSwarmState.GATHER);
         } else {
-            wearer.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1.4F);
+            refuse(wearer);
         }
+    }
+
+    private static void refuse(ServerPlayer wearer) {
+        wearer.playNotifySound(SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 0.6F, 1.4F);
     }
 
     private void recall() {
@@ -211,7 +325,10 @@ public class AntSwarmEntity extends Entity {
         return entity != null ? entity : block;
     }
 
-    private static boolean canBite(ServerPlayer wearer, LivingEntity victim) {
+    static boolean canBite(ServerPlayer wearer, LivingEntity victim) {
+        if (victim instanceof BaseAntEntity ant && ant.serves(wearer)) {
+            return false;
+        }
         if (victim == wearer || !victim.isAlive() || victim.isAlliedTo(wearer)) {
             return false;
         }
@@ -419,7 +536,7 @@ public class AntSwarmEntity extends Entity {
     }
 
     private void updateRide(ServerPlayer wearer) {
-        boolean riding = this.state() == AntSwarmState.RIDE;
+        boolean riding = this.state() == AntSwarmState.RIDE || this.state() == AntSwarmState.WAVE;
         AttributeInstance speed = wearer.getAttribute(Attributes.MOVEMENT_SPEED);
         AttributeInstance step = wearer.getAttribute(Attributes.STEP_HEIGHT);
         if (riding) {

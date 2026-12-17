@@ -1,7 +1,6 @@
 package com.craisinlord.antarchy.neoforge;
 
 import com.craisinlord.antarchy.Antarchy;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.WoodType;
 
 public final class AntarchyWoodTypes {
@@ -15,6 +14,6 @@ public final class AntarchyWoodTypes {
     }
 
     private static WoodType register(String name) {
-        return WoodType.register(new WoodType(Antarchy.MODID + ":" + name, WoodType.JUNGLE.setType()));
+        return new WoodType(Antarchy.MODID + ":" + name, WoodType.JUNGLE.setType());
     }
 }

@@ -69,7 +69,7 @@ public final class FungalReserveAtmosphere {
     }
 
     public static float lightScale(int blockLight) {
-        float torchlight = 1.0F - Mth.clamp(blockLight / 15.0F, 0.0F, 1.0F);
+        float torchlight = 1.0F - Math.clamp(blockLight / 15.0F, 0.0F, 1.0F);
         return 1.0F - lightDim() * torchlight;
     }
 }

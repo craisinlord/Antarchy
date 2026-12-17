@@ -29,7 +29,7 @@ public final class HordeHudRenderer {
         }
 
         float pulse = 0.9F + 0.1F * Mth.sin(minecraft.player.tickCount * ((float) Math.PI * 2.0F / 90.0F));
-        int alpha = Mth.clamp((int) (intensity * pulse * 0x2C), 0, 0x2C);
+        int alpha = Math.clamp((int) (intensity * pulse * 0x2C), 0, 0x2C);
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();
         int color = (alpha << 24) | 0xD84A16;

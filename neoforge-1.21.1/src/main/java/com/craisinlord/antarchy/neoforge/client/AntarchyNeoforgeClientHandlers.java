@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.neoforge.client;
 
+import com.craisinlord.antarchy.content.client.QueenCageRenderer;
+import com.craisinlord.antarchy.content.client.QueenCageClient;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import com.craisinlord.antarchy.content.client.BigBerthaClientHandler;
@@ -14,21 +16,24 @@ import com.craisinlord.antarchy.content.client.ElythiaFireflyManager;
 import com.craisinlord.antarchy.content.client.EyeOfStormClientHandler;
 import com.craisinlord.antarchy.content.client.GiantFryingPanClientHandler;
 import com.craisinlord.antarchy.content.client.GravityGunClientHandler;
+import com.craisinlord.antarchy.content.client.BrutalflyMusicHandler;
 import com.craisinlord.antarchy.content.client.HerculesBeetleClientHandler;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
+import com.craisinlord.antarchy.content.client.hive.FissionHeartPulse;
 import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.LucidSoundHandler;
 import com.craisinlord.antarchy.content.client.MogglesClientRenderer;
 import com.craisinlord.antarchy.content.client.ParalyzedClientHandler;
 import com.craisinlord.antarchy.content.client.ReverieTrailHandler;
 import com.craisinlord.antarchy.content.client.AntSwarmClientHandler;
-import com.craisinlord.antarchy.content.client.RoyalBoundaryClientHandler;
+import com.craisinlord.antarchy.content.client.RoyalKneelClientHandler;
 import com.craisinlord.antarchy.content.client.RoyalInversionClientHandler;
 import com.craisinlord.antarchy.content.client.RoyalMountClientHandler;
 import com.craisinlord.antarchy.content.client.ScorpionWhipTetherRenderHandler;
 import com.craisinlord.antarchy.content.client.SpringyBootsClientHandler;
 import com.craisinlord.antarchy.content.client.StinkySoundHandler;
+import com.craisinlord.antarchy.content.client.MantisWingSounds;
 import com.craisinlord.antarchy.content.client.TearIdleSoundHandler;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
@@ -60,6 +65,7 @@ public final class AntarchyNeoforgeClientHandlers {
         HerculesBeetleImpactShakeClientState.tick();
         KingJudgmentFlashClientState.tick();
         HordeClientState.tick();
+        FissionHeartPulse.tick();
         ThrowbackClientState.tick();
         ElythiaEventClient.tick();
         ThoraxisEventClient.tick();
@@ -72,13 +78,15 @@ public final class AntarchyNeoforgeClientHandlers {
         DreadClientHandler.tick();
         TigerEyeCamouflageClientHandler.tick();
         RoyalInversionClientHandler.tick();
+        QueenCageClient.tick();
         AntSwarmClientHandler.tick();
-        RoyalBoundaryClientHandler.tick();
+        RoyalKneelClientHandler.tick();
         BloodCrystalKatanaTrailHandler.tick();
         ScorpionWhipTetherRenderHandler.tick();
         WormHookTetherRenderHandler.tick();
         DorrieJumpClientHandler.tick();
         HerculesBeetleClientHandler.tick();
+        BrutalflyMusicHandler.tick();
         RoyalMountClientHandler.tick();
         GiantFryingPanClientHandler.tick();
         BigBerthaClientHandler.tick(mc);
@@ -87,6 +95,7 @@ public final class AntarchyNeoforgeClientHandlers {
         ElythiaFireflyManager.tick(mc);
         LucidSoundHandler.tick(mc);
         TearIdleSoundHandler.tick(mc);
+        MantisWingSounds.tick(mc);
         MogglesClientRenderer.tick(mc);
         StinkySoundHandler.tick(mc);
         ReverieTrailHandler.tick(mc);
@@ -103,6 +112,7 @@ public final class AntarchyNeoforgeClientHandlers {
         ScorpionWhipTetherRenderHandler.render(camera, pose, event.getPartialTick());
         WormHookTetherRenderHandler.render(camera, pose, event.getPartialTick());
         ReverieTrailHandler.render(camera, pose);
+        QueenCageRenderer.render(camera, pose);
     }
 
     @SubscribeEvent

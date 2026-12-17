@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.glimmerecho;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -75,7 +76,7 @@ public record GlimmerSigilTarget(
     public static final GlimmerSigilTarget QUEEN = new GlimmerSigilTarget(
             "queen",
             () -> AntarchyObjects.QUEEN.get(),
-            GlimmerSite.anyOf(structureSite("queen"), GlimmerSite.underside(), GlimmerSite.thoraxisSurface()),
+            QueenCageLayout.glimmerSite(),
             Antarchy.id("down_with_the_queen"),
             SpawnMode.AIR);
 
@@ -94,10 +95,6 @@ public record GlimmerSigilTarget(
     @SuppressWarnings("unchecked")
     private static EntityType<? extends Mob> registeredMob(String path) {
         return (EntityType<? extends Mob>) BuiltInRegistries.ENTITY_TYPE.getValue(Antarchy.id(path));
-    }
-
-    private static GlimmerSite structureSite(String bossKey) {
-        return GlimmerSite.structure(TagKey.create(Registries.STRUCTURE, Antarchy.id("glimmer_sigil_sites/" + bossKey)));
     }
 
     private static GlimmerSite biomeSite(String bossKey) {

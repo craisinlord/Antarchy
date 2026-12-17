@@ -5,7 +5,6 @@ import com.craisinlord.anthology.time.TimeDilationTags;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.tags.TagKey;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.biome.Biome;
@@ -21,7 +20,6 @@ public final class AntarchyTags {
     public static final class Blocks {
         public static final TagKey<Block> DUPLICATOR_TREE_BLACKLIST = TagKey.create(Registries.BLOCK, Antarchy.id("duplicator_tree_blacklist"));
         public static final TagKey<Block> GRAVITY_GUN_BLACKLIST = TagKey.create(Registries.BLOCK, Antarchy.id("gravity_gun_blacklist"));
-        public static final TagKey<Block> QUEEN_GRABBABLE_BLOCKS = TagKey.create(Registries.BLOCK, Antarchy.id("queen_grabbable_blocks"));
         public static final TagKey<Block> DREAM_FIRE_BASE_BLOCKS = TagKey.create(Registries.BLOCK, Antarchy.id("dream_fire_base_blocks"));
         public static final TagKey<Block> POTENT_NYXITE_ACTIVATION_BLOCKS = TagKey.create(Registries.BLOCK, Antarchy.id("potent_nyxite_activation_blocks"));
         public static final TagKey<Block> CORNEA_STALK_PLANTABLE = TagKey.create(Registries.BLOCK, Antarchy.id("cornea_stalk_plantable"));
@@ -29,10 +27,9 @@ public final class AntarchyTags {
         public static final TagKey<Block> NIGHTMARE_BREAKABLE = TagKey.create(Registries.BLOCK, Antarchy.id("nightmare_breakable"));
         public static final TagKey<Block> MOLEVORE_SEE_THROUGH_BLOCKS = TagKey.create(Registries.BLOCK, Antarchy.id("molevore_see_through_blocks"));
         public static final TagKey<Block> TERMITE_FOODS = TagKey.create(Registries.BLOCK, Antarchy.id("termite_foods"));
-        public static final TagKey<Block> UMBRAL_MOSS_REPLACEABLE = TagKey.create(Registries.BLOCK, Antarchy.id("umbral_moss_replaceable"));
-        public static final TagKey<Block> BLUSH_MOSS_REPLACEABLE = TagKey.create(Registries.BLOCK, Antarchy.id("blush_moss_replaceable"));
         public static final TagKey<Block> BIOWART_REPLACEABLE = TagKey.create(Registries.BLOCK, Antarchy.id("biowart_replaceable"));
         public static final TagKey<Block> BIOWART_TENDRILS_PLANTABLE = TagKey.create(Registries.BLOCK, Antarchy.id("biowart_tendrils_plantable"));
+        public static final TagKey<Block> ANT_WAVE_CLIMBS = TagKey.create(Registries.BLOCK, Antarchy.id("ant_wave_climbs"));
         public static final TagKey<Block> HERCULES_BEETLE_CHARGE_IMMUNE_BLOCKS = TagKey.create(Registries.BLOCK, Antarchy.id("hercules_beetle_charge_immune_blocks"));
         public static final TagKey<Block> ELYTHIA_PORTAL_FRAMES = TagKey.create(Registries.BLOCK, Antarchy.id("elythia_portal_frames"));
         public static final TagKey<Block> THORAXIS_PORTAL_FRAMES = TagKey.create(Registries.BLOCK, Antarchy.id("thoraxis_portal_frames"));
@@ -66,12 +63,10 @@ public final class AntarchyTags {
         public static final TagKey<EntityType<?>> BASILISK_PREY = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("basilisk_prey"));
         public static final TagKey<EntityType<?>> SPELL_RESISTANT_BOSS = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("spell_resistant_boss"));
         public static final TagKey<EntityType<?>> GLOWING_BOSS_DROPS = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("glowing_boss_drops"));
-        public static final TagKey<EntityType<?>> DREAM_SAND_LOW_GRAVITY_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("dream_sand_low_gravity_blacklist"));
         public static final TagKey<EntityType<?>> GRAVITY_GUN_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("gravity_gun_blacklist"));
         public static final TagKey<EntityType<?>> INVERTED_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("inverted_immune"));
         public static final TagKey<EntityType<?>> LUCID_BOLT_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("lucid_bolt_immune"));
         public static final TagKey<EntityType<?>> WIND_VORTEX_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("wind_vortex_immune"));
-        public static final TagKey<EntityType<?>> DUCT_TAPE_STICK_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("duct_tape_stick_blacklist"));
         public static final TagKey<EntityType<?>> NIGHTMARE_NO_ATTACK = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("nightmare_no_attack"));
         public static final TagKey<EntityType<?>> SIZE_CHANGING_IMMUNE = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("size_changing_immune"));
         public static final TagKey<EntityType<?>> CRITTER_CAGE_BLACKLIST = TagKey.create(Registries.ENTITY_TYPE, Antarchy.id("critter_cage_blacklist"));
@@ -106,6 +101,7 @@ public final class AntarchyTags {
     }
 
     public static final class Items {
+        public static final TagKey<Item> ANTZILLA_FOOD = TagKey.create(Registries.ITEM, Antarchy.id("antzilla_food"));
         public static final TagKey<Item> BROOD_WOMB_FOOD = TagKey.create(Registries.ITEM, Antarchy.id("brood_womb_food"));
         public static final TagKey<Item> MOLE_TRUFFLES = TagKey.create(Registries.ITEM, Antarchy.id("mole_truffles"));
         public static final TagKey<Item> EASTER_BUNNY_SPAWN_EGG_BLACKLIST = TagKey.create(Registries.ITEM, Antarchy.id("easter_bunny_spawn_egg_blacklist"));
@@ -135,7 +131,6 @@ public final class AntarchyTags {
         public static final TagKey<Item> GLIMMER_AUGMENT_ELKA = TagKey.create(Registries.ITEM, Antarchy.id("glimmer_augment_elka"));
         public static final TagKey<Item> HFCS_CANNOT_AMERICANIZE = TagKey.create(Registries.ITEM, Antarchy.id("hfcs_cannot_americanize"));
         public static final TagKey<Item> TIGER_EYE_ARMOR = TagKey.create(Registries.ITEM, Antarchy.id("tigers_eye_armor"));
-        public static final TagKey<Item> BIG_BERTHA_INGREDIENT = TagKey.create(Registries.ITEM, Antarchy.id("big_bertha_ingredient"));
         public static final TagKey<Item> ANVIL_CANNON_AMMO = TagKey.create(Registries.ITEM, Antarchy.id("anvil_cannon_ammo"));
 
         private Items() {
@@ -175,6 +170,7 @@ public final class AntarchyTags {
     public static final class Structures {
         public static final TagKey<Structure> PORTAL_GUN_BLOCKED = TagKey.create(Registries.STRUCTURE, Antarchy.id("portal_gun_blocked"));
         public static final TagKey<Structure> ULTIMATE_DUNGEONS = TagKey.create(Registries.STRUCTURE, Antarchy.id("ultimate_dungeons"));
+        public static final TagKey<Structure> ON_BROOD_CATHEDRAL_MAPS = TagKey.create(Registries.STRUCTURE, Antarchy.id("on_brood_cathedral_maps"));
 
         private Structures() {
         }

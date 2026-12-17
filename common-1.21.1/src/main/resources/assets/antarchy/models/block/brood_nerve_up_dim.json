@@ -1,6 +1,0 @@
-{
-  "parent": "antarchy:block/brood_nerve_up_template",
-  "textures": {
-    "nerve": "antarchy:block/brood_nerve_dim"
-  }
-}

@@ -1,7 +1,13 @@
 package com.craisinlord.antarchy.content.brood;
 
+import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
+import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
+import java.util.ArrayDeque;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -9,20 +15,22 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class BroodEncounterManager extends SavedData {
     private final Map<UUID, Long> relief = new HashMap<>();
     private final Map<BlockPos, BroodEncounterController> loaded = new HashMap<>();
-    private final Map<BlockPos, net.minecraft.world.level.block.Rotation> orientations = new HashMap<>();
+    private final Map<BlockPos, Rotation> orientations = new HashMap<>();
 
     public void relief(UUID player, long until) {
         relief.merge(player, until, Math::max);
         setDirty();
     }
 
-    public boolean suppresses(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+    public boolean suppresses(ServerLevel level, ServerPlayer player) {
         if (relief.getOrDefault(player.getUUID(), 0L) > level.getGameTime()) {
             return true;
         }
@@ -30,10 +38,19 @@ public final class BroodEncounterManager extends SavedData {
                 && controller.worldBounds().contains(player.position()));
     }
 
+    public boolean shelters(ServerLevel level, ServerPlayer player) {
+        if (relief.getOrDefault(player.getUUID(), 0L) > level.getGameTime()) {
+            return true;
+        }
+        return loaded.values().stream().anyMatch(controller -> valid(level, controller)
+                && (controller.active() || !controller.profile().isWild())
+                && controller.worldBounds().contains(player.position()));
+    }
+
     public boolean canWake(ServerLevel level, BroodEncounterController candidate) {
         for (var player : level.players()) {
             if (candidate.worldBounds().contains(player.position())
-                    && com.craisinlord.antarchy.content.horde.CavarynHordeManager.isPlayerInActiveEncounter(level, player)) {
+                    && CavarynHordeManager.isPlayerInActiveEncounter(level, player)) {
                 return false;
             }
         }
@@ -43,7 +60,7 @@ public final class BroodEncounterManager extends SavedData {
 
     private static boolean valid(ServerLevel level, BroodEncounterController controller) {
         return level.hasChunkAt(controller.position())
-                && level.getBlockEntity(controller.position()) instanceof com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity entity
+                && level.getBlockEntity(controller.position()) instanceof BroodWombBlockEntity entity
                 && entity.encounter() == controller;
     }
 
@@ -61,10 +78,9 @@ public final class BroodEncounterManager extends SavedData {
         orientations.remove(pos);
     }
 
-    private final Map<UUID, Burst> bursts = new HashMap<>();
     private final Map<UUID, Ownership> entities = new HashMap<>();
-    private final java.util.Set<UUID> retired = new java.util.HashSet<>();
-    private final java.util.ArrayDeque<UUID> retirementQueue = new java.util.ArrayDeque<>();
+    private final Set<UUID> retired = new HashSet<>();
+    private final ArrayDeque<UUID> retirementQueue = new ArrayDeque<>();
 
     public static BroodEncounterManager get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(BroodEncounterManager::new,
@@ -76,13 +92,7 @@ public final class BroodEncounterManager extends SavedData {
         setDirty();
     }
 
-    public void rupture(UUID encounter, BlockPos pos, BroodEncounterProfile profile) {
-        bursts.putIfAbsent(encounter, new Burst(pos.immutable(), profile, 3));
-        setDirty();
-    }
-
     public static void tick(ServerLevel level) {
-        NervePulses.tick(level);
         if (level.getGameTime() % 20 != 0) {
             return;
         }
@@ -105,65 +115,12 @@ public final class BroodEncounterManager extends SavedData {
                 manager.retirementQueue.addLast(id);
             }
         }
-        for (var controller : java.util.List.copyOf(manager.loaded.values())) {
+        for (var controller : List.copyOf(manager.loaded.values())) {
             if (!valid(level, controller)) {
                 manager.unregister(controller.position());
             }
         }
         manager.relief.values().removeIf(until -> until <= level.getGameTime());
-        if (level.getDifficulty() == net.minecraft.world.Difficulty.PEACEFUL
-                || !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBSPAWNING)) {
-            return;
-        }
-        for (UUID id : java.util.List.copyOf(manager.bursts.keySet())) {
-            Burst burst = manager.bursts.get(id);
-            if (!level.hasChunkAt(burst.pos)) {
-                continue;
-            }
-            long living = manager.entities.entrySet().stream().filter(entry -> entry.getValue().encounter.equals(id)
-                    && !entry.getValue().dead).count();
-            if (living >= 8) {
-                continue;
-            }
-            var group = burst.profile.groups().getFirst();
-            var type = group.get(level.random.nextInt(group.size()));
-            var entity = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getOptional(type)
-                    .map(value -> value.create(level)).orElse(null);
-            if (!(entity instanceof net.minecraft.world.entity.Mob mob)) {
-                continue;
-            }
-            boolean placed = false;
-            for (int attempt = 0; attempt < 18; attempt++) {
-                BlockPos at = burst.pos.offset(level.random.nextInt(9) - 4, 0, level.random.nextInt(9) - 4);
-                if (!level.hasChunkAt(at)) {
-                    continue;
-                }
-                mob.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, level.random.nextFloat() * 360, 0);
-                if (!level.noCollision(mob) || !level.getBlockState(at.below()).isFaceSturdy(level, at.below(), net.minecraft.core.Direction.UP)) {
-                    continue;
-                }
-                mob.finalizeSpawn(level, level.getCurrentDifficultyAt(at), net.minecraft.world.entity.MobSpawnType.TRIGGERED, null);
-                mob.setPersistenceRequired();
-                var target = level.getNearestPlayer(mob, 32);
-                if (target != null && !target.isCreative() && !target.isSpectator()) {
-                    mob.setTarget(target);
-                }
-                if (level.addFreshEntity(mob)) {
-                    manager.track(mob.getUUID(), id, burst.pos, at);
-                    placed = true;
-                    break;
-                }
-            }
-            if (placed) {
-                if (burst.remaining <= 1) {
-                    manager.bursts.remove(id);
-                    manager.entities.values().removeIf(owner -> owner.encounter.equals(id));
-                } else {
-                    manager.bursts.put(id, new Burst(burst.pos, burst.profile, burst.remaining - 1));
-                }
-                manager.setDirty();
-            }
-        }
     }
 
     public boolean confirmedDead(UUID entity, UUID encounter) {
@@ -210,12 +167,6 @@ public final class BroodEncounterManager extends SavedData {
             manager.entities.put(entry.getUUID("Entity"), new Ownership(entry.getUUID("Encounter"),
                     BlockPos.of(entry.getLong("Womb")), BlockPos.of(entry.getLong("LastPosition")), entry.getBoolean("Dead")));
         }
-        ListTag pending = tag.getList("Bursts", Tag.TAG_COMPOUND);
-        for (int i = 0; i < pending.size(); i++) {
-            CompoundTag entry = pending.getCompound(i);
-            manager.bursts.put(entry.getUUID("Encounter"), new Burst(BlockPos.of(entry.getLong("Position")),
-                    BroodEncounterProfile.load(entry.getCompound("Profile")), Math.clamp(entry.getInt("Remaining"), 1, 3)));
-        }
         ListTag reliefTags = tag.getList("Relief", Tag.TAG_COMPOUND);
         for (int i = 0; i < reliefTags.size(); i++) {
             CompoundTag entry = reliefTags.getCompound(i);
@@ -253,20 +204,8 @@ public final class BroodEncounterManager extends SavedData {
             reliefTags.add(entry);
         });
         tag.put("Relief", reliefTags);
-        ListTag pending = new ListTag();
-        bursts.forEach((id, burst) -> {
-            CompoundTag entry = new CompoundTag();
-            entry.putUUID("Encounter", id);
-            entry.putLong("Position", burst.pos.asLong());
-            entry.put("Profile", burst.profile.save());
-            entry.putInt("Remaining", burst.remaining);
-            pending.add(entry);
-        });
-        tag.put("Bursts", pending);
         return tag;
     }
-
-    private record Burst(BlockPos pos, BroodEncounterProfile profile, int remaining) {}
 
     private record Ownership(UUID encounter, BlockPos womb, BlockPos lastPosition, boolean dead) {}
 }

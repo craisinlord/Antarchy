@@ -20,11 +20,16 @@ import com.craisinlord.antarchy.content.entity.emperor.EmperorSkin;
 import com.craisinlord.antarchy.content.entity.emperor.EmptyShellEntity;
 import com.craisinlord.antarchy.content.entity.emperor.SmallScorpions;
 import com.craisinlord.antarchy.content.entity.emperor.VenomLook;
+import com.craisinlord.anthology.gravity.GravityDirection;
+import com.craisinlord.anthology.gravity.GravityApi;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.anthology.shake.CameraShakeSync;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -87,7 +92,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     private static final EntityDataAccessor<CompoundTag> MOTION = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> MARKS = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<CompoundTag> POOLS = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.COMPOUND_TAG);
-    private static final EntityDataAccessor<CompoundTag> VENOMED = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(EmperorScorpionEntity.class, EntityDataSerializers.INT);
@@ -106,8 +110,14 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     private static final float WALKING_SPEED = 0.05F;
     private static final float TAIL_AIM_STEP = 0.3F;
     private static final double STUCK_STING_AHEAD = 7.6D;
+    private static final double STARS_AHEAD = 2.0D;
+    private static final double STARS_UP = 3.2D;
+    private static final double POOL_FADE_SECONDS = 0.25D;
+    private static final int VFX_KEYS = 1 << 29;
+    private static int nextVfxKey;
     private static final float SHAKE_RADIUS = 48.0F;
     private static final int SHORTEST_REST_TICKS = 6;
+    private static final double CULL_MARGIN = 6.0D;
     private static final int BOSS_BAR_FADE_TICKS = 60;
     private static final double[][] SEATS = {
             {-0.5D, 1.2D, 0.4D}, {0.5D, 1.2D, 0.4D}, {-0.5D, 1.2D, -0.7D}, {0.5D, 1.2D, -0.7D}, {0.0D, 1.2D, -1.7D}, {0.0D, 1.4D, -0.1D}
@@ -140,7 +150,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     private final EmperorFight fight;
     private List<GroundMark> marks = List.of();
     private List<GroundMark> pools = List.of();
-    private int[] venomed = new int[0];
+    private final Map<GroundMark, Integer> shownPools = new HashMap<>();
     @Nullable
     private MotionPath path;
     @Nullable
@@ -255,7 +265,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         builder.define(MOTION, new CompoundTag());
         builder.define(MARKS, new CompoundTag());
         builder.define(POOLS, new CompoundTag());
-        builder.define(VENOMED, new CompoundTag());
         builder.define(FACING, 0.0F);
         builder.define(STAGE, 1);
         builder.define(SKIN, EmperorSkin.STONE.ordinal());
@@ -273,8 +282,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
             this.marks = GroundMarks.load(this.entityData.get(MARKS));
         } else if (POOLS.equals(key)) {
             this.pools = GroundMarks.load(this.entityData.get(POOLS));
-        } else if (VENOMED.equals(key)) {
-            this.venomed = this.entityData.get(VENOMED).getIntArray("Ids");
         } else if (SKIN.equals(key)) {
             if (this.skin() != this.skinShown) {
                 this.skinBefore = this.tickCount == 0 ? this.skin() : this.skinShown;
@@ -487,12 +494,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         this.entityData.set(POOLS, GroundMarks.save(pools));
     }
 
-    public void showVenomed(int[] ids) {
-        CompoundTag tag = new CompoundTag();
-        tag.putIntArray("Ids", ids);
-        this.entityData.set(VENOMED, tag);
-    }
-
     @Override
     public List<GroundMark> groundMarks() {
         return this.marks;
@@ -532,10 +533,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         this.sound(AntarchySoundEvents.EMPEROR_SCORPION_AMBIENT.get(), 1.6F, 1.6F);
     }
 
-    public void sting(float pitch) {
-        this.sound(AntarchySoundEvents.EMPEROR_SCORPION_ATTACK.get(), 1.4F, pitch * (0.95F + this.random.nextFloat() * 0.1F));
-    }
-
     public void shake(float strength, int ticks) {
         if (this.level() instanceof ServerLevel serverLevel) {
             CameraShakeSync.sendNearby(serverLevel, this.position(), strength, ticks, SHAKE_RADIUS);
@@ -569,18 +566,27 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
 
     private void tickVenomLook() {
         long now = BossClock.now(this.level());
+        boolean upright = GravityApi.getGravityDirection(this) == GravityDirection.DOWN;
         for (GroundMark pool : this.pools) {
             if (pool.live(now)) {
-                VenomLook.fill(this.level(), this, pool);
+                VenomLook.fill(this.level(), this, pool, upright);
+                if (upright && !this.shownPools.containsKey(pool)) {
+                    int key = VFX_KEYS | nextVfxKey++ & 0xFFFFFF;
+                    this.shownPools.put(pool, key);
+                    BossVfx.venomPool(this, pool.center(), pool.first(), (pool.strike() + pool.hold() - now + 1L) / 20.0D, key);
+                }
             }
         }
-        for (int id : this.venomed) {
-            Entity victim = this.level().getEntity(id);
-            if (victim != null && victim.isAlive()) {
-                VenomLook.wrap(this.level(), this, victim);
+        this.shownPools.entrySet().removeIf(shown -> {
+            if (this.pools.contains(shown.getKey()) && !shown.getKey().expired(now)) {
+                return false;
             }
-        }
-        if (this.action() == EmperorAction.LAST_STING && this.openingAt(now) != EmperorAction.Opening.NONE) {
+            BossVfx.fade(this.level(), shown.getKey().center(), shown.getValue(), POOL_FADE_SECONDS);
+            return true;
+        });
+        boolean stuck = this.action() == EmperorAction.LAST_STING && this.openingAt(now) != EmperorAction.Opening.NONE;
+        BossVfx.stunStars(this, stuck, this.position().add(this.facing().scale(STARS_AHEAD)).add(0.0D, STARS_UP, 0.0D));
+        if (stuck) {
             VenomLook.ooze(this.level(), this, this.position().add(this.facing().scale(STUCK_STING_AHEAD)));
         }
     }
@@ -799,7 +805,7 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     }
 
     public boolean canTargetEntity(@Nullable LivingEntity entity) {
-        if (entity == null || !entity.isAlive() || entity == this || entity.getType() == this.getType() || entity instanceof ScorpionEntity) {
+        if (entity == null || !entity.isAlive() || entity.level() != this.level() || entity == this || entity.getType() == this.getType() || entity instanceof ScorpionEntity) {
             return false;
         }
         if (entity instanceof Player player) {
@@ -953,6 +959,11 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     }
 
     @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(CULL_MARGIN);
+    }
+
+    @Override
     protected boolean canAddPassenger(Entity passenger) {
         return passenger instanceof ScorpionEntity scorpion && scorpion.enlisted() && this.getPassengers().size() < SmallScorpions.SEATS;
     }
@@ -1044,6 +1055,8 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
     @Override
     public void remove(RemovalReason reason) {
         if (this.fight != null && reason.shouldDestroy() && !this.isRemoved()) {
+            this.fight.cancel();
+            this.fight.venom().clear();
             this.fight.defeat().end();
             EmptyShellEntity left = this.shell();
             if (left != null) {

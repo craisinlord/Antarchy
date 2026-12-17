@@ -19,19 +19,6 @@ import net.neoforged.neoforge.event.server.ServerStartedEvent;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Dev-only structure template upgrader. Does nothing unless the JVM has
- * {@code -Dantarchy.upgradestructures=<namespace>}.
- *
- * <p>On server start it lists every {@code structure/*.nbt} in that namespace, loads each one through the
- * structure manager (which runs DataFixerUpper on templates saved by an older version), saves it back with
- * the current DataVersion and writes it to {@code -Dantarchy.upgradestructures.out=<dir>} (default
- * {@code <gamedir>/upgraded}) at {@code <namespace>/structure/<path>.nbt}. Only templates below the current
- * DataVersion are written; every template's load time is logged either way, so a second boot with the
- * upgraded copies in a datapack shows whether the datafixer still runs. Then it halts the server.
- *
- * <p>Used by the Integrated Boogaloo pack to ship pre-upgraded copies of old mod templates in its datapack.
- */
 public final class StructureUpgrade {
     public static final String PROPERTY = "antarchy.upgradestructures";
     private static final Logger LOG = LoggerFactory.getLogger("AntarchyStructureUpgrade");

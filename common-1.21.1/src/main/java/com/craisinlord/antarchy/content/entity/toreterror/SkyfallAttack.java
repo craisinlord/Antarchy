@@ -92,8 +92,7 @@ class SkyfallAttack extends ToreterrorAttack {
         this.route.to(drop.launch, this.spot, MotionPath.Ease.LINEAR);
         this.route.to(drop.launch + SkyDrop.LIFT_TICKS, top, MotionPath.Ease.IN);
         this.boss.followPath(this.route.build(), this.spot);
-        this.fight.effects().burst(this.spot, 2.0D);
-        this.fight.effects().splash(this.spot, 3.4D);
+        this.fight.effects().launch(this.spot);
         this.boss.sound(AntarchySoundEvents.TORETERROR_JUMP_UP.get(), 2.5F, 0.8F + index * 0.15F);
         this.boss.sound(AntarchySoundEvents.TORETERROR_CRASH.get(), 1.8F, 1.1F + index * 0.1F);
         this.boss.shake(0.6F, 8);

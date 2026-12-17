@@ -23,7 +23,6 @@ public final class AntarchyGameNetworkHandler {
         AntarchyGameSavedData.GameState state = AntarchyGameSavedData.get(player.level().getServer(), key);
         switch (payload.action()) {
             case AntarchyGamePayload.BASILISK_STATE -> basilisk(player, payload, state);
-            case AntarchyGamePayload.ANTMAN_STATE -> antman(player, payload, state);
             default -> send(player, payload, false, "", "invalid");
         }
     }
@@ -37,17 +36,6 @@ public final class AntarchyGameNetworkHandler {
             AntarchyGameSavedData.changed(player.level().getServer());
         }
         send(player, payload, true, state.basiliskScore + "\0" + state.basiliskHighScore, "");
-    }
-
-    private static void antman(ServerPlayer player, AntarchyGamePayload payload, AntarchyGameSavedData.GameState state) {
-        if (!payload.value().isBlank()) {
-            Integer score = parseScore(payload.value());
-            if (score == null) { send(player, payload, false, "", "invalid_score"); return; }
-            state.antmanScore = score;
-            state.antmanHighScore = Math.max(state.antmanHighScore, score);
-            AntarchyGameSavedData.changed(player.level().getServer());
-        }
-        send(player, payload, true, state.antmanScore + "\0" + state.antmanHighScore, "");
     }
 
     private static Integer parseScore(String value) {

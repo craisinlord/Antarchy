@@ -1,0 +1,11 @@
+{
+  "type": "antarchy:bile_digestion",
+  "ingredient": {
+    "item": "antarchy:raw_bug_meat"
+  },
+  "result": {
+    "item": "antarchy:chitin",
+    "count": 1
+  },
+  "time": 200
+}

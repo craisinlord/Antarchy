@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.antzilla;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
+import java.util.Arrays;
 import java.util.Locale;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,6 +43,7 @@ public class AntzillaCarcassEntity extends Entity implements GeoEntity {
     public static final float BLAST_TICKS = 48.0F;
     public static final float BLAST_REACH = 30.0F;
     private static final int LASTS_TICKS = 6000;
+    private static final float SETTLES_TICKS = 1500.0F;
     private static final int SPARKLE_TICKS = 25;
     private static final int SMOULDER_TICKS = 200;
     private static final int SEEP_TICKS = 6;
@@ -50,6 +52,8 @@ public class AntzillaCarcassEntity extends Entity implements GeoEntity {
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private int age;
+    @Nullable
+    private DeathPools pools;
 
     public AntzillaCarcassEntity(EntityType<? extends AntzillaCarcassEntity> type, Level level) {
         super(type, level);
@@ -90,7 +94,19 @@ public class AntzillaCarcassEntity extends Entity implements GeoEntity {
     public void tick() {
         super.tick();
         if (!(this.level() instanceof ServerLevel level)) {
+            if (this.sinceBlast(0.0F) >= 0.0F) {
+                AntzillaStorm.blasted(this);
+                if (this.sinceBlast(0.0F) < SETTLES_TICKS) {
+                    AntzillaEffects.follow(this);
+                }
+            }
             return;
+        }
+        if (this.sinceBlast(0.0F) == DeathPools.APPEAR_TICKS) {
+            this.pools = new DeathPools(level, this.position(), Arrays.stream(Piece.values()).map(this::piecePosition).toList(), this.random);
+        }
+        if (this.pools != null && !this.pools.tick(level)) {
+            this.pools = null;
         }
         if (++this.age >= LASTS_TICKS) {
             this.crumble();
@@ -117,7 +133,7 @@ public class AntzillaCarcassEntity extends Entity implements GeoEntity {
         Vec3 at = this.random.nextInt(3) == 0 ? this.position().add(0.0D, 3.0D, 0.0D)
                 : this.piecePosition(pieces[this.random.nextInt(pieces.length)]);
         level.sendParticles(AntarchyObjects.STINKY_GAS.get(), at.x, at.y, at.z, 2, 0.8D, 0.4D, 0.8D, 0.01D);
-        if (this.age % HISS_TICKS == 0 || this.random.nextInt(HISS_TICKS) == 0 && this.age % SEEP_TICKS == 0 && this.random.nextBoolean()) {
+        if (this.age % HISS_TICKS == 0 || this.random.nextInt(HISS_TICKS) == 0 && this.random.nextBoolean()) {
             this.level().playSound(null, at.x, at.y, at.z, SoundEvents.LAVA_EXTINGUISH, this.getSoundSource(),
                     0.7F, 0.45F + this.random.nextFloat() * 0.2F);
         }

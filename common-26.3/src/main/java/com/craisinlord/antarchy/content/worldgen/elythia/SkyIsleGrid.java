@@ -11,7 +11,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.levelgen.RandomState;
 import net.minecraft.world.level.levelgen.WorldgenRandom;
 import net.minecraft.world.level.levelgen.XoroshiroRandomSource;
@@ -84,10 +83,6 @@ public final class SkyIsleGrid {
         return forNoise(randomState.getOrCreateNoise(SEED_NOISE));
     }
 
-    public static SkyIsleGrid forLevel(WorldGenLevel level) {
-        return forRandomState(level.getLevel().getChunkSource().randomState());
-    }
-
     public static final int FOOTPRINT_NONE = 0;
     public static final int FOOTPRINT_SKY = 1;
     public static final int FOOTPRINT_ROYAL = 2;
@@ -105,20 +100,6 @@ public final class SkyIsleGrid {
             }
         }
         return FOOTPRINT_NONE;
-    }
-
-    @Nullable
-    public Island islandAt(int x, int z) {
-        Cluster cluster = this.clusterAt(x, z);
-        if (!cluster.contains(x, z)) {
-            return null;
-        }
-        for (Island island : cluster.islands) {
-            if (island.topAt(x, z) != NO_HEIGHT) {
-                return island;
-            }
-        }
-        return null;
     }
 
     public int craterDepth(int x, int z) {
@@ -261,7 +242,7 @@ public final class SkyIsleGrid {
                 double x = anchor.centerX + Math.cos(angle) * distance;
                 double z = anchor.centerZ + Math.sin(angle) * distance;
                 if (this.clear(x, z, radius, islands)) {
-                    int top = Mth.clamp(anchor.topY - 12 + random.nextInt(25), SATELLITE_MIN_TOP, SATELLITE_MAX_TOP);
+                    int top = Math.clamp(anchor.topY - 12 + random.nextInt(25), SATELLITE_MIN_TOP, SATELLITE_MAX_TOP);
                     islands.add(Island.create(random, x, z, radius, top, Theme.SHARK_SHOALS, false));
                     break;
                 }
@@ -447,7 +428,7 @@ public final class SkyIsleGrid {
             for (double depth : this.lobeDepth) {
                 deepest = Math.max(deepest, depth);
             }
-            this.craterDepth = Mth.clamp((int) Math.round(Math.max(deepest, this.keelDepth) * 0.5D), 6, 40);
+            this.craterDepth = Math.clamp((int) Math.round(Math.max(deepest, this.keelDepth) * 0.5D), 6, 40);
             this.craterMargin = radius * 0.05D + CRATER_MARGIN;
             this.reach = Math.max(this.mainRadius, far) + this.edgeNoise + this.fineNoise + this.craterMargin;
             this.reachSquared = this.reach * this.reach;
@@ -494,7 +475,7 @@ public final class SkyIsleGrid {
                     + fbm(this.shapeSeed ^ 0x52L, x / 9.0D, z / 9.0D, 2) * this.fineNoise;
             if (this.padRadius > 0.0D) {
                 double pad = Math.sqrt((x - this.centerX) * (x - this.centerX) + (z - this.centerZ) * (z - this.centerZ));
-                wobble *= Mth.clamp((pad - this.padRadius) / 20.0D, 0.0D, 1.0D);
+                wobble *= Math.clamp((pad - this.padRadius) / 20.0D, 0.0D, 1.0D);
             }
             return best + wobble;
         }
@@ -562,7 +543,7 @@ public final class SkyIsleGrid {
                 double dx = x + 0.5D - this.centerX;
                 double dz = z + 0.5D - this.centerZ;
                 double pad = Math.sqrt(dx * dx + dz * dz);
-                height *= smooth(Mth.clamp((pad - this.padRadius) / 14.0D, 0.0D, 1.0D));
+                height *= smooth(Math.clamp((pad - this.padRadius) / 14.0D, 0.0D, 1.0D));
             }
             if (inset < 3.0D) {
                 height -= (3.0D - inset) * 0.4D;
@@ -615,15 +596,11 @@ public final class SkyIsleGrid {
             if (this.keelDepth > 0) {
                 double dx = px - this.centerX;
                 double dz = pz - this.centerZ;
-                double keel = Mth.clamp(1.0D - (Math.sqrt(dx * dx + dz * dz) - this.keelRadius) / 10.0D, 0.0D, 1.0D);
+                double keel = Math.clamp(1.0D - (Math.sqrt(dx * dx + dz * dz) - this.keelRadius) / 10.0D, 0.0D, 1.0D);
                 depth = Math.max(depth, this.keelDepth * smooth(keel));
             }
             int bottom = this.topY - (int) Math.round(depth);
             return Math.max(Math.min(bottom, top - 2), FLOOR_Y);
-        }
-
-        public double craterRatioAt(int x, int z) {
-            return this.craterRatioFor(this.insetAt(x, z));
         }
 
         public double craterRatioFor(double inset) {
@@ -631,7 +608,7 @@ public final class SkyIsleGrid {
             if (crater <= 0.0D) {
                 return Double.NaN;
             }
-            return 1.0D - Mth.clamp(crater / (this.radius * 0.6D), 0.0D, 1.0D);
+            return 1.0D - Math.clamp(crater / (this.radius * 0.6D), 0.0D, 1.0D);
         }
 
         public int craterDepthAt(int x, int z) {
@@ -643,7 +620,7 @@ public final class SkyIsleGrid {
             if (Double.isNaN(ratio)) {
                 return 0;
             }
-            double wall = 1.0D - smooth(Mth.clamp((ratio - 0.4D) / 0.6D, 0.0D, 1.0D));
+            double wall = 1.0D - smooth(Math.clamp((ratio - 0.4D) / 0.6D, 0.0D, 1.0D));
             return (int) Math.round(this.craterDepth * wall);
         }
 

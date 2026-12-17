@@ -6,6 +6,8 @@ import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.ScorpionEntity;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
+import java.util.stream.Stream;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +19,8 @@ final class CourtAttack extends EmperorAttack {
     private static final double STANDS_BACK = 10.7D;
     private static final double FORMED = 1.7D;
     private static final double HALF = 0.7D;
+    private static final double CROSS = 0.34D;
+    private static final double CLASH = 0.4D;
     private static final double DAZED_SECONDS = 3.0D;
     private static final Order[] ORDERS = {new Order(3.3D, 1.35D, 0), new Order(5.1D, 1.4D, 1, 2), new Order(7.2D, 1.75D, 0, 1, 2)};
     private static final double SPIT = 6.2D;
@@ -108,20 +112,21 @@ final class CourtAttack extends EmperorAttack {
             }
             double angle = this.angles[line];
             Vec3 start = this.fight.onFloor(EmperorFight.off(this.center, angle + Math.PI, RADIUS + 0.4D));
-            GroundMark mark = this.lane(start, angle, HALF, RADIUS * 2.0D + 0.8D, order.strike() - order.tell(), order.strike(), 0.3D);
+            GroundMark mark = this.lane(start, angle, HALF, RADIUS * 2.0D + 0.8D, order.strike() - order.tell(), order.strike(), (last ? CLASH : CROSS) + 0.05D);
             if (!this.fight.staysFair(mark)) {
                 continue;
             }
+            List<ScorpionEntity> runners = Stream.of(this.places[line], this.places[line + 3]).filter(Objects::nonNull).toList();
             this.fight.strike(new EmperorStrike(mark, EmperorStrike.Kind.DART, () -> {
                 this.run(line, last);
                 this.run(line + 3, last);
-                if (!last && this.places[line] != this.places[line + 3]) {
+                if (!last) {
                     ScorpionEntity swap = this.places[line];
                     this.places[line] = this.places[line + 3];
                     this.places[line + 3] = swap;
                 }
-                this.sound(AntarchySoundEvents.SCORPION_ATTACK.get(), 1.2F, 1.0F);
-            }));
+            }).by(runners));
+            this.at(this.commit(order.strike(), SMALL_STING_PEAK_SECONDS), () -> this.sound(AntarchySoundEvents.SCORPION_ATTACK.get(), 1.2F, 1.0F));
             for (int place = line; place < PLACES; place += 3) {
                 if (this.here(place)) {
                     this.small.aim(this.places[place], this.angles[place] + Math.PI, this.tick(order.strike()));
@@ -129,10 +134,10 @@ final class CourtAttack extends EmperorAttack {
             }
         }
         if (last) {
+            this.strikeSound(order.strike() + 0.2D, 1.6F, 0.7F);
             this.at(order.strike() + 0.2D, () -> {
                 this.fight.effects().crash(this.center);
                 this.sound(SoundEvents.DEEPSLATE_BREAK, 2.0F, 0.6F);
-                this.sound(AntarchySoundEvents.EMPEROR_SCORPION_ATTACK.get(), 1.6F, 0.7F);
             });
         }
     }
@@ -145,11 +150,11 @@ final class CourtAttack extends EmperorAttack {
         double angle = this.angles[place];
         if (!last) {
             Vec3 bend = this.fight.onFloor(EmperorFight.off(this.center, angle + Math.PI / 2.0D, 0.45D));
-            this.small.cross(scorpion, bend, this.place((place + 3) % PLACES), this.span(0.34D));
+            this.small.cross(scorpion, bend, this.place((place + 3) % PLACES), this.span(CROSS));
             return;
         }
         this.small.cross(scorpion, this.fight.onFloor(EmperorFight.off(this.center, angle, 1.25D)),
-                this.fight.onFloor(EmperorFight.off(this.center, angle, 1.8D)), this.span(0.4D));
+                this.fight.onFloor(EmperorFight.off(this.center, angle, 1.8D)), this.span(CLASH));
         this.after(0.45D, () -> {
             if (this.small.ready(scorpion)) {
                 this.small.daze(scorpion, (int) Math.round(DAZED_SECONDS * 20.0D));

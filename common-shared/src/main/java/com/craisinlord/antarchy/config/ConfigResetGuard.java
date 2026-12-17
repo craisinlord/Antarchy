@@ -6,7 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class ConfigResetGuard {
-    public static final int RESET_GENERATION = 9;
+    public static final int RESET_GENERATION = 13;
     private static final String MARKER_FILE_NAME = ".config_generation";
 
     private ConfigResetGuard() {
@@ -18,13 +18,14 @@ public final class ConfigResetGuard {
             return;
         }
 
+        boolean complete = true;
         for (Path configFile : configFiles) {
-            if (Files.exists(configFile)) {
-                Antarchy.LOGGER.info("Preserving config file {} during config migration (config generation {})", configFile, RESET_GENERATION);
-            }
+            complete &= BossDefaultsMigration.apply(configFile);
         }
 
-        writeGeneration(markerPath);
+        if (complete) {
+            writeGeneration(markerPath);
+        }
     }
 
     private static int readGeneration(Path markerPath) {

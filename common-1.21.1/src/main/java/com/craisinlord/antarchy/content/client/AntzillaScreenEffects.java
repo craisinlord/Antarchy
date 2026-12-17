@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.client;
 
 import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.client.hud.ScreenTexture;
 import com.craisinlord.antarchy.content.client.hud.ScreenTint;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaAction;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCarcassEntity;
@@ -9,6 +11,7 @@ import java.util.List;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.AABB;
@@ -24,8 +27,7 @@ public final class AntzillaScreenEffects {
     private static final double ROAR_PUNCH = 0.09D;
     private static final double ROAR_REACH = 64.0D;
     private static final double TUNNEL = 0.18D;
-    private static final int TINT_COLOUR = 0x7ED23A;
-    private static final int TINT_BANDS = 16;
+    private static final ResourceLocation LASER_EDGE = Antarchy.id("textures/misc/antzilla_laser_edge.png");
     private static final int RESCAN_TICKS = 20;
     private static final int LOST_BOSS_WATCH_TICKS = 10;
 
@@ -155,23 +157,11 @@ public final class AntzillaScreenEffects {
         if (strength <= 0.01D) {
             return;
         }
-        int depth = (int) (Math.min(width, height) * 0.28D);
-        int band = Math.max(1, depth / TINT_BANDS);
-        graphics.flush();
-        for (int i = 0; i < TINT_BANDS; i++) {
-            double fall = 1.0D - i / (double) TINT_BANDS;
-            int a = Mth.clamp((int) (strength * fall * fall * 150.0D), 0, 255);
-            if (a <= 0) {
-                continue;
-            }
-            int colour = a << 24 | TINT_COLOUR;
-            int in = i * band;
-            graphics.fill(in, in, width - in, in + band, colour);
-            graphics.fill(in, height - in - band, width - in, height - in, colour);
-            graphics.fill(in, in + band, in + band, height - in - band, colour);
-            graphics.fill(width - in - band, in + band, width - in, height - in - band, colour);
-        }
-        graphics.flush();
+        float alpha = (float) Math.min(1.0D, strength);
+        int side = Math.min(width, height) / 2;
+        ScreenTexture.drawSlice(graphics, LASER_EDGE, 0, 0, side, height, 0, 1, 2, alpha);
+        ScreenTexture.drawSlice(graphics, LASER_EDGE, side, 0, width - side * 2, height, 1, 0, 2, alpha);
+        ScreenTexture.drawSlice(graphics, LASER_EDGE, width - side, 0, side, height, 1, 1, 2, alpha);
     }
 
     private static double punch(double since) {

@@ -1,0 +1,34 @@
+{
+ "length": 2.05,
+ "loop": false,
+ "keys": [
+  [
+   0,
+   "emperor/rock_1_glimmer"
+  ],
+  [
+   0,
+   "emperor/rock_2_glimmer"
+  ],
+  [
+   0,
+   "emperor/rock_3_glimmer"
+  ],
+  [
+   0,
+   "emperor/grit_1_glimmer"
+  ],
+  [
+   0,
+   "emperor/grit_2_glimmer"
+  ],
+  [
+   0,
+   "emperor/grit_3_glimmer"
+  ],
+  [
+   0.05,
+   "emperor/shell_dust_glimmer"
+  ]
+ ]
+}

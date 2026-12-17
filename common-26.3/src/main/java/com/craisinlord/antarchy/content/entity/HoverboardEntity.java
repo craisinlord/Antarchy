@@ -304,7 +304,7 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
         }
         double heightAboveBand = height - MAX_HOVER_HEIGHT;
         if (heightAboveBand > 0.0D) {
-            return -Mth.clamp(SETTLE_DESCEND_SPEED + heightAboveBand * FAST_DESCEND_RAMP, SETTLE_DESCEND_SPEED, FAST_DESCEND_SPEED);
+            return -Math.clamp(SETTLE_DESCEND_SPEED + heightAboveBand * FAST_DESCEND_RAMP, SETTLE_DESCEND_SPEED, FAST_DESCEND_SPEED);
         }
         return -SETTLE_DESCEND_SPEED;
     }

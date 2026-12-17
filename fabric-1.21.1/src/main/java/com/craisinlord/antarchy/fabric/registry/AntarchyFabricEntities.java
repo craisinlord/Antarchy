@@ -1,12 +1,15 @@
 package com.craisinlord.antarchy.fabric.registry;
 
+import com.craisinlord.antarchy.content.entity.brutalfly.CaterkillerEntity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.emperor.ClawWallEntity;
 import com.craisinlord.antarchy.content.entity.emperor.EmptyShellEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCarcassEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaMissileEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaHiveEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaRibEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.HiveOfferingEntity;
 import com.craisinlord.antarchy.content.entity.swarm.AntBridgeEntity;
 import com.craisinlord.antarchy.content.entity.swarm.AntSwarmEntity;
 import com.craisinlord.antarchy.content.entity.emperor.VenomGlobEntity;
@@ -85,12 +88,16 @@ import com.craisinlord.antarchy.content.entity.queen.QueenShellEntity;
 import com.craisinlord.antarchy.content.entity.queen.QueenTearEntity;
 import com.craisinlord.antarchy.content.entity.queen.QueenBeamEntity;
 import com.craisinlord.antarchy.content.entity.queen.QueenJawsEntity;
+import com.craisinlord.antarchy.content.entity.queen.QueenMarksEntity;
 import com.craisinlord.antarchy.content.entity.queen.QueenFireballEntity;
 import com.craisinlord.antarchy.content.entity.queen.QueenHeadEntity;
 import com.craisinlord.antarchy.content.entity.king.KingHeadEntity;
+import com.craisinlord.antarchy.content.entity.king.KingBannerEntity;
+import com.craisinlord.antarchy.content.entity.king.KingBeamEntity;
+import com.craisinlord.antarchy.content.entity.king.KingHazardEntity;
+import com.craisinlord.antarchy.content.entity.king.KingCloudEntity;
 import com.craisinlord.antarchy.content.entity.king.KingSpikeEntity;
 import com.craisinlord.antarchy.content.entity.king.KingShotEntity;
-import com.craisinlord.antarchy.content.entity.king.KingPropEntity;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.antarchy.content.entity.royal.PrinceEntity;
 import com.craisinlord.antarchy.content.entity.royal.PrincessEntity;
@@ -151,13 +158,13 @@ public final class AntarchyFabricEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<MantisEntity>> MANTIS = ENTITY_TYPES.register("mantis",
             () -> EntityType.Builder.of(MantisEntity::new, MobCategory.MONSTER)
-                    .sized(3.125F, 2.5F)
+                    .sized(2.0F, 3.6F)
                     .clientTrackingRange(8)
                     .build("mantis"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AlphaMantisEntity>> ALPHA_MANTIS = ENTITY_TYPES.register("alpha_mantis",
             () -> EntityType.Builder.of(AlphaMantisEntity::new, MobCategory.MONSTER)
-                    .sized(4.25F, 3.35F)
+                    .sized(4.25F, 12.3F)
                     .clientTrackingRange(10)
                     .build("alpha_mantis"));
 
@@ -338,9 +345,14 @@ public final class AntarchyFabricEntities {
 
     public static final DeferredHolder<EntityType<?>, EntityType<BrutalflyEntity>> BRUTALFLY = ENTITY_TYPES.register("brutalfly",
             () -> EntityType.Builder.of(BrutalflyEntity::new, MobCategory.MONSTER)
-                    .sized(2.4F, 2.1F)
-                    .clientTrackingRange(12)
+                    .sized(6.0F, 6.0F)
+                    .clientTrackingRange(16)
                     .build("brutalfly"));
+    public static final DeferredHolder<EntityType<?>, EntityType<CaterkillerEntity>> CATERKILLER = ENTITY_TYPES.register("caterkiller",
+            () -> EntityType.Builder.of(CaterkillerEntity::new, MobCategory.MONSTER)
+                    .sized(1.1F, 0.8F)
+                    .clientTrackingRange(10)
+                    .build("caterkiller"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AppleCow>> APPLE_COW = ENTITY_TYPES.register("apple_cow",
             () -> buildCowType(AppleCow::new, "apple_cow"));
@@ -563,6 +575,25 @@ public final class AntarchyFabricEntities {
                     .noSave()
                     .noSummon()
                     .build("antzilla_missile"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AntzillaHiveEntity>> ANTZILLA_HIVE = ENTITY_TYPES.register("antzilla_hive",
+            () -> EntityType.Builder.<AntzillaHiveEntity>of(AntzillaHiveEntity::new, MobCategory.MISC)
+                    .sized(1.0F, 1.0F)
+                    .clientTrackingRange(16)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build("antzilla_hive"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<HiveOfferingEntity>> HIVE_OFFERING = ENTITY_TYPES.register("hive_offering",
+            () -> EntityType.Builder.<HiveOfferingEntity>of(HiveOfferingEntity::new, MobCategory.MISC)
+                    .sized(3.4F, 2.7F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("hive_offering"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<AntzillaRibEntity>> ANTZILLA_RIB = ENTITY_TYPES.register("antzilla_rib",
             () -> EntityType.Builder.<AntzillaRibEntity>of(AntzillaRibEntity::new, MobCategory.MISC)
@@ -795,6 +826,16 @@ public final class AntarchyFabricEntities {
                     .noSummon()
                     .build("queen_jaws"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<QueenMarksEntity>> QUEEN_MARKS = ENTITY_TYPES.register("queen_marks",
+            () -> EntityType.Builder.<QueenMarksEntity>of(QueenMarksEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(8)
+                    .updateInterval(2)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("queen_marks"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<QueenFireballEntity>> QUEEN_FIREBALL = ENTITY_TYPES.register("queen_fireball",
             () -> EntityType.Builder.<QueenFireballEntity>of(QueenFireballEntity::new, MobCategory.MISC)
                     .sized(1.0F, 1.0F)
@@ -845,15 +886,45 @@ public final class AntarchyFabricEntities {
                     .noSummon()
                     .build("king_shot"));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<KingPropEntity>> KING_PROP = ENTITY_TYPES.register("king_prop",
-            () -> EntityType.Builder.<KingPropEntity>of(KingPropEntity::new, MobCategory.MISC)
+    public static final DeferredHolder<EntityType<?>, EntityType<KingBeamEntity>> KING_BEAM = ENTITY_TYPES.register("king_beam",
+            () -> EntityType.Builder.<KingBeamEntity>of(KingBeamEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .clientTrackingRange(10)
                     .updateInterval(20)
                     .fireImmune()
                     .noSave()
                     .noSummon()
-                    .build("king_prop"));
+                    .build("king_beam"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KingHazardEntity>> KING_HAZARD = ENTITY_TYPES.register("king_hazard",
+            () -> EntityType.Builder.<KingHazardEntity>of(KingHazardEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_hazard"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KingBannerEntity>> KING_BANNER = ENTITY_TYPES.register("king_banner",
+            () -> EntityType.Builder.<KingBannerEntity>of(KingBannerEntity::new, MobCategory.MISC)
+                    .sized(1.5F, 6.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_banner"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KingCloudEntity>> KING_CLOUD = ENTITY_TYPES.register("king_cloud",
+            () -> EntityType.Builder.<KingCloudEntity>of(KingCloudEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 1.0F)
+                    .passengerAttachments(1.0F)
+                    .clientTrackingRange(12)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build("king_cloud"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoyalBoltEntity>> ROYAL_BOLT = ENTITY_TYPES.register("royal_bolt",
             () -> EntityType.Builder.<RoyalBoltEntity>of(RoyalBoltEntity::new, MobCategory.MISC)

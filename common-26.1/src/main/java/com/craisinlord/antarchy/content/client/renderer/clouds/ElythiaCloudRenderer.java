@@ -133,7 +133,7 @@ public final class ElythiaCloudRenderer {
             float[] fogColor = fog != null ? new float[]{fog.color.x, fog.color.y, fog.color.z} : new float[]{0.0F, 0.0F, 0.0F};
             double sunAngle = ElythiaSkyRenderer.timeOfDay(level.getDefaultClockTime()) * Math.PI * 2.0D;
             float sunEast = (float) (0.5D - 0.5D * Math.sin(sunAngle));
-            float sunStrength = Mth.clamp((float) Math.cos(sunAngle) * 3.0F + 0.3F, 0.0F, 0.85F);
+            float sunStrength = Math.clamp((float) Math.cos(sunAngle) * 3.0F + 0.3F, 0.0F, 0.85F);
             ElythiaSoftCloudPass.render(softDraws, modelView, new ElythiaSoftCloudPass.Frame(
                     cloudColor, fogColor, sunEast, sunStrength,
                     ElythiaGiantCloudRenderer.clearingData(), ElythiaGiantCloudRenderer.clearingCount(), clearing), target);
@@ -238,8 +238,8 @@ public final class ElythiaCloudRenderer {
             for (int dz = -1; dz <= 1; dz++) {
                 double originX = (tileX + dx) * span - patternX;
                 double originZ = (tileZ + dz) * span - patternZ;
-                double tileNearX = Mth.clamp(0.0D, originX, originX + span);
-                double tileNearZ = Mth.clamp(0.0D, originZ, originZ + span);
+                double tileNearX = Math.clamp(0.0D, originX, originX + span);
+                double tileNearZ = Math.clamp(0.0D, originZ, originZ + span);
                 if (tileNearX * tileNearX + tileNearZ * tileNearZ > maxDistanceSq) {
                     continue;
                 }
@@ -252,8 +252,8 @@ public final class ElythiaCloudRenderer {
                     double maxX = originX + section.maxX();
                     double minZ = originZ + section.minZ();
                     double maxZ = originZ + section.maxZ();
-                    double nearX = Mth.clamp(0.0D, minX, maxX);
-                    double nearZ = Mth.clamp(0.0D, minZ, maxZ);
+                    double nearX = Math.clamp(0.0D, minX, maxX);
+                    double nearZ = Math.clamp(0.0D, minZ, maxZ);
                     if (nearX * nearX + nearZ * nearZ > maxDistanceSq) {
                         continue;
                     }
@@ -442,7 +442,7 @@ public final class ElythiaCloudRenderer {
                     float sizeVariation = 0.75F + 0.5F * cellHash(x, z, 0x54L);
                     float halfWidth = SOFT_PUFF_WIDTH * 0.5F * shapeScale * sizeVariation * puffScale;
                     float halfHeight = SOFT_PUFF_HEIGHT * 0.5F * (0.6F + 0.4F * shapeScale) * sizeVariation;
-                    float heightFactor = Mth.clamp((py + halfHeight * 0.5F) / maxThickness, 0.0F, 1.0F);
+                    float heightFactor = Math.clamp((py + halfHeight * 0.5F) / maxThickness, 0.0F, 1.0F);
                     softCube(builder, px - halfWidth, py - halfHeight, pz - halfWidth,
                             px + halfWidth, py + halfHeight, pz + halfWidth, heightFactor);
                 }
@@ -487,7 +487,7 @@ public final class ElythiaCloudRenderer {
     }
 
     private static float smoothstep(float value) {
-        float t = Mth.clamp(value, 0.0F, 1.0F);
+        float t = Math.clamp(value, 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 

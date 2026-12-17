@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.brood;
 
+import com.craisinlord.antarchy.Antarchy;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -7,37 +8,43 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.phys.AABB;
 
 public record BroodEncounterProfile(ResourceLocation id, List<List<ResourceLocation>> groups,
-        ResourceLocation finisher, ResourceLocation reward, AABB bounds, List<BlockPos> antennae,
+        ResourceLocation finisher, ResourceLocation reward, AABB bounds,
         List<BlockPos> entrances, int aliveLimit) {
+    private static final ResourceLocation WILD = Antarchy.id("wild");
+    private static final AABB WILD_BOUNDS = new AABB(-12, -4, -12, 13, 8, 13);
+
     public BroodEncounterProfile {
         groups = groups.stream().map(List::copyOf).toList();
-        antennae = List.copyOf(antennae);
         entrances = List.copyOf(entrances);
         if (groups.isEmpty() || groups.size() > 8 || groups.stream().anyMatch(List::isEmpty)
                 || groups.stream().mapToInt(List::size).sum() > 128) {
             throw new IllegalArgumentException("Invalid brood encounter groups");
         }
-        if (aliveLimit < 1 || aliveLimit > 8 || antennae.size() > 16 || entrances.size() > 32) {
+        if (aliveLimit < 1 || aliveLimit > 8 || entrances.size() > 32) {
             throw new IllegalArgumentException("Invalid brood encounter limits");
         }
     }
 
-    public static BroodEncounterProfile standard(boolean armored) {
-        ResourceLocation blight = ResourceLocation.parse("antarchy:crawling_blight");
-        ResourceLocation spring = ResourceLocation.parse("antarchy:springbug");
-        ResourceLocation spit = ResourceLocation.parse("antarchy:spit_bug");
-        ResourceLocation fright = ResourceLocation.parse("antarchy:skulking_fright");
-        return new BroodEncounterProfile(ResourceLocation.parse(armored ? "antarchy:armored" : "antarchy:standard"),
-                List.of(List.of(blight, blight), List.of(blight, spring, spit), List.of(fright, spring, spit)),
-                armored ? ResourceLocation.parse("antarchy:molevore") : fright,
-                ResourceLocation.parse("antarchy:brood_wombs/brood_cathedral/" + (armored ? "base_reward_boss" : "base_reward")),
-                new AABB(-14, -3, -14, 15, 7, 15), List.of(), List.of(), 4);
+    public static BroodEncounterProfile wild(List<ResourceLocation> natives, RandomSource random) {
+        return new BroodEncounterProfile(WILD,
+                List.of(List.of(pick(natives, random), pick(natives, random)), List.of(pick(natives, random))),
+                pick(natives, random), Antarchy.id("brood_wombs/reward_ordinary"), WILD_BOUNDS, List.of(), 3);
     }
 
-    public AABB worldBounds(BlockPos origin, net.minecraft.world.level.block.Rotation rotation) {
+    private static ResourceLocation pick(List<ResourceLocation> natives, RandomSource random) {
+        return natives.get(random.nextInt(natives.size()));
+    }
+
+    public boolean isWild() {
+        return this.id.equals(WILD);
+    }
+
+    public AABB worldBounds(BlockPos origin, Rotation rotation) {
         AABB local = switch (rotation) {
             case CLOCKWISE_90 -> new AABB(1 - bounds.maxZ, bounds.minY, bounds.minX, 1 - bounds.minZ, bounds.maxY, bounds.maxX);
             case CLOCKWISE_180 -> new AABB(1 - bounds.maxX, bounds.minY, 1 - bounds.maxZ, 1 - bounds.minX, bounds.maxY, 1 - bounds.minZ);
@@ -76,7 +83,6 @@ public record BroodEncounterProfile(ResourceLocation id, List<List<ResourceLocat
         tag.putDouble("MaxX", bounds.maxX);
         tag.putDouble("MaxY", bounds.maxY);
         tag.putDouble("MaxZ", bounds.maxZ);
-        savePositions(tag, "Antennae", antennae);
         savePositions(tag, "Entrances", entrances);
         return tag;
     }
@@ -96,7 +102,7 @@ public record BroodEncounterProfile(ResourceLocation id, List<List<ResourceLocat
                 ResourceLocation.parse(tag.getString("Finisher")), ResourceLocation.parse(tag.getString("Reward")),
                 new AABB(tag.getDouble("MinX"), tag.getDouble("MinY"), tag.getDouble("MinZ"),
                         tag.getDouble("MaxX"), tag.getDouble("MaxY"), tag.getDouble("MaxZ")),
-                loadPositions(tag, "Antennae"), loadPositions(tag, "Entrances"), tag.getInt("AliveLimit"));
+                loadPositions(tag, "Entrances"), tag.getInt("AliveLimit"));
     }
 
     private static void savePositions(CompoundTag tag, String name, List<BlockPos> positions) {

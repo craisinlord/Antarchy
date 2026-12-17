@@ -66,7 +66,7 @@ public final class InvertedGeyserPlumeParticle extends SingleQuadParticle {
             this.remove();
         }
 
-        double progress = Mth.clamp((this.y - this.startY) / (this.limitY - this.startY), 0.0D, 1.0D);
+        double progress = Math.clamp((this.y - this.startY) / (this.limitY - this.startY), 0.0D, 1.0D);
         double progressCurve = Math.pow(progress, 3.0D);
         this.gravity = this.direction.getStepY() * this.initialPropulsion * (float) progressCurve * 0.12F;
         this.xd = progress * this.horizontalSprayX;

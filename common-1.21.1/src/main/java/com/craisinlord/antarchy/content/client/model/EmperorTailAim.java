@@ -48,6 +48,9 @@ final class EmperorTailAim {
             rootBend = limited(root, rootBend, (missY * byEnd.z - missZ * byEnd.y) / area);
             endBend = limited(end, endBend, (byRoot.y * missZ - byRoot.z * missY) / area);
         }
+        for (GeoBone bone : chain) {
+            bone.resetStateChanges();
+        }
     }
 
     private static float limited(GeoBone bone, float bent, float more) {

@@ -88,7 +88,7 @@ public final class ThoraxisEventClient {
             impacts.clear();
         }
         active = ThoraxisEvent.byOrdinal(payload.event());
-        phase = ThoraxisEvent.Phase.values()[Mth.clamp(payload.phase(), 0, ThoraxisEvent.Phase.values().length - 1)];
+        phase = ThoraxisEvent.Phase.values()[Math.clamp(payload.phase(), 0, ThoraxisEvent.Phase.values().length - 1)];
         phaseStart = payload.phaseStart();
         phaseEnd = payload.phaseEnd();
         activeSeed = payload.seed();

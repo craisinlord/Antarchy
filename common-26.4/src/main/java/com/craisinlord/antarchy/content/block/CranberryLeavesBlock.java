@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.block;
 
 import com.craisinlord.antarchy.Antarchy;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
@@ -19,7 +20,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.BonemealableBlock;
 import net.minecraft.world.level.block.LeavesBlock;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
@@ -31,7 +31,7 @@ public class CranberryLeavesBlock extends LeavesBlock implements BonemealableBlo
     public static final BooleanProperty FRUITING = BooleanProperty.create("fruiting");
 
     public CranberryLeavesBlock(BlockBehaviour.Properties properties) {
-        super(java.util.Optional.empty(), properties);
+        super(Optional.empty(), properties);
         registerDefaultState(defaultBlockState().setValue(FRUITING, false));
     }
 

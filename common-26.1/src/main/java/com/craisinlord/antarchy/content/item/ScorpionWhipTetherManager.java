@@ -10,7 +10,6 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -83,13 +82,13 @@ public final class ScorpionWhipTetherManager {
         boolean heavy = isHeavy(target);
         double pullStrength = heavy ? AntarchySettings.scorpionWhipHeavyPullMultiplier() : AntarchySettings.scorpionWhipPullStrength();
         Vec3 targetVelocity = target.getDeltaMovement().add(direction.scale(pullStrength));
-        targetVelocity = new Vec3(targetVelocity.x, Mth.clamp(targetVelocity.y + 0.08D, -0.35D, 0.35D), targetVelocity.z);
+        targetVelocity = new Vec3(targetVelocity.x, Math.clamp(targetVelocity.y + 0.08D, -0.35D, 0.35D), targetVelocity.z);
         target.setDeltaMovement(targetVelocity);
         target.hurtMarked = true;
 
         if (heavy) {
             Vec3 playerVelocity = player.getDeltaMovement().add(direction.scale(-AntarchySettings.scorpionWhipSelfPullMultiplier()));
-            player.setDeltaMovement(playerVelocity.x, Mth.clamp(playerVelocity.y + 0.04D, -0.35D, 0.35D), playerVelocity.z);
+            player.setDeltaMovement(playerVelocity.x, Math.clamp(playerVelocity.y + 0.04D, -0.35D, 0.35D), playerVelocity.z);
             player.hurtMarked = true;
         }
 
@@ -157,16 +156,16 @@ public final class ScorpionWhipTetherManager {
         double pullStrength = heavy
                 ? AntarchySettings.scorpionWhipHeavyPullMultiplier()
                 : AntarchySettings.scorpionWhipPullStrength();
-        double leashPull = Mth.clamp(overshoot * 0.18D, 0.08D, pullStrength);
+        double leashPull = Math.min(Math.max(overshoot * 0.18D, 0.08D), pullStrength);
 
         Vec3 targetVelocity = target.getDeltaMovement().add(direction.scale(leashPull));
-        targetVelocity = new Vec3(targetVelocity.x, Mth.clamp(targetVelocity.y + 0.04D, -0.3D, 0.3D), targetVelocity.z);
+        targetVelocity = new Vec3(targetVelocity.x, Math.clamp(targetVelocity.y + 0.04D, -0.3D, 0.3D), targetVelocity.z);
         target.setDeltaMovement(targetVelocity);
         target.hurtMarked = true;
 
         if (heavy) {
             Vec3 playerVelocity = player.getDeltaMovement().add(direction.scale(-AntarchySettings.scorpionWhipSelfPullMultiplier() * 0.5D));
-            player.setDeltaMovement(playerVelocity.x, Mth.clamp(playerVelocity.y + 0.02D, -0.3D, 0.3D), playerVelocity.z);
+            player.setDeltaMovement(playerVelocity.x, Math.clamp(playerVelocity.y + 0.02D, -0.3D, 0.3D), playerVelocity.z);
             player.hurtMarked = true;
         }
     }

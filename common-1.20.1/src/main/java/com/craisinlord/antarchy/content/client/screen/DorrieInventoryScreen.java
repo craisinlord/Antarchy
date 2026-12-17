@@ -12,10 +12,7 @@ import net.minecraft.world.entity.player.Inventory;
 public class DorrieInventoryScreen extends AbstractContainerScreen<DorrieInventoryMenu> {
     private static final ResourceLocation HORSE_INVENTORY_TEXTURE =
             new ResourceLocation("textures/gui/container/horse.png");
-    private static final ResourceLocation CHEST_SLOTS_SPRITE =
-            new ResourceLocation("container/horse/chest_slots");
 
-    private static final int CHEST_SLOTS_TEX_WIDTH = 90;
     private static final int CHEST_SLOTS_TEX_HEIGHT = 54;
 
     private float xMouse;

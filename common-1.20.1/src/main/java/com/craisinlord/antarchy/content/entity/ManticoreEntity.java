@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity;
 
+import com.craisinlord.antarchy.content.block.entity.UndertrialSpawnContext;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
@@ -159,7 +160,8 @@ public class ManticoreEntity extends Monster implements GeoEntity, GlimmerEcho {
     }
 
     public static boolean canSpawn(EntityType<ManticoreEntity> type, ServerLevelAccessor level, MobSpawnType spawnReason, BlockPos pos, RandomSource random) {
-        if (spawnReason == MobSpawnType.SPAWN_EGG || spawnReason == MobSpawnType.SPAWNER || spawnReason == MobSpawnType.COMMAND
+        if (spawnReason == MobSpawnType.SPAWN_EGG || spawnReason == MobSpawnType.SPAWNER
+                || UndertrialSpawnContext.isTrialSpawn(spawnReason) || spawnReason == MobSpawnType.COMMAND
                 || spawnReason == MobSpawnType.MOB_SUMMONED) {
             return true;
         }
@@ -626,6 +628,7 @@ public class ManticoreEntity extends Monster implements GeoEntity, GlimmerEcho {
     }
 
     private static class ManticoreAttackGoal extends MeleeAttackGoal {
+        private static final double REACH = Math.sqrt(2.04D) - 0.6D;
         private final ManticoreEntity manticore;
 
         ManticoreAttackGoal(ManticoreEntity manticore) {
@@ -635,7 +638,7 @@ public class ManticoreEntity extends Monster implements GeoEntity, GlimmerEcho {
 
         @Override
         protected void checkAndPerformAttack(LivingEntity enemy, double distance) {
-            if (distance <= this.getAttackReachSqr(enemy) && this.manticore.getSensing().hasLineOfSight(enemy) && this.isTimeToAttack()) {
+            if (this.reaches(enemy) && this.manticore.getSensing().hasLineOfSight(enemy) && this.isTimeToAttack()) {
                 this.resetAttackCooldown();
                 if (this.manticore.onGround() && this.manticore.stingReady() && this.manticore.getRandom().nextFloat() < STING_CHANCE) {
                     this.manticore.performSting(enemy);
@@ -643,9 +646,11 @@ public class ManticoreEntity extends Monster implements GeoEntity, GlimmerEcho {
                 }
                 this.manticore.swing(InteractionHand.MAIN_HAND);
                 this.manticore.doHurtTarget(enemy);
-                return;
             }
-            super.checkAndPerformAttack(enemy, distance);
+        }
+
+        private boolean reaches(LivingEntity enemy) {
+            return this.manticore.getBoundingBox().inflate(REACH, 0.0D, REACH).intersects(enemy.getBoundingBox());
         }
     }
 }

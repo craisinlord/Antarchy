@@ -70,10 +70,6 @@ public final class UltimateToolHelper {
         return getMiningMode(stack) == MiningMode.THREE_BY_THREE;
     }
 
-    public static boolean isVeinEnabled(ItemStack stack) {
-        return getMiningMode(stack) == MiningMode.VEIN;
-    }
-
     public static MiningMode getMiningMode(ItemStack stack) {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         if (tag.contains(MINING_MODE_TAG)) {
@@ -301,7 +297,7 @@ public final class UltimateToolHelper {
         if (item instanceof UltimateAxeItem) {
             return ToolKind.AXE;
         }
-        if (item instanceof UtlimateShovelItem) {
+        if (item instanceof UltimateShovelItem) {
             return ToolKind.SHOVEL;
         }
         if (item instanceof UltimateHoeItem) {

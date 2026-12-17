@@ -19,7 +19,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
@@ -99,7 +98,6 @@ public class UltimateMaceItem extends MaceItem {
 
         Vec3 motion = player.getDeltaMovement();
         player.setDeltaMovement(motion.x, Math.max(motion.y, 0.0D) + LEAP_VELOCITY, motion.z);
-        // reset so the smash only counts the fall, not the way up
         player.resetFallDistance();
 
         if (level instanceof ServerLevel serverLevel) {
@@ -136,7 +134,7 @@ public class UltimateMaceItem extends MaceItem {
 
     private static void releaseAftershock(ServerLevel level, LivingEntity target, LivingEntity attacker,
                                           float fallDistance, float damage) {
-        double radius = Mth.clamp(AFTERSHOCK_MIN_RADIUS + fallDistance * AFTERSHOCK_RADIUS_PER_BLOCK,
+        double radius = Math.clamp(AFTERSHOCK_MIN_RADIUS + fallDistance * AFTERSHOCK_RADIUS_PER_BLOCK,
                 AFTERSHOCK_MIN_RADIUS, AFTERSHOCK_MAX_RADIUS);
         Vec3 center = target.position();
 
@@ -156,7 +154,7 @@ public class UltimateMaceItem extends MaceItem {
             Vec3 push = victim.position().subtract(center).multiply(1.0D, 0.0D, 1.0D);
             push = push.lengthSqr() > 1.0E-4D ? push.normalize().scale(0.5D * falloff) : Vec3.ZERO;
             victim.setDeltaMovement(victim.getDeltaMovement().add(push.x, 0.45D + 0.35D * falloff, push.z));
-            victim.needsSync = true;
+            victim.syncVelocity = true;
         }
 
         BlockPos groundPos = BlockPos.containing(center.x, center.y - 0.2D, center.z);

@@ -32,7 +32,6 @@ import net.minecraft.world.item.alchemy.Potion;
 import net.minecraft.world.item.alchemy.Potions;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
 
 public final class AntarchyFabricContent {
@@ -51,10 +50,6 @@ public final class AntarchyFabricContent {
 
     public static Item lookupItem(String path) {
         return BuiltInRegistries.ITEM.get(Antarchy.id(path));
-    }
-
-    public static LiquidBlock lookupLiquidBlock(String path) {
-        return (LiquidBlock) BuiltInRegistries.BLOCK.get(Antarchy.id(path));
     }
 
     public static void register() {

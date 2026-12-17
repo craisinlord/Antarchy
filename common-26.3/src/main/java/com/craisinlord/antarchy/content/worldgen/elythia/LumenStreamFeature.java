@@ -120,7 +120,7 @@ public final class LumenStreamFeature implements Feature {
                     continue;
                 }
 
-                double normalized = Mth.clamp((float) (distance / Math.max(width, 1)), 0.0F, 1.25F);
+                double normalized = Math.clamp((float) (distance / Math.max(width, 1)), 0.0F, 1.25F);
                 int localDepth = Math.max(2, Mth.floor((1.0D - (normalized * normalized)) * (waterlineY - floorY)));
                 if (distance <= width * 0.45D) {
                     localDepth = Math.max(localDepth, waterlineY - floorY - 1);
@@ -202,7 +202,7 @@ public final class LumenStreamFeature implements Feature {
                     continue;
                 }
 
-                double normalized = Mth.clamp((float) (distance / Math.max(radius, 1)), 0.0F, 1.25F);
+                double normalized = Math.clamp((float) (distance / Math.max(radius, 1)), 0.0F, 1.25F);
                 int localDepth = Math.max(2, Mth.floor((1.0D - (normalized * normalized)) * maxDepth));
                 int localWaterlineY = Math.min(waterlineY, localSurfaceY - 1);
                 int localFloorY = localWaterlineY - localDepth;

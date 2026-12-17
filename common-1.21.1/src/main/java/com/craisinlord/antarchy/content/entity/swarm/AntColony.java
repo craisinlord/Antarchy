@@ -120,6 +120,11 @@ final class AntColony {
             if (ant == null || !ant.isAlive()) {
                 continue;
             }
+            if (ant.tucked()) {
+                release(ant);
+                rejoin(ant, wearer, slot.index);
+                continue;
+            }
             release(ant);
             if (ant.distanceTo(wearer) > LOST) {
                 rejoin(ant, wearer, slot.index);
@@ -133,6 +138,25 @@ final class AntColony {
             double away = ant.position().distanceTo(spot);
             if (this.due(slot) && away > (running ? 0.8D : CLOSE)) {
                 ant.getNavigation().moveTo(spot.x, spot.y, spot.z, running ? RUN : WALK);
+            }
+        }
+    }
+
+    void tuckUnder(ServerPlayer wearer) {
+        for (Slot slot : this.slots) {
+            BaseAntEntity ant = slot.ant;
+            if (ant != null && ant.isAlive() && (!ant.tucked() || this.due(slot))) {
+                ant.tuck(true);
+                ant.teleportTo(wearer.getX(), wearer.getY(), wearer.getZ());
+            }
+        }
+    }
+
+    void surface(ServerPlayer wearer) {
+        for (Slot slot : this.slots) {
+            if (slot.ant != null && slot.ant.tucked()) {
+                release(slot.ant);
+                rejoin(slot.ant, wearer, slot.index);
             }
         }
     }
@@ -163,6 +187,9 @@ final class AntColony {
     }
 
     static void release(BaseAntEntity ant) {
+        if (ant.tucked()) {
+            ant.tuck(false);
+        }
         if (ant.isNoGravity()) {
             ant.setNoGravity(false);
         }

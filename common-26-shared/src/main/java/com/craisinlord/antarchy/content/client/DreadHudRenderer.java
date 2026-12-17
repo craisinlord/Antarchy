@@ -18,7 +18,7 @@ public final class DreadHudRenderer {
         }
 
         float pulse = Math.max(0.0F, Mth.sin(player.tickCount * ((float) Math.PI * 2.0F / 80.0F)));
-        int alpha = Mth.clamp(18 + Mth.floor(pulse * 64.0F), 0, 255);
+        int alpha = Math.clamp(18 + Mth.floor(pulse * 64.0F), 0, 255);
         int color = (alpha << 24) | 0x120000;
         int width = minecraft.getWindow().getGuiScaledWidth();
         int height = minecraft.getWindow().getGuiScaledHeight();

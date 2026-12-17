@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.MolevoreModel;
+import com.craisinlord.antarchy.content.client.vfx.BladeStreaks;
 import com.craisinlord.antarchy.content.entity.MolevoreEntity;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
@@ -15,6 +16,7 @@ public class MolevoreRenderer extends GeoEntityRenderer<MolevoreEntity, LivingEn
     public MolevoreRenderer(EntityRendererProvider.Context context) {
         super(context, new MolevoreModel());
         this.shadowRadius = 2.0F;
+        this.withRenderLayer(BladeStreaks.molevore(this));
     }
 
     @Override

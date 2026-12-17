@@ -59,36 +59,30 @@ public class RoyalGuardianArmorItem extends Item {
         };
     }
 
-    public static double judgmentDamageMultiplier(Player player) {
-        double bonus = 0.0D;
-        if (player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof RoyalGuardianArmorItem) bonus += AntarchySettings.royalGuardianHelmetJudgmentBonus();
-        if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof RoyalGuardianArmorItem) bonus += AntarchySettings.royalGuardianChestplateJudgmentBonus();
-        if (player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof RoyalGuardianArmorItem) bonus += AntarchySettings.royalGuardianLeggingsJudgmentBonus();
-        if (player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RoyalGuardianArmorItem) bonus += AntarchySettings.royalGuardianBootsJudgmentBonus();
-        return 1.0D + bonus;
+    public static double noDamageChance(Player player) {
+        double chance = 0.0D;
+        if (player.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof RoyalGuardianArmorItem) chance += AntarchySettings.royalGuardianHelmetNoDamageChance();
+        if (player.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof RoyalGuardianArmorItem) chance += AntarchySettings.royalGuardianChestplateNoDamageChance();
+        if (player.getItemBySlot(EquipmentSlot.LEGS).getItem() instanceof RoyalGuardianArmorItem) chance += AntarchySettings.royalGuardianLeggingsNoDamageChance();
+        if (player.getItemBySlot(EquipmentSlot.FEET).getItem() instanceof RoyalGuardianArmorItem) chance += AntarchySettings.royalGuardianBootsNoDamageChance();
+        return chance;
     }
 
-    private double judgmentBonus() {
+    private double noDamageChance() {
         return switch (this.armorType) {
-            case HELMET -> AntarchySettings.royalGuardianHelmetJudgmentBonus();
-            case CHESTPLATE, BODY -> AntarchySettings.royalGuardianChestplateJudgmentBonus();
-            case LEGGINGS -> AntarchySettings.royalGuardianLeggingsJudgmentBonus();
-            case BOOTS -> AntarchySettings.royalGuardianBootsJudgmentBonus();
+            case HELMET -> AntarchySettings.royalGuardianHelmetNoDamageChance();
+            case CHESTPLATE, BODY -> AntarchySettings.royalGuardianChestplateNoDamageChance();
+            case LEGGINGS -> AntarchySettings.royalGuardianLeggingsNoDamageChance();
+            case BOOTS -> AntarchySettings.royalGuardianBootsNoDamageChance();
         };
     }
 
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
-        String slotName = switch (this.armorType) {
-            case HELMET -> "helmet";
-            case CHESTPLATE, BODY -> "chestplate";
-            case LEGGINGS -> "leggings";
-            case BOOTS -> "boots";
-        };
-        tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_" + slotName + ".judgment",
-                Math.round(judgmentBonus() * 100.0D)).withStyle(ChatFormatting.LIGHT_PURPLE));
+        tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_armor.no_damage",
+                Math.round(noDamageChance() * 100.0D)).withStyle(ChatFormatting.LIGHT_PURPLE));
         if (this.armorType == ArmorType.CHESTPLATE) {
-            tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_chestplate.boundary")
+            tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_chestplate.kneel")
                     .withStyle(ChatFormatting.AQUA));
         }
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);

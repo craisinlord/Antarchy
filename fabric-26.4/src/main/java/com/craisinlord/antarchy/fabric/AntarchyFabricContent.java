@@ -22,8 +22,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.alchemy.Potion;
-import net.minecraft.world.level.block.DispenserBlock;
-import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.material.FlowingFluid;
 
 public final class AntarchyFabricContent {
@@ -44,10 +42,6 @@ public final class AntarchyFabricContent {
         return BuiltInRegistries.ITEM.getValue(Antarchy.id(path));
     }
 
-    public static LiquidBlock lookupLiquidBlock(String path) {
-        return (LiquidBlock) BuiltInRegistries.BLOCK.getValue(Antarchy.id(path));
-    }
-
     public static void register() {
         UpwardFallingBlockEntity.TYPE = AntarchyFabricEntities.UPWARD_FALLING_BLOCK;
 
@@ -57,8 +51,6 @@ public final class AntarchyFabricContent {
     }
 
     private static void bindCommonContent() {
-
-
 
         PermanentPortalType.bindBlocks(
                 () -> AntarchyFabricBlocks.MOSSY_OURANWOOD_WOOD.get(),
@@ -75,10 +67,12 @@ public final class AntarchyFabricContent {
         AntarchyObjects.setBleedingEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.BLEEDING));
         AntarchyObjects.setBloodMoonEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.BLOOD_MOON));
         AntarchyObjects.setSaucedEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.SAUCED));
+        AntarchyObjects.setEmperorVenomEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.EMPEROR_VENOM));
         AntarchyObjects.setDread(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.DREAD));
         AntarchyObjects.setParalyzedEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.PARALYZED));
         AntarchyObjects.setInvertedEffect(AnthologyEffects::inverted);
         AntarchyObjects.setStinkyEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.STINKY));
+        AntarchyObjects.setIrradiatedEffect(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.IRRADIATED));
         AntarchyObjects.setDoubleDamageChance(() -> AntarchyFabricMisc.attributeHolder(AntarchyFabricMisc.DOUBLE_DAMAGE_CHANCE));
         AntarchyObjects.setBloodglassMaxHearts(() -> AntarchyFabricMisc.attributeHolder(AntarchyFabricMisc.BLOODGLASS_MAX_HEARTS));
         AntarchyObjects.setBloodglassWard(() -> AntarchyFabricMisc.mobEffectHolder(AntarchyFabricMisc.BLOODGLASS_WARD));

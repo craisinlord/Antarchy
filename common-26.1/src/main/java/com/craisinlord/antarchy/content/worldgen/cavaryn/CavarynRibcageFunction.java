@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import org.jetbrains.annotations.Nullable;
@@ -57,10 +56,10 @@ public final class CavarynRibcageFunction implements DensityFunction {
         }
         if (this.part == Part.BONES) {
             double distance = this.grid.boneDistance(context.blockX(), context.blockY(), context.blockZ());
-            return distance == Double.MAX_VALUE ? -1.0D : Mth.clamp(-distance * SCALE, -1.0D, 1.0D);
+            return distance == Double.MAX_VALUE ? -1.0D : Math.clamp(-distance * SCALE, -1.0D, 1.0D);
         }
         double distance = this.grid.trenchDistance(context.blockX(), context.blockY(), context.blockZ());
-        return distance == Double.MAX_VALUE ? 1.0D : Mth.clamp(distance * SCALE, -1.0D, 1.0D);
+        return distance == Double.MAX_VALUE ? 1.0D : Math.clamp(distance * SCALE, -1.0D, 1.0D);
     }
 
     @Override

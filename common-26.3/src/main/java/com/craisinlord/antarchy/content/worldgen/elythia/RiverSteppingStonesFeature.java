@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 import com.mojang.serialization.MapCodec;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Blocks;
@@ -37,7 +36,7 @@ public class RiverSteppingStonesFeature implements Feature {
         int step = 1 + random.nextInt(2);
         while (step < crossing.steps()) {
             if (random.nextFloat() < 0.3F) {
-                offset = Mth.clamp(offset + (random.nextBoolean() ? 1 : -1), -1, 1);
+                offset = Math.clamp(offset + (random.nextBoolean() ? 1 : -1), -1, 1);
             }
             int x = crossing.x(step) + perpX * offset;
             int z = crossing.z(step) + perpZ * offset;

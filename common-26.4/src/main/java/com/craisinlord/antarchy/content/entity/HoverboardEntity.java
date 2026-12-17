@@ -1,11 +1,10 @@
 package com.craisinlord.antarchy.content.entity;
 
-import com.craisinlord.antarchy.content.util.BlockSounds;
-
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.util.BlockSounds;
 import com.craisinlord.antarchy.mixins.LivingEntityJumpingAccessor;
 import com.craisinlord.anthology.effect.InvertedMobEffect;
 import com.craisinlord.anthology.gravity.GravityApi;
@@ -26,18 +25,17 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -53,7 +51,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class HoverboardEntity extends PathfinderMob implements GeoEntity {
+public class HoverboardEntity extends PathfinderMob implements GeoEntity, AntarchyEffectGuard {
     private static final EntityDataAccessor<Integer> COLOR = SynchedEntityData.defineId(HoverboardEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> TRAIL_ACTIVE = SynchedEntityData.defineId(HoverboardEntity.class, EntityDataSerializers.BOOLEAN);
 
@@ -83,7 +81,7 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
     }
 
     @Override
-    public boolean canBeAffected(MobEffectInstance effectInstance) {
+    public Boolean antarchy$effectDecision(MobEffectInstance effectInstance) {
         return effectInstance.getEffect().value() instanceof InvertedMobEffect;
     }
 

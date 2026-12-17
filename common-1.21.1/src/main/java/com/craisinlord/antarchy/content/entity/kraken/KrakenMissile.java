@@ -63,7 +63,6 @@ public class KrakenMissile extends KrakenProp {
         launch(fight, victim, start, hang, leaves, hangs, fires, false);
     }
 
-    /** leads: aim at where the victim's motion is carrying them, as it always does for flyers. The whirlpool uses it. */
     static void launch(KrakenFight fight, LivingEntity victim, Vec3 start, Vec3 hang, long leaves, long hangs, long fires, boolean leads) {
         KrakenMissile missile = AntarchyObjects.KRAKEN_MISSILE.get().create(fight.level());
         if (missile == null) {
@@ -255,6 +254,7 @@ public class KrakenMissile extends KrakenProp {
     private void poofAt(Vec3 at) {
         if (this.level() instanceof ServerLevel level) {
             KrakenEffects.ink(level, this.owner(), at, 18);
+            KrakenEffects.squidEnd(level, at);
             level.playSound(null, at.x, at.y, at.z, SoundEvents.SQUID_SQUIRT, this.getSoundSource(), 1.4F, 0.9F);
         }
     }

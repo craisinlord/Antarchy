@@ -166,7 +166,7 @@ public final class ElythiaSkyRenderer {
         }
         float tangent = (float) Math.tan(Math.toRadians(elevationDegrees));
         float distance = Math.max(SKY_FOG_CEILING / tangent, SKY_FOG_CEILING);
-        return Mth.clamp((distance - fogStart) / Math.max(1.0F, fogEnd - fogStart), 0.0F, 1.0F);
+        return Math.clamp((distance - fogStart) / Math.max(1.0F, fogEnd - fogStart), 0.0F, 1.0F);
     }
 
     private static void renderHorizonFog(Matrix4f modelView, float fogStart, float fogEnd) {
@@ -231,7 +231,7 @@ public final class ElythiaSkyRenderer {
 
     private static float starBrightness(float timeOfDay) {
         float brightness = 1.0F - (Mth.cos(timeOfDay * Mth.TWO_PI) * 2.0F + 0.25F);
-        brightness = Mth.clamp(brightness, 0.0F, 1.0F);
+        brightness = Math.clamp(brightness, 0.0F, 1.0F);
         return brightness * brightness * 0.5F;
     }
 
@@ -365,8 +365,8 @@ public final class ElythiaSkyRenderer {
 
         float bodyHeight = Mth.cos(yawRad) * Mth.cos(orbitRad);
 
-        float horizonGlow = 1.0F - Mth.clamp(Math.abs(bodyHeight) * 2.0F, 0.0F, 1.0F);
-        float visibility = Mth.clamp((bodyHeight + 0.4F) * 2.5F, 0.0F, 1.0F);
+        float horizonGlow = 1.0F - Math.clamp(Math.abs(bodyHeight) * 2.0F, 0.0F, 1.0F);
+        float visibility = Math.clamp((bodyHeight + 0.4F) * 2.5F, 0.0F, 1.0F);
         float alpha = horizonGlow * visibility * 0.65F * (1.0F - rainLevel);
 
         if (alpha <= 0.01F) {

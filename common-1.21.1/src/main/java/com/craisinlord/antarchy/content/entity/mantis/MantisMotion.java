@@ -27,7 +27,6 @@ public final class MantisMotion {
     private static final int NUDGE_RINGS = 8;
     private static final double STRIDE = 0.035D;
     private static final double TURN_STRIDE = 0.02D;
-    private static final double STRIDE_TICKS_PER_BLOCK = 7.7D;
     private static final double BACKWARD = -0.3D;
 
     private final MantisEntity mantis;
@@ -148,19 +147,15 @@ public final class MantisMotion {
             this.mantis.setDeltaMovement(Vec3.ZERO);
             this.mantis.setOnGround(this.path.hugsGround() && at.y < 0.1D);
         }
-        if (level.isClientSide && this.posed()) {
+        if (level.isClientSide) {
             this.tickPose();
         }
-    }
-
-    private boolean posed() {
-        return this.mantis.getClass() != MantisEntity.class || this.mantis.hasAlpha() || this.mantis.isActing() || this.path != null;
     }
 
     private void tickPose() {
         this.sinkO = this.sink;
         double wanted = 0.0D;
-        if (this.path == null && this.mantis.onGround() && !this.mantis.isVehicle() && GravityApi.getGravityDirection(this.mantis) == GravityDirection.DOWN) {
+        if (this.mantis.sinksIntoSlopes() && this.path == null && this.mantis.onGround() && !this.mantis.isVehicle() && GravityApi.getGravityDirection(this.mantis) == GravityDirection.DOWN) {
             double y = this.mantis.getY();
             wanted = Mth.clamp(this.ground(this.mantis.position(), y, 0.1D, DEEPEST_SINK) - y, -DEEPEST_SINK, 0.0D);
         }
@@ -174,7 +169,7 @@ public final class MantisMotion {
         double ahead = (this.mantis.getZ() - this.mantis.zo) * Math.cos(yaw) - (this.mantis.getX() - this.mantis.xo) * Math.sin(yaw);
         double stepped = moved < 1.0D ? moved + turned * TURN_STRIDE : 0.0D;
         this.phaseO = this.phase;
-        this.phase += (ahead < moved * BACKWARD ? -stepped : stepped) * STRIDE_TICKS_PER_BLOCK / this.mantis.modelShare();
+        this.phase += (ahead < moved * BACKWARD ? -stepped : stepped) * this.mantis.strideTicksPerBlock();
     }
 
     public boolean striding() {

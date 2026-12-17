@@ -1,18 +1,17 @@
 package com.craisinlord.antarchy.content.command;
 
-import net.minecraft.commands.CommandPermissionLevels;
-
 import com.craisinlord.antarchy.content.weather.ThoraxisEvent;
 import com.craisinlord.antarchy.content.weather.ThoraxisEventMath;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.Arrays;
 import java.util.Locale;
+import net.minecraft.commands.CommandPermissionLevels;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.arguments.StringArgument;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 
@@ -28,11 +27,15 @@ public final class ThoraxisCommand {
                                 .executes(ThoraxisCommand::status)
                                 .then(Commands.literal("stop").executes(ThoraxisCommand::stop))
                                 .then(Commands.literal("start")
-                                        .then(Commands.argument("type", StringArgumentType.word())
-                                                .suggests((context, builder) -> SharedSuggestionProvider.suggest(
-                                                        Arrays.stream(ThoraxisEvent.values())
-                                                                .filter(event -> event != ThoraxisEvent.NONE)
-                                                                .map(ThoraxisEvent::id), builder))
+                                        .then(Commands.argument("type", StringArgument.word())
+                                                .suggests(SuggestionProviders.serverOnly((server, context, builder) -> {
+                                                    Arrays.stream(ThoraxisEvent.values())
+                                                            .filter(event -> event != ThoraxisEvent.NONE)
+                                                            .map(ThoraxisEvent::id)
+                                                            .filter(id -> id.startsWith(builder.getRemainingLowerCase()))
+                                                            .forEach(builder::suggest);
+                                                    return builder.buildFuture();
+                                                }))
                                                 .executes(context -> start(context, false))
                                                 .then(Commands.literal("now").executes(context -> start(context, true))))))
         );
@@ -55,7 +58,7 @@ public final class ThoraxisCommand {
         if (level == null) {
             return 0;
         }
-        String id = StringArgumentType.getString(context, "type");
+        String id = StringArgument.getString(context, "type");
         ThoraxisEvent event = ThoraxisEvent.byId(id);
         if (event == ThoraxisEvent.NONE) {
             context.getSource().sendFailure(Component.literal("Unknown Thoraxis event: " + id));

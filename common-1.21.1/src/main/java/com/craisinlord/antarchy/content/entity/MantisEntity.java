@@ -9,6 +9,7 @@ import com.craisinlord.antarchy.content.entity.mantis.MantisAnimationController;
 import com.craisinlord.antarchy.content.entity.mantis.MantisFollower;
 import com.craisinlord.antarchy.content.entity.mantis.MantisMotion;
 import com.craisinlord.antarchy.content.entity.mantis.MantisPath;
+import com.craisinlord.antarchy.content.entity.mantis.MantisSounds;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import java.util.EnumSet;
@@ -53,6 +54,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.LeavesBlock;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
@@ -73,17 +75,18 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("fly");
-    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
-    private static final RawAnimation FLY_ATTACK_ANIM = RawAnimation.begin().thenPlay("flyattack");
+    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("extra.strike");
+    private static final RawAnimation ATTACK_ALT_ANIM = RawAnimation.begin().thenPlay("extra.strike2");
+    private static final RawAnimation FLY_ATTACK_ANIM = RawAnimation.begin().thenPlay("extra.fly_strike");
+    private static final RawAnimation FLY_ATTACK_ALT_ANIM = RawAnimation.begin().thenPlay("extra.fly_strike2");
 
     protected static final int ANIM_IDLE = 0;
     protected static final int ANIM_WALK = 1;
     protected static final int ANIM_FLY = 2;
     protected static final int ANIM_ATTACK = 3;
     protected static final int ANIM_FLY_ATTACK = 4;
-    protected static final int ANIM_CATCH = 5;
-    private static final double CATCH_ANIM_SPEED = 0.3D;
     private static final int AIRBORNE_FLY_ANIM_TICKS = 8;
+    private static final int CORPSE_TICKS = 199;
     private static final double OWNED_MINION_COMBAT_SPEED = 0.94D;
     private static final int OWNED_MINION_SLOWNESS_TICKS = 30;
     private static final double MINION_RING_RADIUS = 7.0D;
@@ -98,11 +101,14 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final int ATTACK_COMMIT_REMAINING_TICKS = 14;
     private static final int ATTACK_HIT_REMAINING_TICKS = 10;
     private static final int ATTACK_COOLDOWN_TICKS = 8;
+    private static final double STEADY_FLIGHT_SQR = 1.0E-3D;
     private static final double ATTACK_START_RANGE = 4.25D;
     private static final double ATTACK_HIT_REACH = 5.25D;
     private static final double ATTACK_HALF_WIDTH = 2.6D;
     private static final double ATTACK_VERTICAL_TOLERANCE = 3.0D;
     private static final float WINDUP_TURN_RATE = 18.0F;
+    private static final double DRAWN_PAST_SIDES = 3.5D;
+    private static final double DRAWN_PAST_ENDS = 2.5D;
 
     private static final EntityDataAccessor<Integer> ANIMATION_STATE =
             SynchedEntityData.defineId(MantisEntity.class, EntityDataSerializers.INT);
@@ -121,7 +127,8 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final EntityDataAccessor<Boolean> HAS_ALPHA =
             SynchedEntityData.defineId(MantisEntity.class, EntityDataSerializers.BOOLEAN);
     private static final float CLIENT_TURN_STEP = 18.0F;
-    private static final float MODEL_SHARE = 2.0F / 3.0F;
+    private static final double STRIDE_TICKS_PER_BLOCK = 20.0D / 4.25D;
+    private static final int STRIKE_SOUND_TICKS = ATTACK_HIT_REMAINING_TICKS + 2;
     private static final String RECRUITED_KEY = "AlphaRecruited";
     private static final int BASE_XP_REWARD = 12;
     private static final String GLIMMER_ECHO_OWNER_KEY = "GlimmerEchoOwner";
@@ -134,19 +141,18 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     @Nullable
     protected LivingEntity committedAttackTarget;
     protected float committedAttackYaw;
-    protected boolean attackDamageApplied;
     protected boolean attackStartedInFlight;
     private int configSyncTicks;
     @Nullable
     private UUID glimmerEchoOwner;
     @Nullable
+    private MantisAnimationController clips;
+    @Nullable
     private UUID alphaOwner;
     @Nullable
     private AlphaMantisEntity cachedAlpha;
     private int airborneTicks;
-    private int lastControllerState = ANIM_IDLE;
     private int lastAttackSerial;
-    private boolean attackResetPending;
     private boolean attackAnimSettled;
     private int missingOwnerTicks;
     private boolean recruited;
@@ -155,7 +161,6 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     public MantisEntity(EntityType<? extends MantisEntity> entityType, Level level) {
         super(entityType, level);
-        this.setNoGravity(false);
         this.setPathfindingMalus(PathType.WATER, -1.0F);
         this.setPathfindingMalus(PathType.WATER_BORDER, 16.0F);
         this.setPathfindingMalus(PathType.LEAVES, -1.0F);
@@ -196,31 +201,21 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
             return false;
         }
 
-        boolean atSurface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY() <= pos.getY();
-        boolean hasFloorClearance = level.isEmptyBlock(pos.above());
-        boolean hasCeilingClearance = level.isEmptyBlock(pos.below());
-        boolean floorSupport = level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
-                && !(level.getBlockState(pos.below()).getBlock() instanceof LeavesBlock);
-        boolean ceilingSupport = level.getBlockState(pos.above()).isFaceSturdy(level, pos.above(), Direction.DOWN)
-                && !(level.getBlockState(pos.above()).getBlock() instanceof LeavesBlock);
-        boolean posOpen = level.isEmptyBlock(pos) && (hasFloorClearance || hasCeilingClearance) && level.getFluidState(pos).isEmpty();
-        boolean onSolidGround = floorSupport || ceilingSupport;
-
-        if (!posOpen || !onSolidGround) {
+        if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) > pos.getY()
+                || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) {
+            return false;
+        }
+        BlockState floor = level.getBlockState(pos.below());
+        if (floor.getBlock() instanceof LeavesBlock || !floor.isFaceSturdy(level, pos.below(), Direction.UP)) {
             return false;
         }
 
-        boolean ignoreLightLevel = AntarchySettings.mantisIgnoreLightLevel();
-
         if (level.getLevel().isDay() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_OVERWORLD_SPAWN_BIOMES)) {
-            return atSurface && level.canSeeSky(pos) && hasNearbyMantisCapacity(level, pos);
+            return level.canSeeSky(pos) && hasNearbyMantisCapacity(level, pos);
         }
-
-        if (level.getLevel().isNight() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_SPAWN_BIOMES)) {
-            return atSurface && (ignoreLightLevel || Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random)) && hasNearbyMantisCapacity(level, pos);
-        }
-
-        return false;
+        return level.getLevel().isNight() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_SPAWN_BIOMES)
+                && (AntarchySettings.mantisIgnoreLightLevel() || Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random))
+                && hasNearbyMantisCapacity(level, pos);
     }
 
     private static boolean hasNearbyMantisCapacity(ServerLevelAccessor level, BlockPos pos) {
@@ -276,8 +271,27 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         return this.follower;
     }
 
-    public float modelShare() {
-        return MODEL_SHARE;
+    public double strideTicksPerBlock() {
+        return STRIDE_TICKS_PER_BLOCK;
+    }
+
+    public boolean walks() {
+        return this.getAnimationState() == ANIM_WALK;
+    }
+
+    public boolean fallsDead() {
+        return this.isDeadOrDying();
+    }
+
+    public boolean beatsWings(float partialTick) {
+        if (this.isDeadOrDying()) {
+            return false;
+        }
+        if (this.isActing()) {
+            return this.action().beatsWings(this.actionTick(partialTick));
+        }
+        int state = this.getAnimationState();
+        return state == ANIM_FLY || state == ANIM_FLY_ATTACK;
     }
 
     public boolean walksUpright() {
@@ -346,7 +360,7 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     }
 
     protected void tickFight() {
-        if (this.alphaOwner != null) {
+        if (this.alphaOwner != null || this.isActing()) {
             this.follower.tick(this.cachedAlpha);
         }
     }
@@ -385,9 +399,35 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     @Override
     public void die(DamageSource source) {
         if (!this.level().isClientSide && !this.diesSlowly()) {
-            this.endAction();
+            if (this.action() == MantisAction.KNOCKED) {
+                this.motion.stop();
+            } else {
+                this.endAction();
+            }
         }
         super.die(source);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(DRAWN_PAST_SIDES, DRAWN_PAST_ENDS, DRAWN_PAST_SIDES);
+    }
+
+    @Override
+    public boolean isPickable() {
+        return super.isPickable() && !this.isDeadOrDying();
+    }
+
+    @Override
+    protected void tickDeath() {
+        if (this.deathTime < CORPSE_TICKS) {
+            this.deathTime++;
+            return;
+        }
+        if (this.getVehicle() instanceof AlphaMantisEntity) {
+            return;
+        }
+        super.tickDeath();
     }
 
     protected boolean diesSlowly() {
@@ -437,38 +477,41 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new MantisAnimationController(this, this::mainAnimController));
+        this.clips = new MantisAnimationController(this, this::mainAnimController);
+        controllers.add(this.clips);
+    }
+
+    public double clipTick(String clip) {
+        return this.clips == null ? -1.0D : this.clips.clipTick(clip);
     }
 
     private PlayState mainAnimController(AnimationState<MantisEntity> state) {
         int animationState = this.getAnimationState();
-        AnimationController<MantisEntity> controller = state.getController();
-        controller.setAnimationSpeed(animationState == ANIM_CATCH ? CATCH_ANIM_SPEED : 1.0D);
-        boolean attackClip = animationState == ANIM_ATTACK || animationState == ANIM_CATCH;
-        boolean replayable = attackClip || animationState == ANIM_FLY_ATTACK;
-        if (animationState != this.lastControllerState) {
-            this.attackAnimSettled = false;
+        boolean flying = animationState == ANIM_FLY_ATTACK;
+        if (animationState != ANIM_ATTACK && !flying) {
+            return state.setAndContinue(switch (animationState) {
+                case ANIM_WALK -> WALK_ANIM;
+                case ANIM_FLY -> FLY_ANIM;
+                default -> IDLE_ANIM;
+            });
         }
+        AnimationController<MantisEntity> controller = state.getController();
         int attackSerial = this.entityData.get(ATTACK_SERIAL);
         if (attackSerial != this.lastAttackSerial) {
             this.lastAttackSerial = attackSerial;
-            this.attackResetPending = true;
-        }
-        if (replayable && (this.attackResetPending || (this.lastControllerState == ANIM_CATCH && animationState == ANIM_ATTACK))) {
-            this.attackResetPending = false;
             this.attackAnimSettled = false;
             controller.forceAnimationReset();
-        } else if (attackClip && controller.hasAnimationFinished()) {
+        } else if (!flying && controller.hasAnimationFinished()) {
             this.attackAnimSettled = true;
         }
-        this.lastControllerState = animationState;
-        return switch (animationState) {
-            case ANIM_WALK -> state.setAndContinue(WALK_ANIM);
-            case ANIM_FLY -> state.setAndContinue(FLY_ANIM);
-            case ANIM_ATTACK, ANIM_CATCH -> state.setAndContinue(this.attackAnimSettled ? IDLE_ANIM : ATTACK_ANIM);
-            case ANIM_FLY_ATTACK -> state.setAndContinue(FLY_ATTACK_ANIM);
-            default -> state.setAndContinue(IDLE_ANIM);
-        };
+        return state.setAndContinue(this.attackAnimSettled ? IDLE_ANIM : this.attackClip(flying, (attackSerial & 1) != 0));
+    }
+
+    protected RawAnimation attackClip(boolean flying, boolean second) {
+        if (flying) {
+            return second ? FLY_ATTACK_ALT_ANIM : FLY_ATTACK_ANIM;
+        }
+        return second ? ATTACK_ALT_ANIM : ATTACK_ANIM;
     }
 
     @Override
@@ -509,6 +552,10 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         return this.level().isClientSide ? this.entityData.get(HAS_ALPHA) : this.alphaOwner != null;
     }
 
+    public boolean sinksIntoSlopes() {
+        return this.hasAlpha();
+    }
+
     private void setAlphaOwnerId(@Nullable UUID owner) {
         this.alphaOwner = owner;
         this.entityData.set(HAS_ALPHA, owner != null);
@@ -527,6 +574,11 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     public boolean isOwnedBy(UUID owner) {
         return owner.equals(this.alphaOwner);
+    }
+
+    public void dieWhereItLies() {
+        this.setHealth(0.0F);
+        this.die(this.damageSources().generic());
     }
 
     public void dismissFromAlpha() {
@@ -584,11 +636,14 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         if (this.isActing()) {
             this.holdFacing();
         }
-        if (!this.level().isClientSide) {
+        if (this.level().isClientSide) {
+            int state = this.getAnimationState();
+            if (!this.isActing() && (state == ANIM_ATTACK || state == ANIM_FLY_ATTACK)) {
+                this.yBodyRot = Mth.approachDegrees(this.yBodyRot, this.getYRot(), CLIENT_TURN_STEP);
+            }
+        } else {
             if (this.isDeadOrDying()) {
-                if (this.attackAnimationTicks > 0) {
-                    this.finishCommittedAttack();
-                }
+                this.finishCommittedAttack();
                 this.flyBurstTicks = 0;
                 this.setNoGravity(false);
                 this.updateAnimationState();
@@ -610,12 +665,9 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
             if (this.attackAnimationTicks > 0) {
                 this.tickCommittedAttack();
-                if (this.attackAnimationTicks > 0) {
-                    this.attackAnimationTicks--;
-                    if (this.attackAnimationTicks <= 0) {
-                        this.finishCommittedAttack();
-                        this.attackCooldownTicks = this.committedAttackCooldownTicks();
-                    }
+                if (this.attackAnimationTicks > 0 && --this.attackAnimationTicks == 0) {
+                    this.finishCommittedAttack();
+                    this.attackCooldownTicks = this.committedAttackCooldownTicks();
                 }
             }
 
@@ -625,9 +677,6 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
             if (this.flyBurstTicks > 0) {
                 this.flyBurstTicks--;
-                if (this.flyBurstTicks % 16 == 0) {
-                    this.playSound(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 0.45F, 0.95F + this.random.nextFloat() * 0.1F);
-                }
             }
 
             if (this.flyCooldownTicks > 0) {
@@ -643,18 +692,16 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
             LivingEntity target = this.getTarget();
             if (target != null && target.isAlive()) {
-                this.onActiveTarget(target);
                 this.getLookControl().setLookAt(target, 30.0F, 30.0F);
             } else if (this.shouldStartFlightBurst()) {
                 this.startFlightBurst();
             }
 
             this.airborneTicks = this.onGround() ? 0 : this.airborneTicks + 1;
-            this.setNoGravity(this.isFlyingNow() || this.isHoldingAirborne());
+            this.setNoGravity(this.isFlyingNow());
             this.updateAnimationState();
+            this.faceFlight();
         }
-
-        this.updateFlightRotation();
     }
 
     @Override
@@ -673,12 +720,12 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return AntarchySoundEvents.MANTIS_HURT.get();
+        return MantisSounds.SMALL_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return AntarchySoundEvents.MANTIS_HURT.get();
+        return MantisSounds.SMALL_DEATH.get();
     }
 
     @Override
@@ -703,23 +750,8 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         return this.alphaOwner != null ? OWNED_MINION_COMBAT_SPEED : COMBAT_SPEED;
     }
 
-    protected boolean isHoldingAirborne() {
-        return false;
-    }
-
-    protected int animationStateOverride() {
-        return -1;
-    }
-
-    protected int attackCommitRemainingTicks() {
-        return ATTACK_COMMIT_REMAINING_TICKS;
-    }
-
     private boolean tickAlphaOwner() {
-        if (this.alphaOwner == null || !(this.level() instanceof ServerLevel serverLevel)) {
-            return false;
-        }
-        Entity owner = serverLevel.getEntity(this.alphaOwner);
+        Entity owner = ((ServerLevel) this.level()).getEntity(this.alphaOwner);
         if (owner == null) {
             this.cachedAlpha = null;
             this.missingOwnerTicks += ALPHA_OWNER_CHECK_INTERVAL_TICKS;
@@ -738,7 +770,6 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         if (owner instanceof AlphaMantisEntity alpha && alpha.isFalling()) {
             return false;
         }
-        this.cachedAlpha = null;
         this.releaseFromAlpha();
         return this.isRemoved();
     }
@@ -763,12 +794,11 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         return AntarchySettings.mantisFlyingSpeed();
     }
 
-    protected void onActiveTarget(LivingEntity target) {
-    }
-
     protected boolean shouldStartFlightBurst() {
         return this.flyBurstTicks <= 0
                 && this.flyCooldownTicks <= 0
+                && !this.isAttackLocked()
+                && !this.isNoAi()
                 && this.onGround()
                 && this.random.nextInt(180) == 0;
     }
@@ -795,15 +825,9 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         this.committedAttackTarget = target;
         this.committedAttackYaw = this.yBodyRot;
         this.attackAnimationTicks = ATTACK_ANIM_TICKS;
-        this.attackDamageApplied = false;
-        this.attackStartedInFlight = this.isFlyingNow();
+        this.attackStartedInFlight = this.isAloft();
         this.getNavigation().stop();
         this.setAggressive(true);
-        this.markAttackAnimationStart();
-        this.playSound(AntarchySoundEvents.MANTIS_ATTACK.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
-    }
-
-    protected void markAttackAnimationStart() {
         this.entityData.set(ATTACK_SERIAL, this.entityData.get(ATTACK_SERIAL) + 1);
     }
 
@@ -822,24 +846,27 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
             return;
         }
 
-        if (this.attackAnimationTicks > this.attackCommitRemainingTicks()) {
+        if (this.attackAnimationTicks > ATTACK_COMMIT_REMAINING_TICKS) {
             this.faceTargetForAttack(target, WINDUP_TURN_RATE);
             this.committedAttackYaw = this.yBodyRot;
         } else {
             this.lockAttackYaw();
         }
 
-        if (!this.attackDamageApplied && this.attackAnimationTicks == ATTACK_HIT_REMAINING_TICKS) {
-            this.attackDamageApplied = true;
-            if (this.canHitCommittedAttackTarget(target)) {
-                this.applyCommittedAttackDamage(target);
-            }
+        if (this.attackAnimationTicks == STRIKE_SOUND_TICKS) {
+            this.playSound(this.strikeSound(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
         }
+        if (this.attackAnimationTicks == ATTACK_HIT_REMAINING_TICKS && this.canHitCommittedAttackTarget(target)) {
+            this.applyCommittedAttackDamage(target);
+        }
+    }
+
+    protected SoundEvent strikeSound() {
+        return MantisSounds.SMALL_STRIKE.get();
     }
 
     protected void finishCommittedAttack() {
         this.attackAnimationTicks = 0;
-        this.attackDamageApplied = false;
         this.attackStartedInFlight = false;
         this.committedAttackTarget = null;
     }
@@ -911,48 +938,30 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
         return this.entityData.get(ANIMATION_STATE);
     }
 
-    private void setAnimationState(int animationState) {
-        if (this.entityData.get(ANIMATION_STATE) != animationState) {
-            this.entityData.set(ANIMATION_STATE, animationState);
-        }
-    }
-
     private void updateAnimationState() {
-        int override = this.animationStateOverride();
-        if (override >= 0) {
-            this.setAnimationState(override);
-            return;
-        }
+        int state;
         if (this.attackAnimationTicks > 0) {
-            this.setAnimationState(this.attackStartedInFlight || this.isFlyingNow() ? ANIM_FLY_ATTACK : ANIM_ATTACK);
-            return;
-        }
-
-        Vec3 velocity = this.getDeltaMovement();
-        if (this.isFlyingNow() || (this.airborneTicks >= AIRBORNE_FLY_ANIM_TICKS && velocity.lengthSqr() > 1.0E-4D)) {
-            this.setAnimationState(ANIM_FLY);
-        } else if (this.onGround()) {
-            this.setAnimationState(velocity.horizontalDistanceSqr() > 1.0E-4D ? ANIM_WALK : ANIM_IDLE);
+            state = this.attackStartedInFlight ? ANIM_FLY_ATTACK : ANIM_ATTACK;
+        } else if (this.isAloft()) {
+            state = ANIM_FLY;
         } else {
-            this.setAnimationState(ANIM_IDLE);
+            state = this.getDeltaMovement().horizontalDistanceSqr() > 1.0E-4D ? ANIM_WALK : ANIM_IDLE;
         }
+        this.entityData.set(ANIMATION_STATE, state);
     }
 
-    private void updateFlightRotation() {
-        if (!this.isFlyingNow()) {
-            return;
-        }
-
+    private void faceFlight() {
         Vec3 motion = this.getDeltaMovement();
-        if (motion.lengthSqr() < 1.0E-5D) {
+        if (!this.isFlyingNow() || this.isAttackLocked() || motion.horizontalDistanceSqr() < STEADY_FLIGHT_SQR) {
             return;
         }
-
-        double horizontal = Math.sqrt(motion.x * motion.x + motion.z * motion.z);
-        this.setYRot((float) (Math.atan2(motion.z, motion.x) * (180.0D / Math.PI)) - 90.0F);
-        this.setXRot((float) (-(Math.atan2(motion.y, horizontal) * (180.0D / Math.PI))));
+        this.setYRot((float) (Mth.atan2(motion.z, motion.x) * Mth.RAD_TO_DEG) - 90.0F);
         this.yBodyRot = this.getYRot();
         this.yHeadRot = this.getYRot();
+    }
+
+    private boolean isAloft() {
+        return this.isFlyingNow() || this.airborneTicks >= AIRBORNE_FLY_ANIM_TICKS && !this.isPassenger();
     }
 
     private boolean isFlyingNow() {

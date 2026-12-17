@@ -22,12 +22,6 @@ public final class AntimetalPowerHelper {
         return BluestoneSignalHelper.getBestNeighborSignal(level, pos) > 0;
     }
 
-    public static int getBestAnySignal(LevelReader level, BlockPos pos) {
-        int vanillaSignal = level instanceof Level realLevel ? realLevel.getBestNeighborSignal(pos) : 0;
-        int bluestoneSignal = BluestoneSignalHelper.getBestNeighborSignal(level, pos);
-        return Math.max(vanillaSignal, bluestoneSignal);
-    }
-
     public static void notifyAllSignalNeighbors(Level level, BlockPos pos) {
         level.updateNeighborsAt(pos, level.getBlockState(pos).getBlock());
         BluestoneSignalHelper.updateBluestoneNeighbors(level, pos);

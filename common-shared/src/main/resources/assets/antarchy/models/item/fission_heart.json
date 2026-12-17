@@ -1,0 +1,14 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "antarchy:item/antzilla/fission_heart"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "antarchy:still": 1
+      },
+      "model": "antarchy:item/fission_heart_still"
+    }
+  ]
+}

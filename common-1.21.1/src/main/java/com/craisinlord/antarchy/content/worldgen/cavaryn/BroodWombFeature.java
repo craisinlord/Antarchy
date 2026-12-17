@@ -2,29 +2,18 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.block.AntennaeBlock;
-import com.craisinlord.antarchy.content.block.BroodNerveBlock;
 import com.craisinlord.antarchy.content.block.BroodWombBlock;
-import com.craisinlord.antarchy.content.block.TallAntennaeBlock;
 import com.craisinlord.antarchy.content.block.VilliBlock;
 import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
-import com.craisinlord.antarchy.content.fossil.FossilPools;
-import com.craisinlord.antarchy.content.fossil.FossilRarity;
-import com.craisinlord.antarchy.content.fossil.FossilType;
+import com.craisinlord.antarchy.content.brood.BroodEncounterProfile;
 import com.mojang.serialization.Codec;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
-import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.WorldGenLevel;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,14 +26,8 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
     private static final ResourceLocation WOMB_ID = Antarchy.id("brood_womb");
     private static final ResourceLocation CHITIN_ID = Antarchy.id("chitin_block");
     private static final ResourceLocation VILLI_ID = Antarchy.id("villi");
-    private static final ResourceLocation ANTENNAE_ID = Antarchy.id("antennae");
-    private static final ResourceLocation TALL_ANTENNAE_ID = Antarchy.id("tall_antennae");
-    private static final ResourceLocation NERVE_ID = Antarchy.id("brood_nerve");
-    private static final int NERVE_REACH = 8;
-    private static final int NERVE_LENGTH = 12;
     private static final int ATTEMPTS = 32;
     private static final int PAD_RADIUS = 3;
-    private static final float PREGROWN_CHANCE = 0.5F;
 
     public BroodWombFeature(Codec<NoneFeatureConfiguration> codec) {
         super(codec);
@@ -74,7 +57,6 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
                 this.layPad(level, random, center, chitin);
                 List<BlockPos> wombs = this.placeNursery(level, random, center, womb, chitin);
                 this.placeVilli(level, random, wombs);
-                this.placeAntennae(level, random, center);
                 return true;
             }
         }
@@ -121,18 +103,12 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
                 spots.add(candidate);
             }
         }
+        List<ResourceLocation> natives = natives();
         for (BlockPos spot : spots) {
             level.setBlock(spot, womb.defaultBlockState(), 2);
             level.setBlock(spot.above(), womb.defaultBlockState().setValue(BroodWombBlock.HALF, DoubleBlockHalf.UPPER), 2);
-            if (random.nextFloat() < PREGROWN_CHANCE && level.getBlockEntity(spot) instanceof BroodWombBlockEntity entity) {
-                EntityType<?> hatchling = randomNative(random);
-                if (hatchling != null) {
-                    FossilType fossil = FossilPools.classify(hatchling, null);
-                    entity.setPregrownMob(fossil == null ? FossilType.CLAW : fossil, FossilRarity.rollFossil(random),
-                            BuiltInRegistries.ENTITY_TYPE.getKey(hatchling),
-                            (int) (BroodWombBlockEntity.REQUIRED_PROGRESS * (0.15F + random.nextFloat() * 0.7F)),
-                            3 + random.nextInt(6));
-                }
+            if (!natives.isEmpty() && level.getBlockEntity(spot) instanceof BroodWombBlockEntity entity) {
+                entity.arm(BroodEncounterProfile.wild(natives, random));
             }
         }
         return spots;
@@ -161,112 +137,6 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
         }
     }
 
-    private void placeAntennae(WorldGenLevel level, RandomSource random, BlockPos center) {
-        Block single = BuiltInRegistries.BLOCK.getOptional(ANTENNAE_ID).orElse(null);
-        Block tall = BuiltInRegistries.BLOCK.getOptional(TALL_ANTENNAE_ID).orElse(null);
-        if (!(single instanceof AntennaeBlock)) {
-            return;
-        }
-        int wanted = 2 + random.nextInt(3);
-        int placed = 0;
-        for (int tries = 0; tries < 16 && placed < wanted; tries++) {
-            double angle = random.nextDouble() * Math.PI * 2.0D;
-            double distance = PAD_RADIUS + random.nextDouble() * 1.5D;
-            BlockPos spot = center.offset((int) Math.round(Math.cos(angle) * distance), 0, (int) Math.round(Math.sin(angle) * distance));
-            for (int dy = 2; dy >= -2; dy--) {
-                BlockPos at = spot.above(dy);
-                if (!level.getBlockState(at).isAir() || !level.getBlockState(at.above()).isAir()) {
-                    continue;
-                }
-                BlockState base = single.defaultBlockState().setValue(AntennaeBlock.FACING, Direction.UP);
-                if (!base.canSurvive(level, at)) {
-                    continue;
-                }
-                if (tall instanceof TallAntennaeBlock && random.nextBoolean() && level.getBlockState(at.above(2)).isAir()) {
-                    BlockState lower = tall.defaultBlockState().setValue(AntennaeBlock.FACING, Direction.UP).setValue(TallAntennaeBlock.HALF, DoubleBlockHalf.LOWER);
-                    level.setBlock(at, lower, 2);
-                    level.setBlock(at.above(), lower.setValue(TallAntennaeBlock.HALF, DoubleBlockHalf.UPPER), 2);
-                } else {
-                    level.setBlock(at, base, 2);
-                }
-                this.layNerve(level, at);
-                placed++;
-                break;
-            }
-        }
-    }
-
-    /**
-     * Lays a Brood Nerve along the floor from the antenna to the nearest womb, so the antenna reports to it
-     * (see NervePulses). Steps up or down one block at most. If no path is found, the antenna stays without a nerve.
-     */
-    private void layNerve(WorldGenLevel level, BlockPos antenna) {
-        Block nerve = BuiltInRegistries.BLOCK.getOptional(NERVE_ID).orElse(null);
-        if (!(nerve instanceof BroodNerveBlock)) {
-            return;
-        }
-        Map<BlockPos, BlockPos> parent = new HashMap<>();
-        Map<BlockPos, Integer> depth = new HashMap<>();
-        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        for (Direction side : Direction.Plane.HORIZONTAL) {
-            BlockPos start = antenna.relative(side);
-            if (nerveCell(level, start)) {
-                parent.put(start, null);
-                depth.put(start, 1);
-                queue.add(start);
-            }
-        }
-        BlockPos goal = null;
-        while (!queue.isEmpty() && goal == null) {
-            BlockPos at = queue.removeFirst();
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                if (level.getBlockState(at.relative(side)).getBlock() instanceof BroodWombBlock) {
-                    goal = at;
-                    break;
-                }
-            }
-            if (goal != null || depth.get(at) >= NERVE_LENGTH) {
-                continue;
-            }
-            for (Direction side : Direction.Plane.HORIZONTAL) {
-                BlockPos beside = at.relative(side);
-                for (int dy : new int[] {0, 1, -1}) {
-                    BlockPos next = beside.above(dy);
-                    if (parent.containsKey(next) || Math.abs(next.getX() - antenna.getX()) > NERVE_REACH
-                            || Math.abs(next.getZ() - antenna.getZ()) > NERVE_REACH || !nerveCell(level, next)) {
-                        continue;
-                    }
-                    if (dy == -1 && !level.getBlockState(beside).isAir()) {
-                        continue;
-                    }
-                    if (dy == 1 && !level.getBlockState(at.above()).isAir()) {
-                        continue;
-                    }
-                    parent.put(next, at);
-                    depth.put(next, depth.get(at) + 1);
-                    queue.add(next);
-                    break;
-                }
-            }
-        }
-        if (goal == null) {
-            return;
-        }
-        List<BlockPos> path = new ArrayList<>();
-        for (BlockPos at = goal; at != null; at = parent.get(at)) {
-            path.add(at);
-            level.setBlock(at, nerve.defaultBlockState(), 2);
-        }
-        for (BlockPos at : path) {
-            level.setBlock(at, BroodNerveBlock.connections(level, at, level.getBlockState(at)), 2);
-        }
-    }
-
-    private static boolean nerveCell(WorldGenLevel level, BlockPos pos) {
-        BlockPos below = pos.below();
-        return level.getBlockState(pos).isAir() && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
-    }
-
     private static boolean roomForWomb(WorldGenLevel level, BlockPos pos) {
         if (!level.getBlockState(pos).isAir() || !level.getBlockState(pos.above()).isAir() || !level.getBlockState(pos.above(2)).isAir()) {
             return false;
@@ -275,12 +145,10 @@ public final class BroodWombFeature extends Feature<NoneFeatureConfiguration> {
         return level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
     }
 
-    private static EntityType<?> randomNative(RandomSource random) {
-        HolderSet.Named<EntityType<?>> natives = BuiltInRegistries.ENTITY_TYPE.getTag(AntarchyTags.Entities.BROOD_WOMB_NATIVES).orElse(null);
-        if (natives == null || natives.size() == 0) {
-            return null;
-        }
-        Holder<EntityType<?>> holder = natives.get(random.nextInt(natives.size()));
-        return holder.value();
+    private static List<ResourceLocation> natives() {
+        return BuiltInRegistries.ENTITY_TYPE.stream()
+                .filter(type -> type.builtInRegistryHolder().is(AntarchyTags.Entities.BROOD_WOMB_NATIVES))
+                .map(BuiltInRegistries.ENTITY_TYPE::getKey)
+                .toList();
     }
 }

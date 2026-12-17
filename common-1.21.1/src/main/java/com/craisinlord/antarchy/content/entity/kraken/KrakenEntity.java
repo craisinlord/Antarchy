@@ -304,6 +304,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return this.action().glowAt(this.actionTime(time));
     }
 
+    public KrakenAction.Glow openAt(double time) {
+        return this.action().openAt(this.actionTime(time));
+    }
+
     void followPath(MotionPath path) {
         this.path = path;
         this.entityData.set(MOTION, path.save());
@@ -447,9 +451,6 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
                 return;
             }
         }
-        if (this.fight.boss() != this) {
-            return;
-        }
         this.fight.tick();
         if (this.isRemoved()) {
             return;
@@ -471,7 +472,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     private boolean begin() {
         KrakenStage stage = this.stage();
-        this.fight.site().settle(this.position(), stage);
+        this.fight.site().settle(this.position());
         if (stage == KrakenStage.SUMMONING) {
             if (!this.freshSummons || this.summons == null) {
                 this.giveBackInk();
@@ -651,6 +652,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     public void die(DamageSource source) {
         if (this.fight != null && !this.dead && !this.isRemoved() && this.stage() != KrakenStage.DEFEATED) {
             this.fight.cancel();
+            if (this.isRemoved()) {
+                return;
+            }
             this.fight.beginStage(KrakenStage.DEFEATED);
             this.fight.start(new KrakenDefeat(this.fight));
             this.bossEvent.setProgress(0.0F);
@@ -961,6 +965,11 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         for (ServerPlayer player : nearby) {
             this.bossEvent.addPlayer(player);
         }
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
     }
 
     private record Summons(BlockPos altar, int ink, @Nullable UUID summoner, boolean whirlpool) {

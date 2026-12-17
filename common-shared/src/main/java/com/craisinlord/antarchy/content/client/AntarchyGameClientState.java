@@ -16,8 +16,7 @@ public final class AntarchyGameClientState {
         if (envelope.length < 3) {
             return;
         }
-        if (envelope[0].equals(Integer.toString(AntarchyGamePayload.BASILISK_STATE))
-                || envelope[0].equals(Integer.toString(AntarchyGamePayload.ANTMAN_STATE))) {
+        if (envelope[0].equals(Integer.toString(AntarchyGamePayload.BASILISK_STATE))) {
             GAME_STATES.put(key(result.pos(), envelope[0]),
                     result.success() ? envelope[2] : "");
         }

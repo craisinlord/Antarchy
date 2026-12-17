@@ -619,9 +619,9 @@ public class SpringbugEntity extends Monster implements GeoEntity {
         double dy = localDelta.y;
         double upwardSpeed = Math.min(2.5D, Math.sqrt(0.16D * Math.max(dy, 1.0D)) + 0.4D);
         this.setDeltaMovement(this.toWorld(
-                Mth.clamp(localDelta.x * 0.18D, -0.35D, 0.35D),
+                Math.clamp(localDelta.x * 0.18D, -0.35D, 0.35D),
                 upwardSpeed,
-                Mth.clamp(localDelta.z * 0.18D, -0.35D, 0.35D)
+                Math.clamp(localDelta.z * 0.18D, -0.35D, 0.35D)
         ));
         this.needsSync = true;
         this.playSound(AntarchySoundEvents.SPRINGBUG_JUMP.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
@@ -646,7 +646,7 @@ public class SpringbugEntity extends Monster implements GeoEntity {
         Vec3 to = this.toLocal(target.getEyePosition().subtract(this.position()));
         Vec3 horizontal = new Vec3(to.x, 0.0D, to.z);
         Vec3 direction = horizontal.lengthSqr() > 1.0E-4D ? horizontal.normalize() : this.toLocalPlane(target.getLookAngle()).normalize();
-        double upward = POUNCE_UPWARD_SPEED + Mth.clamp(to.y * 0.08D, -0.04D, 0.22D);
+        double upward = POUNCE_UPWARD_SPEED + Math.clamp(to.y * 0.08D, -0.04D, 0.22D);
         this.setDeltaMovement(this.toWorld(direction.x * POUNCE_HORIZONTAL_SPEED, upward, direction.z * POUNCE_HORIZONTAL_SPEED));
         this.needsSync = true;
         this.playSound(AntarchySoundEvents.SPRINGBUG_JUMP.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);

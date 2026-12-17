@@ -20,7 +20,7 @@
                 "min": 20,
                 "max": 30
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -36,7 +36,7 @@
                 "min": 20,
                 "max": 30
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },

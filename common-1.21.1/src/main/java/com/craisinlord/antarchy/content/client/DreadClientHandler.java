@@ -1,9 +1,11 @@
 package com.craisinlord.antarchy.content.client;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.client.hud.ScreenTexture;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -15,6 +17,7 @@ import net.minecraft.client.gui.screens.DeathScreen;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -29,6 +32,9 @@ public final class DreadClientHandler {
     private static final int APPARITION_MAX_DURATION_TICKS = 34;
     private static final int LUNGE_MIN_DURATION_TICKS = 10;
     private static final int LUNGE_MAX_DURATION_TICKS = 16;
+    private static final ResourceLocation STANDING_SILHOUETTE = Antarchy.id("textures/gui/dread/standing_silhouette.png");
+    private static final ResourceLocation CROSSING_SHADOW = Antarchy.id("textures/gui/dread/crossing_shadow.png");
+    private static final ResourceLocation LUNGING_FACE = Antarchy.id("textures/gui/dread/lunging_face.png");
 
     private static int nextSoundTick = 0;
     private static int nextApparitionTick = 0;
@@ -49,14 +55,13 @@ public final class DreadClientHandler {
         private final ApparitionType type;
         private final float scale;
         private final int lifetime;
-        private final int baseColor;
         private float xNorm;
         private float yNorm;
         private float xVelocity;
         private float yVelocity;
         private int age;
 
-        private ApparitionEntry(ApparitionType type, float xNorm, float yNorm, float xVelocity, float yVelocity, float scale, int lifetime, int baseColor) {
+        private ApparitionEntry(ApparitionType type, float xNorm, float yNorm, float xVelocity, float yVelocity, float scale, int lifetime) {
             this.type = type;
             this.xNorm = xNorm;
             this.yNorm = yNorm;
@@ -64,7 +69,6 @@ public final class DreadClientHandler {
             this.yVelocity = yVelocity;
             this.scale = scale;
             this.lifetime = lifetime;
-            this.baseColor = baseColor;
         }
 
         private void tick() {
@@ -240,8 +244,7 @@ public final class DreadClientHandler {
                 leftSide ? -0.0015F : 0.0015F,
                 0.0F,
                 scale,
-                lifetime,
-                0x160000
+                lifetime
         ));
     }
 
@@ -259,8 +262,7 @@ public final class DreadClientHandler {
                 velocity,
                 0.0F,
                 scale,
-                lifetime,
-                0x1A0000
+                lifetime
         ));
     }
 
@@ -276,8 +278,7 @@ public final class DreadClientHandler {
                 0.0F,
                 -0.002F,
                 scale,
-                lifetime,
-                0x2A0000
+                lifetime
         ));
         mc.level.playLocalSound(
                 player.getX(),
@@ -309,54 +310,28 @@ public final class DreadClientHandler {
     }
 
     private static void renderPeripheralSilhouette(GuiGraphics guiGraphics, int width, int height, ApparitionEntry entry, float alpha) {
-        int centerX = Math.round(entry.xNorm * width);
-        int baseY = Math.round(entry.yNorm * height);
         int bodyWidth = Math.round(width * 0.045F * entry.scale);
         int bodyHeight = Math.round(height * 0.24F * entry.scale);
-        int headSize = Math.round(bodyWidth * 0.78F);
-        int x0 = centerX - bodyWidth / 2;
-        int y0 = baseY - bodyHeight / 2;
-
-        int outerColor = alphaColor(entry.baseColor, alpha * 0.8F);
-        int innerColor = alphaColor(0x5A0000, alpha * 0.22F);
-
-        guiGraphics.fill(x0, y0, x0 + bodyWidth, y0 + bodyHeight, outerColor);
-        guiGraphics.fill(x0 - headSize / 2 + bodyWidth / 2, y0 - headSize / 2, x0 + bodyWidth / 2 + headSize / 2, y0 + headSize / 2, outerColor);
-        guiGraphics.fill(x0 + bodyWidth / 6, y0 + bodyHeight / 6, x0 + bodyWidth - bodyWidth / 6, y0 + bodyHeight - bodyHeight / 7, innerColor);
+        int headRise = Math.round(bodyWidth * 0.39F);
+        int left = Math.round(entry.xNorm * width) - bodyWidth / 2;
+        int top = Math.round(entry.yNorm * height) - bodyHeight / 2 - headRise;
+        ScreenTexture.draw(guiGraphics, STANDING_SILHOUETTE, left, top, bodyWidth, bodyHeight + headRise, alpha);
     }
 
     private static void renderCrossingShadow(GuiGraphics guiGraphics, int width, int height, ApparitionEntry entry, float alpha) {
-        int centerX = Math.round(entry.xNorm * width);
-        int centerY = Math.round(entry.yNorm * height);
         int shadowWidth = Math.round(width * 0.22F * entry.scale);
-        int shadowHeight = Math.round(height * 0.035F * entry.scale);
-
-        int outerColor = alphaColor(entry.baseColor, alpha * 0.65F);
-        int innerColor = alphaColor(0x340000, alpha * 0.28F);
-
-        guiGraphics.fill(centerX - shadowWidth / 2, centerY - shadowHeight / 2, centerX + shadowWidth / 2, centerY + shadowHeight / 2, outerColor);
-        guiGraphics.fill(centerX - shadowWidth / 3, centerY - shadowHeight, centerX + shadowWidth / 3, centerY + shadowHeight, innerColor);
+        int shadowHeight = Math.round(height * 0.07F * entry.scale);
+        int left = Math.round(entry.xNorm * width) - shadowWidth / 2;
+        int top = Math.round(entry.yNorm * height) - shadowHeight / 2;
+        ScreenTexture.draw(guiGraphics, CROSSING_SHADOW, left, top, shadowWidth, shadowHeight, alpha);
     }
 
     private static void renderLungeFlash(GuiGraphics guiGraphics, int width, int height, ApparitionEntry entry, float alpha) {
-        int centerX = Math.round(entry.xNorm * width);
-        int centerY = Math.round(entry.yNorm * height);
         int faceWidth = Math.round(width * 0.11F * entry.scale);
         int faceHeight = Math.round(height * 0.12F * entry.scale);
-
-        int shadowColor = alphaColor(entry.baseColor, alpha * 0.82F);
-        int glowColor = alphaColor(0x4A0000, alpha * 0.25F);
-        int eyeColor = alphaColor(0xB02020, alpha * 0.8F);
-
-        guiGraphics.fill(centerX - faceWidth / 2, centerY - faceHeight / 2, centerX + faceWidth / 2, centerY + faceHeight / 2, shadowColor);
-        guiGraphics.fill(centerX - faceWidth, centerY - faceHeight / 3, centerX + faceWidth, centerY + faceHeight, glowColor);
-
-        int eyeWidth = Math.max(2, faceWidth / 7);
-        int eyeHeight = Math.max(2, faceHeight / 12);
-        int eyeY = centerY - faceHeight / 8;
-        int eyeOffset = faceWidth / 4;
-        guiGraphics.fill(centerX - eyeOffset - eyeWidth, eyeY, centerX - eyeOffset + eyeWidth, eyeY + eyeHeight, eyeColor);
-        guiGraphics.fill(centerX + eyeOffset - eyeWidth, eyeY, centerX + eyeOffset + eyeWidth, eyeY + eyeHeight, eyeColor);
+        int left = Math.round(entry.xNorm * width) - faceWidth;
+        int top = Math.round(entry.yNorm * height) - faceHeight / 2;
+        ScreenTexture.draw(guiGraphics, LUNGING_FACE, left, top, faceWidth * 2, faceHeight / 2 + faceHeight, alpha);
     }
 
     private static void resetState() {
@@ -373,10 +348,5 @@ public final class DreadClientHandler {
 
     private static int randomTickInterval(int minTicks, int maxTicks) {
         return minTicks + RANDOM.nextInt(Math.max(1, maxTicks - minTicks + 1));
-    }
-
-    private static int alphaColor(int rgb, float alpha) {
-        int alphaByte = Mth.clamp((int) (alpha * 255.0F), 0, 255);
-        return (alphaByte << 24) | rgb;
     }
 }

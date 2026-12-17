@@ -10,6 +10,7 @@ import org.jetbrains.annotations.Nullable;
 final class Grounded extends QueenHeadAttack {
     private static final double PULL_DOWN = 0.55D;
     private static final double BURST_AFTER = 1.6D;
+    private static final double TURN_AFTER = 2.6D;
     private static final double RADIUS = 3.0D;
     private static final float GRIP = 1.4F;
 
@@ -48,7 +49,7 @@ final class Grounded extends QueenHeadAttack {
             this.strike(mark, QueenHit.GROUNDED, () -> {
                 this.fight.effects().burst(this.landing, RADIUS);
                 this.sound(SoundEvents.GENERIC_EXPLODE.value(), this.landing, 2.5F, 0.8F);
-            }).shown();
+            });
             this.sound(SoundEvents.CHAIN_PLACE, flier.position(), 2.0F, 0.5F);
         });
         this.at(land, () -> {
@@ -56,6 +57,7 @@ final class Grounded extends QueenHeadAttack {
                 this.grip.pop();
             }
             this.fight.effects().crash(this.landing, 1.5D);
+            this.fight.turnUnder(this.landing, this.tick(land + TURN_AFTER));
         });
         this.until(burst + 0.2D);
     }
@@ -63,7 +65,8 @@ final class Grounded extends QueenHeadAttack {
     @Override
     protected void everyTick(long now) {
         LivingEntity flier = this.target;
-        if (this.grip == null || flier == null || now < this.grabAt || now > this.landAt) {
+        if (this.grip == null || flier == null || now < this.grabAt || now > this.landAt
+                || flier.isPassenger() || this.fight.upOf(flier) != this.up()) {
             return;
         }
         double part = (double) (now - this.grabAt) / Math.max(1L, this.landAt - this.grabAt);

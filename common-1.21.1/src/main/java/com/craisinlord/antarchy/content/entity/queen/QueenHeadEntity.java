@@ -29,6 +29,7 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
     private static final EntityDataAccessor<Vector3f> FROM = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3f> REST = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> YAW = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> UPSIDE_DOWN = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Float> FALL_TICKS = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
@@ -50,13 +51,14 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         this.setNoGravity(true);
     }
 
-    public static QueenHeadEntity fall(ServerLevel level, QueenHead head, Vec3 from, Vec3 rest, float yaw, boolean upsideDown, boolean glimmer) {
+    public static QueenHeadEntity fall(ServerLevel level, QueenHead head, Vec3 from, Vec3 rest, float yaw, float scale, boolean upsideDown, boolean glimmer) {
         QueenHeadEntity piece = new QueenHeadEntity(AntarchyObjects.QUEEN_HEAD.get(), level);
         double height = Math.abs(from.y - rest.y);
         piece.entityData.set(HEAD, head.ordinal());
         piece.entityData.set(FROM, from.toVector3f());
         piece.entityData.set(REST, rest.toVector3f());
         piece.entityData.set(YAW, yaw);
+        piece.entityData.set(SCALE, scale);
         piece.entityData.set(UPSIDE_DOWN, upsideDown);
         piece.setGlimmerEcho(glimmer);
         piece.entityData.set(START, level.getGameTime());
@@ -74,6 +76,10 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         return this.entityData.get(YAW);
     }
 
+    public float scale() {
+        return this.entityData.get(SCALE);
+    }
+
     public boolean upsideDown() {
         return this.entityData.get(UPSIDE_DOWN);
     }
@@ -84,6 +90,10 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
 
     public float fallen(double time) {
         return Mth.clamp((float) ((time - this.entityData.get(START)) / this.entityData.get(FALL_TICKS)), 0.0F, 1.0F);
+    }
+
+    public double landedFor(double time) {
+        return Math.max(0.0D, time - this.entityData.get(START) - this.entityData.get(FALL_TICKS));
     }
 
     public Vec3 placeAt(double time) {
@@ -139,6 +149,7 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         builder.define(FROM, new Vector3f());
         builder.define(REST, new Vector3f());
         builder.define(YAW, 0.0F);
+        builder.define(SCALE, 1.0F);
         builder.define(UPSIDE_DOWN, false);
         builder.define(START, 0L);
         builder.define(FALL_TICKS, MIN_FALL_TICKS);

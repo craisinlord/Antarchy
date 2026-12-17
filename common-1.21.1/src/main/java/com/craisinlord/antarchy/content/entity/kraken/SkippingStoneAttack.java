@@ -207,7 +207,7 @@ final class SkippingStoneAttack extends KrakenAttack {
         if (victim == null || this.hops.isEmpty()) {
             return;
         }
-        if (!victim.isAlive() || victim.isRemoved() || victim.level() != this.fight.level() || victim.isPassenger()) {
+        if (!this.fight.canHit(victim) || victim.isPassenger()) {
             this.thrown = null;
             this.hops.clear();
             return;
@@ -236,7 +236,7 @@ final class SkippingStoneAttack extends KrakenAttack {
     }
 
     private void bounce(LivingEntity victim, Vec3 at) {
-        KrakenEffects.splash(this.fight.level(), this.boss, this.fight.site().onSea(at), 2.0D);
+        KrakenEffects.splash(this.fight.level(), this.fight.site().onSea(at), 2.0D);
         this.soundAt(at, SoundEvents.GENERIC_SPLASH, 2.0F, 1.0F + this.hops.size() * 0.1F);
         victim.invulnerableTime = 0;
         this.fight.hit(victim, BOUNCE_DAMAGE, at, 0.0D, 0.0D);

@@ -1,0 +1,32 @@
+{
+	"format_version": "1.12.0",
+	"minecraft:geometry": [
+		{
+			"description": {
+				"identifier": "geometry.beam_impact",
+				"texture_width": 128,
+				"texture_height": 128,
+				"visible_bounds_width": 4,
+				"visible_bounds_height": 4,
+				"visible_bounds_offset": [0, 1, 0]
+			},
+			"bones": [
+				{
+					"name": "impact",
+					"pivot": [0, 24, 0],
+					"cubes": [
+						{"origin": [-11, 24, -11], "size": [22, 0, 22], "uv": {"up": {"uv": [66, 22], "uv_size": [-22, -22]}}},
+						{"origin": [-12, 0, -11], "size": [24, 24, 0], "pivot": [0, 24, -11], "rotation": [-22.5, 0, 0], "uv": {"south": {"uv": [3, 62], "uv_size": [24, -24]}}},
+						{"origin": [-15, 8, -11], "size": [30, 16, 0], "pivot": [0, 24, -11], "rotation": [-45, 0, 0], "uv": {"south": {"uv": [0, 38], "uv_size": [30, -16]}}},
+						{"origin": [-12, 0, 11], "size": [24, 24, 0], "pivot": [0, 24, 11], "rotation": [22.5, 0, 0], "uv": {"south": {"uv": [3, 62], "uv_size": [24, -24]}}},
+						{"origin": [-15, 8, 11], "size": [30, 16, 0], "pivot": [0, 24, 11], "rotation": [45, 0, 0], "uv": {"south": {"uv": [0, 38], "uv_size": [30, -16]}}},
+						{"origin": [-11, 0, -12], "size": [0, 24, 24], "pivot": [-11, 24, 0], "rotation": [0, 0, 22.5], "uv": {"east": {"uv": [3, 62], "uv_size": [24, -24]}}},
+						{"origin": [-11, 8, -15], "size": [0, 16, 30], "pivot": [-11, 24, 0], "rotation": [0, 0, 45], "uv": {"east": {"uv": [0, 38], "uv_size": [30, -16]}}},
+						{"origin": [11, 0, -12], "size": [0, 24, 24], "pivot": [11, 24, 0], "rotation": [0, 0, -22.5], "uv": {"east": {"uv": [3, 62], "uv_size": [24, -24]}}},
+						{"origin": [11, 8, -15], "size": [0, 16, 30], "pivot": [11, 24, 0], "rotation": [0, 0, -45], "uv": {"east": {"uv": [0, 38], "uv_size": [30, -16]}}}
+					]
+				}
+			]
+		}
+	]
+}

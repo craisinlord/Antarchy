@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.content.item.ultimate.UltimateBowItem;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import net.minecraft.core.Holder;
 import net.minecraft.tags.EnchantmentTags;
-import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
@@ -65,7 +64,7 @@ public final class InnateEnchantmentHelper {
         }
 
         if (stack.getItem() instanceof KrakensGraspItem) {
-            int desiredLevel = Mth.clamp(AntarchySettings.krakensGraspInnateLoyaltyLevel(), 1, 3);
+            int desiredLevel = Math.clamp(AntarchySettings.krakensGraspInnateLoyaltyLevel(), 1, 3);
             return AntarchySettings.krakensGraspInnateLoyalty()
                     && level == desiredLevel
                     && enchantment.is(Enchantments.LOYALTY);

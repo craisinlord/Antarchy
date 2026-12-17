@@ -52,7 +52,7 @@ public final class ThoraxisEventMath {
     }
 
     public static float smooth(float value) {
-        float t = Mth.clamp(value, 0.0F, 1.0F);
+        float t = Math.clamp(value, 0.0F, 1.0F);
         return t * t * (3.0F - 2.0F * t);
     }
 

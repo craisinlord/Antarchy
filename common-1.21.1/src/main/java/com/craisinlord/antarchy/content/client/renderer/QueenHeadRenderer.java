@@ -31,6 +31,7 @@ import software.bernie.geckolib.util.RenderUtil;
 
 public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
     private static final float HANGING_PITCH = -35.0F;
+    private static final Vector3f NO_TURN = new Vector3f();
     private static final int GLIMMER_COLOUR = 0xC7FFFFFF;
 
     private final Map<QueenHead, Piece> pieces = new EnumMap<>(QueenHead.class);
@@ -56,6 +57,7 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
         double time = BossClock.renderTime(partialTick);
         float fallen = entity.fallen(time);
         float settle = fallen * fallen * (3.0F - 2.0F * fallen);
+        DeadPose pose = QueenDeadPose.at(entity.head(), fallen, entity.landedFor(time));
         Vec3 place = entity.placeAt(time).subtract(entity.getPosition(partialTick));
         ResourceLocation texture = entity.glimmer() ? QueenModel.GLIMMER_TEXTURE : QueenModel.TEXTURE;
         RenderType type = entity.glimmer() ? RenderType.entityTranslucent(texture) : RenderType.entityCutoutNoCull(texture);
@@ -69,23 +71,24 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
         } else {
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - entity.yaw()));
         }
-        poseStack.scale(QueenModel.RENDER_SCALE, QueenModel.RENDER_SCALE, QueenModel.RENDER_SCALE);
-        poseStack.translate(0.0F, piece.lift() * fallen, 0.0F);
+        float scale = QueenModel.RENDER_SCALE * entity.scale();
+        poseStack.scale(scale, scale, scale);
+        poseStack.translate(0.0F, pose.lift(piece.lifts()) * fallen, 0.0F);
         poseStack.mulPose(Axis.XP.rotationDegrees(HANGING_PITCH * (1.0F - settle)));
         poseStack.translate(-piece.pivot().x, -piece.pivot().y, -piece.pivot().z);
         for (GeoBone ancestor : piece.ancestors()) {
             rest(poseStack, ancestor);
         }
-        this.draw(poseStack, piece.root(), bufferSource.getBuffer(type), packedLight, colour);
+        this.draw(poseStack, piece.root(), bufferSource.getBuffer(type), packedLight, colour, pose);
         poseStack.popPose();
     }
 
-    private void draw(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int colour) {
+    private void draw(PoseStack poseStack, GeoBone bone, VertexConsumer buffer, int packedLight, int colour, DeadPose pose) {
         poseStack.pushPose();
-        rest(poseStack, bone);
+        rest(poseStack, bone, pose.of(bone.getName()));
         this.renderCubesOfBone(poseStack, bone, buffer, packedLight, OverlayTexture.NO_OVERLAY, colour);
         for (GeoBone child : bone.getChildBones()) {
-            this.draw(poseStack, child, buffer, packedLight, colour);
+            this.draw(poseStack, child, buffer, packedLight, colour, pose);
         }
         poseStack.popPose();
     }
@@ -112,13 +115,16 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
             rest(measure, ancestor);
         }
         Vector3f pivot = measure.last().pose().transformPosition(root.getPivotX() / 16.0F, root.getPivotY() / 16.0F, root.getPivotZ() / 16.0F, new Vector3f());
-        float lowest = lowest(measure, root, Float.MAX_VALUE);
-        return new Piece(root, List.copyOf(ancestors), pivot, pivot.y - lowest);
+        float[] lifts = new float[DeadPose.LIFT_STEPS + 1];
+        for (int step = 0; step <= DeadPose.LIFT_STEPS; step++) {
+            lifts[step] = pivot.y - lowest(measure, root, QueenDeadPose.held((float) step / DeadPose.LIFT_STEPS), Float.MAX_VALUE);
+        }
+        return new Piece(root, List.copyOf(ancestors), pivot, lifts);
     }
 
-    private static float lowest(PoseStack poseStack, GeoBone bone, float lowest) {
+    private static float lowest(PoseStack poseStack, GeoBone bone, DeadPose pose, float lowest) {
         poseStack.pushPose();
-        rest(poseStack, bone);
+        rest(poseStack, bone, pose.of(bone.getName()));
         Vector3f point = new Vector3f();
         for (GeoCube cube : bone.getCubes()) {
             poseStack.pushPose();
@@ -136,30 +142,28 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
             poseStack.popPose();
         }
         for (GeoBone child : bone.getChildBones()) {
-            lowest = lowest(poseStack, child, lowest);
+            lowest = lowest(poseStack, child, pose, lowest);
         }
         poseStack.popPose();
         return lowest;
     }
 
     static void rest(PoseStack poseStack, GeoBone bone) {
+        rest(poseStack, bone, NO_TURN);
+    }
+
+    private static void rest(PoseStack poseStack, GeoBone bone, Vector3f turn) {
         BoneSnapshot rest = bone.getInitialSnapshot();
         poseStack.translate(-rest.getOffsetX() / 16.0F, rest.getOffsetY() / 16.0F, rest.getOffsetZ() / 16.0F);
         poseStack.translate(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F, bone.getPivotZ() / 16.0F);
-        if (rest.getRotZ() != 0.0F) {
-            poseStack.mulPose(Axis.ZP.rotation(rest.getRotZ()));
-        }
-        if (rest.getRotY() != 0.0F) {
-            poseStack.mulPose(Axis.YP.rotation(rest.getRotY()));
-        }
-        if (rest.getRotX() != 0.0F) {
-            poseStack.mulPose(Axis.XP.rotation(rest.getRotX()));
-        }
+        poseStack.mulPose(Axis.ZP.rotation(rest.getRotZ() + turn.z));
+        poseStack.mulPose(Axis.YP.rotation(rest.getRotY() - turn.y));
+        poseStack.mulPose(Axis.XP.rotation(rest.getRotX() - turn.x));
         poseStack.scale(rest.getScaleX(), rest.getScaleY(), rest.getScaleZ());
         poseStack.translate(-bone.getPivotX() / 16.0F, -bone.getPivotY() / 16.0F, -bone.getPivotZ() / 16.0F);
     }
 
-    private record Piece(GeoBone root, List<GeoBone> ancestors, Vector3f pivot, float lift) {
+    private record Piece(GeoBone root, List<GeoBone> ancestors, Vector3f pivot, float[] lifts) {
     }
 
     private static final class Model extends GeoModel<QueenHeadEntity> {

@@ -1,0 +1,45 @@
+package com.craisinlord.antarchy.content.entity;
+
+import net.minecraft.core.BlockPos;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+
+public abstract class SteadfastMonster extends Monster {
+    protected SteadfastMonster(EntityType<? extends Monster> type, Level level) {
+        super(type, level);
+    }
+
+    protected boolean takesKnockback() {
+        return true;
+    }
+
+    protected boolean landsHard() {
+        return true;
+    }
+
+    protected boolean shrugsOff(MobEffectInstance effect) {
+        return false;
+    }
+
+    @Override
+    public void knockback(double strength, double x, double z) {
+        if (this.takesKnockback()) {
+            super.knockback(strength, x, z);
+        }
+    }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        return !this.shrugsOff(effect) && super.canBeAffected(effect);
+    }
+
+    @Override
+    protected void checkFallDamage(double y, boolean onGround, BlockState state, BlockPos pos) {
+        if (this.landsHard()) {
+            super.checkFallDamage(y, onGround, state, pos);
+        }
+    }
+}

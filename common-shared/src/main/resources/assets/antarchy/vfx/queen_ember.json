@@ -1,0 +1,66 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:queen_ember",
+      "basic_render_parameters": {
+        "material": "particles_blend",
+        "texture": "queen/cinder"
+      }
+    },
+    "components": {
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.05
+      },
+      "minecraft:emitter_local_space": {
+        "position": true,
+        "rotation": true
+      },
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "0.4+0.25*variable.particle_random_4"
+      },
+      "minecraft:particle_initial_speed": 0.3,
+      "minecraft:particle_motion_dynamic": {
+        "linear_drag_coefficient": 1.4
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "90*math.floor(variable.particle_random_1*4)"
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "(0.07+0.07*variable.particle_random_3)*(1-variable.particle_age/variable.particle_lifetime)",
+          "(0.07+0.07*variable.particle_random_3)*(1-variable.particle_age/variable.particle_lifetime)"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 4,
+          "texture_height": 4,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            4,
+            4
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 2
+      },
+      "minecraft:emitter_shape_sphere": {
+        "radius": 0.5,
+        "direction": "outwards",
+        "surface_only": false
+      }
+    }
+  }
+}

@@ -3,9 +3,7 @@ package com.craisinlord.antarchy.content.worldgen;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.integrated_api.mixins.structures.StructurePoolAccessor;
 import com.google.gson.Gson;
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonPrimitive;
 import com.mojang.datafixers.util.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import java.io.IOException;
@@ -93,10 +91,6 @@ public final class VillagePoolAdditions {
             case "terrain_matching" -> StructureTemplatePool.Projection.TERRAIN_MATCHING;
             default -> throw new IllegalArgumentException("Unknown structure pool projection: " + value);
         };
-    }
-
-    private static JsonElement primitive(String value) {
-        return new JsonPrimitive(value);
     }
 
     private static String stringValue(JsonObject object, String key, String fallback) {

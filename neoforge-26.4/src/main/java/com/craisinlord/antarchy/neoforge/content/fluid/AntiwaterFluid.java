@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.neoforge.registry.AntarchyNeoforgeBlocks;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.item.ItemEntity;
@@ -23,14 +24,11 @@ import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.LiquidBlockContainer;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.StateDefinition;
-import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.fluids.BaseFlowingFluid;
 
@@ -316,7 +314,7 @@ public final class AntiwaterFluid extends BaseFlowingFluid {
         BlockState aboveState = level.getBlockState(abovePos);
         FluidState aboveFluid = level.getFluidState(abovePos);
 
-        if (aboveFluid.is(net.minecraft.tags.FluidTags.WATER)) {
+        if (aboveFluid.is(FluidTags.WATER)) {
             BlockState result = state.isSource()
                 ? AntarchyNeoforgeBlocks.ANTIMETAL.get().defaultBlockState()
                 : AntarchyNeoforgeBlocks.NYXITE.get().defaultBlockState();
@@ -416,7 +414,6 @@ public final class AntiwaterFluid extends BaseFlowingFluid {
             level.scheduleTick(pos.relative(direction), this, tickDelay);
         }
     }
-
 
     @Override
     public boolean move(LivingEntity entity, Vec3 movementVector, double gravity) {

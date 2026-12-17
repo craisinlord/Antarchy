@@ -102,12 +102,6 @@ public class GlimmerRenderer extends GeoEntityRenderer<GlimmerEntity> {
         poseStack.popPose();
     }
 
-    private static int packColor(float alpha, float brightness) {
-        int alphaByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
-        int colorByte = Mth.clamp(Math.round(brightness * 255.0F), 0, 255);
-        return (alphaByte << 24) | (colorByte << 16) | (colorByte << 8) | colorByte;
-    }
-
     private static float brightnessFor(GlimmerEntity entity, float partialTick) {
         float cooldownFraction = entity.getAbilityCooldownFraction(partialTick);
         return Mth.lerp(cooldownFraction, 1.0F, COOLDOWN_DIM_MIN);

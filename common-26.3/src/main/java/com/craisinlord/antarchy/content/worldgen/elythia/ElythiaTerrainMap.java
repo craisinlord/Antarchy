@@ -171,7 +171,7 @@ public final class ElythiaTerrainMap {
         for (int index = 0; index < columns; index++) {
             int x = index % size;
             int z = index / size;
-            float shade = Mth.clamp((floors[index] - LOW_HEIGHT) / (float) (HIGH_HEIGHT - LOW_HEIGHT), 0.0F, 1.0F);
+            float shade = Math.clamp((floors[index] - LOW_HEIGHT) / (float) (HIGH_HEIGHT - LOW_HEIGHT), 0.0F, 1.0F);
             biomeCounts.merge(biomes[index], 1, Integer::sum);
             if (fluids[index] == DRY) {
                 landColumns++;
@@ -182,7 +182,7 @@ public final class ElythiaTerrainMap {
                 heightImage.setRGB(x, z, gray << 16 | gray << 8 | gray);
             } else {
                 fluidColumns++;
-                float depth = Mth.clamp((heights[index] - floors[index]) / (float) DEEP_FLUID, 0.0F, 1.0F);
+                float depth = Math.clamp((heights[index] - floors[index]) / (float) DEEP_FLUID, 0.0F, 1.0F);
                 if (fluids[index] == LUMEN) {
                     lumenColumns++;
                     heightImage.setRGB(x, z, scale(0x60F0E0, 1.0F - depth * 0.6F));
@@ -221,13 +221,13 @@ public final class ElythiaTerrainMap {
     }
 
     private static int solveSurface(DensitySampler.Bound density, int x, int z, int bottom, int top) {
-        return Mth.clamp(Mth.floor(density.sampleValue(x, 0, z)), bottom, top);
+        return Math.clamp(Mth.floor(density.sampleValue(x, 0, z)), bottom, top);
     }
 
     private static int scale(int color, float factor) {
-        int red = Mth.clamp((int) ((color >> 16 & 0xFF) * factor), 0, 255);
-        int green = Mth.clamp((int) ((color >> 8 & 0xFF) * factor), 0, 255);
-        int blue = Mth.clamp((int) ((color & 0xFF) * factor), 0, 255);
+        int red = Math.clamp((int) ((color >> 16 & 0xFF) * factor), 0, 255);
+        int green = Math.clamp((int) ((color >> 8 & 0xFF) * factor), 0, 255);
+        int blue = Math.clamp((int) ((color & 0xFF) * factor), 0, 255);
         return red << 16 | green << 8 | blue;
     }
 }

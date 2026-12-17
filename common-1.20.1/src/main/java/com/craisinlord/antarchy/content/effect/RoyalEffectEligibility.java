@@ -1,11 +1,9 @@
 package com.craisinlord.antarchy.content.effect;
 
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.antarchy.content.entity.royal.RoyalBossEntity;
 import com.craisinlord.antarchy.content.item.RoyalAssailantArmorItem;
 import com.craisinlord.antarchy.content.item.RoyalGuardianArmorItem;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -21,10 +19,6 @@ public final class RoyalEffectEligibility {
 
     public static boolean isDilated(MobEffectInstance instance) {
         return RoyalEffectHooks.dilatedHolder() != null && instance.getEffect() == RoyalEffectHooks.dilatedHolder();
-    }
-
-    public static boolean isContracted(MobEffectInstance instance) {
-        return RoyalEffectHooks.contractedHolder() != null && instance.getEffect() == RoyalEffectHooks.contractedHolder();
     }
 
     public static boolean canApplyCommanded(LivingEntity entity) {
@@ -55,9 +49,5 @@ public final class RoyalEffectEligibility {
             return canApplyDilated(entity);
         }
         return true;
-    }
-
-    public static boolean canUseCommandSource(Entity source) {
-        return source instanceof Player || source instanceof RoyalBossEntity;
     }
 }

@@ -10,6 +10,7 @@ import com.craisinlord.antarchy.content.entity.UpwardFallingBlockEntity;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.portal.PermanentPortalType;
 import com.craisinlord.antarchy.neoforge.compat.AlexsCavesPack;
+import com.craisinlord.antarchy.neoforge.dev.BossHarness;
 import com.craisinlord.antarchy.neoforge.dev.DimFuzz;
 import com.craisinlord.antarchy.neoforge.dev.StructureUpgrade;
 import com.craisinlord.antarchy.neoforge.registry.*;
@@ -22,26 +23,26 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.loading.FMLEnvironment;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.registries.RegisterEvent;
 
 @Mod(Antarchy.MODID)
 public class AntarchyNeoforge {
-    public static IEventBus modEventBusTempHolder = null;
-
     public AntarchyNeoforge(IEventBus modEventBus, ModContainer modContainer) {
-        modEventBusTempHolder = modEventBus;
-        // dev tools are left out of release jars, so only touch them when asked for
         if (Boolean.getBoolean("antarchy.dimfuzz")) {
             DimFuzz.initIfEnabled();
         }
         if (System.getProperty("antarchy.upgradestructures") != null) {
             StructureUpgrade.initIfEnabled();
         }
+        if (!FMLEnvironment.production && System.getProperty(BossHarness.PROPERTY) != null) {
+            BossHarness.init();
+        }
         modEventBus.addListener(AntarchyNeoforge::registerAdvancementTriggers);
         modEventBus.addListener(AlexsCavesPack::addPack);
         bootstrapGameRules();
-        AntarchyConfigModuleNeoforge.init(modContainer);
+        AntarchyConfigModuleNeoforge.init(modContainer, modEventBus);
         bindCommonObjects();
         if (isSupportedInfinityLoaded()) {
             InfinityCompat.bind(new NeoForgeInfinityCompat());

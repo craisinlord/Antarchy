@@ -5,7 +5,7 @@ import net.minecraft.commands.CommandPermissionLevels;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.entity.portal.DimensionalTearEntity;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.DoubleArgumentType;
+import net.minecraft.commands.arguments.DoubleArgument;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
@@ -30,8 +30,8 @@ public final class DimensionalTearCommand {
                         .executes(context -> spawnPair(context, DEFAULT_GAP))
                         .then(Commands.literal("single")
                                 .executes(DimensionalTearCommand::spawnSingle))
-                        .then(Commands.argument("blocksAhead", DoubleArgumentType.doubleArg(2.0D, 512.0D))
-                                .executes(context -> spawnPair(context, DoubleArgumentType.getDouble(context, "blocksAhead"))))
+                        .then(Commands.argument("blocksAhead", DoubleArgument.doubleArg(2.0D, 512.0D))
+                                .executes(context -> spawnPair(context, DoubleArgument.getDouble(context, "blocksAhead"))))
         );
     }
 

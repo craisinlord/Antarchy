@@ -81,17 +81,7 @@
         {
           "type": "minecraft:item",
           "name": "antarchy:rainbow_sugar",
-          "weight": 8,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1.0,
-                "max": 4.0
-              }
-            }
-          ]
+          "weight": 8
         },
         {
           "type": "minecraft:item",

@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.content.item.KrakensGraspItem;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -77,6 +76,13 @@ public class KrakensGraspThrownTrident extends AbstractArrow implements ItemSupp
         }
 
         Entity owner = this.getOwner();
+        if (this.isNoPhysics() && owner != null && (!owner.isAlive() || owner.isSpectator()) && this.level() instanceof ServerLevel level) {
+            if (this.pickup == Pickup.ALLOWED) {
+                this.spawnAtLocation(level, this.getPickupItem(), 0.1F);
+            }
+            this.discard();
+            return;
+        }
         int loyalty = this.effectiveLoyaltyLevel();
         if (loyalty > 0 && (this.dealtDamage || this.isNoPhysics()) && owner instanceof LivingEntity livingOwner && livingOwner.isAlive()) {
             this.setNoPhysics(true);
@@ -98,7 +104,7 @@ public class KrakensGraspThrownTrident extends AbstractArrow implements ItemSupp
     }
 
     private int effectiveLoyaltyLevel() {
-        return AntarchySettings.krakensGraspInnateLoyalty() ? Mth.clamp(AntarchySettings.krakensGraspInnateLoyaltyLevel(), 1, 3) : 0;
+        return AntarchySettings.krakensGraspInnateLoyalty() ? Math.clamp(AntarchySettings.krakensGraspInnateLoyaltyLevel(), 1, 3) : 0;
     }
 
     @Override

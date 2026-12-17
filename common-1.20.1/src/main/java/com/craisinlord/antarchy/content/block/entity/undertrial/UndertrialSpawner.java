@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.block.entity.undertrial;
 
 import com.craisinlord.antarchy.content.block.UndertrialSpawnerBlock;
+import com.craisinlord.antarchy.content.entity.HoverboardEntity;
+import com.craisinlord.antarchy.content.entity.MobGearScaling;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -35,6 +37,7 @@ public final class UndertrialSpawner {
     public static final int DETECT_PLAYER_SPAWN_BUFFER = 40;
     public static final int DEFAULT_TARGET_COOLDOWN_LENGTH = 36000;
     public static final int DEFAULT_PLAYER_SCAN_RANGE = 14;
+    private static final String HOVERBOARD_KEY = "AntarchyHoverboard";
     private static final int MAX_MOB_TRACKING_DISTANCE = 47;
     private static final int MAX_MOB_TRACKING_DISTANCE_SQR = Mth.square(MAX_MOB_TRACKING_DISTANCE);
     private final UndertrialSpawnerConfig normalConfig;
@@ -226,8 +229,15 @@ public final class UndertrialSpawner {
             mob.setPersistenceRequired();
             spawnData.getEquipment().ifPresent(table -> table.equip(mob));
         }
+        MobGearScaling.equipTrialSpawn(entity);
         if (!level.tryAddFreshEntityWithPassengers(entity)) {
             return Optional.empty();
+        }
+        if (entity instanceof Mob mob) {
+            float chance = this.data.nextSpawnData.map(next -> next.entityToSpawn().getFloat(HOVERBOARD_KEY)).orElse(0.0F);
+            if (chance > 0.0F && mob.getRandom().nextFloat() < chance && !mob.isInWater()) {
+                HoverboardEntity.mountOnNewBoard(mob, level);
+            }
         }
         int flame = this.isOminous ? UndertrialSpawnerEffects.FLAME_OMINOUS : UndertrialSpawnerEffects.FLAME_NORMAL;
         UndertrialSpawnerEffects.spawnerSpawn(level, pos, flame);

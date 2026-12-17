@@ -2,7 +2,6 @@ package com.craisinlord.antarchy.fabric;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.command.AntarchyVoteReminder;
 import com.craisinlord.antarchy.content.command.CaterpillarCommand;
 import com.craisinlord.antarchy.content.command.CavarynCommand;
 import com.craisinlord.antarchy.content.command.DimensionResetCommand;
@@ -10,7 +9,7 @@ import com.craisinlord.antarchy.content.command.DimensionalTearCommand;
 import com.craisinlord.antarchy.content.command.ElythiaCommand;
 import com.craisinlord.antarchy.content.command.MobGearCommand;
 import com.craisinlord.antarchy.content.command.PortalGunCommand;
-import com.craisinlord.antarchy.content.command.QueenLocateCommand;
+import com.craisinlord.antarchy.content.command.QueenCageCommand;
 import com.craisinlord.antarchy.content.command.RoyalCommand;
 import com.craisinlord.antarchy.content.command.ThoraxisCommand;
 import com.craisinlord.antarchy.content.dispenser.AnvilCannonDispenseBehavior;
@@ -38,6 +37,7 @@ import com.craisinlord.antarchy.content.item.AttitudeAdjusterSlamManager;
 import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
 import com.craisinlord.antarchy.content.item.GiantFryingPanItem;
 import com.craisinlord.antarchy.content.item.PortalGunItem;
+import com.craisinlord.antarchy.content.item.ScorpionWhipTetherManager;
 import com.craisinlord.antarchy.content.item.WormHookTetherManager;
 import com.craisinlord.antarchy.content.migration.DimensionResetManager;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
@@ -46,12 +46,15 @@ import com.craisinlord.antarchy.content.portalgun.PortalGunMoonAimSync;
 import com.craisinlord.antarchy.content.portalgun.PortalGunProjectileEntity;
 import com.craisinlord.antarchy.content.portalgun.PortalGunResetManager;
 import com.craisinlord.antarchy.content.portalgun.PortalGunSavedData;
+import com.craisinlord.antarchy.content.rules.FallenKingCrownRules;
+import com.craisinlord.antarchy.content.rules.PlayerActionRules;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.transit.AntTransit;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricBlocks;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricItems;
@@ -63,7 +66,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.UUID;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.loader.api.FabricLoader;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.CommonLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
@@ -83,7 +85,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.player.Player;
@@ -102,6 +103,8 @@ public final class AntarchyFabricEvents {
     }
 
     public static void register() {
+        AntarchyFabricAttachments.init();
+        registerPlayerActionRules();
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> PortalGunProjectileEntity.releaseAllProjectileTickets());
         ServerLifecycleEvents.SERVER_STOPPING.register(PortalGunResetManager::clear);
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> AntArrivalScheduler.clear());
@@ -111,16 +114,14 @@ public final class AntarchyFabricEvents {
         ServerLifecycleEvents.SERVER_STOPPING.register(server -> PortalGunMoonAimSync.clear());
         CommonLifecycleEvents.TAGS_LOADED.register((registries, client) -> FossilPools.clearCache());
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            AntarchyVoteReminder.onPlayerLogin(handler.player, FabricLoader.getInstance().isModLoaded("boogaloo_core"));
             PortalGunSavedData.clearMissingGuns(handler.player);
             DimensionResetManager.onPlayerJoin(handler.player);
         });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) -> {
-            AntarchyVoteReminder.register(dispatcher);
             CavarynCommand.register(dispatcher);
             CaterpillarCommand.register(dispatcher);
             DimensionalTearCommand.register(dispatcher);
-            QueenLocateCommand.register(dispatcher);
+            QueenCageCommand.register(dispatcher);
             RoyalCommand.register(dispatcher);
             PortalGunCommand.register(dispatcher);
             ElythiaCommand.register(dispatcher);
@@ -164,6 +165,7 @@ public final class AntarchyFabricEvents {
                 BloodglassManager.handleDeath(sp);
             }
             PermanentPortalManager.handleSacrifice(entity);
+            FallenKingCrownRules.onKill(entity, damageSource);
             if (entity instanceof RainbowAntEntity rainbowAnt) {
                 rainbowAnt.tryIgniteInfinityPortalOnDeath();
             }
@@ -201,6 +203,9 @@ public final class AntarchyFabricEvents {
                     || player.getOffhandItem().getItem() instanceof PortalGunItem) {
                 return InteractionResult.FAIL;
             }
+            if (player instanceof ServerPlayer serverPlayer) {
+                QueenCagePlates.struck(serverPlayer, pos);
+            }
             return InteractionResult.PASS;
         });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
@@ -227,6 +232,7 @@ public final class AntarchyFabricEvents {
                 tickBloodglassRecharge(level);
                 AttitudeAdjusterSlamManager.tick(level);
                 for (ServerPlayer player : level.players()) {
+                    ScorpionWhipTetherManager.tick(player);
                     WormHookTetherManager.tick(player);
                 }
             }
@@ -235,6 +241,27 @@ public final class AntarchyFabricEvents {
             AntTransit.tick(server);
             invertedPlayers.retainAll(activeThisTick);
         });
+    }
+
+    private static void registerPlayerActionRules() {
+        AttackEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
+                PlayerActionRules.whipStopsAttack(player, entity) || PlayerActionRules.isParalyzed(player)
+                        ? InteractionResult.FAIL : InteractionResult.PASS);
+        AttackBlockCallback.EVENT.register((player, world, hand, pos, direction) ->
+                PlayerActionRules.whipStopsBlockHit(player) || PlayerActionRules.isParalyzed(player)
+                        ? InteractionResult.FAIL : InteractionResult.PASS);
+        UseBlockCallback.EVENT.register((player, world, hand, hitResult) -> useResult(player));
+        UseItemCallback.EVENT.register((player, world, hand) ->
+                new InteractionResultHolder<>(useResult(player), player.getItemInHand(hand)));
+        UseEntityCallback.EVENT.register((player, world, hand, entity, hitResult) ->
+                PlayerActionRules.isParalyzed(player) ? InteractionResult.FAIL : InteractionResult.PASS);
+    }
+
+    private static InteractionResult useResult(Player player) {
+        if (PlayerActionRules.pullWhip(player)) {
+            return InteractionResult.SUCCESS;
+        }
+        return PlayerActionRules.isParalyzed(player) ? InteractionResult.FAIL : InteractionResult.PASS;
     }
 
     private static void registerTrades() {

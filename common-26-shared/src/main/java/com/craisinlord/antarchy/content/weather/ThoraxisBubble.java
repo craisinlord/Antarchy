@@ -93,8 +93,8 @@ public record ThoraxisBubble(UUID id, double x, double y, double z, double vx, d
 
     public float presence(double time) {
         double age = time - this.born;
-        float fadeIn = (float) Mth.clamp(age / FADE_TICKS, 0.0D, 1.0D);
-        float fadeOut = (float) Mth.clamp((this.born + this.life - time) / FADE_TICKS, 0.0D, 1.0D);
+        float fadeIn = (float) Math.clamp(age / FADE_TICKS, 0.0D, 1.0D);
+        float fadeOut = (float) Math.clamp((this.born + this.life - time) / FADE_TICKS, 0.0D, 1.0D);
         return Math.min(fadeIn, fadeOut);
     }
 

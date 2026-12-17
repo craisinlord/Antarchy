@@ -118,6 +118,11 @@ public class TentacleEntity extends Mob implements GeoEntity {
     }
 
     @Override
+    public boolean shouldBeSaved() {
+        return false;
+    }
+
+    @Override
     public void tick() {
         super.tick();
         if (this.level().isClientSide) {

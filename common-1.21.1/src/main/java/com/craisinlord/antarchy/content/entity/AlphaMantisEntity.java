@@ -1,12 +1,13 @@
 package com.craisinlord.antarchy.content.entity;
 
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
+import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
 import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.anthology.boss.ground.GroundMark;
@@ -16,6 +17,7 @@ import com.craisinlord.antarchy.content.entity.mantis.AlphaFight;
 import com.craisinlord.antarchy.content.entity.mantis.AlphaMantisPartEntity;
 import com.craisinlord.antarchy.content.entity.mantis.MantisAction;
 import com.craisinlord.antarchy.content.entity.mantis.MantisGrip;
+import com.craisinlord.antarchy.content.entity.mantis.MantisSounds;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
@@ -62,9 +64,11 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import software.bernie.geckolib.animation.RawAnimation;
 
 public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource {
     private static final EntityDataAccessor<CompoundTag> MARKS =
@@ -95,8 +99,7 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
     private static final float[] STAGE_FLOORS = {0.6F, 0.25F};
     private static final double LATER_SUMMON_PACE = 0.75D;
     private static final float OPENING_DAMAGE_MULTIPLIER = 1.25F;
-    private static final float FOLDED_CLAWS_DAMAGE_MULTIPLIER = 0.4F;
-    private static final double FOLDED_CLAWS_ARC = 0.64D;
+    public static final double LEAST_LANDED = 0.13D;
     private static final double GOOD_HIT_SHARE = 0.75D;
     private static final int GOOD_HIT_SPACING_TICKS = 8;
     private static final float SHAKE_RADIUS = 48.0F;
@@ -106,13 +109,25 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
     private static final double CATCH_UP_SPEED = 0.72D;
     private static final double CATCH_UP_DISTANCE = 18.0D;
     private static final double STALK_CLOSEST = 5.0D;
-    private static final double HELD_FEET = 1.0D;
-    private static final double FACE_HEIGHT = 5.0D;
-    private static final double FACE_AHEAD = 2.4D;
+    private static final double FACE_HEIGHT = 10.4D;
+    private static final double FACE_AHEAD = 0.4D;
+    private static final double FALLEN_HEAD_AHEAD = 5.5D;
+    private static final double FALLEN_HEAD_TOP = 10.0D;
+    private static final double DRAWN_PAST_SIDES = 5.0D;
+    private static final double DRAWN_PAST_ENDS = 3.0D;
     private static final int GENTLE_FALL_TICKS = 120;
     private static final int GENTLE_FALL_REFRESH = 20;
     private static final double SAFE_DROP = 2.5D;
+    private static final double STRIDE_TICKS_PER_BLOCK = 40.0D / 10.2D;
+    private static final double STEP_BLOCKS = 10.2D / 4.0D;
+    private static final double LONGEST_STRIDE = 1.0D;
+    private static final double VOICE_HEIGHT = 9.0D;
+    private static final int HURT_SOUND_SPACING = 10;
+    private static final int SAME_CRY_TICKS = 3;
+    private static final RawAnimation SLASH_ANIM = RawAnimation.begin().thenPlay("extra.slash");
+    private static final RawAnimation FLYING_CUT_ANIM = RawAnimation.begin().thenPlay("extra.flying_cut");
     private static final int CLEAR_STEPS = 8;
+    private static final double LOWEST_HOLD = 0.05D;
 
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE,
             Antarchy.id("entities/alpha_mantis_glimmer"));
@@ -143,6 +158,10 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
     private boolean lentGentleFall;
     private int lastGoodHitTick = -GOOD_HIT_SPACING_TICKS;
     private int lastRangeFeedbackTick;
+    private int quietUntil;
+    private int criedOutAt = -100;
+    private double walked;
+    private Vec3 steppedFrom = Vec3.ZERO;
 
     public AlphaMantisEntity(EntityType<? extends AlphaMantisEntity> entityType, Level level) {
         super(entityType, level);
@@ -263,8 +282,108 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
     }
 
     @Override
-    public float modelShare() {
-        return 1.0F;
+    public boolean sinksIntoSlopes() {
+        return true;
+    }
+
+    @Override
+    public double strideTicksPerBlock() {
+        return STRIDE_TICKS_PER_BLOCK;
+    }
+
+    @Override
+    public boolean walks() {
+        return false;
+    }
+
+    @Override
+    public boolean fallsDead() {
+        return false;
+    }
+
+    @Override
+    protected RawAnimation attackClip(boolean flying, boolean second) {
+        return flying ? FLYING_CUT_ANIM : SLASH_ANIM;
+    }
+
+    @Override
+    protected SoundEvent strikeSound() {
+        return MantisSounds.SLASH.get();
+    }
+
+    @Nullable
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return this.isActing() || this.speaking() ? null : MantisSounds.CHATTER.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return (this.isOpen() ? MantisSounds.HURT_OPEN : MantisSounds.HURT).get();
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return MantisSounds.DEFEAT.get();
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 2.0F;
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.96F + this.random.nextFloat() * 0.08F;
+    }
+
+    @Override
+    protected void playHurtSound(DamageSource source) {
+        if (!this.speaking()) {
+            this.quietUntil = this.tickCount + HURT_SOUND_SPACING;
+            this.criedOutAt = this.tickCount;
+            super.playHurtSound(source);
+        }
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+    }
+
+    private boolean speaking() {
+        return this.tickCount < this.quietUntil;
+    }
+
+    private boolean isOpen() {
+        return this.isActing() && this.action().openingAt(BossClock.now(this.level()) - this.actionStart()) != MantisAction.Opening.NONE;
+    }
+
+    public void voice(SoundEvent sound, float volume, int ticks) {
+        this.voice(sound, volume, 1.0F, ticks);
+    }
+
+    public void voice(SoundEvent sound, float volume, float pitch, int ticks) {
+        this.quietUntil = this.tickCount + ticks;
+        if (sound == MantisSounds.HURT_OPEN.get()) {
+            if (this.tickCount - this.criedOutAt <= SAME_CRY_TICKS) {
+                return;
+            }
+            this.criedOutAt = this.tickCount;
+        }
+        this.soundAt(this.position().add(0.0D, VOICE_HEIGHT, 0.0D), sound, volume, pitch);
+    }
+
+    private void tickSteps() {
+        double moved = Math.hypot(this.getX() - this.steppedFrom.x, this.getZ() - this.steppedFrom.z);
+        this.steppedFrom = this.position();
+        if (!this.onGround() || this.motion().aloft() || moved > LONGEST_STRIDE) {
+            return;
+        }
+        this.walked += moved;
+        if (this.walked >= STEP_BLOCKS) {
+            this.walked = 0.0D;
+            this.sound(MantisSounds.STEP.get(), 1.3F, 0.95F + this.random.nextFloat() * 0.1F);
+        }
     }
 
     public void sound(SoundEvent sound, float volume, float pitch) {
@@ -297,6 +416,15 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
 
     public Vec3 facePoint() {
         return AlphaFight.off(this.position(), this.facingAngle(), FACE_AHEAD, 0.0D).add(0.0D, FACE_HEIGHT, 0.0D);
+    }
+
+    private Vec3 overFallenHead() {
+        return AlphaFight.off(this.position(), this.facingAngle(), FALLEN_HEAD_AHEAD, 0.0D).add(0.0D, FALLEN_HEAD_TOP, 0.0D);
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(DRAWN_PAST_SIDES, DRAWN_PAST_ENDS, DRAWN_PAST_SIDES);
     }
 
     public void showFace() {
@@ -344,7 +472,11 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
     }
 
     public boolean grab(LivingEntity prey) {
-        if (!prey.isAlive() || this.isVehicle()) {
+        return this.isAlive() && prey.isAlive() && this.take(prey);
+    }
+
+    public boolean take(LivingEntity prey) {
+        if (prey.isRemoved() || this.isVehicle()) {
             return false;
         }
         prey.stopRiding();
@@ -354,14 +486,18 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         if (!prey.startRiding(this, true)) {
             return false;
         }
-        if (prey instanceof MantisEntity mantis) {
+        if (prey instanceof MantisEntity mantis && mantis.isAlive()) {
             mantis.follower().caught(this.facingAngle() + Math.PI);
         }
         return true;
     }
 
+    public boolean carries(Entity prey) {
+        return prey.getVehicle() == this && !prey.isRemoved();
+    }
+
     public boolean isHolding(Entity prey) {
-        return prey.getVehicle() == this && prey.isAlive() && !prey.isRemoved();
+        return this.carries(prey) && prey.isAlive();
     }
 
     public void moveHeld(Vec3 to, int ticks, boolean thrown) {
@@ -402,13 +538,13 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         }
     }
 
-    private Vec3 heldAt() {
+    private Vec3 heldAt(Entity held) {
         double now = BossClock.now(this.level());
         if (this.heldPath != null) {
             return this.heldPath.at(now);
         }
         Vec3 grip = MantisGrip.at(this.action(), now - this.actionStart());
-        return AlphaFight.off(this.position(), this.facingAngle(), grip.z, grip.x).add(0.0D, grip.y - HELD_FEET, 0.0D);
+        return AlphaFight.off(this.position(), this.facingAngle(), grip.z, grip.x).add(0.0D, Math.max(LOWEST_HOLD, grip.y - held.getBbHeight() * 0.5D), 0.0D);
     }
 
     @Override
@@ -416,7 +552,7 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         if (!this.hasPassenger(passenger)) {
             return;
         }
-        Vec3 wanted = this.heldAt();
+        Vec3 wanted = this.heldAt(passenger);
         Vec3 safe = this.position().add(0.0D, 0.1D, 0.0D);
         Vec3 at = wanted;
         for (int step = 1; step <= CLEAR_STEPS && !this.fits(passenger, at); step++) {
@@ -481,10 +617,7 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
                 }
                 amount *= falloff;
             }
-            if (this.action().guards() && this.comesFromFront(source)) {
-                amount *= FOLDED_CLAWS_DAMAGE_MULTIPLIER;
-                this.sound(SoundEvents.SHIELD_BLOCK, 1.4F, 1.3F);
-            } else if (this.isActing() && this.action().openingAt(BossClock.now(this.level()) - this.actionStart()) != MantisAction.Opening.NONE) {
+            if (this.isOpen()) {
                 amount *= OPENING_DAMAGE_MULTIPLIER;
             }
         }
@@ -498,15 +631,6 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
             this.fight.hurt(Math.max(0.0F, before - this.getHealth()), counts);
         }
         return hurt;
-    }
-
-    private boolean comesFromFront(DamageSource source) {
-        Vec3 from = source.getSourcePosition();
-        if (from == null) {
-            return false;
-        }
-        double off = AlphaFight.angleTo(this.position(), from) - this.facingAngle();
-        return Math.cos(off) > FOLDED_CLAWS_ARC;
     }
 
     @Override
@@ -538,7 +662,6 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         super.die(source);
         if (!this.level().isClientSide && this.dead && this.diesSlowly()) {
             this.startAction(MantisAction.DEFEAT, this.level().getGameTime());
-            this.sound(AntarchySoundEvents.MANTIS_AMBIENT.get(), 3.0F, 0.4F);
         }
     }
 
@@ -557,6 +680,9 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         if (this.level().isClientSide || this.fight == null) {
             return;
         }
+        if (!this.isActing()) {
+            this.startAction(MantisAction.DEFEAT, this.level().getGameTime() - this.deathTime);
+        }
         if (this.deathTime == MantisAction.DEFEAT_THUD) {
             this.fight.thud();
         }
@@ -565,6 +691,16 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
             this.level().broadcastEntityEvent(this, (byte) 60);
             this.remove(RemovalReason.KILLED);
         }
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
+    }
+
+    @Override
+    public boolean canChangeDimensions(Level from, Level to) {
+        return false;
     }
 
     private float rangeFalloff(DamageSource source) {
@@ -612,31 +748,22 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
             return false;
         }
 
-        boolean atSurface = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos).getY() <= pos.getY();
-        boolean hasFloorClearance = level.isEmptyBlock(pos.above());
-        boolean hasCeilingClearance = level.isEmptyBlock(pos.below());
-        boolean floorSupport = level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
-                && !(level.getBlockState(pos.below()).getBlock() instanceof LeavesBlock);
-        boolean ceilingSupport = level.getBlockState(pos.above()).isFaceSturdy(level, pos.above(), Direction.DOWN)
-                && !(level.getBlockState(pos.above()).getBlock() instanceof LeavesBlock);
-        boolean posOpen = level.isEmptyBlock(pos) && (hasFloorClearance || hasCeilingClearance) && level.getFluidState(pos).isEmpty();
-        boolean onSolidGround = floorSupport || ceilingSupport;
-
-        if (!posOpen || !onSolidGround || !atSurface) {
+        if (level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ()) > pos.getY()
+                || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())) {
+            return false;
+        }
+        BlockState floor = level.getBlockState(pos.below());
+        if (floor.getBlock() instanceof LeavesBlock || !floor.isFaceSturdy(level, pos.below(), Direction.UP)) {
             return false;
         }
 
-        if (!level.getLevel().getEntitiesOfClass(AlphaMantisEntity.class, new AABB(pos).inflate(128.0D), Entity::isAlive).isEmpty()) {
+        if (!level.getLevel().isNight() || !level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_SPAWN_BIOMES)) {
             return false;
         }
-
-        boolean ignoreLightLevel = AntarchySettings.mantisIgnoreLightLevel();
-
-        if (level.getLevel().isNight() && level.getBiome(pos).is(AntarchyTags.Biomes.MANTIS_SPAWN_BIOMES)) {
-            return ignoreLightLevel || Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random);
+        if (!AntarchySettings.mantisIgnoreLightLevel() && !Monster.checkMonsterSpawnRules(entityType, level, spawnReason, pos, random)) {
+            return false;
         }
-
-        return false;
+        return level.getLevel().getEntitiesOfClass(AlphaMantisEntity.class, new AABB(pos).inflate(128.0D), Entity::isAlive).isEmpty();
     }
 
     @Override
@@ -681,7 +808,10 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
 
     @Override
     protected boolean applyCommittedAttackDamage(LivingEntity target) {
-        boolean hit = target.hurt(this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        DamageSource source = this.damageSources().mobAttack(this);
+        float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
+        boolean hit = this.level() instanceof ServerLevel serverLevel
+                && target.hurt(source, BossFightCore.atLeast(serverLevel, target, source, damage, LEAST_LANDED));
         if (hit) {
             this.setLastHurtMob(target);
             float yawRadians = this.committedAttackYaw * Mth.DEG_TO_RAD;
@@ -774,6 +904,9 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
     public void tick() {
         super.tick();
         if (this.level().isClientSide) {
+            MantisAction action = this.action();
+            boolean fallen = action == MantisAction.CRASH || action == MantisAction.CRASHED || action == MantisAction.GET_UP;
+            BossVfx.stunStars(this, fallen && this.isOpen(), this.overFallenHead());
             return;
         }
 
@@ -796,6 +929,7 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
 
     @Override
     protected void tickFight() {
+        this.tickSteps();
         if (this.fight == null) {
             return;
         }
@@ -819,13 +953,6 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         if (this.isActing()) {
             this.getNavigation().stop();
             this.setDeltaMovement(Vec3.ZERO);
-        }
-    }
-
-    @Override
-    protected void onActiveTarget(LivingEntity target) {
-        if (this.flyBurstTicks > 0 || this.flyCooldownTicks > 0) {
-            this.stopFlightBurst();
         }
     }
 

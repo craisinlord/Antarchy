@@ -271,9 +271,9 @@ public final class ElythiaEchoes {
 
     private static float alpha(Replay current, float age) {
         float total = (REPLAY_SAMPLES - 1) * SAMPLE_INTERVAL;
-        float fadeIn = Mth.clamp(age / FADE_TICKS, 0.0F, 1.0F);
-        float fadeOut = Mth.clamp((total - age) / FADE_TICKS, 0.0F, 1.0F);
-        float vanish = current.vanishAt < 0 ? 1.0F : Mth.clamp(1.0F - (age - current.vanishAt) / VANISH_TICKS, 0.0F, 1.0F);
+        float fadeIn = Math.clamp(age / FADE_TICKS, 0.0F, 1.0F);
+        float fadeOut = Math.clamp((total - age) / FADE_TICKS, 0.0F, 1.0F);
+        float vanish = current.vanishAt < 0 ? 1.0F : Math.clamp(1.0F - (age - current.vanishAt) / VANISH_TICKS, 0.0F, 1.0F);
         return BASE_ALPHA * fadeIn * fadeOut * vanish;
     }
 

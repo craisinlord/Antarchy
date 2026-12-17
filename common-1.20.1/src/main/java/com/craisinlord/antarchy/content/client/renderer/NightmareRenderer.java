@@ -49,22 +49,29 @@ public class NightmareRenderer extends GeoEntityRenderer<NightmareEntity> {
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
                            int packedLight, int packedOverlay) {
             RenderType emissiveType = RenderType.eyes(NightmareModel.emissiveTextureFor(animatable));
-            VertexConsumer emissiveBuffer = bufferSource.getBuffer(emissiveType);
-            this.getRenderer().reRender(
-                    bakedModel,
-                    poseStack,
-                    bufferSource,
-                    animatable,
-                    emissiveType,
-                    emissiveBuffer,
-                    partialTick,
-                    0xF000F0,
-                    OverlayTexture.NO_OVERLAY,
-                    1.0F,
-                    1.0F,
-                    1.0F,
-                    1.0F
-            );
+            float lit = 1.0F - animatable.glowFade(partialTick);
+            if (lit <= 0.01F) {
+                return;
+            }
+            int passes = animatable.isFaceGlowing() ? 2 : 1;
+            for (int i = 0; i < passes; i++) {
+                VertexConsumer emissiveBuffer = bufferSource.getBuffer(emissiveType);
+                this.getRenderer().reRender(
+                        bakedModel,
+                        poseStack,
+                        bufferSource,
+                        animatable,
+                        emissiveType,
+                        emissiveBuffer,
+                        partialTick,
+                        0xF000F0,
+                        OverlayTexture.NO_OVERLAY,
+                        lit,
+                        lit,
+                        lit,
+                        1.0F
+                );
+            }
         }
     }
 }

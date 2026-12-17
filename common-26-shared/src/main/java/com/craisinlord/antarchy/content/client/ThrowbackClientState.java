@@ -29,7 +29,7 @@ public final class ThrowbackClientState {
     }
 
     public static void update(float strength) {
-        targetZone = Mth.clamp(strength, 0.0F, 1.0F);
+        targetZone = Math.clamp(strength, 0.0F, 1.0F);
         ticksSinceSync = 0;
     }
 
@@ -58,7 +58,7 @@ public final class ThrowbackClientState {
         }
         MobEffectInstance remembrance = player.getEffect(AntarchyObjects.REMEMBRANCE_EFFECT.get());
         float hungerTarget = remembrance != null ? 1.0F : 0.0F;
-        hungerHidden = Mth.clamp(hungerHidden + Mth.clamp(hungerTarget - hungerHidden, -HUNGER_FADE_RATE, HUNGER_FADE_RATE), 0.0F, 1.0F);
+        hungerHidden = Math.clamp(hungerHidden + Math.clamp(hungerTarget - hungerHidden, -HUNGER_FADE_RATE, HUNGER_FADE_RATE), 0.0F, 1.0F);
         if (++ticksSinceSync >= STALE_SYNC_TICKS) {
             targetZone = 0.0F;
         }

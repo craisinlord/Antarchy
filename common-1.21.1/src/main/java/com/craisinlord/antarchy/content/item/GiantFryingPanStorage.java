@@ -66,11 +66,6 @@ public final class GiantFryingPanStorage implements Container {
         return this.pan().getItem() instanceof GiantFryingPanItem;
     }
 
-    public static ItemStack findPan(Player player) {
-        int slot = findPanSlot(player);
-        return slot < 0 ? ItemStack.EMPTY : player.getInventory().getItem(slot);
-    }
-
     public static int findPanSlot(Player player) {
         if (player.getMainHandItem().getItem() instanceof GiantFryingPanItem) {
             return player.getInventory().selected;

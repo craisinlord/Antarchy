@@ -6,7 +6,7 @@
       "entries": [
         {
           "type": "minecraft:loot_table",
-          "value": "antarchy:brood_wombs/brood_chapel/base_reward"
+          "value": "antarchy:brood_wombs/reward_ordinary"
         }
       ]
     }

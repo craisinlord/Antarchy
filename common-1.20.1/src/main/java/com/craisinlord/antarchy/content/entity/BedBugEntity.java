@@ -201,7 +201,7 @@ public class BedBugEntity extends Animal implements GeoEntity {
             this.setTarget(null);
         }
 
-        if (this.eggNestPos != null && !this.level().getBlockState(this.eggNestPos).is(AntarchyObjects.BED_BUG_EGG.get())) {
+        if (this.eggNestPos != null && this.level().isLoaded(this.eggNestPos) && !this.level().getBlockState(this.eggNestPos).is(AntarchyObjects.BED_BUG_EGG.get())) {
             this.eggNestPos = this.findNearbyEggNest();
         }
 
@@ -263,6 +263,7 @@ public class BedBugEntity extends Animal implements GeoEntity {
     public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnReason, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag dataTag) {
         BedBugSpawnData bedBugSpawnData = spawnGroupData instanceof BedBugSpawnData data ? data : new BedBugSpawnData();
         super.finalizeSpawn(level, difficulty, spawnReason, null, dataTag);
+        ConfiguredMobSpawnUtil.applyConfiguredHealth(this, AntarchySettings.bedBugHealth());
 
         if (bedBugSpawnData.eggNestPos == null && (spawnReason == MobSpawnType.NATURAL || spawnReason == MobSpawnType.CHUNK_GENERATION) && this.random.nextFloat() < 0.55F) {
             bedBugSpawnData.eggNestPos = this.createNaturalEggNest(level);
@@ -325,11 +326,6 @@ public class BedBugEntity extends Animal implements GeoEntity {
 
     public void setHomeEggPos(BlockPos eggPos) {
         this.eggNestPos = eggPos.immutable();
-    }
-
-    @Nullable
-    public BlockPos getHomeEggPos() {
-        return this.eggNestPos;
     }
 
     private PlayState mainAnimController(AnimationState<BedBugEntity> state) {
@@ -438,7 +434,7 @@ public class BedBugEntity extends Animal implements GeoEntity {
     private ItemEntity nearestRottenFlesh() {
         if (this.tickCount >= this.nextFoodSearchTick || (this.cachedRottenFlesh != null && !this.cachedRottenFlesh.isAlive())) {
             this.cachedRottenFlesh = this.findNearestRottenFlesh();
-            this.nextFoodSearchTick = this.tickCount + 5;
+            this.nextFoodSearchTick = this.tickCount + 10;
         }
         return this.cachedRottenFlesh;
     }

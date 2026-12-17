@@ -68,11 +68,6 @@ public final class AntarchyFluidChecks {
         return !fluidState.isEmpty() && (isIchor(fluidState) || isLumen(fluidState) || isBile(fluidState));
     }
 
-    public static boolean isBileVein(BlockState state) {
-        Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return BILE_VEIN_ID.equals(blockId);
-    }
-
     public static boolean hasBileNearby(LevelAccessor level, BlockPos center, int radius) {
         BlockPos.MutableBlockPos mutable = new BlockPos.MutableBlockPos();
         for (int dx = -radius; dx <= radius; dx++) {

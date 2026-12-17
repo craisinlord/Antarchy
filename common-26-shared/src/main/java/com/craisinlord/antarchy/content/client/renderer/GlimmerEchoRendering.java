@@ -13,6 +13,10 @@ public final class GlimmerEchoRendering {
     private GlimmerEchoRendering() {
     }
 
+    public static Identifier texture(String entity) {
+        return Antarchy.id("textures/entity/glimmer/" + entity + "_glimmer.png");
+    }
+
     public static Identifier emissiveTexture(String entity) {
         return Antarchy.id("textures/entity/glimmer/" + entity + "_glimmer_emissive.png");
     }

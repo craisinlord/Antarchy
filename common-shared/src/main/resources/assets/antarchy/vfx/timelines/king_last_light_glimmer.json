@@ -1,0 +1,40 @@
+{
+ "length": 2.72,
+ "loop": false,
+ "keys": [
+  [
+   0.0,
+   "king/ray_1_glimmer",
+   0.4
+  ],
+  [
+   0.12,
+   "king/ray_2_glimmer",
+   0.4
+  ],
+  [
+   0.24,
+   "king/ray_3_glimmer",
+   0.4
+  ],
+  [
+   0.36,
+   "king/ray_4_glimmer",
+   0.4
+  ],
+  [
+   0.48,
+   "king/ray_5_glimmer",
+   0.4
+  ],
+  [
+   0.6,
+   "king/ray_6_glimmer",
+   0.4
+  ],
+  [
+   0.72,
+   "king/last_light_glimmer"
+  ]
+ ]
+}

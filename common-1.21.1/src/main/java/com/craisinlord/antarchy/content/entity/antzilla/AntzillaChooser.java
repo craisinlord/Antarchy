@@ -10,6 +10,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class AntzillaChooser {
@@ -17,6 +18,11 @@ final class AntzillaChooser {
     private static final int LESSON_PATIENCE_TICKS = 120;
     private static final int REST_TICKS = 14;
     private static final int REST_SPREAD = 10;
+    private static final int LATE_REST_TICKS = 10;
+    private static final int LATE_REST_SPREAD = 7;
+    private static final float LATE_BRANCH_CHANCE = 0.5F;
+    private static final double WANDER = 24.0D;
+    private static final double CENTRED = 8.0D;
     private static final int FIRST_REST_TICKS = 30;
     private static final double BEHIND_RANGE = 15.0D;
     private static final double BEHIND_ANGLE = Math.toRadians(115.0D);
@@ -41,6 +47,9 @@ final class AntzillaChooser {
     private long lastLaser = Long.MIN_VALUE / 2;
     private long lastRoar;
     private boolean justTurned;
+    private int lasers;
+    @Nullable
+    private LaserAttack.Pattern lastPattern;
 
     AntzillaChooser(AntzillaFight fight) {
         this.fight = fight;
@@ -55,10 +64,14 @@ final class AntzillaChooser {
         this.waited = 0;
         this.restUntil = 0L;
         this.lastLaser = Long.MIN_VALUE / 2;
+        this.lasers = 0;
+        this.lastPattern = null;
     }
 
     void rest() {
-        int ticks = this.last == null ? FIRST_REST_TICKS : REST_TICKS + this.fight.random().nextInt(REST_SPREAD);
+        boolean late = this.boss.stage() == AntzillaEntity.CLOSE_QUARTERS;
+        int ticks = this.last == null ? FIRST_REST_TICKS : late ? LATE_REST_TICKS + this.fight.random().nextInt(LATE_REST_SPREAD)
+                : REST_TICKS + this.fight.random().nextInt(REST_SPREAD);
         this.restUntil = this.fight.now() + ticks;
     }
 
@@ -88,13 +101,21 @@ final class AntzillaChooser {
 
     @Nullable
     AntzillaAttack next() {
+        boolean eating = this.boss.awaitsFood();
         if (this.boss.phaseWaiting()) {
+            if (this.boss.callFood()) {
+                return this.fromMiddle(new SmallMoves.Roar(this.fight));
+            }
             this.last = null;
-            return new MeteorShowerAttack(this.fight);
+            return this.fromMiddle(this.boss.shower(this.fight));
         }
         LivingEntity target = this.fight.target();
         if (target == null || this.fight.now() < this.restUntil) {
             return null;
+        }
+        if (this.boss.takeStuck() || this.fromHome() > WANDER) {
+            this.justTurned = false;
+            return new SmallMoves.Crawl(this.fight, null);
         }
         if (this.someoneBehind() && this.fight.now() >= this.ready.getOrDefault(Move.SWAT, 0L)) {
             this.behind.clear();
@@ -117,6 +138,11 @@ final class AntzillaChooser {
             return this.teach(distance);
         }
         List<Choice> choices = new ArrayList<>();
+        if (eating) {
+            this.offer(choices, Move.SCISSORS, 1.0D, distance);
+            this.offer(choices, Move.VOLLEY, 3.0D, distance);
+            return this.draw(choices);
+        }
         boolean late = this.boss.stage() == AntzillaEntity.CLOSE_QUARTERS;
         this.offer(choices, Move.SCISSORS, late ? 2.5D : 3.0D, distance);
         this.offer(choices, Move.GRAB, 2.5D, distance);
@@ -183,11 +209,34 @@ final class AntzillaChooser {
             }
             AntzillaAttack attack = this.make(picked.move());
             if (attack.fits()) {
-                return this.take(picked.move(), attack);
+                AntzillaAttack taken = this.take(picked.move(), attack);
+                return picked.move() == Move.LASER ? this.fromMiddle(taken) : taken;
             }
             choices.remove(picked);
         }
         return null;
+    }
+
+    private double fromHome() {
+        Vec3 home = this.boss.home();
+        return this.boss.position().subtract(home).horizontalDistance();
+    }
+
+    private AntzillaAttack fromMiddle(AntzillaAttack attack) {
+        return this.fromHome() > CENTRED ? new SmallMoves.Crawl(this.fight, attack) : attack;
+    }
+
+    private LaserAttack.Pattern nextPattern() {
+        if (this.lasers++ == 0) {
+            return LaserAttack.Pattern.SWEEP;
+        }
+        LaserAttack.Pattern[] later = {LaserAttack.Pattern.CROSS, LaserAttack.Pattern.PENDULUM, LaserAttack.Pattern.RAKE};
+        LaserAttack.Pattern pattern;
+        do {
+            pattern = later[this.fight.random().nextInt(later.length)];
+        } while (pattern == this.lastPattern);
+        this.lastPattern = pattern;
+        return pattern;
     }
 
     private AntzillaAttack take(Move move, AntzillaAttack attack) {
@@ -204,20 +253,23 @@ final class AntzillaChooser {
             case SCISSORS -> new ScissorSweepAttack(this.fight);
             case VOLLEY -> new VolleyAttack(this.fight, this.boss.stage() == AntzillaEntity.CLAWS && this.lesson >= LESSONS.length
                     && this.fight.random().nextFloat() < VOLLEY_CHARGE_CHANCE);
-            case CHARGE -> new ChargeAttack(this.fight, this.lesson >= LESSONS.length && this.fight.random().nextFloat() < LOOKBACK_CHANCE, 0.0D);
+            case CHARGE -> new ChargeAttack(this.fight, this.lesson >= LESSONS.length && this.fight.random().nextFloat()
+                    < (this.boss.stage() == AntzillaEntity.CLOSE_QUARTERS ? LATE_BRANCH_CHANCE : LOOKBACK_CHANCE), 0.0D);
             case GRAB -> new GrabAttack(this.fight);
             case SWAT -> new SwatAttack(this.fight);
             case STOMPS -> new StompWaltzAttack(this.fight);
-            case LASER -> new LaserAttack(this.fight);
+            case LASER -> new LaserAttack(this.fight, this.nextPattern());
         };
     }
 
     void save(CompoundTag tag) {
         tag.putInt("Lesson", this.lesson);
+        tag.putInt("Lasers", this.lasers);
     }
 
     void load(CompoundTag tag) {
         this.lesson = Mth.clamp(tag.getInt("Lesson"), 0, LESSONS.length);
+        this.lasers = Math.max(0, tag.getInt("Lasers"));
     }
 
     enum Move {

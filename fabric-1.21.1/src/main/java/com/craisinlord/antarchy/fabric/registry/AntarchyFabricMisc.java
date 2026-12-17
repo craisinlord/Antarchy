@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.item.antzilla.AntzillaArmorItem;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserBaseParticleOptions;
 import com.craisinlord.antarchy.content.client.particle.InvertedGeyserParticleOptions;
+import com.craisinlord.antarchy.content.client.vfx.VfxOptions;
 import com.craisinlord.antarchy.content.effect.BleedingMobEffect;
 import com.craisinlord.antarchy.content.effect.BloodMoonMobEffect;
 import com.craisinlord.antarchy.content.effect.BloodglassWardEffect;
@@ -25,7 +26,6 @@ import com.craisinlord.antarchy.content.effect.StinkyMobEffect;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
 import com.craisinlord.antarchy.content.menu.DorrieInventoryMenu;
 import com.craisinlord.antarchy.content.menu.GiantFryingPanMenu;
-import com.craisinlord.antarchy.content.menu.RoyalJudgmentMenu;
 import com.craisinlord.antarchy.content.recipe.AmericanizeRecipe;
 import com.craisinlord.antarchy.content.recipe.BigBerthaVariantRecipe;
 import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
@@ -60,7 +60,6 @@ import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynWormBoreFunction
 import com.craisinlord.antarchy.content.worldgen.cavaryn.ChitinSpikeConfiguration;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.ChitinSpikeFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.BroodWombFeature;
-import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynAntennaeFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CavarynGutFixturesFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.AmberSpecimenFeature;
 import com.craisinlord.antarchy.content.worldgen.cavaryn.CrystallizedAmberLumpFeature;
@@ -158,7 +157,8 @@ import com.craisinlord.antarchy.content.worldgen.thoraxis.NaturalDirectionalVine
 import com.craisinlord.antarchy.content.worldgen.thoraxis.NyxiteSpikeConfiguration;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.NyxiteSpikeFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.PotentNyxiteFeature;
-import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenHavocTrailFeature;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageGroundPiece;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageStructure;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisAntiwaterPoolConfiguration;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisBiomeSource;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisBloodCrystalConfiguration;
@@ -195,7 +195,6 @@ import net.minecraft.world.level.levelgen.structure.pieces.StructurePieceType;
 import net.minecraft.advancements.critereon.EntitySubPredicate;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
-import com.craisinlord.antarchy.content.fossil.FossilRarity;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleType;
@@ -206,9 +205,7 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -230,8 +227,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import net.minecraft.world.level.levelgen.SurfaceRules;
 import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.NoOpFeature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
-import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguration;
 import net.minecraft.world.level.levelgen.feature.configurations.SimpleBlockConfiguration;
 import net.minecraft.world.level.material.Fluid;
 
@@ -292,17 +289,18 @@ public final class AntarchyFabricMisc {
             () -> () -> GrandCavernStructure.CODEC);
     public static final DeferredHolder<StructureType<?>, StructureType<TiledTemplateStructure>> TILED_TEMPLATE = STRUCTURE_TYPES.register("tiled_template",
             () -> () -> TiledTemplateStructure.CODEC);
+    public static final DeferredHolder<StructureType<?>, StructureType<QueenCageStructure>> QUEEN_CAGE = STRUCTURE_TYPES.register("queen_cage",
+            () -> () -> QueenCageStructure.CODEC);
     public static final DeferredRegister<StructurePieceType> STRUCTURE_PIECES = DeferredRegister.create(Registries.STRUCTURE_PIECE, Antarchy.MODID);
     public static final DeferredHolder<StructurePieceType, StructurePieceType> TILED_TEMPLATE_PIECE = STRUCTURE_PIECES.register("tiled_template_piece",
             () -> (StructurePieceType) TiledTemplatePiece::new);
+    public static final DeferredHolder<StructurePieceType, StructurePieceType> QUEEN_CAGE_GROUND_PIECE = STRUCTURE_PIECES.register("queen_cage_ground",
+            () -> (StructurePieceType) QueenCageGroundPiece::new);
     public static final DeferredRegister<MapCodec<? extends SurfaceRules.RuleSource>> MATERIAL_RULES = DeferredRegister.create(Registries.MATERIAL_RULE, Antarchy.MODID);
 
     public static final DeferredRegister<MapCodec<? extends EntitySubPredicate>> ENTITY_SUB_PREDICATES = DeferredRegister.create(Registries.ENTITY_SUB_PREDICATE_TYPE, Antarchy.MODID);
 
     public static final DeferredRegister<Attribute> ATTRIBUTES = DeferredRegister.create(Registries.ATTRIBUTE, Antarchy.MODID);
-
-    private static final TagKey<DamageType> BYPASSES_BLOODGLASS =
-            TagKey.create(Registries.DAMAGE_TYPE, Antarchy.id("bypasses_bloodglass"));
 
     public static final DeferredHolder<Attribute, Attribute> DOUBLE_DAMAGE_CHANCE = ATTRIBUTES.register(
             "double_damage_chance",
@@ -319,8 +317,6 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredHolder<MenuType<?>, MenuType<DorrieInventoryMenu>> DORRIE_INVENTORY_MENU =
             MENUS.register("dorrie_inventory", () -> new MenuType<>(DorrieInventoryMenu::new, FeatureFlags.DEFAULT_FLAGS));
-    public static final DeferredHolder<MenuType<?>, MenuType<RoyalJudgmentMenu>> ROYAL_JUDGMENT_MENU =
-            MENUS.register("royal_judgment", () -> new MenuType<>(RoyalJudgmentMenu::new, FeatureFlags.DEFAULT_FLAGS));
     public static final DeferredHolder<MenuType<?>, MenuType<GiantFryingPanMenu>> GIANT_FRYING_PAN_MENU =
             MENUS.register("giant_frying_pan", () -> new MenuType<>(GiantFryingPanMenu::new, FeatureFlags.DEFAULT_FLAGS));
 
@@ -339,12 +335,6 @@ public final class AntarchyFabricMisc {
                             .networkSynchronized(GlimmerVariant.STREAM_CODEC)
                             .build());
 
-    public static final DeferredHolder<DataComponentType<?>, DataComponentType<FossilRarity>> FOSSIL_RARITY =
-            DATA_COMPONENT_TYPES.register("fossil_rarity",
-                    () -> DataComponentType.<FossilRarity>builder()
-                            .persistent(FossilRarity.CODEC)
-                            .networkSynchronized(FossilRarity.STREAM_CODEC)
-                            .build());
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Unit>> AMERICAN =
             DATA_COMPONENT_TYPES.register("american",
                     () -> DataComponentType.<Unit>builder()
@@ -551,7 +541,11 @@ public final class AntarchyFabricMisc {
             () -> simpleParticleType());
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> ANTZILLA_SMOKE_PUFF = PARTICLE_TYPES.register("antzilla_smoke_puff",
             () -> simpleParticleType());
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> KRAKEN_INK = PARTICLE_TYPES.register("kraken_ink",
+            () -> simpleParticleType());
 
+    public static final DeferredHolder<ParticleType<?>, ParticleType<VfxOptions>> VFX = PARTICLE_TYPES.register("vfx",
+            () -> particleType(VfxOptions::codec, VfxOptions::streamCodec));
     public static final DeferredHolder<ParticleType<?>, ParticleType<InvertedGeyserBaseParticleOptions>> INVERTED_GEYSER_BASE = PARTICLE_TYPES.register("inverted_geyser_base",
             () -> particleType(InvertedGeyserBaseParticleOptions::codec, InvertedGeyserBaseParticleOptions::streamCodec));
 
@@ -933,8 +927,8 @@ public final class AntarchyFabricMisc {
 
     public static final DeferredHolder<Feature<?>, ThoraxisTransitionThroatFeature> THORAXIS_TRANSITION_THROAT = FEATURES.register("thoraxis_transition_throat",
             ThoraxisTransitionThroatFeature::new);
-    public static final DeferredHolder<Feature<?>, QueenHavocTrailFeature> QUEEN_HAVOC_TRAIL = FEATURES.register("queen_havoc_trail",
-            QueenHavocTrailFeature::new);
+    public static final DeferredHolder<Feature<?>, NoOpFeature> QUEEN_HAVOC_TRAIL = FEATURES.register("queen_havoc_trail",
+            () -> new NoOpFeature(NoneFeatureConfiguration.CODEC));
 
     public static final DeferredHolder<Feature<?>, ThoraxisRibColumnsFeature> THORAXIS_RIB_COLUMNS = FEATURES.register("thoraxis_rib_columns",
             () -> new ThoraxisRibColumnsFeature(ThoraxisRibColumnsConfiguration.CODEC));
@@ -960,8 +954,6 @@ public final class AntarchyFabricMisc {
             () -> new AmberSpecimenFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, BroodWombFeature> BROOD_WOMB_FEATURE = FEATURES.register("brood_womb",
             () -> new BroodWombFeature(NoneFeatureConfiguration.CODEC));
-    public static final DeferredHolder<Feature<?>, CavarynAntennaeFeature> CAVARYN_ANTENNAE = FEATURES.register("cavaryn_antennae",
-            () -> new CavarynAntennaeFeature(NoneFeatureConfiguration.CODEC));
     public static final DeferredHolder<Feature<?>, CavarynGutFixturesFeature> CAVARYN_GUT_FIXTURES = FEATURES.register("cavaryn_gut_fixtures",
             () -> new CavarynGutFixturesFeature(NoneFeatureConfiguration.CODEC));
 
@@ -1196,5 +1188,4 @@ public final class AntarchyFabricMisc {
             }
         };
     }
-
 }

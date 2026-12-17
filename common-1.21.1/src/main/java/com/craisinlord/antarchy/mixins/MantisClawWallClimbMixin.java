@@ -2,15 +2,12 @@ package com.craisinlord.antarchy.mixins;
 
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.item.MantisClawItem;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -115,34 +112,8 @@ public abstract class MantisClawWallClimbMixin extends LivingEntity {
         this.antarchy$mantisClingDurabilityTicks = 0;
 
         Player player = (Player) (Object) this;
-        this.antarchy$damageClaw(player.getMainHandItem(), player, InteractionHand.MAIN_HAND);
-        this.antarchy$damageClaw(player.getOffhandItem(), player, InteractionHand.OFF_HAND);
-    }
-
-    @Unique
-    private void antarchy$damageClaw(ItemStack stack, Player player, InteractionHand hand) {
-        if (!(stack.getItem() instanceof MantisClawItem)) {
-            return;
-        }
-
-        EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
-        if (!stack.isDamageableItem()) {
-            return;
-        }
-
-        ItemStack updatedStack = stack.copy();
-        int nextDamage = updatedStack.getDamageValue() + 1;
-        if (nextDamage < updatedStack.getMaxDamage()) {
-            updatedStack.setDamageValue(nextDamage);
-            player.setItemSlot(slot, updatedStack);
-        } else {
-            player.setItemSlot(slot, ItemStack.EMPTY);
-            player.onEquippedItemBroken(updatedStack.getItem(), slot);
-        }
-
-        if (player instanceof ServerPlayer serverPlayer) {
-            serverPlayer.containerMenu.broadcastChanges();
-        }
+        player.getMainHandItem().hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
+        player.getOffhandItem().hurtAndBreak(1, player, EquipmentSlot.OFFHAND);
     }
 
     @Unique

@@ -3,6 +3,10 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.anthology.boss.MotionPath;
+import com.craisinlord.antarchy.content.entity.emperor.SmallScorpionAnimationController;
+import com.craisinlord.antarchy.content.entity.emperor.SmallStance;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
@@ -11,6 +15,7 @@ import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
@@ -21,10 +26,13 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
@@ -56,9 +64,10 @@ import software.bernie.geckolib.core.animatable.instance.AnimatableInstanceCache
 import software.bernie.geckolib.core.animation.AnimatableManager;
 import software.bernie.geckolib.core.animation.AnimationController;
 import software.bernie.geckolib.core.animation.AnimationState;
-import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.core.object.PlayState;
+import software.bernie.geckolib.core.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
+import virtuoel.pehkui.api.ScaleTypes;
 
 public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final ResourceKey<Biome> DREAM_DUNES = ResourceKey.create(
@@ -72,6 +81,24 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final String SUMMON_OWNER_KEY = "SummonOwner";
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
             SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> ENLISTED =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> SEAT =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STANCE =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> STANCE_TICKS =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> STANCE_START =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<CompoundTag> MOTION =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Float> FACING =
+            SynchedEntityData.defineId(ScorpionEntity.class, EntityDataSerializers.FLOAT);
+    private static final float ENLISTED_SCALE = 0.74F;
+    private static final String ENLISTED_KEY = "Enlisted";
+    private static final String SEAT_KEY = "Seat";
+    private static final float CLIENT_TURN_STEP = 30.0F;
     private static final String GLIMMER_ECHO_OWNER_KEY = "GlimmerEchoOwner";
     private static final int BASE_XP_REWARD = 5;
     public static final int BLUE_VARIANT = 0;
@@ -87,6 +114,11 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final RawAnimation IDLE_ANIM   = RawAnimation.begin().thenLoop("Idle");
     private static final RawAnimation WALK_ANIM   = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
+    private static final RawAnimation BOW_ANIM    = RawAnimation.begin().thenPlayAndHold("bow");
+    private static final RawAnimation RIDE_ANIM   = RawAnimation.begin().thenLoop("ride");
+    private static final RawAnimation SLEEP_ANIM  = RawAnimation.begin().thenLoop("sleep");
+    private static final RawAnimation TUMBLE_ANIM = RawAnimation.begin().thenPlay("tumble");
+    private static final double TUMBLE_CLIP_TICKS = 20.0D;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
@@ -97,6 +129,9 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
     @Nullable private UUID summonOwner;
     @Nullable private UUID glimmerEchoOwner;
     private int summonOwnerMissingTicks;
+    @Nullable private MotionPath path;
+    private long pathUntil;
+    private double pace;
 
     public ScorpionEntity(EntityType<? extends ScorpionEntity> entityType, Level level) {
         super(entityType, level);
@@ -166,6 +201,167 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
         super.defineSynchedData();
         this.entityData.define(TEXTURE_VARIANT, BLUE_VARIANT);
         this.entityData.define(GLIMMER_ECHO, false);
+        this.entityData.define(ENLISTED, false);
+        this.entityData.define(SEAT, 0);
+        this.entityData.define(STANCE, SmallStance.FREE.ordinal());
+        this.entityData.define(STANCE_TICKS, 0);
+        this.entityData.define(STANCE_START, 0L);
+        this.entityData.define(MOTION, new CompoundTag());
+        this.entityData.define(FACING, 0.0F);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (MOTION.equals(key) && this.level().isClientSide) {
+            this.path = MotionPath.load(this.entityData.get(MOTION));
+        }
+    }
+
+    public boolean enlisted() {
+        return this.entityData.get(ENLISTED);
+    }
+
+    public void enlist() {
+        this.entityData.set(ENLISTED, true);
+        ScaleTypes.BASE.getScaleData(this).setScale(ENLISTED_SCALE);
+        this.setTarget(null);
+        this.getNavigation().stop();
+    }
+
+    public int seat() {
+        return this.entityData.get(SEAT);
+    }
+
+    public void setSeat(int seat) {
+        this.entityData.set(SEAT, seat);
+    }
+
+    public SmallStance stance() {
+        return SmallStance.byId(this.entityData.get(STANCE));
+    }
+
+    public void setStance(SmallStance stance, int ticks) {
+        this.entityData.set(STANCE_START, this.level().getGameTime());
+        this.entityData.set(STANCE_TICKS, ticks);
+        this.entityData.set(STANCE, stance.ordinal());
+    }
+
+    public long stanceAge() {
+        return BossClock.now(this.level()) - this.entityData.get(STANCE_START);
+    }
+
+    public double stanceAge(float partialTick) {
+        return BossClock.renderTime(partialTick) - this.entityData.get(STANCE_START);
+    }
+
+    public int stanceTicks() {
+        return this.entityData.get(STANCE_TICKS);
+    }
+
+    public double pace() {
+        return this.pace;
+    }
+
+    public void turnTo(double angle) {
+        this.entityData.set(FACING, (float) -Math.toDegrees(angle));
+    }
+
+    public boolean scripted() {
+        return this.path != null;
+    }
+
+    public void followPath(MotionPath path, long until) {
+        this.path = path;
+        this.pathUntil = until;
+        this.entityData.set(MOTION, path.save());
+    }
+
+    public void stopPath() {
+        if (this.path != null) {
+            this.path = null;
+            this.entityData.set(MOTION, new CompoundTag());
+            this.setDeltaMovement(Vec3.ZERO);
+        }
+    }
+
+    public void drop(Vec3 ground) {
+        this.stopPath();
+        this.setPos(ground);
+        this.setStance(SmallStance.WAIT, 0);
+    }
+
+    private void tickEnlisted() {
+        Vec3 before = this.position();
+        if (this.path != null && this.getVehicle() == null) {
+            long now = BossClock.now(this.level());
+            this.setPos(this.path.at(now));
+            this.setDeltaMovement(Vec3.ZERO);
+            this.resetFallDistance();
+            if (!this.level().isClientSide && now >= this.pathUntil) {
+                this.stopPath();
+            }
+        }
+        this.pace = this.position().subtract(before).horizontalDistance();
+        if (this.level().isClientSide && this.stance() == SmallStance.DAZED && this.tickCount % 3 == 0) {
+            double turn = this.tickCount * 0.25D;
+            this.level().addParticle(ParticleTypes.CRIT, this.getX() + Math.cos(turn) * 0.6D, this.getY() + 1.3D, this.getZ() + Math.sin(turn) * 0.6D, 0.0D, 0.0D, 0.0D);
+        }
+        if (this.getVehicle() == null) {
+            float facing = this.entityData.get(FACING);
+            float yaw = this.level().isClientSide ? Mth.approachDegrees(this.yBodyRot, facing, CLIENT_TURN_STEP) : facing;
+            this.setYRot(yaw);
+            this.yBodyRot = yaw;
+            this.setYHeadRot(yaw);
+        }
+    }
+
+    @Override
+    public boolean isEffectiveAi() {
+        return !this.enlisted() && super.isEffectiveAi();
+    }
+
+    @Override
+    public void lerpTo(double x, double y, double z, float yRot, float xRot, int steps, boolean teleport) {
+        if (this.path == null) {
+            super.lerpTo(x, y, z, yRot, xRot, steps, teleport);
+        }
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.enlisted() && super.isPushable();
+    }
+
+    @Override
+    protected void doPush(Entity entity) {
+        if (!this.enlisted()) {
+            super.doPush(entity);
+        }
+    }
+
+    public boolean riding() {
+        return this.getVehicle() instanceof EmperorScorpionEntity;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !this.riding() && super.isPickable();
+    }
+
+    @Override
+    public boolean canBeHitByProjectile() {
+        return !this.riding() && super.canBeHitByProjectile();
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        boolean first = !this.dead;
+        super.die(source);
+        if (first && this.summonOwner != null && this.level() instanceof ServerLevel serverLevel
+                && serverLevel.getEntity(this.summonOwner) instanceof EmperorScorpionEntity emperor) {
+            emperor.scorpionDied(this);
+        }
     }
 
     @Override
@@ -181,13 +377,13 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Nullable
     @Override
-    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag dataTag) {
+    public SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData, @Nullable CompoundTag tag) {
         this.assignRandomTextureVariant();
         ConfiguredMobSpawnUtil.applyConfiguredHealth(this, AntarchySettings.scorpionHealth());
         if (ThoraxisUndersideManager.isUndersideCeilingSpot(level, this.blockPosition(), this.getType())) {
             ThoraxisUndersideManager.applyUndersideInversion(this);
         }
-        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, dataTag);
+        return super.finalizeSpawn(level, difficulty, spawnType, spawnGroupData, tag);
     }
 
     @Override
@@ -200,6 +396,10 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
             }
         }
         if (this.tickSummonOwner()) {
+            return;
+        }
+        if (this.enlisted()) {
+            this.tickEnlisted();
             return;
         }
         if (this.attackCooldownTicks > 0) {
@@ -230,7 +430,7 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
         Entity owner = serverLevel.getEntity(this.summonOwner);
         if (owner != null) {
             this.summonOwnerMissingTicks = 0;
-            if (owner.isAlive()) {
+            if (owner.isAlive() || owner instanceof LivingEntity living && living.isDeadOrDying() && !owner.isRemoved()) {
                 return false;
             }
         } else {
@@ -245,6 +445,9 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Override
     public boolean hurt(DamageSource source, float amount) {
+        if (this.enlisted() && source.is(DamageTypes.IN_WALL) || this.riding() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            return false;
+        }
         Entity attacker = source.getEntity();
         if (this.summonOwner != null && attacker != null && this.summonOwner.equals(attacker.getUUID())) {
             return false;
@@ -355,11 +558,35 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<>(this, "main", 3, this::mainController)
+        controllers.add(new SmallScorpionAnimationController(this, this::mainController)
                 .triggerableAnim("attack", ATTACK_ANIM));
+        controllers.add(new AnimationController<>(this, "stance", 0, this::stanceController));
+    }
+
+    private PlayState stanceController(AnimationState<ScorpionEntity> state) {
+        RawAnimation pose = !this.enlisted() ? null : switch (this.stance()) {
+            case RIDE -> RIDE_ANIM;
+            case SLEEP -> SLEEP_ANIM;
+            case TUMBLE -> TUMBLE_ANIM;
+            default -> null;
+        };
+        if (pose == null) {
+            state.getController().forceAnimationReset();
+            return PlayState.STOP;
+        }
+        state.getController().setAnimationSpeed(pose == TUMBLE_ANIM ? TUMBLE_CLIP_TICKS / Math.max(1, this.stanceTicks()) : 1.0D);
+        return state.setAndContinue(pose);
     }
 
     private PlayState mainController(AnimationState<ScorpionEntity> state) {
+        if (this.enlisted()) {
+            SmallStance stance = this.stance();
+            if (stance == SmallStance.BOW) {
+                return state.setAndContinue(BOW_ANIM);
+            }
+            return state.setAndContinue(stance == SmallStance.AIM || stance == SmallStance.RUN ? ATTACK_ANIM
+                    : stance == SmallStance.WAIT && this.pace > 0.02D ? WALK_ANIM : IDLE_ANIM);
+        }
         if (this.attackAnimTicks > 0) {
             return state.setAndContinue(ATTACK_ANIM);
         }
@@ -381,6 +608,8 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
         if (this.summonOwner != null) {
             tag.putUUID(SUMMON_OWNER_KEY, this.summonOwner);
         }
+        tag.putBoolean(ENLISTED_KEY, this.enlisted());
+        tag.putInt(SEAT_KEY, this.seat());
         tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
         if (this.glimmerEchoOwner != null) {
             tag.putUUID(GLIMMER_ECHO_OWNER_KEY, this.glimmerEchoOwner);
@@ -396,6 +625,8 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
             this.assignRandomTextureVariant();
         }
         this.summonOwner = tag.hasUUID(SUMMON_OWNER_KEY) ? tag.getUUID(SUMMON_OWNER_KEY) : null;
+        this.entityData.set(ENLISTED, tag.getBoolean(ENLISTED_KEY));
+        this.setSeat(Mth.clamp(tag.getInt(SEAT_KEY), 0, 5));
         this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
         this.glimmerEchoOwner = tag.hasUUID(GLIMMER_ECHO_OWNER_KEY) ? tag.getUUID(GLIMMER_ECHO_OWNER_KEY) : null;
     }
@@ -432,16 +663,11 @@ public class ScorpionEntity extends Monster implements GeoEntity, GlimmerEcho {
         this.summonOwner = summonOwner;
     }
 
-    @Nullable
-    public UUID getSummonOwner() {
-        return this.summonOwner;
-    }
-
     public boolean isSummonedFor(UUID ownerId) {
         return ownerId.equals(this.summonOwner);
     }
 
-    private void assignRandomTextureVariant() {
+    public void assignRandomTextureVariant() {
         this.setTextureVariant(this.random.nextBoolean() ? BLUE_VARIANT : GREEN_VARIANT);
     }
 

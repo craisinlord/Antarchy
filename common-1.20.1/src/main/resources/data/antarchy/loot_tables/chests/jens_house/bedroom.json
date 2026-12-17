@@ -105,7 +105,7 @@
                 "min": 8.0,
                 "max": 20.0
               },
-              "treasure": false
+              "treasure": true
             }
           ]
         },
@@ -170,19 +170,9 @@
           "weight": 10
         },
         {
-          "type": "minecraft:item",
-          "name": "antarchy:duct_tape",
-          "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": {
-                "type": "minecraft:uniform",
-                "min": 1.0,
-                "max": 3.0
-              }
-            }
-          ]
+          "type": "minecraft:loot_table",
+          "name": "antarchy:helpers/duct_tape_3",
+          "weight": 4
         }
       ],
       "rolls": {

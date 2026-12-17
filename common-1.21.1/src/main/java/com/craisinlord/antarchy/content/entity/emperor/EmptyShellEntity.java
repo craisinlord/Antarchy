@@ -18,6 +18,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -28,11 +29,12 @@ import software.bernie.geckolib.animation.RawAnimation;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class EmptyShellEntity extends Entity implements GeoEntity {
-    public static final int LUNGES = 3;
+    private static final int LUNGES = 3;
     private static final EntityDataAccessor<Integer> STRUCK = SynchedEntityData.defineId(EmptyShellEntity.class, EntityDataSerializers.INT);
     private static final RawAnimation POSE = RawAnimation.begin().thenPlayAndHold("shell");
     private static final int OWNER_CHECK_TICKS = 20;
     private static final int OWNER_MISSING_LIMIT_TICKS = 600;
+    private static final double CULL_MARGIN = 2.0D;
     private static final String OWNER_KEY = "Owner";
     private static final String STRUCK_KEY = "Struck";
 
@@ -85,11 +87,17 @@ public class EmptyShellEntity extends Entity implements GeoEntity {
         }
         Entity boss = this.owner == null ? null : level.getEntity(this.owner);
         this.ownerMissingTicks = boss == null ? this.ownerMissingTicks + OWNER_CHECK_TICKS : 0;
-        if (this.owner == null || this.ownerMissingTicks > OWNER_MISSING_LIMIT_TICKS) {
+        if (this.owner == null || this.ownerMissingTicks > OWNER_MISSING_LIMIT_TICKS
+                || boss instanceof EmperorScorpionEntity reset && reset.stage() < EmperorScorpionEntity.LAST_STAGE) {
             this.crumble();
         } else if (boss instanceof EmperorScorpionEntity emperor) {
             emperor.setShell(this);
         }
+    }
+
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(CULL_MARGIN);
     }
 
     @Override

@@ -1,0 +1,18 @@
+{
+ "length": 2.45,
+ "loop": false,
+ "keys": [
+  [
+   0.05,
+   "cannon_water_trails/cannon_water_impact_splash"
+  ],
+  [
+   0.075,
+   "cannon_water_trails/cannon_water_impact_drops"
+  ],
+  [
+   0.11,
+   "cannon_water_trails/cannon_water_impact_mist"
+  ]
+ ]
+}

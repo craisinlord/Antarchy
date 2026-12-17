@@ -28,8 +28,6 @@ public final class AntarchyForgeFluidTypes {
     private static final ResourceLocation WATER_FLOW = new ResourceLocation("block/water_flow");
     private static final ResourceLocation WATER_OVERLAY = new ResourceLocation("block/water_overlay");
     private static final ResourceLocation UNDERWATER_OVERLAY = new ResourceLocation("textures/misc/underwater.png");
-    private static final ResourceLocation ANTIWATER_STILL = Antarchy.id("block/antiwater_still");
-    private static final ResourceLocation ANTIWATER_FLOW = Antarchy.id("block/antiwater_flow");
     private static final ResourceLocation BILE_STILL = Antarchy.id("block/bile/bile_still");
     private static final ResourceLocation BILE_FLOW = Antarchy.id("block/bile/bile_flowing");
     private static final ResourceLocation ICHOR_STILL = Antarchy.id("block/ichor/ichor_still");

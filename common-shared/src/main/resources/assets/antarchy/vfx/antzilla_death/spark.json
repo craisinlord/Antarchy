@@ -1,0 +1,82 @@
+{
+  "format_version": "1.10.0",
+  "particle_effect": {
+    "description": {
+      "identifier": "antarchy:antzilla_death_spark",
+      "basic_render_parameters": {
+        "material": "particles_add",
+        "texture": "vfx/antzilla_death/ember"
+      }
+    },
+    "components": {
+      "minecraft:emitter_rate_instant": {
+        "num_particles": 32
+      },
+      "minecraft:emitter_lifetime_once": {
+        "active_time": 0.1
+      },
+      "minecraft:emitter_shape_custom": {
+        "offset": [
+          "1.4*math.cos((variable.particle_random_1*360))",
+          4,
+          "1.4*math.sin((variable.particle_random_1*360))"
+        ],
+        "direction": [
+          "math.cos((variable.particle_random_1*360))*math.cos(math.lerp(5,80,variable.particle_random_3))",
+          "math.sin(math.lerp(5,80,variable.particle_random_3))",
+          "math.sin((variable.particle_random_1*360))*math.cos(math.lerp(5,80,variable.particle_random_3))"
+        ]
+      },
+      "minecraft:particle_initial_speed": "math.lerp(48,85,variable.particle_random_2)",
+      "minecraft:particle_lifetime_expression": {
+        "max_lifetime": "math.lerp(1.1,2.4,variable.particle_random_3)"
+      },
+      "minecraft:particle_motion_dynamic": {
+        "linear_acceleration": [
+          0,
+          -9,
+          0
+        ],
+        "linear_drag_coefficient": 1.5
+      },
+      "minecraft:particle_appearance_billboard": {
+        "size": [
+          "math.lerp(0.16,0.42,variable.particle_random_4)",
+          "math.lerp(0.16,0.42,variable.particle_random_4)"
+        ],
+        "facing_camera_mode": "lookat_xyz",
+        "uv": {
+          "texture_width": 8,
+          "texture_height": 16,
+          "uv": [
+            0,
+            0
+          ],
+          "uv_size": [
+            8,
+            16
+          ]
+        }
+      },
+      "minecraft:particle_appearance_tinting": {
+        "color": [
+          1,
+          1,
+          1,
+          "math.clamp(variable.particle_age/0.05,0,1)*math.clamp((variable.particle_lifetime-variable.particle_age)/0.45,0,1)"
+        ]
+      },
+      "minecraft:particle_initial_spin": {
+        "rotation": "variable.particle_random_3*360",
+        "rotation_rate": "variable.particle_random_1*100-50"
+      },
+      "minecraft:particle_kill_plane": [
+        0,
+        1,
+        0,
+        0
+      ]
+    },
+    "antarchy_snowstorm": true
+  }
+}

@@ -1,14 +1,11 @@
 package com.craisinlord.antarchy.content.item;
 
-import net.minecraft.util.Mth;
-
 public final class BrutalflyElytraFlightHelper {
     public static final int FLAP_CHARGE_TICKS_MAX = 20;
     public static final int IDEAL_RELEASE_TICK = 18;
     public static final int PERFECT_WINDOW_TICKS = 2;
     public static final int GOOD_WINDOW_TICKS = 5;
     public static final int FLAP_COOLDOWN_TICKS = 12;
-    public static final float WEAK_LIFT = 0.12F;
     public static final float BASE_LIFT = 0.25F;
     public static final float GOOD_LIFT = 0.45F;
     public static final float PERFECT_LIFT = 0.70F;

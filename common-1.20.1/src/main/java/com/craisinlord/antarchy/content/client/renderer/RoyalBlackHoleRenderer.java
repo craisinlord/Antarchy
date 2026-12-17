@@ -12,6 +12,8 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class RoyalBlackHoleRenderer extends GeoEntityRenderer<RoyalBlackHoleEntity> {
+    private static final String BEAM = "beam";
+
     public RoyalBlackHoleRenderer(EntityRendererProvider.Context context) {
         super(context, new RoyalBlackHoleModel<>());
         this.shadowRadius = 0.0F;
@@ -21,6 +23,7 @@ public class RoyalBlackHoleRenderer extends GeoEntityRenderer<RoyalBlackHoleEnti
     public void render(RoyalBlackHoleEntity entity, float entityYaw, float partialTick, PoseStack poseStack,
                        MultiBufferSource bufferSource, int packedLight) {
         poseStack.pushPose();
+        this.getGeoModel().getBone(BEAM).ifPresent(beam -> beam.setHidden(entity.isConfined()));
         float scale = 1.5F * entity.visualGrowth();
         if (entity.isGravityInverted()) {
             poseStack.mulPose(Axis.XP.rotationDegrees(180.0F));

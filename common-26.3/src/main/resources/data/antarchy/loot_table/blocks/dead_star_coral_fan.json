@@ -3,16 +3,7 @@
   "pools": [
     {
       "rolls": 1,
-      "condition": {
-        "type": "minecraft:match_tool",
-        "predicate": {
-          "components": {
-            "minecraft:enchantments": {
-              "minecraft:silk_touch": 1
-            }
-          }
-        }
-      },
+      "condition": "minecraft:tool/can_silk_touch",
       "entries": [
         {
           "type": "minecraft:item",

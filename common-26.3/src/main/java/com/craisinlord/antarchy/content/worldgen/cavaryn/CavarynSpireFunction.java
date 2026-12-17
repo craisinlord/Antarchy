@@ -4,7 +4,6 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.core.Holder;
 import net.minecraft.util.Interval;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
@@ -65,7 +64,7 @@ public record CavarynSpireFunction(Holder<NormalNoise> noise, CavarynSurfaceMask
             if (distance == Double.MAX_VALUE) {
                 return -1.0F;
             }
-            return (float) Mth.clamp(-distance * SCALE, -1.0D, 1.0D);
+            return (float) Math.clamp(-distance * SCALE, -1.0D, 1.0D);
         }
     }
 }

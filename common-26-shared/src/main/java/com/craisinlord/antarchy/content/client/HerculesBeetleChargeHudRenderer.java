@@ -6,7 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 public final class HerculesBeetleChargeHudRenderer {
@@ -39,8 +38,8 @@ public final class HerculesBeetleChargeHudRenderer {
         int height = mc.getWindow().getGuiScaledHeight();
         int x0 = width / 2 - BAR_WIDTH / 2;
         int y0 = height - 29;
-        float chargeRatio = Mth.clamp(charge / 100.0F, 0.0F, 1.0F);
-        int filledWidth = Mth.clamp((int) (chargeRatio * BAR_WIDTH), 0, BAR_WIDTH);
+        float chargeRatio = Math.clamp(charge / 100.0F, 0.0F, 1.0F);
+        int filledWidth = Math.clamp((int) (chargeRatio * BAR_WIDTH), 0, BAR_WIDTH);
 
         guiGraphics.blit(RenderPipelines.GUI_TEXTURED, CHARGE_BAR_BACKGROUND, x0, y0, 0, 0, BAR_WIDTH, BAR_HEIGHT, BAR_WIDTH, BAR_HEIGHT);
         if (filledWidth > 0) {

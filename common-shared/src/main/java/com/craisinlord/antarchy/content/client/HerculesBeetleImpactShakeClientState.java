@@ -7,7 +7,7 @@ public final class HerculesBeetleImpactShakeClientState {
     }
 
     public static void trigger(int ticks) {
-        shakeTicks = Math.max(shakeTicks, Math.max(0, ticks));
+        shakeTicks = Math.max(shakeTicks, ticks);
     }
 
     public static void tick() {
@@ -18,9 +18,5 @@ public final class HerculesBeetleImpactShakeClientState {
 
     public static int getTicks() {
         return shakeTicks;
-    }
-
-    public static void clear() {
-        shakeTicks = 0;
     }
 }

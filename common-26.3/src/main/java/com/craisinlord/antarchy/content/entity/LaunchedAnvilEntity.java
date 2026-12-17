@@ -133,7 +133,7 @@ public class LaunchedAnvilEntity extends ThrowableProjectile {
 
         Vec3 motion = this.getDeltaMovement();
         double launchVelocity = Math.max(0.1D, AntarchySettings.anvilCannonLaunchVelocity());
-        float speedScale = (float) Mth.clamp(motion.length() / launchVelocity, 0.35D, 1.25D);
+        float speedScale = (float) Math.clamp(motion.length() / launchVelocity, 0.35D, 1.25D);
         float damage = (float) AntarchySettings.anvilCannonImpactDamage() * speedScale;
         if (target.hurtServer(serverLevel, AntarchyDamageSources.anvilCannon(serverLevel, this, this.getOwner()), damage) && target instanceof LivingEntity living) {
             Vec3 push = new Vec3(motion.x, 0.0D, motion.z);

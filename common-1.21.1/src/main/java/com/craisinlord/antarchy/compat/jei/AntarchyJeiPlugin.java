@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaFeeding;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
 import com.craisinlord.antarchy.content.item.GlimmerBottleItem;
 import com.craisinlord.antarchy.content.recipe.AmericanizeRecipe;
@@ -14,10 +15,7 @@ import java.util.List;
 import java.util.Map;
 import com.craisinlord.antarchy.content.block.Fossils;
 import com.craisinlord.antarchy.content.fossil.FossilPools;
-import com.craisinlord.antarchy.content.fossil.FossilRarity;
 import com.craisinlord.antarchy.content.fossil.FossilType;
-import net.minecraft.client.server.IntegratedServer;
-import net.minecraft.core.RegistryAccess;
 import com.craisinlord.antarchy.content.recipe.BileDigestionRecipe;
 import mezz.jei.api.registration.IRecipeCatalystRegistration;
 import net.minecraft.client.Minecraft;
@@ -40,6 +38,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.Unit;
 import net.minecraft.world.item.Item;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 
@@ -56,11 +55,6 @@ public class AntarchyJeiPlugin implements IModPlugin {
     public void registerItemSubtypes(ISubtypeRegistration registration) {
         registration.registerSubtypeInterpreter(AntarchyObjects.GLIMMER_BOTTLE.get(), componentSubtype(AntarchyObjects.GLIMMER_VARIANT_COMPONENT.get()));
         registration.registerSubtypeInterpreter(AntOSObjects.FLOPPY_DISK.get(), componentSubtype(AntOSObjects.FLOPPY_DISK_COMPONENT.get()));
-        for (FossilType fossil : FossilType.values()) {
-            if (fossil.hasRarity() && !fossil.stack().isEmpty()) {
-                registration.registerSubtypeInterpreter(fossil.item(), componentSubtype(AntarchyObjects.FOSSIL_RARITY_COMPONENT.get()));
-            }
-        }
     }
 
     @Override
@@ -84,36 +78,18 @@ public class AntarchyJeiPlugin implements IModPlugin {
     private static List<BroodWombJeiRecipeCategory.Recipe> broodWombRecipes() {
         List<BroodWombJeiRecipeCategory.Recipe> recipes = new ArrayList<>();
         Level level = Minecraft.getInstance().level;
-        IntegratedServer server = Minecraft.getInstance().getSingleplayerServer();
-        RegistryAccess spawnAccess = server != null ? server.registryAccess() : null;
         Map<FossilType, List<EntityType<?>>> pools = FossilPools.all(level);
         for (FossilType fossil : FossilType.values()) {
             List<EntityType<?>> pool = pools.get(fossil);
             if (fossil.stack().isEmpty()) {
                 continue;
             }
-            List<ItemStack> fossilStacks = new ArrayList<>();
-            if (fossil.hasRarity()) {
-                for (FossilRarity rarity : FossilRarity.values()) {
-                    fossilStacks.add(fossil.stack(rarity));
-                }
-            } else {
-                fossilStacks.add(fossil.stack());
-            }
-            Map<FossilRarity, List<EntityType<?>>> groups = fossil.hasRarity() && spawnAccess != null ? FossilPools.byMobRarity(pool, spawnAccess) : null;
             for (EntityType<?> type : pool) {
                 ItemStack egg = Fossils.spawnEggStack(type);
                 if (egg.isEmpty()) {
                     continue;
                 }
-                float[] chances = null;
-                if (groups != null) {
-                    chances = new float[FossilRarity.values().length];
-                    for (FossilRarity rarity : FossilRarity.values()) {
-                        chances[rarity.ordinal()] = FossilPools.chance(type, rarity, groups);
-                    }
-                }
-                recipes.add(new BroodWombJeiRecipeCategory.Recipe(fossilStacks, egg, pool.size(), chances));
+                recipes.add(new BroodWombJeiRecipeCategory.Recipe(fossil.stack(), egg, pool.size()));
             }
         }
         return recipes;
@@ -160,6 +136,19 @@ public class AntarchyJeiPlugin implements IModPlugin {
         recipes.add(factory.createBrewingRecipe(tagItems(AntarchyTags.Items.GLIMMER_AUGMENT_APPLE_COW),
                 glimmerBottleDeer, GlimmerBottleItem.create(GlimmerVariant.APPLE_COW)));
 
+        List<ItemStack> antzillaSummoning = new ArrayList<>(tagItems(AntarchyTags.Items.ANTZILLA_FOOD));
+        antzillaSummoning.add(new ItemStack(AntarchyObjects.FISSION_HEART.get()));
+        registration.addItemStackInfo(antzillaSummoning,
+                Component.translatable("jei.antarchy.antzilla.info", AntzillaFeeding.FEEDINGS));
+        addPage(registration, "crystallized_amber", "crystallized_amber");
+        addPage(registration, "brood_womb", "brood_womb");
+        addPage(registration, "royal_egg", "prince_egg", "princess_egg");
+        addPage(registration, "hercules_horn", "hercules_horn");
+        addPage(registration, "broodfruit", "broodfruit");
+        addPage(registration, "spirit_apple", "spirit_apple");
+        addPage(registration, "duplicator_sapling", "duplicator_sapling");
+        addPage(registration, "royal_sapling", "royal_sapling");
+        addPage(registration, "nadir_sapling", "nadir_sapling");
         registration.addRecipes(RecipeTypes.BREWING, recipes);
         registration.addRecipes(BroodWombJeiRecipeCategory.TYPE, broodWombRecipes());
         registration.addRecipes(BileDigestionJeiRecipeCategory.TYPE, bileDigestionRecipes());
@@ -198,6 +187,16 @@ public class AntarchyJeiPlugin implements IModPlugin {
                 return value == null ? "" : value.toString();
             }
         };
+    }
+
+    private static void addPage(IRecipeRegistration registration, String page, String... items) {
+        List<ItemStack> stacks = new ArrayList<>();
+        for (String item : items) {
+            BuiltInRegistries.ITEM.getOptional(Antarchy.id(item)).ifPresent(found -> stacks.add(new ItemStack(found)));
+        }
+        if (!stacks.isEmpty()) {
+            registration.addItemStackInfo(stacks, Component.translatable("jei.antarchy." + page + ".info"));
+        }
     }
 
     private static List<ItemStack> tagItems(TagKey<Item> tag) {

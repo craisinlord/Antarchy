@@ -2,16 +2,12 @@ package com.craisinlord.antarchy.content.creative;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerVariant;
-import com.craisinlord.antarchy.content.fossil.FossilRarity;
-import com.craisinlord.antarchy.content.fossil.FossilType;
 import com.craisinlord.antarchy.content.item.GiantFryingPanToolHelper;
 import com.craisinlord.antarchy.content.item.GlimmerBottleItem;
 import com.craisinlord.antarchy.content.item.royal.RoyalGearHelper;
 import com.craisinlord.antarchy.content.item.ultimate.UltimateGearHelper;
 import com.craisinlord.antos.content.AntOSObjects;
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -398,11 +394,6 @@ public final class CreativeTabContents {
             entry("crystallized_amber", "building_blocks"),
             entry("spiracle", "building_blocks"),
             entry("villi", "building_blocks"),
-            entry("brood_nerve", "building_blocks"),
-            entry("antennae", "building_blocks"),
-            entry("tall_antennae", "building_blocks"),
-            entry("waking_womb", "building_blocks"),
-            entry("elder_brood_womb", "building_blocks"),
             entry("brood_womb", "functional_blocks"),
             entry("bile_vein", "building_blocks"),
             entry("chitin_block", "building_blocks"),
@@ -485,6 +476,7 @@ public final class CreativeTabContents {
             entry("infested_coarse_dirt", "natural_blocks"),
             entry("flytrap_goo_block", "natural_blocks"),
             entry("bed_bug_egg", "natural_blocks"),
+            entry("caterkiller_egg", "natural_blocks"),
             entry("crawling_blight_egg", "natural_blocks"),
             entry("skulking_fright_egg", "natural_blocks"),
             entry("springbug_egg", "natural_blocks"),
@@ -525,7 +517,6 @@ public final class CreativeTabContents {
             entry("undervault", "tools_and_utilities"),
             entry("undertrial_key", "tools_and_utilities"),
             entry("ultimate_trial_key", "tools_and_utilities"),
-            entry("brood_key", "tools_and_utilities"),
             entry("ant_banner_pattern", "ingredients"),
             entry("reverie_bottle", "tools_and_utilities"),
             entry("glimmer_bottle", "tools_and_utilities"),
@@ -752,6 +743,7 @@ public final class CreativeTabContents {
             entry("octopus_bomb_spawn_egg", "spawn_eggs"),
             entry("nightmare_spawn_egg", "spawn_eggs"),
             entry("bed_bug_spawn_egg", "spawn_eggs"),
+            entry("caterkiller_spawn_egg", "spawn_eggs"),
             entry("lucid_spawn_egg", "spawn_eggs"),
             entry("vortex_spawn_egg", "spawn_eggs"),
             entry("scorpion_spawn_egg", "spawn_eggs"),
@@ -777,8 +769,6 @@ public final class CreativeTabContents {
             "remembrance", "long_remembrance"
     );
 
-    private static final Map<String, Integer> ORDER_INDEX = createOrderIndex();
-
     private static CatalogEntry entry(String path, String neoTabPath) {
         return new CatalogEntry(path, neoTabPath, null);
     }
@@ -787,30 +777,11 @@ public final class CreativeTabContents {
         return new CatalogEntry(path, neoTabPath, insertAfterPath);
     }
 
-    private static Map<String, Integer> createOrderIndex() {
-        HashMap<String, Integer> index = new HashMap<>();
-        for (int i = 0; i < CATALOG.size(); i++) {
-            index.put(CATALOG.get(i).path(), i);
-        }
-        return index;
-    }
-
-    public static int orderIndex(Item item) {
-        return ORDER_INDEX.getOrDefault(path(item), Integer.MAX_VALUE);
-    }
-
     public static void populateAntarchyTab(AntarchyTabOutput output) {
         for (CatalogEntry entry : CATALOG) {
             if ("glimmer_bottle".equals(entry.path())) {
                 for (GlimmerVariant variant : GlimmerVariant.values()) {
                     output.accept(GlimmerBottleItem.create(variant));
-                }
-                continue;
-            }
-            FossilType fossil = rarityFossil(entry.path());
-            if (fossil != null) {
-                for (FossilRarity rarity : FossilRarity.values()) {
-                    output.accept(fossil.stack(rarity));
                 }
                 continue;
             }
@@ -842,13 +813,6 @@ public final class CreativeTabContents {
             if ("glimmer_bottle".equals(entry.path())) {
                 for (GlimmerVariant variant : GlimmerVariant.values()) {
                     output.accept(GlimmerBottleItem.create(variant));
-                }
-                continue;
-            }
-            FossilType fossil = rarityFossil(entry.path());
-            if (fossil != null) {
-                for (FossilRarity rarity : FossilRarity.values()) {
-                    output.accept(fossil.stack(rarity));
                 }
                 continue;
             }
@@ -886,15 +850,6 @@ public final class CreativeTabContents {
             matched = true;
         }
         return matched;
-    }
-
-    private static FossilType rarityFossil(String path) {
-        for (FossilType type : FossilType.values()) {
-            if (type.hasRarity() && type.itemId().getPath().equals(path)) {
-                return type;
-            }
-        }
-        return null;
     }
 
     private static boolean isUltimateArmor(String path) {

@@ -11,13 +11,11 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.InputQuirks;
-import net.minecraft.util.Mth;
 import org.lwjgl.glfw.GLFW;
 
 public final class GravityGunClientHandler {
     private static final double SCROLL_STEP_DISTANCE = 0.75D;
     private static boolean lastAttackDown;
-    private static double scrollAccumulator;
 
     private GravityGunClientHandler() {
     }
@@ -51,7 +49,7 @@ public final class GravityGunClientHandler {
         }
 
         if (mc.hasShiftDown() && TemporalTunerItem.isAvailable(mc.player)) {
-            double scrollAmount = Mth.clamp(verticalAmount, -1.0D, 1.0D);
+            double scrollAmount = Math.clamp(verticalAmount, -1.0D, 1.0D);
             if (Math.abs(scrollAmount) >= 1.0E-4D) {
                 ClientPlayNetworking.send(new TemporalTunerScrollPayload(scrollAmount * TemporalTunerItem.STEP));
                 return true;
@@ -66,7 +64,7 @@ public final class GravityGunClientHandler {
             return false;
         }
 
-        double scrollAmount = Mth.clamp(verticalAmount, -1.0D, 1.0D);
+        double scrollAmount = Math.clamp(verticalAmount, -1.0D, 1.0D);
         if (Math.abs(scrollAmount) < 1.0E-4D) {
             return false;
         }

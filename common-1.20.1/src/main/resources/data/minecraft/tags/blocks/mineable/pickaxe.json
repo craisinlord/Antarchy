@@ -188,8 +188,6 @@
     "antarchy:broodstone_diamond_ore",
     "antarchy:myrmite_emerald_ore",
     "antarchy:broodstone_emerald_ore",
-    "antarchy:myrmite_fossil",
-    "antarchy:broodstone_fossil",
     "antarchy:rockite",
     "antarchy:polished_rockite",
     "antarchy:rockite_bricks",
@@ -264,6 +262,8 @@
     "antarchy:uranium_grate",
     "antarchy:titanium_grate",
     "antarchy:ultimate_trial_spawner",
-    "antarchy:ultimate_vault"
+    "antarchy:ultimate_vault",
+    "antarchy:crystallized_amber",
+    "antarchy:spiracle"
   ]
 }

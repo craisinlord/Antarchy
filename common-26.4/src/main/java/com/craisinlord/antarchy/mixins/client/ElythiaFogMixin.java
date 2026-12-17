@@ -23,7 +23,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class ElythiaFogMixin {
     @Inject(method = "setupFog", at = @At("RETURN"))
     private void antarchy$elythiaFogDistance(Camera camera, int renderDistanceInChunks, DeltaTracker deltaTracker,
-                                            float darkenWorldAmount, ClientLevel level, CallbackInfoReturnable<FogData> cir) {
+                                            float darkenWorldAmount, ClientLevel level, boolean shouldCreateBossFog, CallbackInfoReturnable<FogData> cir) {
         FogData fog = cir.getReturnValue();
         ElythiaSkyRenderer.captureFog(fog);
         if (camera.getFogType() != FogType.NONE) {

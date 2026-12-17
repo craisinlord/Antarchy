@@ -332,11 +332,6 @@ public class RainbowAntEntity extends BaseAntEntity implements GeoEntity {
         this.infinityRerollOnNextReagent = false;
     }
 
-    private void markForRerollOnNextReagent() {
-        this.infinityActivated = false;
-        this.infinityRerollOnNextReagent = true;
-    }
-
     private void rerollDimensionIdForNextActivation() {
         this.assignDimensionId(this.createRandomDimensionId(), false, false);
     }

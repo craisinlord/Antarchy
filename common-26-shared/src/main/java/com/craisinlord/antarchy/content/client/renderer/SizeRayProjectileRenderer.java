@@ -63,7 +63,7 @@ public class SizeRayProjectileRenderer extends EntityRenderer<SizeRayProjectileE
         float alpha = 0.95F * pulse;
         float[] color = state.shrink ? SHRINK_COLOR : GROW_COLOR;
 
-        float length = (float) Mth.clamp(state.speed * 2.8D + 1.2D, 1.2D, 3.2D);
+        float length = (float) Math.clamp(state.speed * 2.8D + 1.2D, 1.2D, 3.2D);
         float width = 0.15F * chargeScale;
         float outerWidth = 0.28F * chargeScale;
         int packedLight = state.lightCoords;

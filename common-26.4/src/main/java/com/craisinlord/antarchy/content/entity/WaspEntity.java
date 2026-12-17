@@ -22,7 +22,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.DifficultyInstance;
@@ -156,11 +155,6 @@ public class WaspEntity extends Monster implements GeoEntity {
 
     public void setHivePos(@Nullable BlockPos pos) {
         this.hivePos = pos;
-    }
-
-    @Nullable
-    public BlockPos getHivePos() {
-        return this.hivePos;
     }
 
     @Override

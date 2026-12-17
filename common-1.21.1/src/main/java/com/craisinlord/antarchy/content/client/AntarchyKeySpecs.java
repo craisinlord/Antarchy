@@ -23,8 +23,9 @@ public final class AntarchyKeySpecs {
     public static final Spec MOUNT_SIGNATURE = Spec.key("mount_signature", InputConstants.KEY_J);
     public static final Spec TIGERS_EYE_CAMOUFLAGE = Spec.key("tigers_eye_camouflage", InputConstants.UNKNOWN.getValue());
     public static final Spec ROYAL_INVERSION_TOGGLE = Spec.key("royal_inversion_toggle", InputConstants.KEY_V);
-    public static final Spec ROYAL_BOUNDARY = Spec.key("royal_boundary", InputConstants.KEY_B);
+    public static final Spec ROYAL_KNEEL = Spec.key("royal_kneel", InputConstants.KEY_B);
     public static final Spec ANT_COMMAND = Spec.key("ant_command", InputConstants.KEY_K);
+    public static final Spec ANT_WAVE = Spec.key("ant_wave", InputConstants.KEY_N);
     public static final Spec PORTAL_GUN_ZOOM = Spec.key("portal_gun_zoom", InputConstants.KEY_Z);
     public static final Spec PORTAL_GUN_RESET = Spec.key("portal_gun_reset", InputConstants.KEY_R);
 
@@ -36,8 +37,9 @@ public final class AntarchyKeySpecs {
             MOUNT_SIGNATURE,
             TIGERS_EYE_CAMOUFLAGE,
             ROYAL_INVERSION_TOGGLE,
-            ROYAL_BOUNDARY,
+            ROYAL_KNEEL,
             ANT_COMMAND,
+            ANT_WAVE,
             PORTAL_GUN_ZOOM,
             PORTAL_GUN_RESET
     );
@@ -65,8 +67,9 @@ public final class AntarchyKeySpecs {
         KeyMapping signature = mappings.apply(MOUNT_SIGNATURE);
         KeyMapping camouflage = mappings.apply(TIGERS_EYE_CAMOUFLAGE);
         KeyMapping inversion = mappings.apply(ROYAL_INVERSION_TOGGLE);
-        KeyMapping boundary = mappings.apply(ROYAL_BOUNDARY);
+        KeyMapping boundary = mappings.apply(ROYAL_KNEEL);
         KeyMapping command = mappings.apply(ANT_COMMAND);
+        KeyMapping wave = mappings.apply(ANT_WAVE);
         KeyMapping zoom = mappings.apply(PORTAL_GUN_ZOOM);
         KeyMapping reset = mappings.apply(PORTAL_GUN_RESET);
         AntarchyClientKeys.bind(new AntarchyClientKeys.Source() {
@@ -111,13 +114,18 @@ public final class AntarchyKeySpecs {
             }
 
             @Override
-            public boolean consumeRoyalBoundary() {
+            public boolean consumeRoyalKneel() {
                 return consume(boundary);
             }
 
             @Override
             public boolean consumeAntCommand() {
                 return consume(command);
+            }
+
+            @Override
+            public boolean consumeAntWave() {
+                return consume(wave);
             }
 
             @Override

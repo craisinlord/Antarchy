@@ -37,7 +37,9 @@ public class BattleAxeItem extends Item implements GeoItem {
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
     public BattleAxeItem(ToolMaterial material, Item.Properties properties, DoubleSupplier attackDamage, float attackSpeed) {
-        super(properties.axe(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.battleAxeAttackSpeed()));
+        super(AntarchyItemProperties.configAttributes(
+                properties.axe(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.battleAxeAttackSpeed()),
+                () -> AntarchyItemProperties.toolAttributes(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.battleAxeAttackSpeed())));
         this.material = material;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;

@@ -19,7 +19,6 @@ tasks.named('jar').configure {
 dependencies {
     compileOnly(files(rootProject.file("integrated_api_jars/integrated_api-neoforge-1.21.1-${intapi_version_1_21_1}.jar")))
     compileOnly(files("$rootDir/infinite_dimensions_jars/infinity-2.7.3+1.21.1-neoforge.jar"))
-    compileOnly(files("$rootDir/infinite_dimensions_jars/gravity-api-1.0.7-1.20.1.jar"))
     compileOnly(files("$rootDir/infinite_dimensions_jars/sable-neoforge-1.21.1-2.0.3.jar"))
     compileOnly(files("$rootDir/sizeable_foliage_jars/sizeable_foliage-neoforge-1.21.1-1.0.0.jar"))
     compileOnly("software.bernie.geckolib:geckolib-neoforge-1.21.1:${geckolib_version}")

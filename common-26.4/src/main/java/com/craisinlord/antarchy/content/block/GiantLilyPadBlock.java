@@ -259,7 +259,7 @@ public final class GiantLilyPadBlock extends Block implements BonemealableBlock 
                 center.getZ() + 2.0D);
         for (Entity entity : level.getEntities(jumper, surface, GiantLilyPadBlock::canBeLaunched)) {
             launch(entity, forwardX, forwardZ);
-            entity.needsSync = true;
+            entity.syncVelocity = true;
         }
     }
 

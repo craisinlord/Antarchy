@@ -45,7 +45,7 @@ public final class HerculesBeetleClientHandler {
 
         boolean charging = AntarchyClientKeys.mountSpecialDown();
         if (charging != wasCharging) {
-            AntarchyNetwork.sendToServer(new HerculesBeetleMountedChargePayload(charging));
+            AntarchyNetwork.sendToServer(new HerculesBeetleMountedChargePayload(charging, false));
         }
         wasCharging = charging;
 
@@ -57,10 +57,13 @@ public final class HerculesBeetleClientHandler {
     }
 
     private static void resetAll() {
-        if (wasPressingJump) {
+        if (wasPressingJump && Minecraft.getInstance().getConnection() != null) {
             AntarchyNetwork.sendToServer(new HerculesBeetleJumpInputPayload(false));
-            wasPressingJump = false;
         }
+        if (wasCharging && Minecraft.getInstance().getConnection() != null) {
+            AntarchyNetwork.sendToServer(new HerculesBeetleMountedChargePayload(false, true));
+        }
+        wasPressingJump = false;
         wasPressingAttack = false;
         wasCharging = false;
         wasPressingFlightToggle = false;

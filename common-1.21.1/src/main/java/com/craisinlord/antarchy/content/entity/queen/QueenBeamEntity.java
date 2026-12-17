@@ -16,19 +16,20 @@ import org.joml.Vector3f;
 
 public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
     public static final int FADE_TICKS = 3;
-    private static final EntityDataAccessor<Vector3f> FROM = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.VECTOR3);
-    private static final EntityDataAccessor<Vector3f> TO = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> OFFSET = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> BASE = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Float> RADIUS = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> HEAD = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> BEGAN = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> UNTIL = SynchedEntityData.defineId(QueenBeamEntity.class, EntityDataSerializers.LONG);
     private static final int MAX_LIFE_TICKS = 20 * 30;
-    private static final double RETARGET_TICKS = 2.0D;
 
-    private Vec3 shownFrom = Vec3.ZERO;
-    private Vec3 shownTo = Vec3.ZERO;
-    private Vec3 lastFrom = Vec3.ZERO;
-    private Vec3 lastTo = Vec3.ZERO;
-    private double retargeted = Double.NEGATIVE_INFINITY;
+    private Vec3 start = Vec3.ZERO;
+    private Vec3 startBefore = Vec3.ZERO;
+    private Vec3 end = Vec3.ZERO;
+    private Vec3 endBefore = Vec3.ZERO;
+    private boolean placed;
 
     public QueenBeamEntity(EntityType<? extends QueenBeamEntity> type, Level level) {
         super(type, level);
@@ -37,44 +38,50 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
         this.setNoGravity(true);
     }
 
-    public static QueenBeamEntity fire(ServerLevel level, Vec3 from, Vec3 to, QueenHead head, long until) {
-        QueenBeamEntity beam = new QueenBeamEntity(AntarchyObjects.QUEEN_BEAM.get(), level);
-        beam.entityData.set(HEAD, head.ordinal());
-        beam.entityData.set(START, level.getGameTime());
-        beam.entityData.set(UNTIL, until);
-        beam.retarget(from, to);
-        level.addFreshEntity(beam);
-        return beam;
+    public static QueenBeamEntity fire(ServerLevel level, Vec3 from, Vec3 to, QueenHead head, float radius, long until) {
+        return charge(level, from, to, head, radius, level.getGameTime(), until);
     }
 
-    public void retarget(Vec3 from, Vec3 to) {
-        this.entityData.set(FROM, from.toVector3f());
-        this.entityData.set(TO, to.toVector3f());
-        this.setPos(from.x, from.y, from.z);
+    public static QueenBeamEntity charge(ServerLevel level, Vec3 from, Vec3 to, QueenHead head, float radius, long fires, long until) {
+        QueenBeamEntity beam = new QueenBeamEntity(AntarchyObjects.QUEEN_BEAM.get(), level);
+        beam.entityData.set(HEAD, head.ordinal());
+        beam.entityData.set(BEGAN, level.getGameTime());
+        beam.entityData.set(START, fires);
+        beam.entityData.set(UNTIL, until);
+        beam.entityData.set(RADIUS, radius);
+        beam.entityData.set(OFFSET, to.subtract(from).toVector3f());
+        beam.setPos(from.x, from.y, from.z);
+        level.addFreshEntity(beam);
+        return beam;
     }
 
     public QueenHead head() {
         return QueenHead.byId(this.entityData.get(HEAD));
     }
 
-    public Vec3 from() {
-        return new Vec3(this.entityData.get(FROM));
+    public void aim(Vec3 from, Vec3 to) {
+        this.entityData.set(BASE, from.subtract(this.position()).toVector3f());
+        this.entityData.set(OFFSET, to.subtract(this.position()).toVector3f());
     }
 
-    public Vec3 to() {
-        return new Vec3(this.entityData.get(TO));
+    public Vec3 start(float partialTick) {
+        return this.placed ? this.startBefore.lerp(this.start, partialTick) : new Vec3(this.entityData.get(BASE));
     }
 
-    public Vec3 fromAt(double time) {
-        return this.lastFrom.lerp(this.shownFrom, this.settle(time));
+    public Vec3 end(float partialTick) {
+        return this.placed ? this.endBefore.lerp(this.end, partialTick) : new Vec3(this.entityData.get(OFFSET));
     }
 
-    public Vec3 toAt(double time) {
-        return this.lastTo.lerp(this.shownTo, this.settle(time));
+    public float radius() {
+        return this.entityData.get(RADIUS);
     }
 
-    private double settle(double time) {
-        return Mth.clamp((time - this.retargeted) / RETARGET_TICKS, 0.0D, 1.0D);
+    public double began() {
+        return this.entityData.get(BEGAN);
+    }
+
+    public double fires() {
+        return this.entityData.get(START);
     }
 
     public float width(double time) {
@@ -88,6 +95,11 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
     @Override
     public void tick() {
         if (this.level().isClientSide) {
+            this.startBefore = this.placed ? this.start : new Vec3(this.entityData.get(BASE));
+            this.endBefore = this.placed ? this.end : new Vec3(this.entityData.get(OFFSET));
+            this.start = new Vec3(this.entityData.get(BASE));
+            this.end = new Vec3(this.entityData.get(OFFSET));
+            this.placed = true;
             return;
         }
         long now = BossClock.now(this.level());
@@ -97,23 +109,8 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
     }
 
     @Override
-    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
-        super.onSyncedDataUpdated(key);
-        if (!this.level().isClientSide || !(FROM.equals(key) || TO.equals(key))) {
-            return;
-        }
-        double now = BossClock.renderTime(1.0F);
-        boolean first = this.retargeted == Double.NEGATIVE_INFINITY;
-        this.lastFrom = first ? this.from() : this.fromAt(now);
-        this.lastTo = first ? this.to() : this.toAt(now);
-        this.shownFrom = this.from();
-        this.shownTo = this.to();
-        this.retargeted = now;
-    }
-
-    @Override
     public AABB getBoundingBoxForCulling() {
-        return new AABB(this.from(), this.to()).inflate(2.0D);
+        return new AABB(this.position().add(this.start(1.0F)), this.position().add(this.end(1.0F))).inflate(this.radius());
     }
 
     @Override
@@ -123,9 +120,11 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(FROM, new Vector3f());
-        builder.define(TO, new Vector3f());
+        builder.define(OFFSET, new Vector3f());
+        builder.define(BASE, new Vector3f());
+        builder.define(RADIUS, 1.0F);
         builder.define(HEAD, 0);
+        builder.define(BEGAN, 0L);
         builder.define(START, 0L);
         builder.define(UNTIL, 0L);
     }

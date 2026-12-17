@@ -343,14 +343,14 @@ final class HerculesRun {
         this.fight.effects().knock(face, rock.block(5));
         this.fight.shake(face, 0.8F, 8);
         rock.jolt();
-        for (int pull : new int[] {20, 38, 56}) {
+        for (int pull : new int[] {27, 41, 55}) {
             attack.at(jam + pull, () -> {
                 rock.jolt();
                 this.boss.soundAt(face, SoundEvents.ROOTED_DIRT_BREAK, 1.8F, 0.5F);
                 this.fight.effects().dust(rock.base(), 1.2D);
             });
         }
-        attack.at(jam + 81, () -> {
+        attack.at(jam + 76, () -> {
             rock.crumble();
             this.fight.shake(face, 0.45F, 6);
             this.fight.chooser().learn(HerculesChooser.Trick.ROCK);
@@ -376,12 +376,12 @@ final class HerculesRun {
         this.fight.shake(this.boss.position(), 0.7F, 8);
         Vec3 landing = this.pointAt(rest);
         attack.at(trip + 10, () -> {
+            this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_HURT.get(), 2.0F, 0.6F);
             ledge.crumble();
             this.fight.lookAgain();
         });
         attack.at(trip + 16, () -> {
             this.fight.effects().burst(landing, 2.6D);
-            this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_HURT.get(), 2.0F, 0.6F);
             this.fight.shake(landing, 1.0F, 12);
             this.fight.chooser().learn(HerculesChooser.Trick.LEDGE);
         });

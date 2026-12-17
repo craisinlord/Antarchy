@@ -45,6 +45,7 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.ChatVisiblity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.fml.loading.FMLPaths;
 import net.neoforged.neoforge.common.NeoForge;
@@ -61,16 +62,6 @@ import org.apache.logging.log4j.core.config.Property;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * Dev-only Infinite Dimensions fuzzer. Does nothing unless the JVM has {@code -Dantarchy.dimfuzz=true}.
- *
- * <p>On server start it logs in a mock player (NeoForge's game-test mock connection), reads
- * {@code <gamedir>/dimfuzz/job.json}, and for each dimension id warps the bot there through the same call
- * Rainbow Ants use, flies it along a straight line so new chunks load and mobs spawn, and records tick
- * times, slow-tick stack samples, stuck chunks, hangs and every WARN/ERROR log line to
- * {@code dimfuzz/results.jsonl}. The pack-side driver ({@code docs/tools/dimfuzz/run.py} in the
- * Integrated Boogaloo instance) writes the job, restarts the server between batches and triages results.
- */
 public final class DimFuzz {
     public static final String PROPERTY = "antarchy.dimfuzz";
     private static final Logger LOG = LoggerFactory.getLogger("AntarchyDimFuzz");
@@ -103,8 +94,6 @@ public final class DimFuzz {
         NeoForge.EVENT_BUS.addListener(DimFuzz::onTickPost);
         NeoForge.EVENT_BUS.addListener(DimFuzz::onStopping);
     }
-
-    // ---------------------------------------------------------------- job
 
     static final class Job {
         List<Long> ids = new ArrayList<>();
@@ -165,8 +154,6 @@ public final class DimFuzz {
         }
     }
 
-    // ---------------------------------------------------------------- lifecycle
-
     private static void onServerStarted(ServerStartedEvent event) {
         server = event.getServer();
         serverThread = Thread.currentThread();
@@ -225,8 +212,6 @@ public final class DimFuzz {
         BlockPos spawn = overworld.getSharedSpawnPos();
         bot.teleportTo(overworld, spawn.getX() + 0.5, spawn.getY() + 1, spawn.getZ() + 0.5, 0f, 0f);
     }
-
-    // ---------------------------------------------------------------- ticking
 
     private static void onTickPre(ServerTickEvent.Pre event) {
         tickStart = System.nanoTime();
@@ -456,7 +441,7 @@ public final class DimFuzz {
         o.add("slow_stacks", slow);
         write(o);
 
-        if (bot != null && !bot.serverLevel().dimension().equals(net.minecraft.world.level.Level.OVERWORLD)) {
+        if (bot != null && !bot.serverLevel().dimension().equals(Level.OVERWORLD)) {
             try {
                 returnToOverworld();
             } catch (RuntimeException e) {
@@ -465,8 +450,6 @@ public final class DimFuzz {
         }
         idleTicks = 0;
     }
-
-    // ---------------------------------------------------------------- slow-tick sampler and hang dumps
 
     private static void startSampler() {
         Thread t = new Thread(() -> {
@@ -532,8 +515,6 @@ public final class DimFuzz {
         }
     }
 
-    // ---------------------------------------------------------------- log capture
-
     private static void installLogCapture() {
         LoggerContext ctx = (LoggerContext) LogManager.getContext(false);
         Configuration cfg = ctx.getConfiguration();
@@ -579,8 +560,6 @@ public final class DimFuzz {
         cfg.getRootLogger().addAppender(appender, org.apache.logging.log4j.Level.WARN, null);
         ctx.updateLoggers();
     }
-
-    // ---------------------------------------------------------------- output
 
     private static synchronized void write(JsonObject o) {
         o.addProperty("t", System.currentTimeMillis());

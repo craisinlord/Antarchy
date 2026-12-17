@@ -22,7 +22,6 @@ import net.minecraft.client.CloudStatus;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -189,7 +188,7 @@ final class ElythiaGiantCloudRenderer {
                 return;
             }
         }
-        float growthProgress = Mth.clamp((float) (now - anchorTime) / GROWTH_TICKS, 0.0F, 1.0F);
+        float growthProgress = Math.clamp((float) (now - anchorTime) / GROWTH_TICKS, 0.0F, 1.0F);
         float growth = growthProgress * growthProgress * (3.0F - 2.0F * growthProgress);
         double driftX = (wind[0] - anchorWindX) * DRIFT_SCALE;
         double driftZ = (wind[1] - anchorWindZ) * DRIFT_SCALE;
@@ -278,7 +277,7 @@ final class ElythiaGiantCloudRenderer {
     }
 
     private static void updateClearing(double now, boolean active) {
-        double elapsed = Double.isNaN(clearingTime) ? 0.0D : Mth.clamp(now - clearingTime, 0.0D, 20.0D);
+        double elapsed = Double.isNaN(clearingTime) ? 0.0D : Math.clamp(now - clearingTime, 0.0D, 20.0D);
         clearingTime = now;
         float step = (float) (elapsed / CLEARING_FADE_TICKS);
         clearingLevel = active ? Math.min(1.0F, clearingLevel + step) : Math.max(0.0F, clearingLevel - step);
@@ -310,7 +309,7 @@ final class ElythiaGiantCloudRenderer {
             return false;
         }
         Random random = new Random(seed);
-        double distance = Mth.clamp(640.0D, 260.0D, 640.0D);
+        double distance = Math.clamp(640.0D, 260.0D, 640.0D);
         double probe = Math.min(distance, Math.max(32.0D, 640.0D));
         int wanted = MIN_TOWERS + random.nextInt(MAX_TOWERS - MIN_TOWERS + 1);
         int offset = random.nextInt(ANCHOR_DIRECTIONS);
@@ -419,13 +418,13 @@ final class ElythiaGiantCloudRenderer {
                         float half = voxel * PUFF_CELLS * 0.5F * (0.85F + 0.35F * fill + 0.2F * hash(bx, by, bz, 0x64L));
                         boolean openAbove = !giant.filled(bx, by + PUFF_CELLS, bz) && !giant.filled(bx + 1, by + PUFF_CELLS, bz + 1);
                         boolean openBelow = !giant.filled(bx, by - 1, bz) && !giant.filled(bx + 1, by - 1, bz + 1);
-                        float light = 0.2F + 0.55F * Mth.clamp(py / totalHeight, 0.0F, 1.0F)
+                        float light = 0.2F + 0.55F * Math.clamp(py / totalHeight, 0.0F, 1.0F)
                                 + (openAbove ? 0.25F : 0.0F) - (openBelow ? 0.2F : 0.0F);
                         int cx = bx + 1;
                         int cy = by + 1;
                         int cz = bz + 1;
                         softCube(builder, px - half, py - half * 0.85F, pz - half,
-                                px + half, py + half * 0.85F, pz + half, Mth.clamp(light, 0.0F, 1.0F),
+                                px + half, py + half * 0.85F, pz + half, Math.clamp(light, 0.0F, 1.0F),
                                 exposure(giant, cx, cy, cz, 1), exposure(giant, cx, cy, cz, -1));
                     }
                 }

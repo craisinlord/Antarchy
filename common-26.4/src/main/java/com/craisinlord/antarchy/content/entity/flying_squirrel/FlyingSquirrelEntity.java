@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.flying_squirrel;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import com.craisinlord.antarchy.Antarchy;
@@ -148,6 +149,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     private static final RawAnimation CLIMB_ANIM = RawAnimation.begin().thenLoop("climbing");
     private static final RawAnimation GLIDE_ANIM = RawAnimation.begin().thenLoop("fly");
     private static final RawAnimation PICKUP_ANIM = RawAnimation.begin().thenPlay("item_pickup");
+    private static final RawAnimation SHOULDER_ANIM = RawAnimation.begin().thenLoop("shoulder");
+    private static final RawAnimation SHOULDER_EAT_ANIM = RawAnimation.begin().thenPlay("shoulder_eat");
     private static final String QUIRK_CONTROLLER = "quirk_controller";
     private static final String QUIRK_1_TRIGGER = "quirk1";
     private static final String QUIRK_2_TRIGGER = "quirk2";
@@ -300,6 +303,15 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         controllers.add(new AnimationController<FlyingSquirrelEntity>(QUIRK_CONTROLLER, 0, state -> PlayState.STOP)
                 .triggerableAnim(QUIRK_1_TRIGGER, QUIRK_1_ANIM)
                 .triggerableAnim(QUIRK_2_TRIGGER, QUIRK_2_ANIM));
+        controllers.add(new AnimationController<FlyingSquirrelEntity>("shoulder_controller", 0, this::shoulderAnimController));
+    }
+
+    private PlayState shoulderAnimController(AnimationTest<FlyingSquirrelEntity> state) {
+        if (!this.isOnShoulder()) {
+            state.controller().reset();
+            return PlayState.STOP;
+        }
+        return state.setAndContinue(SHOULDER_ANIM);
     }
 
     private PlayState mainAnimController(AnimationTest<FlyingSquirrelEntity> state) {
@@ -307,11 +319,11 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
             return PlayState.STOP;
         }
 
-        if (this.isPickingUpNut()) {
-            return state.setAndContinue(PICKUP_ANIM);
+        if (this.isOnShoulder()) {
+            return state.setAndContinue(SHOULDER_EAT_ANIM);
         }
 
-        if (this.isOnShoulder()) {
+        if (this.isPickingUpNut()) {
             return state.setAndContinue(PICKUP_ANIM);
         }
 
@@ -645,13 +657,13 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
             if (!this.level().isClientSide()) {
                 this.shoulderRide.glideOffShoulder();
             }
-            player.sendOverlayMessage(Component.literal("Flying squirrel glided off your shoulder."));
+            player.sendOverlayMessage(Component.translatable("message.antarchy.flying_squirrel.glided_off"));
             return true;
         }
 
         if (this.isClimbingToShoulder()) {
             this.shoulderRide.dismountShoulder();
-            player.sendOverlayMessage(Component.literal("Flying squirrel left your shoulder."));
+            player.sendOverlayMessage(Component.translatable("message.antarchy.flying_squirrel.left"));
             return true;
         }
 
@@ -660,7 +672,7 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         }
 
         this.shoulderRide.startShoulderMountSequence(player);
-        player.sendOverlayMessage(Component.literal("Flying squirrel is climbing onto your shoulder."));
+        player.sendOverlayMessage(Component.translatable("message.antarchy.flying_squirrel.climbing"));
         return true;
     }
 
@@ -745,7 +757,7 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
         BlockSoundSet soundType = state.getSounds(this.level());
-        this.playSound(soundType.stepSound().map(net.minecraft.core.Holder::value).orElse(null), 0.12F, 1.15F);
+        this.playSound(soundType.stepSound().map(Holder::value).orElse(null), 0.12F, 1.15F);
     }
 
     public boolean isGliding() {
@@ -1274,7 +1286,7 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         boolean destroyed = this.level().destroyBlock(acornPos, true, this);
         if (destroyed) {
             this.wanderCooldown = 10 + this.random.nextInt(15);
-            this.playSound(soundType.breakSound().map(net.minecraft.core.Holder::value).orElse(null), 0.25F, 1.1F);
+            this.playSound(soundType.breakSound().map(Holder::value).orElse(null), 0.25F, 1.1F);
         }
         return destroyed;
     }
@@ -1296,16 +1308,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         return state.getBlock() instanceof OuranwoodLeavesBlock || state.is(BlockTags.LOGS);
     }
 
-    private static boolean isClimbableTrunk(BlockState state) {
-        return state.is(BlockTags.LOGS);
-    }
-
     static boolean isStandableSurface(BlockState state) {
         return (state.isSolid() && !state.is(Blocks.COBWEB) && !state.is(Blocks.BAMBOO_SAPLING)) || isCanopySupport(state);
-    }
-
-    static boolean isClimbSurface(BlockState state) {
-        return (state.isSolid() && !state.is(Blocks.COBWEB) && !state.is(Blocks.BAMBOO_SAPLING)) || state.is(BlockTags.LEAVES);
     }
 
     static boolean isClimbPassable(BlockState state) {

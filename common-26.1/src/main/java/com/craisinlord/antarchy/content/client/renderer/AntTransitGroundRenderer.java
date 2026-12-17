@@ -38,8 +38,8 @@ public final class AntTransitGroundRenderer {
                 continue;
             }
             float age = disc.age() + partialTick;
-            float grow = Mth.clamp(age / GROW_TICKS, 0.0F, 1.0F);
-            float close = Mth.clamp((AntTransitClientState.DISC_LIFETIME_TICKS - age) / CLOSE_TICKS, 0.0F, 1.0F);
+            float grow = Math.clamp(age / GROW_TICKS, 0.0F, 1.0F);
+            float close = Math.clamp((AntTransitClientState.DISC_LIFETIME_TICKS - age) / CLOSE_TICKS, 0.0F, 1.0F);
             float reveal = (1.0F - (1.0F - grow) * (1.0F - grow)) * close;
             if (reveal <= 0.01F) {
                 continue;
@@ -74,7 +74,7 @@ public final class AntTransitGroundRenderer {
                 float r = 1.0F;
                 float g = Mth.lerp(white, 0.82F, 0.97F) * sparkle;
                 float b = Mth.lerp(white, 0.4F, 0.86F) * sparkle;
-                float alpha = 0.85F * edge * Mth.clamp(reach - distance + 1.0F, 0.0F, 1.0F);
+                float alpha = 0.85F * edge * Math.clamp(reach - distance + 1.0F, 0.0F, 1.0F);
                 tile(consumer, pose, (cx + dx) * GOLD_TILE - cameraPos.x, y, (cz + dz) * GOLD_TILE - cameraPos.z,
                         GOLD_TILE, 0.04F, r * sparkle, g, b, alpha);
             }
@@ -124,7 +124,7 @@ public final class AntTransitGroundRenderer {
                 float hue = ring * 0.07F - time * 0.6F + noise * 0.08F;
                 int rgb = Mth.hsvToRgb(hue - (float) Math.floor(hue), 0.8F, 1.0F);
                 float edge = 1.0F - ring / (float) (PRISM_REACH + 1);
-                float alpha = 0.8F * edge * Mth.clamp(reach - ring + 1.0F, 0.0F, 1.0F);
+                float alpha = 0.8F * edge * Math.clamp(reach - ring + 1.0F, 0.0F, 1.0F);
                 tile(consumer, pose, (cx + dx) * PRISM_TILE - cameraPos.x, y, (cz + dz) * PRISM_TILE - cameraPos.z,
                         PRISM_TILE, 0.015F, (rgb >> 16 & 0xFF) / 255.0F, (rgb >> 8 & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, alpha);
             }

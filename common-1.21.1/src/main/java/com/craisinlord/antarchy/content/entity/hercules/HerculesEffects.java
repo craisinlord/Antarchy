@@ -1,12 +1,14 @@
 package com.craisinlord.antarchy.content.entity.hercules;
 
 import com.craisinlord.antarchy.content.boss.BossEffects;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -19,10 +21,18 @@ final class HerculesEffects {
     }
 
     void burst(Vec3 at, double size) {
+        this.burst(at, size, BossVfx.GROUND_IMPACT);
+    }
+
+    void burst(Vec3 at, double size, String timeline) {
         this.emit(this.groundDust(at), at.add(0.0D, 0.3D, 0.0D), (int) (26 + size * 30), size * 0.5D, 0.25D, 0.12D + size * 0.06D);
-        this.emit(ParticleTypes.CLOUD, at.add(0.0D, 0.25D, 0.0D), (int) (3 + size * 3), size * 0.45D, 0.1D, 0.05D + size * 0.015D);
+        BossVfx.play(this.boss, timeline, at, (float) Mth.clamp(size * 0.2D, 0.35D, 0.8D));
         this.boss.soundAt(at, SoundEvents.GENERIC_EXPLODE.value(), 0.5F + (float) size * 0.12F, 1.25F - (float) size * 0.1F);
         this.boss.soundAt(at, this.boss.level().getBlockState(BlockPos.containing(at.x, at.y - 0.4D, at.z)).getSoundType().getBreakSound(), 2.0F, 0.6F);
+    }
+
+    void pop(Vec3 at) {
+        this.emit(this.groundDust(at), at.add(0.0D, 0.3D, 0.0D), 40, 0.8D, 0.35D, 0.2D);
     }
 
     void dust(Vec3 at, double size) {

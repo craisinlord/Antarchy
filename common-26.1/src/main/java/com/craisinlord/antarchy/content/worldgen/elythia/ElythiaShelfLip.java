@@ -82,7 +82,7 @@ public record ElythiaShelfLip(
         if (column.gap() <= 0.0D) {
             return 0.0D;
         }
-        double weight = Mth.clamp((context.blockY() - (column.topY() - column.thickness())) / RAMP, 0.0D, 1.0D);
+        double weight = Math.clamp((context.blockY() - (column.topY() - column.thickness())) / RAMP, 0.0D, 1.0D);
         return weight * column.gap();
     }
 
@@ -111,7 +111,7 @@ public record ElythiaShelfLip(
         }
         ElythiaShelfTerrace.Shelf shelf = ElythiaShelfTerrace.sample(context, this.argument.compute(context), mask,
                 this.lift, this.phase, this.step, this.riser, this.warp, this.tilt, this.minOffset, this.maxOffset);
-        double cliff = Mth.clamp((this.maxRiser - shelf.riser()) / (this.maxRiser * 0.4D), 0.0D, 1.0D);
+        double cliff = Math.clamp((this.maxRiser - shelf.riser()) / (this.maxRiser * 0.4D), 0.0D, 1.0D);
         if (cliff <= 0.0D || shelf.fraction() < 1.0D - shelf.riser() - CANDIDATE_BAND) {
             return new Column(key, 0.0D, 0.0D, 0.0D);
         }
@@ -121,7 +121,7 @@ public record ElythiaShelfLip(
             return new Column(key, 0.0D, 0.0D, 0.0D);
         }
         double fade = Mth.smoothstep((mask - this.minMask) / (1.0D - this.minMask)) * cliff;
-        double stepScale = Mth.clamp((this.step.compute(context) - SHORT_STEP) / (TALL_STEP - SHORT_STEP), 0.0D, 1.0D);
+        double stepScale = Math.clamp((this.step.compute(context) - SHORT_STEP) / (TALL_STEP - SHORT_STEP), 0.0D, 1.0D);
         double overhang = (this.minOverhang + (this.maxOverhang - this.minOverhang) * stepScale) * fade;
         double anchor = top - ANCHOR_DROP / BLOCKS_PER_OFFSET;
         double distance = shelf.blended() >= anchor ? 0.0D : this.anchorDistance(context.blockX(), context.blockZ(), overhang, anchor);

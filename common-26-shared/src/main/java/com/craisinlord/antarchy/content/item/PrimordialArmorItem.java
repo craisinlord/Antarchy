@@ -120,17 +120,6 @@ public class PrimordialArmorItem extends Item {
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
     }
 
-    public static double getKnockbackDealtBonus(LivingEntity entity) {
-        int pieces = 0;
-        for (EquipmentSlot slot : EquipmentSlot.VALUES) {
-            if (slot.getType() == EquipmentSlot.Type.HUMANOID_ARMOR
-                    && entity.getItemBySlot(slot).getItem() instanceof PrimordialArmorItem) {
-                pieces++;
-            }
-        }
-        return pieces * AntarchySettings.primordialArmorKnockbackPerPiece();
-    }
-
     public static boolean hasFullSet(LivingEntity entity) {
         return entity.getItemBySlot(EquipmentSlot.HEAD).getItem() instanceof PrimordialArmorItem
                 && entity.getItemBySlot(EquipmentSlot.CHEST).getItem() instanceof PrimordialArmorItem

@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.antarchy.content.client.vfx.QueenChargePainting;
 import com.craisinlord.antarchy.content.entity.queen.QueenBeamEntity;
 import com.craisinlord.anthology.beam.client.BeamRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -19,17 +20,24 @@ import net.minecraft.world.phys.Vec3;
 import java.util.HashMap;
 import java.util.Map;
 import org.joml.Matrix4f;
+import software.bernie.geckolib.cache.GeckoLibCache;
+import software.bernie.geckolib.cache.object.BakedGeoModel;
+import software.bernie.geckolib.cache.object.GeoBone;
+import software.bernie.geckolib.cache.object.GeoCube;
+import software.bernie.geckolib.cache.object.GeoQuad;
+import software.bernie.geckolib.cache.object.GeoVertex;
+import software.bernie.geckolib.util.RenderUtil;
 
 public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
     private static final int SIDES = 14;
     private static final float CORE_RADIUS = 0.42F;
-    private static final float GLOW_RADIUS = 1.0F;
     private static final float CORE_REPEAT = 4.0F;
     private static final float GLOW_REPEAT = 6.0F;
     private static final float CORE_SCROLL = 0.2F;
     private static final float GLOW_SCROLL = 0.15F;
     private static final float END_SIZE = 1.5F;
     private static final float END_BACK = 1.5F;
+    private static final ResourceLocation IMPACT_GEOMETRY = Antarchy.id("geo/beam_impact.geo.json");
     private static final Look RED = new Look("red", new float[]{1.0F, 0.94F, 0.86F}, new float[]{1.0F, 0.23F, 0.14F});
     private static final Look PURPLE = new Look("purple", new float[]{0.94F, 0.85F, 1.0F}, new float[]{0.65F, 0.3F, 1.0F});
     private static final Look BLACK = new Look("black", new float[]{1.0F, 0.89F, 0.93F}, new float[]{0.64F, 0.07F, 0.18F});
@@ -52,14 +60,16 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
 
     @Override
     public void render(QueenBeamEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
+        QueenChargePainting.open(entity);
         double time = BossClock.renderTime(partialTick);
         float width = entity.width(time);
         if (width <= 0.01F) {
             return;
         }
-        Vec3 origin = entity.getPosition(partialTick);
-        Vec3 start = entity.fromAt(time).subtract(origin);
-        Vec3 axis = entity.toAt(time).subtract(origin).subtract(start);
+        Vec3 at = entity.getPosition(partialTick);
+        Vec3 throat = QueenRenderer.throat(entity.head(), at.add(entity.start(partialTick)), time);
+        Vec3 start = throat == null ? entity.start(partialTick) : throat.subtract(at);
+        Vec3 axis = entity.end(partialTick).subtract(start);
         double length = axis.length();
         if (length < 0.05D) {
             return;
@@ -76,15 +86,15 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
         Matrix4f pose = poseStack.last().pose();
         float scroll = (float) time;
         drawTube(bufferSource.getBuffer(swirl(look.inner())), pose, (float) length,
-                CORE_RADIUS * width, CORE_REPEAT, -scroll * CORE_SCROLL, look.core(), width);
+                CORE_RADIUS * entity.radius() * width, CORE_REPEAT, -scroll * CORE_SCROLL, look.core(), width);
         drawTube(bufferSource.getBuffer(swirl(look.outer())), pose, (float) length,
-                GLOW_RADIUS * width, GLOW_REPEAT, -scroll * GLOW_SCROLL, look.glow(), width);
+                entity.radius() * width, GLOW_REPEAT, -scroll * GLOW_SCROLL, look.glow(), width);
         ResourceLocation end = (Mth.floor(time) / 2) % 2 == 0 ? look.endFirst() : look.endSecond();
         drawBeamImpact(bufferSource.getBuffer(BeamRenderTypes.beam(end)), pose, (float) length - END_BACK, END_SIZE * width);
         poseStack.popPose();
     }
 
-    private static RenderType swirl(ResourceLocation texture) {
+    static RenderType swirl(ResourceLocation texture) {
         return SWIRLS.computeIfAbsent(texture, location -> RenderType.energySwirl(location, 0.0F, 0.0F));
     }
 
@@ -97,7 +107,7 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
         };
     }
 
-    private static void drawTube(VertexConsumer buffer, Matrix4f pose, float length, float radius, float repeat, float scroll,
+    static void drawTube(VertexConsumer buffer, Matrix4f pose, float length, float radius, float repeat, float scroll,
                                  float[] color, float strength) {
         float endV = scroll + length / repeat;
         for (int i = 0; i < SIDES; i++) {
@@ -122,85 +132,49 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity> {
     }
 
     static void drawBeamImpact(VertexConsumer vertices, Matrix4f pose, float z, float size) {
+        BakedGeoModel impact = GeckoLibCache.getBakedModels().get(IMPACT_GEOMETRY);
+        if (impact == null) {
+            return;
+        }
         PoseStack endpoint = new PoseStack();
         endpoint.last().pose().set(pose);
         endpoint.translate(0.0D, 0.0D, z);
         endpoint.mulPose(Axis.ZP.rotationDegrees(45.0F));
         endpoint.mulPose(Axis.XP.rotationDegrees(90.0F));
-        endpoint.scale(size / 16.0F, size / 16.0F, size / 16.0F);
-        endpoint.translate(0.0D, 24.0D, 0.0D);
-
-        Matrix4f modelPose = endpoint.last().pose();
-        emitQuadUv(vertices, modelPose,
-                new Vec3(-11.0D, 0.0D, -11.0D), new Vec3(11.0D, 0.0D, -11.0D),
-                new Vec3(11.0D, 0.0D, 11.0D), new Vec3(-11.0D, 0.0D, 11.0D),
-                0.0F, 0.0F, 22.0F / 128.0F, 22.0F / 128.0F);
-
-        endpoint.pushPose();
-        endpoint.translate(0.0D, 0.0D, -11.0D);
-        endpoint.mulPose(Axis.XP.rotation(0.3927F));
-        drawModelPlane(vertices, endpoint.last().pose(), -12, -24, 0, 24, 24, 3, 38);
-        endpoint.popPose();
-        endpoint.pushPose();
-        endpoint.translate(0.0D, 0.0D, -11.0D);
-        endpoint.mulPose(Axis.XP.rotation(0.7854F));
-        drawModelPlane(vertices, endpoint.last().pose(), -15, -16, 0, 30, 16, 0, 22);
-        endpoint.popPose();
-
-        endpoint.pushPose();
-        endpoint.translate(0.0D, 0.0D, 11.0D);
-        endpoint.mulPose(Axis.XP.rotation(-0.3927F));
-        drawModelPlane(vertices, endpoint.last().pose(), -12, -24, 0, 24, 24, 3, 38);
-        endpoint.popPose();
-        endpoint.pushPose();
-        endpoint.translate(0.0D, 0.0D, 11.0D);
-        endpoint.mulPose(Axis.XP.rotation(-0.7854F));
-        drawModelPlane(vertices, endpoint.last().pose(), -15, -16, 0, 30, 16, 0, 22);
-        endpoint.popPose();
-
-        endpoint.pushPose();
-        endpoint.translate(11.0D, 0.0D, 0.0D);
-        endpoint.mulPose(Axis.ZP.rotation(0.3927F));
-        drawModelPlane(vertices, endpoint.last().pose(), 0, -24, -13, 24, 24, 3, 14);
-        endpoint.popPose();
-        endpoint.pushPose();
-        endpoint.translate(11.0D, 0.0D, 0.0D);
-        endpoint.mulPose(Axis.ZP.rotation(0.7854F));
-        drawModelPlane(vertices, endpoint.last().pose(), 0, -16, -15, 16, 30, 0, -8);
-        endpoint.popPose();
-
-        endpoint.pushPose();
-        endpoint.translate(-11.0D, 0.0D, 0.0D);
-        endpoint.mulPose(Axis.ZP.rotation(-0.3927F));
-        drawModelPlane(vertices, endpoint.last().pose(), 0, -24, -12, 24, 24, 3, 14);
-        endpoint.popPose();
-        endpoint.pushPose();
-        endpoint.translate(-11.0D, 0.0D, 0.0D);
-        endpoint.mulPose(Axis.ZP.rotation(-0.7854F));
-        drawModelPlane(vertices, endpoint.last().pose(), 0, -16, -15, 16, 30, 0, -8);
-        endpoint.popPose();
+        endpoint.scale(size, size, size);
+        for (GeoBone bone : impact.topLevelBones()) {
+            drawImpactBone(vertices, endpoint, bone);
+        }
     }
 
-    private static void drawModelPlane(VertexConsumer vertices, Matrix4f pose,
-                                       int x, int y, int z, int width, int height, int u, int v) {
-        emitQuadUv(vertices, pose,
-                new Vec3(x + width, y, z), new Vec3(x, y, z),
-                new Vec3(x, y + height, z), new Vec3(x + width, y + height, z),
-                (u + width) / 128.0F, v / 128.0F, u / 128.0F, (v + height) / 128.0F);
+    private static void drawImpactBone(VertexConsumer vertices, PoseStack poseStack, GeoBone bone) {
+        poseStack.pushPose();
+        RenderUtil.prepMatrixForBone(poseStack, bone);
+        for (GeoCube cube : bone.getCubes()) {
+            poseStack.pushPose();
+            RenderUtil.translateToPivotPoint(poseStack, cube);
+            RenderUtil.rotateMatrixAroundCube(poseStack, cube);
+            RenderUtil.translateAwayFromPivotPoint(poseStack, cube);
+            Matrix4f pose = poseStack.last().pose();
+            for (GeoQuad quad : cube.quads()) {
+                if (quad == null) {
+                    continue;
+                }
+                for (GeoVertex corner : quad.vertices()) {
+                    impactVertex(vertices, pose, corner);
+                }
+            }
+            poseStack.popPose();
+        }
+        for (GeoBone child : bone.getChildBones()) {
+            drawImpactBone(vertices, poseStack, child);
+        }
+        poseStack.popPose();
     }
 
-    private static void emitQuadUv(VertexConsumer vertices, Matrix4f pose,
-                                   Vec3 a, Vec3 b, Vec3 c, Vec3 d,
-                                   float minU, float minV, float maxU, float maxV) {
-        impactVertex(vertices, pose, a, minU, minV);
-        impactVertex(vertices, pose, b, maxU, minV);
-        impactVertex(vertices, pose, c, maxU, maxV);
-        impactVertex(vertices, pose, d, minU, maxV);
-    }
-
-    private static void impactVertex(VertexConsumer vertices, Matrix4f pose, Vec3 pos, float u, float v) {
-        vertices.addVertex(pose, (float) pos.x, (float) pos.y, (float) pos.z)
-                .setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(u, v)
+    private static void impactVertex(VertexConsumer vertices, Matrix4f pose, GeoVertex corner) {
+        vertices.addVertex(pose, corner.position().x(), corner.position().y(), corner.position().z())
+                .setColor(1.0F, 1.0F, 1.0F, 1.0F).setUv(corner.texU(), corner.texV())
                 .setOverlay(OverlayTexture.NO_OVERLAY)
                 .setLight(240)
                 .setNormal(0.0F, 1.0F, 0.0F);

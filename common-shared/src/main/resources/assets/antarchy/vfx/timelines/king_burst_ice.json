@@ -1,0 +1,30 @@
+{
+ "length": 2.0,
+ "loop": false,
+ "keys": [
+  [
+   0,
+   "king/burst_ice_flash"
+  ],
+  [
+   0,
+   "king/burst_ice_streaks"
+  ],
+  [
+   0,
+   "king/burst_ice_chunk_1"
+  ],
+  [
+   0,
+   "king/burst_ice_chunk_2"
+  ],
+  [
+   0,
+   "king/burst_ice_chunk_3"
+  ],
+  [
+   0,
+   "king/burst_ice_mist"
+  ]
+ ]
+}

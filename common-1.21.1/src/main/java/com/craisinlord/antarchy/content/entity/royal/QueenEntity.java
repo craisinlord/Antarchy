@@ -1,5 +1,14 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import net.minecraft.world.effect.MobEffectInstance;
+import com.craisinlord.anthology.multipart.PassableParts;
+import java.util.Map;
+import java.util.HashMap;
+import com.craisinlord.anthology.multipart.MultipartPartDefinition;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
+import com.craisinlord.antarchy.content.entity.queen.QueenPose;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCages;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
@@ -19,6 +28,7 @@ import com.craisinlord.antarchy.content.entity.queen.QueenAnimationController;
 import com.craisinlord.antarchy.content.entity.queen.QueenCut;
 import com.craisinlord.antarchy.content.entity.queen.QueenDefeat;
 import com.craisinlord.antarchy.content.entity.queen.QueenFight;
+import com.craisinlord.antarchy.content.entity.queen.QueenGaze;
 import com.craisinlord.antarchy.content.entity.queen.QueenHead;
 import com.craisinlord.antarchy.content.entity.queen.QueenHeads;
 import com.craisinlord.antarchy.content.entity.queen.QueenMove;
@@ -27,6 +37,7 @@ import com.craisinlord.antarchy.content.entity.queen.QueenTrack;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerSite;
+import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
@@ -60,6 +71,8 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
@@ -77,15 +90,18 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.entity.EntityInLevelCallback;
 import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, GroundMarkSource, MultipartEntityOwner {
+public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, GroundMarkSource, MultipartEntityOwner, PassableParts {
     private static final EntityDataAccessor<Integer> BODY_MOVE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> RIGHT_MOVE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> LEFT_MOVE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
@@ -106,18 +122,30 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OPENING = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> OPENING_UNTIL = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Boolean> CAGE_SIZE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> FLYING = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> STRIDING = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> QUEEN_MUSIC_ACTIVE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<CompoundTag> LEAN = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Vector3f> LOOK_YAW = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3f> LOOK_PITCH = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Integer> GAZE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
 
     public static final int LAST_STAGE = 3;
+    private static final float CAGE_SCALE = 0.7F;
+    private static final float CAGE_WIDTH = 10.0F;
+    private static final float CAGE_HEIGHT = 9.5F;
+    private static final double CULL_OUT = 36.0D;
+    private static final double CULL_UP = 28.0D;
     public static final float GAMEPLAY_WIDTH = 28.0F;
     public static final float GAMEPLAY_HEIGHT = 15.0F;
     public static final float UNBOUND_FLOOR = 0.35F;
     static final double TIME_FIELD_RADIUS_SCALE = 3.0D;
     private static final float[] STAGE_FLOORS = {0.7F, UNBOUND_FLOOR};
     private static final float OPENING_DAMAGE_MULTIPLIER = 2.0F;
+    private static final double STAR_HEIGHT = 4.0D;
+    private static final int FLINCH_COOLDOWN_TICKS = 20;
     private static final float CLIENT_TURN_STEP = 12.0F;
     private static final int FEEDBACK_INTERVAL_TICKS = 10;
     private static final int GLIMMER_MANTICORE_CAP_BONUS = 2;
@@ -129,22 +157,34 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final int STRUCK_MEMORY_TICKS = 200;
     private static final double RESET_PARTICIPANT_RADIUS = 48.0D;
     private static final int RESET_DELAY_TICKS = 240;
+    private static final int CAGE_RESET_TICKS = 1200;
+    private static final int LEFT_TICKS = 100;
+    private static final int STRANDED_TICKS = 400;
     private static final double GLIMMER_ABANDON_RANGE = 64.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final int BOSS_BAR_FADE_TICKS = 60;
     private static final int PLAYER_KILL_MEMORY_TICKS = 100;
     private static final int SETTLE_REACH = 48;
     private static final double SETTLE_GAP = 0.02D;
+    private static final int CLIMB_OUT_REACH = 32;
+    private static final double GLIDE_FROM = 3.0D;
+    private static final double GLIDE_SPEED = 0.9D;
+    private static final int DEEP_FLUID = 6;
+    private static final double ABOVE_FLUID = 1.0D;
+    private static final int SHORE_STEP = 8;
+    private static final int SHORE_REACH = 96;
+    private static final int SHORE_SEARCH_TICKS = 40;
     private static final int SETTLE_MISS_TICKS = 10;
     private static final double FALL_ACCELERATION = 0.08D;
     private static final double LOOT_CREDIT_RANGE = 96.0D;
     private static final String HELD_LOOT_KEY = "HeldLoot";
-    private static final int[] HEAD_PARTS = {-1, QueenHead.LEFT.ordinal(), QueenHead.CENTER.ordinal(), QueenHead.RIGHT.ordinal(), -1, -1};
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Antarchy.id("entities/queen_glimmer"));
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private final ServerBossEvent bossEvent = new EntityLinkedServerBossEvent(this, this.getDisplayName(), BossEvent.BossBarColor.PURPLE, BossEvent.BossBarOverlay.PROGRESS);
     private final QueenHeads heads = new QueenHeads(this);
+    private final QueenGaze gaze = new QueenGaze();
+    private final long[] flinchedAt = new long[QueenHead.values().length];
     @Nullable
     private final QueenFight fight;
     @Nullable
@@ -153,13 +193,22 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     @Nullable
     private QueenCut cut;
     @Nullable
+    private QueenPose.Lean lean;
+    private final Map<UUID, Long> doorHolds = new HashMap<>();
+    @Nullable
     private MotionPath path;
     @Nullable
     private Vec3 skippedPosition;
     private double standingY = Double.NaN;
     @Nullable
+    private QueenCageLayout lastCage;
+    @Nullable
     private Vec3 settleMissAt;
     private long settleMissTick;
+    private boolean settling;
+    private boolean grounded;
+    private long landsAt = Long.MAX_VALUE;
+    private long shoreSearchAt;
     @Nullable
     private QueenHead struckHead;
     private int lastFeedbackTick = -FEEDBACK_INTERVAL_TICKS;
@@ -169,7 +218,12 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     @Nullable
     private BlockPos encounterHome;
     private boolean engaged;
+    private boolean onTop;
+    private boolean facedUnder;
     private int disengageTicks;
+    private long emptySince = -1L;
+    private boolean justLoaded;
+    private int stranded;
     private int glimmerAbandonTicks;
     private boolean glimmerHealthApplied;
     private boolean holdingLoot;
@@ -223,20 +277,30 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         builder.define(BROKEN, 0);
         builder.define(OPENING, QueenOpening.NONE.ordinal());
         builder.define(OPENING_UNTIL, 0L);
+        builder.define(CAGE_SIZE, false);
         builder.define(FLYING, false);
         builder.define(STRIDING, false);
         builder.define(GLIMMER_ECHO, false);
         builder.define(QUEEN_MUSIC_ACTIVE, false);
+        builder.define(LOOK_YAW, new Vector3f());
+        builder.define(LOOK_PITCH, new Vector3f());
+        builder.define(GAZE, -1);
+        builder.define(LEAN, new CompoundTag());
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
+        if (CAGE_SIZE.equals(key)) {
+            this.refreshDimensions();
+        }
         if (!this.level().isClientSide) {
             return;
         }
         if (MARKS.equals(key)) {
             this.marks = GroundMarks.load(this.entityData.get(MARKS));
+        } else if (LEAN.equals(key)) {
+            this.lean = QueenPose.Lean.load(this.entityData.get(LEAN));
         } else if (CUT.equals(key)) {
             this.cut = QueenCut.load(this.entityData.get(CUT));
         } else if (MOTION.equals(key)) {
@@ -258,6 +322,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
+        controllers.add(new QueenAnimationController(this, null));
         for (QueenTrack track : QueenTrack.ALL) {
             controllers.add(new QueenAnimationController(this, track));
         }
@@ -270,7 +335,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     @Override
     public MultipartLayout anthology$getMultipartLayout() {
-        return RoyalBossMultipartLayout.INSTANCE;
+        return QueenMultipartLayout.INSTANCE;
     }
 
     @Override
@@ -285,13 +350,62 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     }
 
     @Override
+    public AABB getBoundingBoxForCulling() {
+        return new AABB(this.position(), this.position()).inflate(CULL_OUT * this.cageScale(), CULL_UP * this.cageScale(), CULL_OUT * this.cageScale());
+    }
+
+    public float cageScale() {
+        return this.entityData.get(CAGE_SIZE) ? CAGE_SCALE : 1.0F;
+    }
+
+    @Override
+    public EntityDimensions getDefaultDimensions(Pose pose) {
+        EntityDimensions full = super.getDefaultDimensions(pose);
+        return this.entityData.get(CAGE_SIZE) ? full.scale(CAGE_WIDTH / GAMEPLAY_WIDTH, CAGE_HEIGHT / GAMEPLAY_HEIGHT) : full;
+    }
+
+    @Override
+    public void anthology$syncMultipartParts() {
+        MultipartEntityOwner.super.anthology$syncMultipartParts();
+        Entity[] parts = this.multipartParts;
+        if (parts == null) {
+            return;
+        }
+        double time = BossClock.now(this.level());
+        Vec3 forward = this.front(1.0F);
+        double up = this.upsideDown() ? -1.0D : 1.0D;
+        MultipartPartDefinition[] definitions = QueenMultipartLayout.INSTANCE.parts();
+        float scale = this.cageScale();
+        for (int i = 0; i < parts.length && i < definitions.length; i++) {
+            MultipartPartDefinition part = definitions[i];
+            double half = part.height() * 0.5D;
+            QueenHead head = QueenMultipartLayout.head(i);
+            Vec3 local;
+            if (head == null) {
+                local = QueenPose.lean(this, new Vec3(part.lateralOffset(), part.yOffset() + half, part.forwardOffset()), time).scale(scale);
+            } else {
+                Vec3 neck = QueenPose.lean(this, new Vec3(head.neckOut(), head.neckUp(), head.neckAhead()), time);
+                Vec3 seen = QueenMultipartLayout.skull(i) ? QueenPose.skull(this, head, time) : QueenPose.risenNeck(this, head, time);
+                local = (seen == null ? neck.lerp(QueenPose.mouth(this, head, time), QueenMultipartLayout.along(i)) : seen).scale(scale);
+            }
+            Vec3 center = this.position().add(forward.scale(local.z)).add(new Vec3(-forward.z, 0.0D, forward.x).scale(local.x * up))
+                    .add(0.0D, local.y * up, 0.0D);
+            double width = part.width() * 0.5D * scale;
+            double height = half * scale;
+            parts[i].setPos(center.x, center.y - height * up, center.z);
+            parts[i].setBoundingBox(new AABB(center.x - width, center.y - height, center.z - width,
+                    center.x + width, center.y + height, center.z + width));
+        }
+    }
+
+    @Override
     public boolean anthology$hurtMultipartPart(Entity part, DamageSource source, float amount) {
         QueenHead head = null;
         Entity[] parts = this.multipartParts;
         if (parts != null) {
-            for (int i = 0; i < parts.length && i < HEAD_PARTS.length; i++) {
-                if (parts[i] == part && HEAD_PARTS[i] >= 0) {
-                    head = QueenHead.byId(HEAD_PARTS[i]);
+            for (int i = 0; i < parts.length; i++) {
+                if (parts[i] == part) {
+                    head = QueenMultipartLayout.head(i);
                 }
             }
         }
@@ -312,6 +426,10 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     public double moveTime(QueenTrack track, double time) {
         return (time - this.entityData.get(startKey(track))) / QueenFight.TICKS * this.entityData.get(speedKey(track));
+    }
+
+    public long moveStart(QueenTrack track) {
+        return this.entityData.get(startKey(track));
     }
 
     public void startMove(QueenTrack track, QueenMove move, long start, float speed) {
@@ -349,6 +467,30 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             case LEFT -> LEFT_SPEED;
             case CENTER -> CENTER_SPEED;
         };
+    }
+
+    @Nullable
+    public Entity gazeTarget() {
+        int id = this.entityData.get(GAZE);
+        return id < 0 ? null : this.level().getEntity(id);
+    }
+
+    public Vec3 lookThrough(QueenHead head) {
+        return new Vec3(this.entityData.get(LOOK_YAW).get(head.ordinal()), this.entityData.get(LOOK_PITCH).get(head.ordinal()), 0.0D);
+    }
+
+    public void lookThrough(QueenHead head, double yaw, double pitch) {
+        this.entityData.set(LOOK_YAW, new Vector3f(this.entityData.get(LOOK_YAW)).setComponent(head.ordinal(), (float) yaw));
+        this.entityData.set(LOOK_PITCH, new Vector3f(this.entityData.get(LOOK_PITCH)).setComponent(head.ordinal(), (float) pitch));
+    }
+
+    public void lookAhead() {
+        this.entityData.set(LOOK_YAW, new Vector3f());
+        this.entityData.set(LOOK_PITCH, new Vector3f());
+    }
+
+    public QueenGaze gaze() {
+        return this.gaze;
     }
 
     public boolean isFlying() {
@@ -396,6 +538,81 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         return this.cut;
     }
 
+    @Nullable
+    public QueenPose.Lean lean() {
+        return this.carriedOver() ? null : this.lean;
+    }
+
+    public void leanTo(double pitch, long from, long until) {
+        double current = this.lean == null ? 0.0D : this.lean.pitch(from);
+        this.lean = new QueenPose.Lean((float) current, (float) pitch, from, until, this.upsideDown());
+        this.entityData.set(LEAN, this.lean.save());
+    }
+
+    public void standStraight() {
+        if (this.lean != null) {
+            this.lean = null;
+            this.entityData.set(LEAN, new CompoundTag());
+        }
+    }
+
+    public double sideAt(double y) {
+        return this.cage() == null ? this.upsideDown() ? -1.0D : 1.0D : y >= 0.0D ? 1.0D : -1.0D;
+    }
+
+    @Override
+    public boolean canBeAffected(MobEffectInstance effect) {
+        if (effect.is(AntarchyObjects.INVERTED_EFFECT.get()) && (this.onTop || this.cage() == null && !ThoraxisUndersideManager.isInUnderside(this))) {
+            return false;
+        }
+        return super.canBeAffected(effect);
+    }
+
+    @Nullable
+    public QueenCageLayout cage() {
+        QueenCageLayout around = QueenCageLayout.flownIn(this.level(), this.getX(), this.getY(), this.getZ());
+        if (around != null) {
+            this.lastCage = around;
+        } else if (this.lastCage != null && !this.lastCage.stillHolds(this.getX(), this.getY(), this.getZ())) {
+            this.lastCage = null;
+        }
+        return this.lastCage;
+    }
+
+    public long doorReady(Player player) {
+        return this.doorHolds.getOrDefault(player.getUUID(), 0L);
+    }
+
+    public void holdDoor(Player player, long until) {
+        this.doorHolds.put(player.getUUID(), until);
+    }
+
+    private boolean carriedOver() {
+        return this.lean != null && this.lean.under() != this.upsideDown();
+    }
+
+    private float heading() {
+        return this.carriedOver() ? this.worldYaw() + 180.0F : this.worldYaw();
+    }
+
+    public void landAcross(Vec3 at, boolean under, Vec3 front) {
+        this.onTop = !under;
+        GravityApi.setAirborneGravityDirection(this, under ? GravityDirection.UP : GravityDirection.DOWN, under, GravityTransition.INSTANT);
+        if (under) {
+            ThoraxisUndersideManager.applyUndersideInversion(this);
+        } else {
+            this.removeEffect(AntarchyObjects.INVERTED_EFFECT.get());
+        }
+        this.setPos(at);
+        this.setOldPosAndRot();
+        this.setDeltaMovement(Vec3.ZERO);
+        this.setOnGround(true);
+        this.resetFallDistance();
+        this.standStraight();
+        this.turnTo(Math.atan2(front.x, front.z), 360.0F);
+        this.fight.redrawMarks();
+    }
+
     public void showCut(@Nullable QueenCut cut) {
         this.cut = cut;
         this.entityData.set(CUT, cut == null ? new CompoundTag() : cut.save());
@@ -419,6 +636,8 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     }
 
     public void followPath(MotionPath path) {
+        this.settling = false;
+        this.landsAt = Long.MAX_VALUE;
         this.path = path;
         this.noPhysics = true;
         this.entityData.set(MOTION, path.save());
@@ -434,11 +653,47 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         this.setDeltaMovement(Vec3.ZERO);
     }
 
+    public boolean gliding() {
+        return this.settling && this.path != null && this.isFlying();
+    }
+
+    public double standingY() {
+        return Double.isNaN(this.standingY) ? this.getY() : this.standingY;
+    }
+
+    public void stoodAt(double y) {
+        this.standingY = y;
+    }
+
+    @Nullable
+    public BlockPos encounterHome() {
+        return this.encounterHome;
+    }
+
     private void settle() {
-        if (this.path != null || this.isDeadOrDying()) {
+        if (this.isDeadOrDying()) {
             return;
         }
         long now = this.level().getGameTime();
+        if (this.settling && this.path != null) {
+            if (now >= this.landsAt - Math.round(QueenMove.SLAM * 20.0D) && this.isFlying()) {
+                this.setFlying(false);
+                this.startMove(QueenTrack.BODY, QueenMove.LAND, now, 1.0F);
+            }
+            if (now < this.path.endTime()) {
+                return;
+            }
+            this.setPos(this.path.at(this.path.endTime()));
+            this.stopPath();
+        }
+        this.settling = false;
+        if (this.path != null) {
+            return;
+        }
+        if (this.cage() == null) {
+            this.settleInTheOpen(now);
+            return;
+        }
         if (this.settleMissAt != null && this.settleMissAt.equals(this.position()) && now - this.settleMissTick < SETTLE_MISS_TICKS) {
             return;
         }
@@ -461,10 +716,95 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
                 .to(ticks, new Vec3(this.getX(), floor, this.getZ()), MotionPath.Ease.IN).build());
     }
 
+    private void settleInTheOpen(long now) {
+        Vec3 here = this.position();
+        if (!this.level().hasChunk(Mth.floor(here.x) >> 4, Mth.floor(here.z) >> 4)) {
+            return;
+        }
+        double up = this.upsideDown() ? -1.0D : 1.0D;
+        double floor = this.floorUnder(here, this.level().getHeight());
+        boolean hovers = Double.isNaN(floor);
+        Vec3 spot = here;
+        if (!hovers) {
+            double surface = this.fluidAbove(here, floor, up);
+            hovers = !Double.isNaN(surface);
+            spot = new Vec3(here.x, hovers ? surface + ABOVE_FLUID * up : floor, here.z);
+        } else if (now >= this.shoreSearchAt && !this.fight.busy()) {
+            this.shoreSearchAt = now + SHORE_SEARCH_TICKS;
+            Vec3 shore = this.nearestShore(here);
+            if (shore != null) {
+                hovers = false;
+                spot = shore;
+            }
+        }
+        double way = spot.distanceTo(here);
+        if (way < SETTLE_GAP) {
+            this.setPos(spot);
+            this.setOnGround(!hovers);
+            this.standingY = spot.y;
+            this.grounded = true;
+            if (hovers != this.isFlying() && !this.fight.busy(QueenTrack.BODY)) {
+                this.setFlying(hovers);
+            }
+            return;
+        }
+        boolean drops = (here.y - spot.y) * up > 0.0D;
+        boolean glides = (hovers || way > GLIDE_FROM) && !this.fight.busy(QueenTrack.BODY);
+        long ticks = Math.max(1L, glides || !drops ? Mth.ceil(way / GLIDE_SPEED) : Math.round(Math.sqrt(2.0D * way / FALL_ACCELERATION)));
+        this.followPath(MotionPath.from(now, here).to(ticks, spot, glides || !drops ? MotionPath.Ease.LINEAR : MotionPath.Ease.IN).build());
+        this.settling = true;
+        if (glides) {
+            this.setFlying(true);
+            this.landsAt = hovers || !drops ? Long.MAX_VALUE : now + ticks;
+        }
+    }
+
+    private double fluidAbove(Vec3 at, double floor, double up) {
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(Mth.floor(at.x), Mth.floor(floor + 0.5D * up), Mth.floor(at.z));
+        int deep = 0;
+        while (!this.level().isOutsideBuildHeight(pos) && !this.level().getFluidState(pos).isEmpty()) {
+            deep++;
+            pos.move(0, up > 0.0D ? 1 : -1, 0);
+        }
+        return deep < DEEP_FLUID ? Double.NaN : up > 0.0D ? pos.getY() : pos.getY() + 1.0D;
+    }
+
+    @Nullable
+    private Vec3 nearestShore(Vec3 from) {
+        for (int out = SHORE_STEP; out <= SHORE_REACH; out += SHORE_STEP) {
+            Vec3 best = null;
+            for (int x = -out; x <= out; x += SHORE_STEP) {
+                for (int z = -out; z <= out; z += SHORE_STEP) {
+                    if (Math.max(Math.abs(x), Math.abs(z)) != out) {
+                        continue;
+                    }
+                    Vec3 at = from.add(x, 0.0D, z);
+                    double floor = this.floorUnder(at, this.level().getHeight());
+                    Vec3 spot = new Vec3(at.x, floor, at.z);
+                    if (!Double.isNaN(floor) && (best == null || spot.distanceToSqr(from) < best.distanceToSqr(from))) {
+                        best = spot;
+                    }
+                }
+            }
+            if (best != null) {
+                return best;
+            }
+        }
+        return null;
+    }
+
     private double floorUnder(Vec3 at) {
+        return this.floorUnder(at, SETTLE_REACH);
+    }
+
+    private double floorUnder(Vec3 at, int reach) {
         boolean upsideDown = this.upsideDown();
         int x = Mth.floor(at.x);
         int z = Mth.floor(at.z);
+        QueenCageLayout cage = this.cage();
+        if (cage != null && cage.onGrid(x, z)) {
+            return upsideDown ? -1.0D : 1.0D;
+        }
         double near = GroundSurface.height(this.level(), x, z, at.y, upsideDown);
         if (!Double.isNaN(near) || !this.level().hasChunk(x >> 4, z >> 4)) {
             return near;
@@ -472,13 +812,32 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         int down = upsideDown ? 1 : -1;
         int from = Mth.floor(at.y);
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for (int drop = GroundSurface.REACH_DOWN + 1; drop <= SETTLE_REACH; drop++) {
-            VoxelShape shape = GroundSurface.shape(this.level(), pos.set(x, from + drop * down, z));
-            if (!shape.isEmpty()) {
-                return pos.getY() + (upsideDown ? shape.min(Direction.Axis.Y) : shape.max(Direction.Axis.Y));
+        if (cage == null && !GroundSurface.shape(this.level(), pos.set(x, Mth.floor(at.y - 0.01D * down), z)).isEmpty()) {
+            for (int rise = GroundSurface.REACH_UP; rise <= CLIMB_OUT_REACH; rise++) {
+                if (GroundSurface.shape(this.level(), pos.set(x, from - rise * down, z)).isEmpty()) {
+                    VoxelShape shape = GroundSurface.shape(this.level(), pos.move(0, down, 0));
+                    return shape.isEmpty() ? Double.NaN : pos.getY() + (upsideDown ? shape.min(Direction.Axis.Y) : shape.max(Direction.Axis.Y));
+                }
             }
         }
+        boolean open = cage != null || GroundSurface.shape(this.level(), pos.set(x, from + GroundSurface.REACH_DOWN * down, z)).isEmpty();
+        for (int drop = GroundSurface.REACH_DOWN + 1; drop <= reach; drop++) {
+            pos.set(x, from + drop * down, z);
+            if (this.level().isOutsideBuildHeight(pos) && (pos.getY() < this.level().getMinBuildHeight()) == (down < 0)) {
+                break;
+            }
+            VoxelShape shape = GroundSurface.shape(this.level(), pos);
+            boolean solid = !shape.isEmpty() && (cage != null || !this.isCanopy(this.level().getBlockState(pos)));
+            if (solid && open) {
+                return pos.getY() + (upsideDown ? shape.min(Direction.Axis.Y) : shape.max(Direction.Axis.Y));
+            }
+            open = !solid;
+        }
         return Double.NaN;
+    }
+
+    private boolean isCanopy(BlockState state) {
+        return state.is(BlockTags.LEAVES) || state.is(BlockTags.LOGS);
     }
 
     @Override
@@ -558,6 +917,13 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     }
 
     public boolean withinLeash(Entity entity) {
+        QueenCageLayout cage = this.cage();
+        if (cage != null) {
+            return cage.inCage(entity.getX(), entity.getY(), entity.getZ());
+        }
+        if (ThoraxisUndersideManager.isThoraxis(this.level()) && GravityApi.isGravityInverted(entity) != this.upsideDown()) {
+            return false;
+        }
         if (this.encounterHome == null || entity == this.getLastHurtByMob() && this.tickCount - this.getLastHurtByMobTimestamp() < STRUCK_MEMORY_TICKS) {
             return true;
         }
@@ -566,6 +932,9 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     @Override
     public void tick() {
+        if (!this.level().isClientSide) {
+            this.entityData.set(CAGE_SIZE, this.cage() != null);
+        }
         super.tick();
         if (!this.level().isClientSide) {
             this.entityData.set(QUEEN_MUSIC_ACTIVE, this.shouldPlayQueenMusic());
@@ -579,13 +948,52 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             this.resetFallDistance();
         }
         this.holdFacing();
+        if (this.level().isClientSide) {
+            this.showStars();
+        }
+    }
+
+    private void showStars() {
+        double time = BossClock.now(this.level());
+        QueenOpening opening = this.openingAt(time);
+        QueenHead head = opening.head() == null ? QueenHead.CENTER : opening.head();
+        Vec3 local = QueenPose.mouth(this, head, time).add(0.0D, QueenPose.peeking(this, head, time) ? -STAR_HEIGHT : STAR_HEIGHT, 0.0D).scale(this.cageScale());
+        double up = this.upsideDown() ? -1.0D : 1.0D;
+        Vec3 forward = this.front(1.0F);
+        BossVfx.stunStars(this, opening != QueenOpening.NONE, this.position().add(forward.scale(local.z))
+                .add(new Vec3(-forward.z, 0.0D, forward.x).scale(local.x * up)).add(0.0D, local.y * up, 0.0D));
+    }
+
+    public float worldYaw() {
+        return this.entityData.get(FACING);
+    }
+
+    public Vec3 front(float partialTick) {
+        double local = Mth.rotLerp(partialTick, this.yBodyRotO, this.yBodyRot);
+        double radians = Math.toRadians(this.upsideDown() ? -local : local);
+        return new Vec3(-Math.sin(radians), 0.0D, Math.cos(radians));
+    }
+
+    public void snapFacing() {
+        if (this.facedUnder == this.upsideDown() || this.isDeadOrDying()) {
+            return;
+        }
+        this.facedUnder = this.upsideDown();
+        float yaw = this.facedUnder ? -this.heading() : this.heading();
+        this.setYRot(yaw);
+        this.yRotO = yaw;
+        this.yBodyRot = yaw;
+        this.yBodyRotO = yaw;
+        this.setYHeadRot(yaw);
+        this.yHeadRotO = yaw;
     }
 
     private void holdFacing() {
         if (this.isDeadOrDying()) {
             return;
         }
-        float facing = this.entityData.get(FACING);
+        this.snapFacing();
+        float facing = this.upsideDown() ? -this.heading() : this.heading();
         float yaw = this.level().isClientSide ? Mth.approachDegrees(this.yBodyRot, facing, CLIENT_TURN_STEP) : facing;
         this.setYRot(yaw);
         this.yBodyRot = yaw;
@@ -594,7 +1002,6 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     private void tickFight() {
         this.bossEvent.setProgress(this.getHealth() / this.getMaxHealth());
-        this.heads.tick();
         if (this.isDeadOrDying()) {
             return;
         }
@@ -604,10 +1011,34 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
                 return;
             }
         }
+        this.keepSide();
+        if (this.cage() == null && !this.upsideDown() && ThoraxisUndersideManager.isInUnderside(this)) {
+            hangFromCeiling(this);
+        }
+        this.tickAbsence();
+        if (this.tickCageEntrance()) {
+            this.setTarget(null);
+            this.entityData.set(GAZE, -1);
+            this.getNavigation().stop();
+            return;
+        }
         this.tickEncounter();
         this.raiseStage();
         this.fight.tick();
+        LivingEntity gaze = this.getTarget();
+        this.entityData.set(GAZE, gaze != null && this.canTargetEntity(gaze) ? gaze.getId() : -1);
         this.getNavigation().stop();
+    }
+
+    private void keepSide() {
+        if (this.onTop || this.cage() == null) {
+            return;
+        }
+        if (this.upsideDown()) {
+            ThoraxisUndersideManager.applyUndersideInversion(this);
+        } else {
+            hangFromCeiling(this);
+        }
     }
 
     private void raiseStage() {
@@ -623,8 +1054,99 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         }
     }
 
+    private void tickAbsence() {
+        QueenCageLayout cage = this.cage();
+        if (cage == null || this.isGlimmerEcho() || !(this.level() instanceof ServerLevel level) || this.naturalTrailSiteId != cage.id()) {
+            return;
+        }
+        boolean loaded = this.justLoaded;
+        this.justLoaded = false;
+        if (this.hasParticipantIn(cage)) {
+            this.emptySince = -1L;
+            return;
+        }
+        long now = level.getGameTime();
+        if (this.emptySince < 0L) {
+            this.emptySince = loaded ? now - LEFT_TICKS : now;
+        }
+        long away = now - this.emptySince;
+        if (away >= CAGE_RESET_TICKS && (this.engaged || this.stage() > 1)) {
+            this.resetEncounter();
+            return;
+        }
+        QueenCages cages = QueenCages.get(level);
+        if (away >= LEFT_TICKS && (this.engaged || cages.entranceTiles(cage.id()) >= 0) && !QueenCagePlates.of(level, cage).entranceWaiting()) {
+            this.standDown();
+            this.mend();
+        }
+    }
+
+    private boolean tickCageEntrance() {
+        QueenCageLayout cage = this.cage();
+        if (cage == null || this.isGlimmerEcho() || !(this.level() instanceof ServerLevel level)
+                || this.naturalTrailSiteId != cage.id()) {
+            return false;
+        }
+        QueenCages cages = QueenCages.get(level);
+        QueenCagePlates plates = QueenCagePlates.of(level, cage);
+        if (cages.entranceTiles(cage.id()) < 0) {
+            if (this.engaged) {
+                cages.setEntranceTiles(cage.id(), 0);
+                return false;
+            }
+            boolean topside = false;
+            boolean underside = false;
+            for (ServerPlayer player : level.players()) {
+                if (!this.canTargetEntity(player) || !cage.inCage(player.getX(), player.getY(), player.getZ())) {
+                    continue;
+                }
+                if (player.getY() >= 0.0D) {
+                    topside = true;
+                } else {
+                    underside = true;
+                }
+            }
+            if (!topside && !underside) {
+                return true;
+            }
+            this.stranded = 0;
+            plates.startEntrance(topside);
+            this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), 5.0F, 0.8F);
+            return true;
+        }
+        if (plates.entranceWaiting()) {
+            return true;
+        }
+        if (!this.engaged && this.upsideDown()) {
+            ServerPlayer participant = null;
+            double nearest = Double.MAX_VALUE;
+            boolean above = false;
+            for (ServerPlayer player : level.players()) {
+                above |= this.canTargetEntity(player) && player.getY() >= 0.0D && cage.inCage(player.getX(), player.getY(), player.getZ());
+                if (!this.canTargetEntity(player) || player.isPassenger() || player.getY() >= 0.0D
+                        || !GravityApi.isGravityInverted(player) || !cage.inCage(player.getX(), player.getY(), player.getZ())) {
+                    continue;
+                }
+                double distance = player.distanceToSqr(this);
+                if (distance < nearest) {
+                    participant = player;
+                    nearest = distance;
+                }
+            }
+            this.setTarget(participant);
+            this.stranded = participant == null && above && !plates.moving() ? this.stranded + 1 : 0;
+            if (this.stranded >= STRANDED_TICKS) {
+                this.stranded = 0;
+                plates.startEntrance(true);
+                this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), 5.0F, 0.8F);
+            }
+            return participant == null;
+        }
+        return false;
+    }
+
     private void tickEncounter() {
-        if (this.encounterHome == null) {
+        if (this.encounterHome == null && (this.grounded || this.naturalTrailHome != null || this.cage() != null)) {
             this.encounterHome = this.naturalTrailHome != null ? this.naturalTrailHome : this.blockPosition();
         }
         LivingEntity target = this.getTarget();
@@ -644,27 +1166,71 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         if (!this.engaged) {
             return;
         }
-        if (this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
+        QueenCageLayout cage = this.cage();
+        if (cage != null ? this.hasParticipantIn(cage) : this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
             this.disengageTicks = 0;
             return;
         }
-        if (++this.disengageTicks >= RESET_DELAY_TICKS) {
+        if (cage != null && this.disengageTicks == LEFT_TICKS) {
+            this.fight.cancel();
+            this.mend();
+        }
+        if (++this.disengageTicks >= (cage != null ? CAGE_RESET_TICKS : RESET_DELAY_TICKS)) {
             this.resetEncounter();
         }
     }
 
-    private boolean hasParticipantWithin(double range) {
+    private void mend() {
+        float full = this.stage() <= 1 ? this.getMaxHealth() : this.getMaxHealth() * STAGE_FLOORS[this.stage() - 2];
+        if (this.heads.split()) {
+            this.heads.mend(full);
+            full = this.heads.total();
+        }
+        if (this.getHealth() < full) {
+            this.setHealth(full);
+            this.puff();
+        }
+    }
+
+    private boolean hasParticipantIn(QueenCageLayout cage) {
         for (Player player : this.level().players()) {
-            if (this.canTargetEntity(player) && this.distanceToSqr(player) <= range * range) {
+            if (this.canTargetEntity(player) && cage.inCage(player.getX(), player.getY(), player.getZ())) {
                 return true;
             }
         }
         return false;
     }
 
+    private boolean hasParticipantWithin(double range) {
+        for (Player player : this.level().players()) {
+            if (this.canTargetEntity(player) && this.distanceToSqr(player) <= range * range && this.withinLeash(player)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void resetFight() {
+        this.resetEncounter();
+    }
+
     private void resetEncounter() {
-        this.fight.cancel();
         this.fight.chooser().reset();
+        this.entityData.set(BROKEN, 0);
+        this.entityData.set(STAGE, 1);
+        this.heads.join();
+        this.setHealth(this.getMaxHealth());
+        this.standDown();
+    }
+
+    private void standDown() {
+        QueenCageLayout cage = this.cage();
+        if (cage != null && this.naturalTrailSiteId == cage.id() && this.level() instanceof ServerLevel level) {
+            QueenCages.get(level).resetEntrance(cage.id());
+        }
+        this.stranded = 0;
+        this.setTarget(null);
+        this.fight.cancel();
         this.fight.clearLeftovers();
         if (this.level() instanceof ServerLevel level) {
             DimensionalTearEntity.discardQueenOwnedTears(level, this.getUUID());
@@ -673,15 +1239,13 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         for (QueenTrack track : QueenTrack.ALL) {
             this.endMove(track);
         }
-        this.entityData.set(BROKEN, 0);
-        this.entityData.set(STAGE, 1);
-        this.heads.join();
         this.open(QueenOpening.NONE, 0L);
         this.showCut(null);
         this.setFlying(false);
+        this.settling = false;
+        this.stopPath();
         this.engaged = false;
         this.disengageTicks = 0;
-        this.setHealth(this.getMaxHealth());
         this.bossEvent.setVisible(false);
         BlockPos home = this.encounterHome;
         if (home != null && this.level().hasChunkAt(home)
@@ -690,6 +1254,12 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             Vec3 destination = Vec3.atBottomCenterOf(home);
             this.moveTo(destination.x, destination.y, destination.z, this.getYRot(), this.getXRot());
             this.setDeltaMovement(Vec3.ZERO);
+        }
+        this.standStraight();
+        if (this.cage() != null && (this.onTop || !this.upsideDown())) {
+            this.onTop = false;
+            this.moveTo(this.getX(), -QueenCageLayout.HOME_DEPTH, this.getZ(), this.getYRot(), this.getXRot());
+            hangFromCeiling(this);
         }
         this.puff();
     }
@@ -742,6 +1312,14 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     @Override
     public void onGlimmerSummoned(ServerLevel level, GlimmerSite.Match site, ServerPlayer summoner) {
+        if (site.is(QueenCageLayout.GLIMMER_KIND)) {
+            BlockPos spawn = site.spawnCenter();
+            this.moveTo(spawn.getX() + 0.5D, spawn.getY(), spawn.getZ() + 0.5D, this.getYRot(), 0.0F);
+            this.naturalTrailHome = new BlockPos(spawn.getX(), -QueenCageLayout.HOME_DEPTH, spawn.getZ());
+            this.encounterHome = this.naturalTrailHome;
+            hangFromCeiling(this);
+            return;
+        }
         if (!site.is(GlimmerSite.UNDERSIDE)) {
             return;
         }
@@ -750,13 +1328,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         hangFromCeiling(this);
     }
 
-    public void shareGravity(LivingEntity summon) {
-        if (this.upsideDown()) {
-            hangFromCeiling(summon);
-        }
-    }
-
-    private static void hangFromCeiling(LivingEntity living) {
+    public static void hangFromCeiling(LivingEntity living) {
         ThoraxisUndersideManager.applyUndersideInversion(living);
         GravityApi.setAirborneGravityDirection(living, GravityDirection.UP, true, new GravityTransition(12));
         living.resetFallDistance();
@@ -793,7 +1365,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     }
 
     @Nullable
-    public static QueenEntity spawnFromUndersideTrail(ServerLevel level, BlockPos spawnPos, BlockPos homePos, long siteId, float yaw) {
+    public static QueenEntity spawnInCage(ServerLevel level, BlockPos spawnPos, BlockPos homePos, long siteId, float yaw) {
         if (!ThoraxisUndersideManager.isThoraxis(level) || spawnPos.getY() >= 0) {
             return null;
         }
@@ -811,6 +1383,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             return null;
         }
         queen.moveTo(spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D, yaw, 0.0F);
+        queen.entityData.set(CAGE_SIZE, queen.cage() != null);
         if (!level.noCollision(queen, queen.getBoundingBox())) {
             return null;
         }
@@ -828,6 +1401,11 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         }
         if (this.level().isClientSide || source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return super.hurt(source, amount);
+        }
+        QueenCageLayout cage = this.cage();
+        if (cage != null && this.naturalTrailSiteId == cage.id() && this.level() instanceof ServerLevel level
+                && QueenCagePlates.of(level, cage).entranceWaiting()) {
+            return false;
         }
         if (source.getEntity() instanceof QueenEntity || source.getEntity() instanceof ManticoreEntity) {
             return false;
@@ -847,7 +1425,6 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         if (this.heads.split()) {
             if (head == null) {
                 head = this.heads.bodyShare();
-                amount = this.heads.bodyShare(amount);
             }
             if (head == null || this.broken(head) || this.heads.shielded(head)) {
                 this.glance();
@@ -862,10 +1439,26 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         } finally {
             this.struckHead = struck;
         }
+        if (hurt) {
+            this.flinch(opening != QueenOpening.NONE && opening != QueenOpening.BODY ? opening.head() : this.heads.split() ? head : null);
+        }
         if (hurt && source.getEntity() instanceof LivingEntity attacker && this.getTarget() == null && this.canTargetEntity(attacker)) {
             this.setTarget(attacker);
         }
         return hurt;
+    }
+
+    private void flinch(@Nullable QueenHead head) {
+        if (head == null || this.broken(head)) {
+            return;
+        }
+        long now = BossClock.now(this.level());
+        QueenTrack track = QueenTrack.of(head);
+        if (now - this.flinchedAt[head.ordinal()] < FLINCH_COOLDOWN_TICKS || this.move(track).playing(this.moveTime(track, now))) {
+            return;
+        }
+        this.flinchedAt[head.ordinal()] = now;
+        this.startMove(track, QueenMove.FLINCH, now, 1.0F);
     }
 
     @Override
@@ -955,13 +1548,22 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     public void die(DamageSource damageSource) {
         if (!this.dead && this.fight != null) {
             this.fight.cancel();
+            this.fight.releaseLaws();
             if (this.level() instanceof ServerLevel level) {
                 DimensionalTearEntity.discardQueenOwnedTears(level, this.getUUID());
                 ManticoreEntity.discardSummonedBy(level, this.getUUID());
+                this.openCage(level);
             }
             this.fight.defeat().begin();
         }
         super.die(damageSource);
+    }
+
+    private void openCage(ServerLevel level) {
+        QueenCageLayout cage = QueenCageLayout.containing(level, this.getX(), this.getY(), this.getZ());
+        if (cage != null || this.naturalTrailSiteId != Long.MIN_VALUE) {
+            QueenCages.get(level).setOpened(cage != null ? cage.id() : this.naturalTrailSiteId, true);
+        }
     }
 
     @Override
@@ -1018,7 +1620,6 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         }
         super.remove(reason);
         this.bossEvent.removeAllPlayers();
-        this.heads.removeAllPlayers();
     }
 
     @Override
@@ -1070,14 +1671,12 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
         this.bossEvent.addPlayer(player);
-        this.heads.addPlayer(player);
     }
 
     @Override
     public void stopSeenByPlayer(ServerPlayer player) {
         super.stopSeenByPlayer(player);
         this.bossEvent.removePlayer(player);
-        this.heads.removePlayer(player);
     }
 
     @Override
@@ -1090,6 +1689,8 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         tag.putInt("Stage", this.stage());
         tag.putInt("BrokenHeads", this.brokenHeads());
         tag.putBoolean("Engaged", this.engaged);
+        tag.putBoolean("OnTop", this.onTop);
+        tag.putLong("EmptySince", this.emptySince);
         tag.putBoolean("GlimmerHealthApplied", this.glimmerHealthApplied);
         tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
         tag.putFloat("Facing", this.entityData.get(FACING));
@@ -1123,6 +1724,9 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         this.entityData.set(BROKEN, tag.getInt("BrokenHeads"));
         this.entityData.set(FACING, tag.contains("Facing") ? tag.getFloat("Facing") : this.getYRot());
         this.engaged = tag.getBoolean("Engaged");
+        this.onTop = tag.getBoolean("OnTop");
+        this.emptySince = tag.contains("EmptySince") ? tag.getLong("EmptySince") : -1L;
+        this.justLoaded = true;
         this.encounterHome = tag.contains("EncounterHome") ? BlockPos.of(tag.getLong("EncounterHome")) : null;
         if (tag.contains("NaturalTrailHome")) {
             this.naturalTrailSiteId = tag.getLong("NaturalTrailSiteId");

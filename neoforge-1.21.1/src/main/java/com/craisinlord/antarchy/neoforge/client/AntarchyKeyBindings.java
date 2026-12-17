@@ -23,6 +23,7 @@ public final class AntarchyKeyBindings {
 
     public static final KeyMapping TIGERS_EYE_CAMOUFLAGE = MAPPINGS.get(AntarchyKeySpecs.TIGERS_EYE_CAMOUFLAGE);
     public static final KeyMapping ANT_COMMAND = MAPPINGS.get(AntarchyKeySpecs.ANT_COMMAND);
+    public static final KeyMapping ANT_WAVE = MAPPINGS.get(AntarchyKeySpecs.ANT_WAVE);
     public static final KeyMapping PORTAL_GUN_ZOOM = MAPPINGS.get(AntarchyKeySpecs.PORTAL_GUN_ZOOM);
     public static final KeyMapping PORTAL_GUN_RESET = MAPPINGS.get(AntarchyKeySpecs.PORTAL_GUN_RESET);
 

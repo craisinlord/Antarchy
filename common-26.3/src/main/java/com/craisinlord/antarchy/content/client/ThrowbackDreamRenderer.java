@@ -13,7 +13,6 @@ import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.PostPass;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.Mth;
 
 public final class ThrowbackDreamRenderer {
     private static final Identifier DREAM_EFFECT = Antarchy.id("throwback_dream");
@@ -92,7 +91,7 @@ public final class ThrowbackDreamRenderer {
         float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
         boolean haze = AntarchySettings.throwbackDreamHaze();
         float zone = haze ? ThrowbackClientState.zone(partialTick) * dreamStrength() : 0.0F;
-        float baseline = haze ? ThrowbackClientState.baseline(partialTick) * Mth.clamp(zone, 0.0F, 1.0F) : 0.0F;
+        float baseline = haze ? ThrowbackClientState.baseline(partialTick) * Math.clamp(zone, 0.0F, 1.0F) : 0.0F;
         float wake = AntTransitClientState.saturation(partialTick);
         float prism = AntTransitClientState.prism(partialTick);
         boolean transit = Math.abs(wake - 1.0F) > ACTIVE_THRESHOLD || prism > ACTIVE_THRESHOLD;
@@ -107,7 +106,7 @@ public final class ThrowbackDreamRenderer {
     }
 
     private static float dreamStrength() {
-        return (float) Mth.clamp(AntarchySettings.throwbackDreamStrength(), 0.0D, 1.0D);
+        return (float) Math.clamp(AntarchySettings.throwbackDreamStrength(), 0.0D, 1.0D);
     }
 
     private static boolean shaderPackActive() {

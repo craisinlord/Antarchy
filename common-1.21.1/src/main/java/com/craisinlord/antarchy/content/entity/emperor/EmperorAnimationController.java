@@ -19,12 +19,12 @@ public final class EmperorAnimationController extends AnimationController<Empero
     private static final RawAnimation WALK = RawAnimation.begin().thenLoop("walk");
     private static final Map<String, RawAnimation> CLIPS = new HashMap<>();
     private static final int BLEND_TICKS = 4;
-    private static final double BLEND_SECONDS = BLEND_TICKS / 20.0D;
     private static final double LAST_FRAME_MARGIN = 0.01D;
 
     @Nullable
     private EmperorAction.Cut cut;
     private double time;
+    private double blend;
 
     public EmperorAnimationController(EmperorScorpionEntity emperor) {
         super(emperor, "main", BLEND_TICKS, EmperorAnimationController::choose);
@@ -42,7 +42,7 @@ public final class EmperorAnimationController extends AnimationController<Empero
     }
 
     private boolean blends() {
-        return this.cut != null && this.cut.loop() <= 0.0D && this.time - this.cutStart() < BLEND_SECONDS * 2.0D;
+        return this.cut != null && this.cut.loop() <= 0.0D && this.cut.clipFrom() <= 0.0D && this.time - this.cutStart() < this.blend * 2.0D;
     }
 
     private double cutStart() {
@@ -53,9 +53,14 @@ public final class EmperorAnimationController extends AnimationController<Empero
     public void process(GeoModel<EmperorScorpionEntity> model, AnimationState<EmperorScorpionEntity> state, Map<String, GeoBone> bones,
                         Map<String, BoneSnapshot> snapshots, double seekTime, boolean crashWhenCantFindBone) {
         EmperorAction action = this.animatable.action();
-        this.time = this.animatable.actionTime(BossClock.renderTime(state.getPartialTick()));
+        double now = BossClock.renderTime(state.getPartialTick());
+        this.time = this.animatable.actionTime(now);
+        this.blend = this.animatable.actionTime(now + BLEND_TICKS) - this.time;
         this.cut = action == EmperorAction.NONE ? null : action.cutAt(this.time);
         super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        if (this.transitionLength <= 0.0D && this.getAnimationState() == State.TRANSITIONING) {
+            super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        }
     }
 
     @Override
@@ -66,8 +71,8 @@ public final class EmperorAnimationController extends AnimationController<Empero
         }
         double clip = this.cut.clipTime(this.time);
         if (this.blends()) {
-            double first = this.cut.clipTime(this.cutStart());
-            clip = first + Math.max(0.0D, (clip - first - BLEND_SECONDS) * 2.0D);
+            double start = this.cutStart();
+            clip = this.cut.clipTime(start + this.blend * 2.0D) * Math.max(0.0D, (this.time - start) / this.blend - 1.0D);
         }
         return Mth.clamp(clip * 20.0D, 0.0D, this.currentAnimation.animation().length() - LAST_FRAME_MARGIN);
     }

@@ -1,6 +1,5 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
-import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import java.util.Set;
 import net.minecraft.sounds.SoundEvents;
 
@@ -53,7 +52,7 @@ final class KnockedFlat extends QueenAttack {
         });
         this.at(DOWN, () -> {
             this.play(QueenTrack.BODY, QueenMove.ROAR, DOWN);
-            this.sound(AntarchySoundEvents.QUEEN_ROAR.get(), this.boss.position(), 4.0F, 0.8F);
+            this.roar(this.boss.position(), 4.0F, 0.8F);
         });
         this.until(DOWN + QueenMove.ROAR.length());
     }

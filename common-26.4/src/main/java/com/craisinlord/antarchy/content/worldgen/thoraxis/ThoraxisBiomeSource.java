@@ -1,11 +1,14 @@
 package com.craisinlord.antarchy.content.worldgen.thoraxis;
 
+import com.craisinlord.antarchy.content.worldgen.BiomeRegistrationLookup;
 import com.craisinlord.antarchy.Antarchy;
+import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.DataResult;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.stream.Stream;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
@@ -15,7 +18,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.RegistryOps;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.util.Mth;
+import net.minecraft.util.ExtraCodecs;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
 import net.minecraft.world.level.biome.BiomeSource;
@@ -60,8 +63,18 @@ public final class ThoraxisBiomeSource extends BiomeSource {
             Antarchy.id("nadir_forest")
     );
 
+    private static final Codec<Pair<Climate.ParameterPoint, Holder<Biome>>> BIOME_ENTRY_CODEC =
+            RecordCodecBuilder.create(instance -> instance.group(
+                    Climate.ParameterPoint.CODEC.fieldOf("parameters").forGetter(Pair::getFirst),
+                    Biome.CODEC.fieldOf("biome").forGetter(Pair::getSecond)
+            ).apply(instance, Pair::of));
+
+    private static final MapCodec<Climate.ParameterList<Holder<Biome>>> BIOME_PALETTE_CODEC =
+            ExtraCodecs.nonEmptyList(BIOME_ENTRY_CODEC.listOf())
+                    .xmap(Climate.ParameterList::new, Climate.ParameterList::values).fieldOf("biomes");
+
     public static final MapCodec<ThoraxisBiomeSource> CODEC = RecordCodecBuilder.mapCodec(instance -> instance.group(
-            MultiNoiseBiomeSource.DIRECT_CODEC.forGetter(ThoraxisBiomeSource::parameters),
+            BIOME_PALETTE_CODEC.forGetter(ThoraxisBiomeSource::parameters),
             Codec.INT.optionalFieldOf("dream_dunes_max_y", 160).forGetter(ThoraxisBiomeSource::dreamDunesMaxY),
             Codec.INT.optionalFieldOf("umbral_hills_max_y", 160).forGetter(ThoraxisBiomeSource::umbralHillsMaxY),
             Codec.INT.optionalFieldOf("lucid_pools_min_y", 116).forGetter(ThoraxisBiomeSource::lucidPoolsMinY),
@@ -220,11 +233,11 @@ public final class ThoraxisBiomeSource extends BiomeSource {
     }
 
     @Override
-    public void addDebugInfo(List<String> debug, BlockPos pos, Climate.Sampler sampler) {
+    public void addDebugInfo(BiConsumer<String, String> debug, BlockPos pos, Climate.Sampler sampler) {
         this.delegate.addDebugInfo(debug, pos, sampler);
-        debug.add("Thoraxis selector: seeded vertical/region noise");
-        debug.add("Thoraxis Lucid Pools: y>=" + this.lucidPoolsMinY);
-        debug.add("Thoraxis Nadir Forest: y>=" + this.nadirForestMinY);
+        debug.accept("Thoraxis selector", "seeded vertical/region noise");
+        debug.accept("Thoraxis Lucid Pools", "y>=" + this.lucidPoolsMinY);
+        debug.accept("Thoraxis Nadir Forest", "y>=" + this.nadirForestMinY);
     }
 
     private Holder<Biome> findBiome(ResourceKey<Biome> key) {
@@ -235,7 +248,7 @@ public final class ThoraxisBiomeSource extends BiomeSource {
     }
 
     private static List<ResolvedRegionalBiomeOverlay> resolveRegionalOverlays(List<RegionalBiomeOverlay> overlays, HolderGetter<Biome> biomes) {
-        return overlays.stream().flatMap(overlay -> biomes.get(ResourceKey.create(Registries.BIOME, overlay.biome()))
+        return overlays.stream().flatMap(overlay -> BiomeRegistrationLookup.find(biomes, ResourceKey.create(Registries.BIOME, overlay.biome()))
                 .map(holder -> new ResolvedRegionalBiomeOverlay(holder, overlay.minNoise(), overlay.maxNoise())).stream()).toList();
     }
 

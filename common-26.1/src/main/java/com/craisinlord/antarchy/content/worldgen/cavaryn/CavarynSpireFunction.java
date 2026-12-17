@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.worldgen.cavaryn;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.KeyDispatchDataCodec;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.DensityFunction;
 import org.jetbrains.annotations.Nullable;
 
@@ -50,7 +49,7 @@ public final class CavarynSpireFunction implements DensityFunction {
         if (distance == Double.MAX_VALUE) {
             return -1.0D;
         }
-        return Mth.clamp(-distance * SCALE, -1.0D, 1.0D);
+        return Math.clamp(-distance * SCALE, -1.0D, 1.0D);
     }
 
     @Override

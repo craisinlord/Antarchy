@@ -4,7 +4,7 @@ import net.minecraft.commands.CommandPermissionLevels;
 
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.mojang.brigadier.CommandDispatcher;
-import com.mojang.brigadier.arguments.IntegerArgumentType;
+import net.minecraft.commands.arguments.IntegerArgument;
 import com.mojang.brigadier.context.CommandContext;
 import java.util.Collection;
 import java.util.List;
@@ -28,10 +28,10 @@ public final class CavarynCommand {
                                         .then(Commands.argument("targets", EntityArgument.players())
                                                 .executes(context -> getHordeLevel(context, EntityArgument.getPlayers(context, "targets")))))
                                 .then(Commands.literal("set")
-                                        .then(Commands.argument("level", IntegerArgumentType.integer(0, CavarynHordeManager.maxHordeLevel()))
-                                                .executes(context -> setHordeLevel(context, IntegerArgumentType.getInteger(context, "level"), List.of(context.getSource().getPlayerOrException())))
+                                        .then(Commands.argument("level", IntegerArgument.integer(0, CavarynHordeManager.maxHordeLevel()))
+                                                .executes(context -> setHordeLevel(context, IntegerArgument.getInteger(context, "level"), List.of(context.getSource().getPlayerOrException())))
                                                 .then(Commands.argument("targets", EntityArgument.players())
-                                                        .executes(context -> setHordeLevel(context, IntegerArgumentType.getInteger(context, "level"), EntityArgument.getPlayers(context, "targets")))))))
+                                                        .executes(context -> setHordeLevel(context, IntegerArgument.getInteger(context, "level"), EntityArgument.getPlayers(context, "targets")))))))
         );
     }
 

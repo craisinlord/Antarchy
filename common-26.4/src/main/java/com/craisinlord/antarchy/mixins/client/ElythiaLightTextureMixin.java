@@ -19,7 +19,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Lightmap;
 import net.minecraft.client.renderer.MappableRingBuffer;
 import net.minecraft.client.renderer.state.LightmapRenderState;
-import net.minecraft.util.Mth;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -65,7 +64,7 @@ public abstract class ElythiaLightTextureMixin {
     }
 
     @ModifyExpressionValue(method = "render", at = @At(value = "FIELD",
-            target = "Lnet/minecraft/client/renderer/RenderPipelines;LIGHTMAP:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
+            target = "Lnet/minecraft/client/renderer/pipeline/RenderPipelines;LIGHTMAP:Lcom/mojang/blaze3d/pipeline/RenderPipeline;"))
     private RenderPipeline antarchy$elythiaDreamShadows(RenderPipeline original) {
         if (!antarchy$dreamFrame) {
             return original;

@@ -7,7 +7,12 @@
       "entries": [
         {
           "type": "minecraft:empty",
-          "weight": 1100
+          "weight": 1040
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:map",
+          "weight": 60
         },
         {
           "type": "minecraft:item",
@@ -212,17 +217,6 @@
           "type": "minecraft:item",
           "name": "antarchy:music_disc_grotesque",
           "weight": 4,
-          "functions": [
-            {
-              "function": "minecraft:set_count",
-              "count": 1
-            }
-          ]
-        },
-        {
-          "type": "minecraft:item",
-          "name": "antarchy:brood_key",
-          "weight": 3,
           "functions": [
             {
               "function": "minecraft:set_count",

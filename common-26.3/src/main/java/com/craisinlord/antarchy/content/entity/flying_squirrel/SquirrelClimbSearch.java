@@ -25,7 +25,7 @@ final class SquirrelClimbSearch {
     }
 
     private double getClimbFaceOffset() {
-        return Mth.clamp(0.5D - this.squirrel.getBbWidth() * 0.5D + 0.04D, 0.16D, 0.30D);
+        return Math.clamp(0.5D - this.squirrel.getBbWidth() * 0.5D + 0.04D, 0.16D, 0.30D);
     }
 
     @Nullable
@@ -154,14 +154,6 @@ final class SquirrelClimbSearch {
         }
 
         return highestOpenY;
-    }
-
-    private boolean hasSideClimbSupportAt(BlockPos pos) {
-        return this.findClimbAttachmentDirection(pos, null) != null;
-    }
-
-    private boolean hasClimbSupportAt(BlockPos pos) {
-        return this.hasSideClimbSupportAt(pos) || FlyingSquirrelEntity.isStandableSurface(this.squirrel.level().getBlockState(pos.above()));
     }
 
     boolean isValidClimbColumnPos(BlockPos pos, @Nullable Direction preferredDirection) {

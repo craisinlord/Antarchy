@@ -37,6 +37,8 @@ public final class SmallScorpions {
     private static final double HARASS_REST = 1.7D;
     private static final double HARASS_DISTANCE = 6.5D;
     private static final double HARASS_RANGE = 11.0D;
+    private static final int REJOIN_INTERVAL_TICKS = 40;
+    private static final int STING_SOUND_LEAD_TICKS = 4;
 
     private final EmperorFight fight;
     private final EmperorScorpionEntity boss;
@@ -84,16 +86,32 @@ public final class SmallScorpions {
         return this.all().size();
     }
 
+    private List<ScorpionEntity> owned() {
+        return this.fight.level().getEntitiesOfClass(ScorpionEntity.class, this.boss.getBoundingBox().inflate(OWNED_SEARCH),
+                scorpion -> scorpion.isAlive() && this.owns(scorpion));
+    }
+
     public void gather() {
-        UUID owner = this.boss.getUUID();
-        for (ScorpionEntity scorpion : this.fight.level().getEntitiesOfClass(ScorpionEntity.class, this.boss.getBoundingBox().inflate(OWNED_SEARCH),
-                found -> found.isAlive() && found.isSummonedFor(owner))) {
-            this.ids.add(scorpion.getUUID());
-            if (scorpion.getVehicle() == this.boss) {
-                scorpion.setStance(this.boss.isAsleep() ? SmallStance.SLEEP : SmallStance.RIDE, 0);
-            } else {
-                scorpion.enlist();
-                scorpion.setStance(SmallStance.WAIT, 0);
+        this.owned().forEach(this::recruit);
+    }
+
+    private void recruit(ScorpionEntity scorpion) {
+        this.ids.add(scorpion.getUUID());
+        if (scorpion.getVehicle() == this.boss) {
+            scorpion.setStance(this.boss.isAsleep() ? SmallStance.SLEEP : SmallStance.RIDE, 0);
+            return;
+        }
+        scorpion.enlist();
+        scorpion.setStance(SmallStance.WAIT, 0);
+        if (this.count() > this.limit()) {
+            this.dig(scorpion);
+        }
+    }
+
+    private void rejoin() {
+        for (ScorpionEntity scorpion : this.owned()) {
+            if (scorpion.stance() == SmallStance.FREE) {
+                this.recruit(scorpion);
             }
         }
     }
@@ -248,35 +266,35 @@ public final class SmallScorpions {
         scorpion.followPath(MotionPath.from(from, scorpion.position()).to(Math.max(1L, until - from), to, MotionPath.Ease.SMOOTH).build(), until);
     }
 
-    boolean dart(ScorpionEntity scorpion, double angle, double length, long strike, int run, int venomTicks, boolean onlyIfFair, @Nullable Runnable onLand) {
+    boolean dart(ScorpionEntity scorpion, double angle, double length, long strike, int run, boolean onlyIfFair, @Nullable Runnable onLand) {
         long now = this.fight.now();
         Vec3 from = this.fight.onFloor(scorpion.position());
         double reach = this.fight.run(from, angle, length);
         if (reach < 1.5D) {
             return false;
         }
-        GroundMark mark = EmperorAttack.laneMark(from, angle, DART_HALF, reach, now, strike, Math.max(run, venomTicks));
+        GroundMark mark = EmperorAttack.laneMark(from, angle, DART_HALF, reach, now, strike, run + 1);
         if (onlyIfFair && !this.fight.staysFair(mark)) {
             return false;
         }
         this.reserve(scorpion);
         this.fresh(scorpion);
-        this.fight.strike(new EmperorStrike(EmperorAttack.laneMark(from, angle, DART_HALF, reach, now, strike, run), EmperorStrike.Kind.DART, () -> {
-            this.fight.effects().venom(EmperorFight.off(from, angle, reach * 0.5D), 8, reach * 0.25D);
-            scorpion.playSound(AntarchySoundEvents.SCORPION_ATTACK.get(), 0.9F, 1.1F);
+        this.fight.strike(new EmperorStrike(mark, EmperorStrike.Kind.DART, () -> {
+            if (!scorpion.isAlive()) {
+                return;
+            }
+            this.fight.effects().venom(EmperorFight.off(from, angle, reach * 0.5D), reach * 0.25D);
             if (onLand != null) {
                 onLand.run();
             }
-        }));
-        if (venomTicks > 0) {
-            this.fight.strike(new EmperorStrike(mark, EmperorStrike.Kind.POOL, null));
-        }
+        }).by(List.of(scorpion)));
         scorpion.turnTo(angle);
         scorpion.setStance(SmallStance.AIM, (int) (strike - now));
         scorpion.playSound(AntarchySoundEvents.SCORPION_AMBIENT.get(), 0.9F, 1.6F);
         long start = strike - 1L;
         long end = strike + run;
         scorpion.followPath(MotionPath.from(start, from).to(end - start, this.fight.onFloor(EmperorFight.off(from, angle, reach)), MotionPath.Ease.OUT).build(), end);
+        this.cue(scorpion, strike - STING_SOUND_LEAD_TICKS, () -> scorpion.playSound(AntarchySoundEvents.SCORPION_ATTACK.get(), 0.9F, 1.1F));
         this.cue(scorpion, strike, () -> scorpion.setStance(SmallStance.RUN, run + 4));
         this.cue(scorpion, end + 4L, () -> scorpion.setStance(SmallStance.WAIT, 0));
         return true;
@@ -304,7 +322,7 @@ public final class SmallScorpions {
         this.fresh(scorpion);
         scorpion.turnTo(angle);
         scorpion.setStance(SmallStance.READY, 0);
-        this.fight.effects().venom(scorpion.position().add(0.0D, 0.9D, 0.0D), 6, 0.2D);
+        this.fight.effects().venom(scorpion.position().add(0.0D, 0.9D, 0.0D), 0.2D);
         scorpion.playSound(AntarchySoundEvents.SCORPION_AMBIENT.get(), 1.2F, 1.9F);
     }
 
@@ -327,6 +345,9 @@ public final class SmallScorpions {
         }
         if (this.boss.isAsleep() || !this.boss.isAlive()) {
             return;
+        }
+        if (now % REJOIN_INTERVAL_TICKS == 0L) {
+            this.rejoin();
         }
         this.lookAtFoes(now);
         if (this.fight.venom().any()) {
@@ -381,7 +402,7 @@ public final class SmallScorpions {
         scorpion.followPath(MotionPath.from(now, from).to(run, foot, MotionPath.Ease.LINEAR)
                 .arc(run + hop, boss.add(0.0D, 1.6D, 0.0D), MotionPath.Ease.LINEAR, 0.9D).build(), now + run + hop);
         this.cue(scorpion, now + run + hop, () -> {
-            if (this.boss.canBeBoarded() && this.boss.distanceToSqr(scorpion) < 25.0D) {
+            if (this.boss.canBeBoarded() && this.freeSeat() >= 0 && this.boss.distanceToSqr(scorpion) < 25.0D) {
                 this.mount(scorpion);
             } else {
                 scorpion.drop(this.fight.onFloor(scorpion.position()));
@@ -397,7 +418,7 @@ public final class SmallScorpions {
         for (ScorpionEntity scorpion : this.all()) {
             if (this.idle(scorpion) && scorpion.distanceTo(victim) < HARASS_RANGE) {
                 double angle = EmperorFight.angleTo(scorpion.position(), victim.position());
-                if (this.dart(scorpion, angle, Math.min(HARASS_RANGE, scorpion.distanceTo(victim) + 2.5D), now + this.fight.ticks(HARASS_TELL), this.fight.ticks(0.25D), 0, true, null)) {
+                if (this.dart(scorpion, angle, Math.min(HARASS_RANGE, scorpion.distanceTo(victim) + 2.5D), now + this.fight.ticks(HARASS_TELL), this.fight.ticks(0.25D), true, null)) {
                     this.nextHarass = now + this.fight.ticks(HARASS_REST);
                     this.reserved.remove(scorpion.getUUID());
                     return;
@@ -435,6 +456,11 @@ public final class SmallScorpions {
 
     void cancel() {
         this.reserved.clear();
+        for (Cue cue : this.cues) {
+            if (cue.scorpion().isAlive() && !this.ids.contains(cue.scorpion().getUUID())) {
+                cue.scorpion().discard();
+            }
+        }
         this.cues.clear();
         for (ScorpionEntity scorpion : this.all()) {
             if (scorpion.getVehicle() == null) {
@@ -465,10 +491,8 @@ public final class SmallScorpions {
     public void discardAll() {
         this.cues.forEach(cue -> cue.scorpion().discard());
         this.cues.clear();
-        this.gather();
-        for (ScorpionEntity scorpion : this.all()) {
-            scorpion.discard();
-        }
+        this.all().forEach(Entity::discard);
+        this.owned().forEach(Entity::discard);
         this.ids.clear();
         this.reserved.clear();
     }

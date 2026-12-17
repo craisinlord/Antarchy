@@ -210,9 +210,9 @@ public final class ElythiaButteGrid {
                 return offset;
             }
             double edge = this.edge(Math.atan2(dz, dx), this.radius, 0.0D);
-            double talus = Mth.clamp(1.0D - (distance - edge) / TALUS, 0.0D, 1.0D);
+            double talus = Math.clamp(1.0D - (distance - edge) / TALUS, 0.0D, 1.0D);
             double result = offset + TALUS_SHARE * this.height * talus * talus / BLOCKS_PER_OFFSET;
-            double fill = Mth.clamp((edge - distance) / this.wallWidth, 0.0D, 1.0D);
+            double fill = Math.clamp((edge - distance) / this.wallWidth, 0.0D, 1.0D);
             if (fill > 0.0D) {
                 double plateau = Math.max(edge - this.wallWidth, 1.0D);
                 double ratio = Math.min(1.0D, distance / plateau);
@@ -222,7 +222,7 @@ public final class ElythiaButteGrid {
                     double tz = z - this.tierZ;
                     double tierDistance = Math.sqrt(tx * tx + tz * tz);
                     double tierEdge = this.edge(Math.atan2(tz, tx), this.tierRadius, this.tierPhase);
-                    body += this.tierHeight * ElythiaField.smoothstep(Mth.clamp((tierEdge - tierDistance) / TIER_WALL, 0.0D, 1.0D));
+                    body += this.tierHeight * ElythiaField.smoothstep(Math.clamp((tierEdge - tierDistance) / TIER_WALL, 0.0D, 1.0D));
                 }
                 double top = this.ground + body / BLOCKS_PER_OFFSET + this.relief * (offset - this.ground) * fill;
                 result = Math.max(result, top);
@@ -246,7 +246,7 @@ public final class ElythiaButteGrid {
             double dx = x - this.centerX;
             double dz = z - this.centerZ;
             double distance = Math.sqrt(dx * dx + dz * dz) - this.radius * 1.2D;
-            return Mth.clamp(1.0D - distance / PROXIMITY_RANGE, 0.0D, 1.0D);
+            return Math.clamp(1.0D - distance / PROXIMITY_RANGE, 0.0D, 1.0D);
         }
 
         double presence(double x, double z) {
@@ -257,7 +257,7 @@ public final class ElythiaButteGrid {
                 return 0.0D;
             }
             double edge = this.edge(Math.atan2(dz, dx), this.radius, 0.0D);
-            return Mth.clamp((edge + TALUS * 0.5D - distance) / 4.0D, 0.0D, 1.0D);
+            return Math.clamp((edge + TALUS * 0.5D - distance) / 4.0D, 0.0D, 1.0D);
         }
     }
 }

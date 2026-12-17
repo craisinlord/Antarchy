@@ -4,7 +4,6 @@ import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import net.minecraft.util.Interval;
-import net.minecraft.util.Mth;
 import net.minecraft.world.level.levelgen.densityfunction.DensityFunction;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DfRewriteRule;
@@ -65,14 +64,14 @@ public record ElythiaShelfTerrace(DensityFunction argument, DensityFunction mask
                         double tilt, double minOffset, double maxOffset) {
         double base = phase.compute(context);
         double height = Math.max(step.compute(context), MIN_STEP);
-        double edge = Mth.clamp(riser.compute(context), MIN_RISER, MAX_RISER);
+        double edge = Math.clamp(riser.compute(context), MIN_RISER, MAX_RISER);
         double t = (offset + mask * lift.compute(context) + warp.compute(context) - base) / height;
         double level = Math.floor(t);
         double fraction = t - level;
         double floor = Math.min(offset, minOffset);
         double cap = Math.max(maxOffset, offset);
-        double current = Mth.clamp(base + (level + profile(fraction, edge, tilt)) * height, floor, cap);
-        double top = Mth.clamp(base + (level + 1.0D) * height, floor, cap);
+        double current = Math.clamp(base + (level + profile(fraction, edge, tilt)) * height, floor, cap);
+        double top = Math.clamp(base + (level + 1.0D) * height, floor, cap);
         return new Shelf(offset, ElythiaField.smoothstep(mask), fraction, edge, current, top);
     }
 

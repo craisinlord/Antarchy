@@ -83,10 +83,6 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity> {
             return;
         }
         Vec3 dir = axis.scale(1.0D / length);
-        Vec3 side = dir.cross(new Vec3(0.0D, 1.0D, 0.0D));
-        if (side.lengthSqr() < 1.0E-4D) side = dir.cross(new Vec3(1.0D, 0.0D, 0.0D));
-        side = side.normalize();
-        Vec3 side2 = dir.cross(side).normalize();
         ResourceLocation outer = QUEEN_OUTER;
         ResourceLocation inner = QUEEN_INNER;
         ResourceLocation[] endTextures = {QUEEN_END_1, QUEEN_END_2};
@@ -114,7 +110,7 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity> {
         drawLocalBeam(outerBuffer, pose, length, 0.44F, 8, outerV, 0.15F);
         ResourceLocation endTexture = endTextures[(entity.tickCount / 2) % endTextures.length];
         VertexConsumer endBuffer = bufferSource.getBuffer(BeamRenderTypes.beam(endTexture));
-        RoyalBossRenderer.drawBeamImpact(endBuffer, pose, (float) length - 1.5F, 0.375F);
+        QueenBeamRenderer.drawBeamImpact(endBuffer, pose, (float) length - 1.5F, 0.375F);
         poseStack.popPose();
     }
 
@@ -140,25 +136,6 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity> {
         }
     }
 
-    private static void drawBeamTube(VertexConsumer vertices, Matrix4f pose, Vec3 start, Vec3 end,
-                                     Vec3 side1, Vec3 side2, float radius, int sections, float scroll, float phase,
-                                     float startScale, float uvLengthScale, int endAlpha) {
-        Vec3[] startRing = new Vec3[sections];
-        Vec3[] endRing = new Vec3[sections];
-        for (int i = 0; i < sections; i++) {
-            double angle = Math.PI * 2.0D * i / sections + phase;
-            Vec3 offset = side1.scale(Math.cos(angle) * radius).add(side2.scale(Math.sin(angle) * radius));
-            startRing[i] = start.add(offset.scale(startScale));
-            endRing[i] = end.add(offset);
-        }
-        float endV = scroll + (float) start.distanceTo(end) * uvLengthScale;
-        for (int i = 0; i < sections; i++) {
-            int next = (i + 1) % sections;
-            emitBeamQuad(vertices, pose, startRing[i], endRing[i], endRing[next], startRing[next],
-                    i / (float) sections, scroll, next / (float) sections, endV, endAlpha);
-        }
-    }
-
     private static void emitBeamQuad(VertexConsumer vertices, Matrix4f pose,
                                      Vec3 a, Vec3 b, Vec3 c, Vec3 d,
                                      float minU, float minV, float maxU, float maxV, int endAlpha) {
@@ -166,37 +143,6 @@ public class RoyalMountRenderer extends GeoEntityRenderer<RoyalMountEntity> {
         beamVertex(vertices, pose, b, maxU, minV, endAlpha);
         beamVertex(vertices, pose, c, maxU, maxV, endAlpha);
         beamVertex(vertices, pose, d, minU, maxV, 255);
-    }
-
-    private static void drawBeamImpact(VertexConsumer vertices, Matrix4f pose, Vec3 center, Vec3 direction,
-                                       Vec3 side1, Vec3 side2, float size) {
-        drawBillboard(vertices, pose, center, side1.scale(size), side2.scale(size));
-        for (int i = 0; i < 8; i++) {
-            double angle = (i + 0.5D) * Math.PI * 0.25D;
-            Vec3 radial = side1.scale(Math.cos(angle)).add(side2.scale(Math.sin(angle))).scale(size);
-            Vec3 back = direction.scale(size * (i % 2 == 0 ? 1.5D : 1.0D));
-            emitQuad(vertices, pose, center.add(radial), center.subtract(radial),
-                    center.subtract(radial).subtract(back), center.add(radial).subtract(back));
-        }
-    }
-
-    private static void drawBillboard(VertexConsumer vertices, Matrix4f pose, Vec3 center, Vec3 left, Vec3 up) {
-        emitQuad(vertices, pose, center.add(left).add(up), center.subtract(left).add(up),
-                center.subtract(left).subtract(up), center.add(left).subtract(up));
-        emitQuad(vertices, pose, center.subtract(left).add(up), center.add(left).add(up),
-                center.add(left).subtract(up), center.subtract(left).subtract(up));
-    }
-
-    private static void emitQuad(VertexConsumer vertices, Matrix4f pose, Vec3 a, Vec3 b, Vec3 c, Vec3 d) {
-        vertex(vertices, pose, a, 0.0F, 0.0F);
-        vertex(vertices, pose, b, 1.0F, 0.0F);
-        vertex(vertices, pose, c, 1.0F, 1.0F);
-        vertex(vertices, pose, d, 0.0F, 1.0F);
-    }
-
-    private static void vertex(VertexConsumer vertices, Matrix4f pose, Vec3 pos, float u, float v) {
-        vertices.vertex(pose, (float) pos.x, (float) pos.y, (float) pos.z).color(1.0F, 1.0F, 1.0F, 1.0F).uv(u, v)
-                .overlayCoords(OverlayTexture.NO_OVERLAY).uv2(240).normal(0.0F, 1.0F, 0.0F).endVertex();
     }
 
     private static void beamVertex(VertexConsumer vertices, Matrix4f pose, Vec3 pos, float u, float v, int alpha) {

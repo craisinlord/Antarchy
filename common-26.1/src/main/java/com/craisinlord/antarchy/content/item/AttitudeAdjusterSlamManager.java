@@ -18,7 +18,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
@@ -141,7 +140,7 @@ public final class AttitudeAdjusterSlamManager {
             Player attacker = level.getPlayerByUUID(state.attackerId);
             double impactSpeed = Math.max(Math.abs(Math.min(target.getDeltaMovement().y, state.startDownwardVelocity)), Math.max(0.0D, target.fallDistance * 0.125D));
             double scale = slamDamageScale();
-            float bonusDamage = (float) (Mth.clamp(impactSpeed * SLAM_BONUS_DAMAGE_SCALE, 4.0D, SLAM_MAX_BONUS_DAMAGE) * scale);
+            float bonusDamage = (float) (Math.clamp(impactSpeed * SLAM_BONUS_DAMAGE_SCALE, 4.0D, SLAM_MAX_BONUS_DAMAGE) * scale);
             target.invulnerableTime = 0;
             if (attacker != null) {
                 target.hurtServer(level, level.damageSources().playerAttack(attacker), bonusDamage);
@@ -177,7 +176,7 @@ public final class AttitudeAdjusterSlamManager {
             BlockPos groundPos = getSlamSurfacePos(player, gravityDown);
             double localVerticalSpeed = GravityRotationUtil.vecWorldToPlayer(player.getDeltaMovement(), gravityDown == Direction.UP ? GravityDirection.UP : GravityDirection.DOWN).y;
             double impactStrength = Math.max(Math.abs(Math.min(localVerticalSpeed, PLAYER_SLAM_START_VELOCITY)), Math.max(state.startFallDistance, player.fallDistance) * 0.15D);
-            float damage = (float) (Mth.clamp(PLAYER_SLAM_BASE_DAMAGE + impactStrength * PLAYER_SLAM_DAMAGE_SCALE * 10.0D, PLAYER_SLAM_BASE_DAMAGE, PLAYER_SLAM_MAX_DAMAGE) * slamDamageScale());
+            float damage = (float) (Math.clamp(PLAYER_SLAM_BASE_DAMAGE + impactStrength * PLAYER_SLAM_DAMAGE_SCALE * 10.0D, PLAYER_SLAM_BASE_DAMAGE, PLAYER_SLAM_MAX_DAMAGE) * slamDamageScale());
             AABB area = new AABB(impactPos.x - PLAYER_SLAM_RADIUS, impactPos.y - 1.5D, impactPos.z - PLAYER_SLAM_RADIUS, impactPos.x + PLAYER_SLAM_RADIUS, impactPos.y + 2.5D, impactPos.z + PLAYER_SLAM_RADIUS);
             Vec3 awayFromSurface = new Vec3(-gravityDown.getStepX(), -gravityDown.getStepY(), -gravityDown.getStepZ());
             for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, area, candidate -> candidate.isAlive() && candidate != player)) {
@@ -299,7 +298,7 @@ public final class AttitudeAdjusterSlamManager {
     }
 
     private static double resistanceScale(LivingEntity entity) {
-        return Mth.clamp(1.0D - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.15D, 1.0D);
+        return Math.clamp(1.0D - entity.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE), 0.15D, 1.0D);
     }
 
     private static final class SlammedTargetState {

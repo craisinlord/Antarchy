@@ -39,6 +39,8 @@ public class BattleAxeItem extends AxeItem implements GeoItem {
 
     public BattleAxeItem(ToolMaterial material, Item.Properties properties, DoubleSupplier attackDamage, float attackSpeed) {
         super(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.battleAxeAttackSpeed(), properties);
+        LateToolAttributes.register(properties,
+                () -> AntarchyItemProperties.toolAttributes(material, (float) attackDamage.getAsDouble(), (float) AntarchySettings.battleAxeAttackSpeed()));
         this.material = material;
         this.attackDamage = attackDamage;
         this.attackSpeed = attackSpeed;

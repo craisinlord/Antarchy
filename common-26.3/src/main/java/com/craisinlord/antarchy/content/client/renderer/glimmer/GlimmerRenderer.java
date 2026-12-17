@@ -86,7 +86,7 @@ public class GlimmerRenderer extends GeoEntityRenderer<GlimmerEntity, LivingEnti
         frog.ageInTicks = entity.tickCount + partialTick;
         float rawHeadYaw = Mth.rotLerp(partialTick, entity.yHeadRotO, entity.yHeadRot) - frog.bodyYaw;
         float maxHeadYaw = entity.getMaxHeadYRot();
-        frog.netHeadYaw = Mth.clamp(Mth.wrapDegrees(rawHeadYaw), -maxHeadYaw, maxHeadYaw);
+        frog.netHeadYaw = Math.clamp(Mth.wrapDegrees(rawHeadYaw), -maxHeadYaw, maxHeadYaw);
         frog.headPitch = Mth.lerp(partialTick, entity.xRotO, entity.getXRot());
         frog.color = color;
         frog.texture = entity.getVariant().getBehavior().texture(entity);
@@ -129,8 +129,8 @@ public class GlimmerRenderer extends GeoEntityRenderer<GlimmerEntity, LivingEnti
     }
 
     private static int packColor(float alpha, float brightness) {
-        int alphaByte = Mth.clamp(Math.round(alpha * 255.0F), 0, 255);
-        int colorByte = Mth.clamp(Math.round(brightness * 255.0F), 0, 255);
+        int alphaByte = Math.clamp(Math.round(alpha * 255.0F), 0, 255);
+        int colorByte = Math.clamp(Math.round(brightness * 255.0F), 0, 255);
         return (alphaByte << 24) | (colorByte << 16) | (colorByte << 8) | colorByte;
     }
 

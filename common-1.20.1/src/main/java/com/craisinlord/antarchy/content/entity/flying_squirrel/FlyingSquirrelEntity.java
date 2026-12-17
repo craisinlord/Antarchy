@@ -142,6 +142,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     private static final RawAnimation CLIMB_ANIM = RawAnimation.begin().thenLoop("climbing");
     private static final RawAnimation GLIDE_ANIM = RawAnimation.begin().thenLoop("fly");
     private static final RawAnimation PICKUP_ANIM = RawAnimation.begin().thenPlay("item_pickup");
+    private static final RawAnimation SHOULDER_ANIM = RawAnimation.begin().thenLoop("shoulder");
+    private static final RawAnimation SHOULDER_EAT_ANIM = RawAnimation.begin().thenPlay("shoulder_eat");
     private static final String QUIRK_CONTROLLER = "quirk_controller";
     private static final String QUIRK_1_TRIGGER = "quirk1";
     private static final String QUIRK_2_TRIGGER = "quirk2";
@@ -294,6 +296,14 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         controllers.add(new AnimationController<>(this, QUIRK_CONTROLLER, 0, state -> PlayState.STOP)
                 .triggerableAnim(QUIRK_1_TRIGGER, QUIRK_1_ANIM)
                 .triggerableAnim(QUIRK_2_TRIGGER, QUIRK_2_ANIM));
+        controllers.add(new AnimationController<>(this, "shoulder_controller", 0, this::shoulderAnimController));
+    }
+
+    private PlayState shoulderAnimController(AnimationState<FlyingSquirrelEntity> state) {
+        if (!this.isOnShoulder()) {
+            return PlayState.STOP;
+        }
+        return state.setAndContinue(SHOULDER_ANIM);
     }
 
     private PlayState mainAnimController(AnimationState<FlyingSquirrelEntity> state) {
@@ -301,11 +311,11 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
             return PlayState.STOP;
         }
 
-        if (this.isPickingUpNut()) {
-            return state.setAndContinue(PICKUP_ANIM);
+        if (this.isOnShoulder()) {
+            return state.setAndContinue(SHOULDER_EAT_ANIM);
         }
 
-        if (this.isOnShoulder()) {
+        if (this.isPickingUpNut()) {
             return state.setAndContinue(PICKUP_ANIM);
         }
 
@@ -639,13 +649,13 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
             if (!this.level().isClientSide) {
                 this.shoulderRide.glideOffShoulder();
             }
-            player.displayClientMessage(Component.literal("Flying squirrel glided off your shoulder."), true);
+            player.displayClientMessage(Component.translatable("message.antarchy.flying_squirrel.glided_off"), true);
             return true;
         }
 
         if (this.isClimbingToShoulder()) {
             this.shoulderRide.dismountShoulder();
-            player.displayClientMessage(Component.literal("Flying squirrel left your shoulder."), true);
+            player.displayClientMessage(Component.translatable("message.antarchy.flying_squirrel.left"), true);
             return true;
         }
 
@@ -654,7 +664,7 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         }
 
         this.shoulderRide.startShoulderMountSequence(player);
-        player.displayClientMessage(Component.literal("Flying squirrel is climbing onto your shoulder."), true);
+        player.displayClientMessage(Component.translatable("message.antarchy.flying_squirrel.climbing"), true);
         return true;
     }
 
@@ -1290,16 +1300,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         return state.getBlock() instanceof OuranwoodLeavesBlock || state.is(BlockTags.LOGS);
     }
 
-    private static boolean isClimbableTrunk(BlockState state) {
-        return state.is(BlockTags.LOGS);
-    }
-
     static boolean isStandableSurface(BlockState state) {
         return state.blocksMotion() || isCanopySupport(state);
-    }
-
-    static boolean isClimbSurface(BlockState state) {
-        return state.blocksMotion() || state.is(BlockTags.LEAVES);
     }
 
     static boolean isClimbPassable(BlockState state) {

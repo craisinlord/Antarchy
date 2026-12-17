@@ -38,7 +38,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
-import net.minecraft.util.Mth;
 import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -441,8 +440,8 @@ public class GravityGunItem extends Item implements GeoItem {
         }
 
         double currentDistance = getHeldDistance(stack);
-        double maxDistance = AntarchySettings.gravityGunMaxHoldDistance();
-        double newDistance = Mth.clamp(currentDistance + delta, MIN_HOLD_DISTANCE, maxDistance);
+        double maxDistance = Math.max(MIN_HOLD_DISTANCE, AntarchySettings.gravityGunMaxHoldDistance());
+        double newDistance = Math.clamp(currentDistance + delta, MIN_HOLD_DISTANCE, maxDistance);
         if (Math.abs(newDistance - currentDistance) < 1.0E-4D) {
             return false;
         }
@@ -580,10 +579,10 @@ public class GravityGunItem extends Item implements GeoItem {
         CompoundTag tag = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         double maxDistance = Math.max(MIN_HOLD_DISTANCE, AntarchySettings.gravityGunMaxHoldDistance());
         if (!tag.contains(HELD_DISTANCE_TAG)) {
-            return Mth.clamp(DEFAULT_HOLD_DISTANCE, MIN_HOLD_DISTANCE, maxDistance);
+            return Math.clamp(DEFAULT_HOLD_DISTANCE, MIN_HOLD_DISTANCE, maxDistance);
         }
 
-        return Mth.clamp(tag.getDoubleOr(HELD_DISTANCE_TAG, 0.0D), MIN_HOLD_DISTANCE, maxDistance);
+        return Math.clamp(tag.getDoubleOr(HELD_DISTANCE_TAG, 0.0D), MIN_HOLD_DISTANCE, maxDistance);
     }
 
     private static void setHeldTarget(ItemStack stack, UUID targetId) {
@@ -592,7 +591,7 @@ public class GravityGunItem extends Item implements GeoItem {
 
     private static void setHeldDistance(ItemStack stack, double distance) {
         double maxDistance = Math.max(MIN_HOLD_DISTANCE, AntarchySettings.gravityGunMaxHoldDistance());
-        double clampedDistance = Mth.clamp(distance, MIN_HOLD_DISTANCE, maxDistance);
+        double clampedDistance = Math.clamp(distance, MIN_HOLD_DISTANCE, maxDistance);
         CustomData.update(DataComponents.CUSTOM_DATA, stack, tag -> tag.putDouble(HELD_DISTANCE_TAG, clampedDistance));
     }
 

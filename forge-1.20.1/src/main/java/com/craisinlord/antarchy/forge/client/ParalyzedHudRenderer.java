@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.forge.client;
 
 import com.craisinlord.antarchy.forge.registry.AntarchyForgeMisc;
 import net.minecraft.client.Minecraft;
+import com.craisinlord.antarchy.content.client.hud.ScreenTint;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -35,10 +36,10 @@ public final class ParalyzedHudRenderer {
         int width  = mc.getWindow().getGuiScaledWidth();
         int height = mc.getWindow().getGuiScaledHeight();
         int color = (alpha << 24) | 0x303030;
-        guiGraphics.fill(0, 0, width, height, color);
+        ScreenTint.fill(guiGraphics, 0, 0, width, height, color);
         int innerAlpha = Mth.clamp(alpha / 3, 0, 0xFF);
         int innerColor = (innerAlpha << 24) | 0x606060;
         int margin = Math.min(width, height) / 6;
-        guiGraphics.fill(margin, margin, width - margin, height - margin, innerColor);
+        ScreenTint.fill(guiGraphics, margin, margin, width - margin, height - margin, innerColor);
     }
 }

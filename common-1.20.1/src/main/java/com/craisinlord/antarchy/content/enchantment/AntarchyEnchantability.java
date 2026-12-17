@@ -104,9 +104,9 @@ public final class AntarchyEnchantability {
         put(built, Enchantments.SOUL_SPEED, FEET);
         put(built, Enchantments.SWIFT_SNEAK, LEGS);
         put(built, Enchantments.SHARPNESS, SHARP_WEAPON, SWORD);
-        put(built, Enchantments.SMITE, WEAPON, SWORD);
-        put(built, Enchantments.BANE_OF_ARTHROPODS, WEAPON, SWORD);
-        put(built, Enchantments.FIRE_ASPECT, FIRE_ASPECT, SWORD);
+        put(built, Enchantments.SMITE, WEAPON, SWORD.or(MACE));
+        put(built, Enchantments.BANE_OF_ARTHROPODS, WEAPON, SWORD.or(MACE));
+        put(built, Enchantments.FIRE_ASPECT, FIRE_ASPECT, SWORD.or(MACE));
         put(built, Enchantments.KNOCKBACK, SWORD);
         put(built, Enchantments.MOB_LOOTING, SWORD);
         put(built, Enchantments.SWEEPING_EDGE, SWORD);

@@ -52,7 +52,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.storage.loot.BuiltInLootTables;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.EntityHitResult;
-import net.minecraft.world.phys.Vec2;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
@@ -505,11 +504,6 @@ public class MissileSquidEntity extends Monster implements GeoEntity, GlimmerEch
 
         this.patrolSearchFailed = true;
         return this.position();
-    }
-
-    public void launchFromSquidzooka(LivingEntity owner, float velocity) {
-        Vec3 direction = Vec3.directionFromRotation(new Vec2(owner.getXRot(), owner.getYRot()));
-        this.launchAsProjectile(owner, direction.scale(velocity).add(owner.getDeltaMovement()));
     }
 
     public void launchAsProjectile(@Nullable LivingEntity owner, Vec3 velocity) {

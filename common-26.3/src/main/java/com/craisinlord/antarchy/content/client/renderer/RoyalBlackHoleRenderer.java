@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.content.client.model.RoyalBlackHoleModel;
 import com.craisinlord.antarchy.content.entity.royal.RoyalBlackHoleEntity;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,6 +17,8 @@ import net.minecraft.resources.Identifier;
 public class RoyalBlackHoleRenderer extends GeoEntityRenderer<RoyalBlackHoleEntity, EntityRenderState> {
     public static final DataTicket<Float> VISUAL_GROWTH = DataTicket.create("antarchy_royal_black_hole_visual_growth", Float.class);
 
+    private static final String BEAM = "beam";
+    private static final DataTicket<Boolean> CONFINED = DataTicket.create("antarchy_royal_black_hole_confined", Boolean.class);
     private static final DataTicket<Boolean> GRAVITY_INVERTED = DataTicket.create("antarchy_royal_black_hole_gravity_inverted", Boolean.class);
 
     public RoyalBlackHoleRenderer(EntityRendererProvider.Context context) {
@@ -34,6 +37,7 @@ public class RoyalBlackHoleRenderer extends GeoEntityRenderer<RoyalBlackHoleEnti
         super.addRenderData(animatable, relatedObject, renderState, partialTick);
         renderState.addGeckolibData(VISUAL_GROWTH, animatable.visualGrowth());
         renderState.addGeckolibData(GRAVITY_INVERTED, animatable.isGravityInverted());
+        renderState.addGeckolibData(CONFINED, animatable.isConfined());
         renderState.addGeckolibData(RoyalBlackHoleModel.GLIMMER_ECHO, animatable.isGlimmerEcho());
     }
 
@@ -45,6 +49,14 @@ public class RoyalBlackHoleRenderer extends GeoEntityRenderer<RoyalBlackHoleEnti
         }
         renderPassInfo.poseStack().scale(scale, scale, scale);
         super.preRenderPass(renderPassInfo, renderTasks);
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<EntityRenderState> renderPassInfo, BoneSnapshots snapshots) {
+        super.adjustModelBonesForRender(renderPassInfo, snapshots);
+        if (renderPassInfo.getOrDefaultGeckolibData(CONFINED, false)) {
+            snapshots.ifPresent(BEAM, beam -> beam.skipRender(true).skipChildrenRender(true));
+        }
     }
 
     @Override

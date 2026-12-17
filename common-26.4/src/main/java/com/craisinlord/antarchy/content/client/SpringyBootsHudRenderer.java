@@ -6,10 +6,8 @@ import com.craisinlord.antarchy.content.item.SpringyBootsHelper;
 import com.craisinlord.antarchy.content.item.SpringyBootsItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.pipeline.RenderPipelines;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
 
 public final class SpringyBootsHudRenderer {

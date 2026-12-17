@@ -55,19 +55,19 @@ public final class AntimetalMinecartPhysics {
         double centerZ = cell.getZ() + 0.5D;
         return switch (shape) {
             case ASCENDING_EAST -> {
-                double t = Mth.clamp(cell.getX() + 1.0D - x, 0.0D, 1.0D);
+                double t = Math.clamp(cell.getX() + 1.0D - x, 0.0D, 1.0D);
                 yield new Vec3(cell.getX() + 1.0D - t, baseY - t, centerZ);
             }
             case ASCENDING_WEST -> {
-                double t = Mth.clamp(x - cell.getX(), 0.0D, 1.0D);
+                double t = Math.clamp(x - cell.getX(), 0.0D, 1.0D);
                 yield new Vec3(cell.getX() + t, baseY - t, centerZ);
             }
             case ASCENDING_NORTH -> {
-                double t = Mth.clamp(z - cell.getZ(), 0.0D, 1.0D);
+                double t = Math.clamp(z - cell.getZ(), 0.0D, 1.0D);
                 yield new Vec3(centerX, baseY - t, cell.getZ() + t);
             }
             case ASCENDING_SOUTH -> {
-                double t = Mth.clamp(cell.getZ() + 1.0D - z, 0.0D, 1.0D);
+                double t = Math.clamp(cell.getZ() + 1.0D - z, 0.0D, 1.0D);
                 yield new Vec3(centerX, baseY - t, cell.getZ() + 1.0D - t);
             }
             default -> null;
@@ -168,9 +168,9 @@ public final class AntimetalMinecartPhysics {
         double passengerFactor = cart.isVehicle() ? 0.75D : 1.0D;
         motion = cart.getDeltaMovement();
         Vec3 clampedMotion = new Vec3(
-                Mth.clamp(passengerFactor * motion.x, -MAX_RAIL_SPEED, MAX_RAIL_SPEED),
+                Math.clamp(passengerFactor * motion.x, -MAX_RAIL_SPEED, MAX_RAIL_SPEED),
                 0.0D,
-                Mth.clamp(passengerFactor * motion.z, -MAX_RAIL_SPEED, MAX_RAIL_SPEED)
+                Math.clamp(passengerFactor * motion.z, -MAX_RAIL_SPEED, MAX_RAIL_SPEED)
         );
         if (shape.isSlope()) {
             cart.setPos(cart.getX() + clampedMotion.x, cart.getY(), cart.getZ() + clampedMotion.z);

@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
 import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.anthology.boss.ground.GroundMark;
@@ -368,6 +369,7 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho,
         if (this.isActing()) {
             this.holdFacing();
         }
+        BossVfx.stunStars(this, this.action().openingAt(this.actionTick()) != ToreterrorAction.Opening.NONE);
     }
 
     private void holdFacing() {
@@ -850,6 +852,11 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho,
             return !player.isCreative() && !player.isSpectator() && this.level().getDifficulty() != Difficulty.PEACEFUL;
         }
         return entity instanceof Mob && entity.isAttackable();
+    }
+
+    @Override
+    public boolean fireImmune() {
+        return true;
     }
 
     private final class ToreterrorFloatGoal extends Goal {

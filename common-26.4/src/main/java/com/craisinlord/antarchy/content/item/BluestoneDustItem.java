@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.item;
 
+import net.minecraft.core.Holder;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 
 import com.craisinlord.antarchy.content.block.BluestoneWireBlock;
@@ -58,7 +59,7 @@ public class BluestoneDustItem extends Item {
         }
 
         BlockSoundSet soundType = placeState.getSounds(level);
-        level.playSound(context.getPlayer(), targetPos, soundType.placeSound().map(net.minecraft.core.Holder::value).orElse(null), SoundSource.BLOCKS, (soundType.volume() + 1.0F) / 2.0F, soundType.pitch() * 0.8F);
+        level.playSound(context.getPlayer(), targetPos, soundType.placeSound().map(Holder::value).orElse(null), SoundSource.BLOCKS, (soundType.volume() + 1.0F) / 2.0F, soundType.pitch() * 0.8F);
         if (context.getPlayer() == null || !context.getPlayer().getAbilities().instabuild) {
             context.getItemInHand().shrink(1);
         }

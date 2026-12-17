@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.mojang.renderpearl.api.commands.RenderPass;
 import net.minecraft.client.renderer.pipeline.variant.DebugPrimitiveRenderPipelineVariant;
 import net.minecraft.client.renderer.SkyRenderer;
 
@@ -131,7 +132,7 @@ public final class ElythiaSkyRenderer {
         STATES.put(skyState, state);
     }
 
-    public static void render(SkyRenderState skyState) {
+    public static void render(RenderPass renderPass, SkyRenderState skyState) {
         State state = STATES.get(skyState);
         if (state == null || state.skip) {
             return;
@@ -139,11 +140,11 @@ public final class ElythiaSkyRenderer {
 
         Matrix4f modelView = AntarchySkyDraw.modelView();
         AntarchySkyDraw.draw("Antarchy Elythia sky disc", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC)), AntarchySkyDraw.topSkyDisc(), modelView,
-                new Vector4f(state.red, state.green, state.blue, 1.0F), null);
+                new Vector4f(state.red, state.green, state.blue, 1.0F), null, renderPass);
 
-        renderHorizonFog(modelView, state.fogStart, state.fogEnd);
-        renderSunrise(modelView, state);
-        renderCelestialBodies(modelView, state.timeDegrees, state.rainLevel);
+        renderHorizonFog(renderPass, modelView, state.fogStart, state.fogEnd);
+        renderSunrise(renderPass, modelView, state);
+        renderCelestialBodies(renderPass, modelView, state.timeDegrees, state.rainLevel);
 
         if (state.starBrightness > 0.1F) {
             if (coloredStarMesh == null) {
@@ -151,15 +152,15 @@ public final class ElythiaSkyRenderer {
             }
             float starBrightness = state.starBrightness;
             AntarchySkyDraw.draw("Antarchy Elythia stars", RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)), coloredStarMesh, modelView,
-                    new Vector4f(starBrightness, starBrightness, starBrightness, starBrightness), null);
+                    new Vector4f(starBrightness, starBrightness, starBrightness, starBrightness), null, renderPass);
         }
 
-        ElythiaNightSkyRenderer.render(modelView, state.dayTime, state.gameTime, state.partialTick, state.starBrightness);
+        ElythiaNightSkyRenderer.render(renderPass, modelView, state.dayTime, state.gameTime, state.partialTick, state.starBrightness);
 
         if (state.darkDisc) {
             Matrix4f darkModelView = new Matrix4f(modelView).translate(0.0F, 12.0F, 0.0F);
             AntarchySkyDraw.draw("Antarchy Elythia dark disc", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC)), AntarchySkyDraw.bottomSkyDisc(), darkModelView,
-                    AntarchySkyDraw.WHITE, null);
+                    AntarchySkyDraw.WHITE, null, renderPass);
         }
     }
 
@@ -172,7 +173,7 @@ public final class ElythiaSkyRenderer {
         return Math.clamp((distance - fogStart) / Math.max(1.0F, fogEnd - fogStart), 0.0F, 1.0F);
     }
 
-    private static void renderHorizonFog(Matrix4f modelView, float fogStart, float fogEnd) {
+    private static void renderHorizonFog(RenderPass renderPass, Matrix4f modelView, float fogStart, float fogEnd) {
         if (Float.isNaN(horizonFogStart)
                 || Math.abs(fogStart - horizonFogStart) > HORIZON_FOG_REBUILD_TOLERANCE
                 || Math.abs(fogEnd - horizonFogEnd) > HORIZON_FOG_REBUILD_TOLERANCE) {
@@ -183,7 +184,7 @@ public final class ElythiaSkyRenderer {
             return;
         }
         AntarchySkyDraw.draw("Antarchy Elythia horizon fog", RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.QUADS, null)), horizonFogMesh, modelView,
-                new Vector4f(fog.color.x, fog.color.y, fog.color.z, 1.0F), null);
+                new Vector4f(fog.color.x, fog.color.y, fog.color.z, 1.0F), null, renderPass);
     }
 
     private static void rebuildHorizonFog(float fogStart, float fogEnd) {
@@ -307,7 +308,7 @@ public final class ElythiaSkyRenderer {
         return new float[]{1.0F, 0.56F, 0.62F};
     }
 
-    private static void renderSunrise(Matrix4f modelView, State state) {
+    private static void renderSunrise(RenderPass renderPass, Matrix4f modelView, State state) {
         float[] sunriseColor = state.sunriseColor;
         float rainLevel = state.rainLevel;
         if (sunriseColor == null || rainLevel >= 1.0F) {
@@ -329,26 +330,26 @@ public final class ElythiaSkyRenderer {
             buffer.addVertex(matrix, x, y, -5.0F).setColor(sunriseColor[0], sunriseColor[1], sunriseColor[2], 0.0F);
         }
         AntarchySkyDraw.draw("Antarchy Elythia sunrise", RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.TRIANGLE_FAN, null)), buffer.buildOrThrow(), modelView,
-                AntarchySkyDraw.WHITE, null);
+                AntarchySkyDraw.WHITE, null, renderPass);
     }
 
-    private static void renderCelestialBodies(Matrix4f modelView, double timeDegrees, float rainLevel) {
+    private static void renderCelestialBodies(RenderPass renderPass, Matrix4f modelView, double timeDegrees, float rainLevel) {
 
         float sun1Orbit = orbitAngle(timeDegrees, 1.0D, 0.0D);
-        renderBodyGlow(modelView, sun1Orbit, 0.0F, 0xD06BFF, rainLevel, 70.0F);
-        renderTexturedBody(modelView, 0, sun1Orbit, 0.0F, 38.0F, 0xD06BFF, 1.0F, SUN_TEXTURE, orbitAngle(timeDegrees, 0.8D, 0.0D));
+        renderBodyGlow(renderPass, modelView, sun1Orbit, 0.0F, 0xD06BFF, rainLevel, 70.0F);
+        renderTexturedBody(renderPass, modelView, 0, sun1Orbit, 0.0F, 38.0F, 0xD06BFF, 1.0F, SUN_TEXTURE, orbitAngle(timeDegrees, 0.8D, 0.0D));
 
         float sun2Orbit = orbitAngle(timeDegrees, 0.73D, 54.0D);
-        renderBodyGlow(modelView, sun2Orbit, -14.0F, 0xFF9A33, rainLevel, 70.0F);
-        renderTexturedBody(modelView, 1, sun2Orbit, -14.0F, 16.0F, 0xFF9A33, 1.0F, SUN_TEXTURE, orbitAngle(timeDegrees, -0.5D, 0.0D));
+        renderBodyGlow(renderPass, modelView, sun2Orbit, -14.0F, 0xFF9A33, rainLevel, 70.0F);
+        renderTexturedBody(renderPass, modelView, 1, sun2Orbit, -14.0F, 16.0F, 0xFF9A33, 1.0F, SUN_TEXTURE, orbitAngle(timeDegrees, -0.5D, 0.0D));
 
         float moon2Orbit = orbitAngle(timeDegrees, 1.27D, 228.0D);
-        renderBodyGlow(modelView, moon2Orbit, 36.0F, 0x4FD84D, rainLevel, 78.0F);
-        renderTexturedBody(modelView, 2, moon2Orbit, 36.0F, 14.0F, 0x4FD84D, 1.0F, MOON_PHASE_TEXTURES[1], orbitAngle(timeDegrees, 0.3D, 0.0D));
+        renderBodyGlow(renderPass, modelView, moon2Orbit, 36.0F, 0x4FD84D, rainLevel, 78.0F);
+        renderTexturedBody(renderPass, modelView, 2, moon2Orbit, 36.0F, 14.0F, 0x4FD84D, 1.0F, MOON_PHASE_TEXTURES[1], orbitAngle(timeDegrees, 0.3D, 0.0D));
 
         float moon3Orbit = orbitAngle(timeDegrees, 0.38D, 122.0D);
-        renderBodyGlow(modelView, moon3Orbit, -34.0F, 0xA3FF8F, rainLevel, 78.0F);
-        renderTexturedBody(modelView, 3, moon3Orbit, -34.0F, 12.0F, 0xA3FF8F, 1.0F, MOON_PHASE_TEXTURES[2], orbitAngle(timeDegrees, -0.6D, 0.0D));
+        renderBodyGlow(renderPass, modelView, moon3Orbit, -34.0F, 0xA3FF8F, rainLevel, 78.0F);
+        renderTexturedBody(renderPass, modelView, 3, moon3Orbit, -34.0F, 12.0F, 0xA3FF8F, 1.0F, MOON_PHASE_TEXTURES[2], orbitAngle(timeDegrees, -0.6D, 0.0D));
     }
 
     private static float orbitAngle(double timeDegrees, double speed, double offset) {
@@ -356,6 +357,7 @@ public final class ElythiaSkyRenderer {
     }
 
     private static void renderBodyGlow(
+            RenderPass renderPass,
             Matrix4f modelView,
             float orbitDegrees,
             float yawDegrees,
@@ -383,7 +385,7 @@ public final class ElythiaSkyRenderer {
         AntarchySkyDraw.StaticMesh glow = GLOW_MESHES.computeIfAbsent(glowRadius, ElythiaSkyRenderer::buildGlowMesh);
         Matrix4f bodyModelView = new Matrix4f(modelView).rotateX(orbitRad).rotateZ(yawRad);
         AntarchySkyDraw.draw("Antarchy Elythia body glow", RenderPipelines.debugPrimitive(new RenderPipelines.DebugPrimitiveParameters(DebugPrimitiveRenderPipelineVariant.TRIANGLE_FAN, null)), glow, bodyModelView,
-                new Vector4f(r, g, b, alpha), null);
+                new Vector4f(r, g, b, alpha), null, renderPass);
     }
 
     private static AntarchySkyDraw.StaticMesh buildGlowMesh(float glowRadius) {
@@ -397,6 +399,7 @@ public final class ElythiaSkyRenderer {
     }
 
     private static void renderTexturedBody(
+            RenderPass renderPass,
             Matrix4f modelView,
             int bodyIndex,
             float orbitDegrees,
@@ -418,7 +421,7 @@ public final class ElythiaSkyRenderer {
             BODY_MESHES[bodyIndex] = body;
         }
         AntarchySkyDraw.draw("Antarchy Elythia body", RenderPipelines.sky(new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL)), body, bodyModelView,
-                new Vector4f(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, alpha), texture);
+                new Vector4f(((rgb >> 16) & 0xFF) / 255.0F, ((rgb >> 8) & 0xFF) / 255.0F, (rgb & 0xFF) / 255.0F, alpha), texture, renderPass);
     }
 
     private static AntarchySkyDraw.StaticMesh buildBodyMesh(float radius) {

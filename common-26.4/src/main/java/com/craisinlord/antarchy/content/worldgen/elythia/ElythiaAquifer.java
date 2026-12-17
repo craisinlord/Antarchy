@@ -77,6 +77,13 @@ public final class ElythiaAquifer implements Aquifer {
     private final boolean singleColumn;
     private boolean shouldScheduleFluidUpdate;
 
+    public record GeneratorFluidPicker(FluidPicker delegate, ElythiaHydrology hydrology, DensityFunction surface) implements FluidPicker {
+        @Override
+        public FluidStatus computeFluid(int x, int y, int z) {
+            return this.delegate.computeFluid(x, y, z);
+        }
+    }
+
     public ElythiaAquifer(Aquifer delegate, ElythiaHydrology hydrology, DensitySamplerSet samplers, DensityFunction surface, boolean singleColumn) {
         this.delegate = delegate;
         this.surface = samplers.get(surface);

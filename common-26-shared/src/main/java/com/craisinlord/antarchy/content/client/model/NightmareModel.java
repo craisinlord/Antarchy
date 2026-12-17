@@ -43,8 +43,8 @@ public class NightmareModel extends GeoModel<NightmareEntity> {
     }
 
     public static void applyHeadTracking(LivingEntityRenderState state, BoneSnapshots snapshots) {
-        float yaw = Mth.clamp(state.yRot, -LOOK_YAW_LIMIT, LOOK_YAW_LIMIT) * Mth.DEG_TO_RAD;
-        float pitch = Mth.clamp(state.xRot, -LOOK_PITCH_LIMIT, LOOK_PITCH_LIMIT) * Mth.DEG_TO_RAD;
+        float yaw = Math.clamp(state.yRot, -LOOK_YAW_LIMIT, LOOK_YAW_LIMIT) * Mth.DEG_TO_RAD;
+        float pitch = Math.clamp(state.xRot, -LOOK_PITCH_LIMIT, LOOK_PITCH_LIMIT) * Mth.DEG_TO_RAD;
         snapshots.ifPresent("neck", bone -> {
             bone.setRotX(bone.getRotX() + pitch * NECK_SHARE);
             bone.setRotY(bone.getRotY() + yaw * NECK_SHARE);
@@ -61,9 +61,5 @@ public class NightmareModel extends GeoModel<NightmareEntity> {
 
     public static Identifier emissiveTextureFor(GeoRenderState renderState) {
         return renderState.getOrDefaultGeckolibData(PHASE_TWO_TEXTURE_TICKET, false) ? PHASE_TWO_EMISSIVE : PHASE_ONE_EMISSIVE;
-    }
-
-    public static Identifier defaultEmissiveTexture() {
-        return PHASE_ONE_EMISSIVE;
     }
 }

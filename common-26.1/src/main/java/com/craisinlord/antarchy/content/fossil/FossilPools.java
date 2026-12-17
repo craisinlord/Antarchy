@@ -4,28 +4,38 @@ import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.block.Fossils;
 import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import net.minecraft.core.Registry;
-import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.ambient.AmbientCreature;
 import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.animal.armadillo.Armadillo;
+import net.minecraft.world.entity.animal.cow.AbstractCow;
+import net.minecraft.world.entity.animal.fish.AbstractFish;
+import net.minecraft.world.entity.animal.goat.Goat;
+import net.minecraft.world.entity.animal.sheep.Sheep;
+import net.minecraft.world.entity.animal.squid.Squid;
+import net.minecraft.world.entity.animal.turtle.Turtle;
+import net.minecraft.world.entity.monster.Phantom;
+import net.minecraft.world.entity.monster.Ravager;
+import net.minecraft.world.entity.monster.Shulker;
+import net.minecraft.world.entity.monster.hoglin.Hoglin;
+import net.minecraft.world.entity.monster.skeleton.AbstractSkeleton;
+import net.minecraft.world.entity.monster.spider.Spider;
+import net.minecraft.world.entity.monster.zombie.Zombie;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.biome.Biome;
-import net.minecraft.world.level.biome.MobSpawnSettings;
 import org.jetbrains.annotations.Nullable;
 
 public final class FossilPools {
@@ -41,11 +51,8 @@ public final class FossilPools {
     };
     private static final FossilType[] NAME_TYPES = {FossilType.SKULL, FossilType.TENTACLE, FossilType.FIN, FossilType.SHELL,
             FossilType.FEATHER, FossilType.CLAW, FossilType.SCALE, FossilType.HORN};
-    private static final java.util.Set<String> SUFFIXES = java.util.Set.of("fish", "fly", "bird", "worm", "bug", "shark");
+    private static final Set<String> SUFFIXES = Set.of("fish", "fly", "bird", "worm", "bug", "shark");
     private static final Map<EntityType<?>, Body> BODIES = new ConcurrentHashMap<>();
-    private static final int COMMON_BIOME_COUNT = 8;
-    private static final int COMMON_MIN_WEIGHT = 3;
-    private static volatile SpawnCache spawnCache;
     private static volatile PoolCache poolCache;
 
     private FossilPools() {
@@ -116,100 +123,12 @@ public final class FossilPools {
     }
 
     @Nullable
-    public static EntityType<?> pick(FossilType fossil, FossilRarity rarity, Level level, RandomSource random) {
+    public static EntityType<?> pick(FossilType fossil, Level level, RandomSource random) {
         List<EntityType<?>> members = cachedPools(level).get(fossil);
         if (members.isEmpty()) {
             return null;
         }
-        if (!fossil.hasRarity()) {
-            return members.get(random.nextInt(members.size()));
-        }
-        Map<FossilRarity, List<EntityType<?>>> byRarity = byMobRarity(members, level.registryAccess());
-        FossilRarity wanted = rarity.rollMobRarity(random);
-        List<EntityType<?>> group = nearestGroup(byRarity, wanted);
-        return group.get(random.nextInt(group.size()));
-    }
-
-    public static Map<FossilRarity, List<EntityType<?>>> byMobRarity(List<EntityType<?>> members, @Nullable RegistryAccess access) {
-        Map<FossilRarity, List<EntityType<?>>> groups = new EnumMap<>(FossilRarity.class);
-        for (FossilRarity rarity : FossilRarity.values()) {
-            groups.put(rarity, new ArrayList<>());
-        }
-        for (EntityType<?> member : members) {
-            FossilRarity mobRarity = mobRarity(member, access);
-            groups.get(mobRarity == null ? FossilRarity.COMMON : mobRarity).add(member);
-        }
-        return groups;
-    }
-
-    public static float chance(EntityType<?> mob, FossilRarity fossilRarity, Map<FossilRarity, List<EntityType<?>>> groups) {
-        float total = 0.0F;
-        for (FossilRarity wanted : FossilRarity.values()) {
-            List<EntityType<?>> group = nearestGroup(groups, wanted);
-            if (group.contains(mob)) {
-                total += fossilRarity.mobOdds(wanted) / 100.0F / group.size();
-            }
-        }
-        return total;
-    }
-
-    private static List<EntityType<?>> nearestGroup(Map<FossilRarity, List<EntityType<?>>> groups, FossilRarity wanted) {
-        FossilRarity[] all = FossilRarity.values();
-        for (int distance = 0; distance < all.length; distance++) {
-            int down = wanted.ordinal() - distance;
-            if (down >= 0 && !groups.get(all[down]).isEmpty()) {
-                return groups.get(all[down]);
-            }
-            int up = wanted.ordinal() + distance;
-            if (up < all.length && !groups.get(all[up]).isEmpty()) {
-                return groups.get(all[up]);
-            }
-        }
-        return List.of();
-    }
-
-    @Nullable
-    public static FossilRarity mobRarity(EntityType<?> type, @Nullable RegistryAccess access) {
-        for (FossilRarity rarity : FossilRarity.values()) {
-            if (type.builtInRegistryHolder().is(rarity.mobTag())) {
-                return rarity;
-            }
-        }
-        if (access == null) {
-            return null;
-        }
-        int[] stats = spawnStats(access).get(type);
-        if (stats == null) {
-            return FossilRarity.RARE;
-        }
-        return stats[0] >= COMMON_BIOME_COUNT && stats[1] >= COMMON_MIN_WEIGHT ? FossilRarity.COMMON : FossilRarity.UNCOMMON;
-    }
-
-    private static Map<EntityType<?>, int[]> spawnStats(RegistryAccess access) {
-        Registry<Biome> biomes = access.lookupOrThrow(Registries.BIOME);
-        SpawnCache cache = spawnCache;
-        if (cache != null && cache.biomes() == biomes) {
-            return cache.stats();
-        }
-        Map<EntityType<?>, int[]> stats = new HashMap<>();
-        for (Biome biome : biomes) {
-            Map<EntityType<?>, Integer> best = new HashMap<>();
-            for (MobCategory category : MobCategory.values()) {
-                for (var weighted : biome.getMobSettings().getMobs(category).unwrap()) {
-                    best.merge(weighted.value().type(), weighted.weight(), Math::max);
-                }
-            }
-            for (Map.Entry<EntityType<?>, Integer> entry : best.entrySet()) {
-                int[] entityStats = stats.computeIfAbsent(entry.getKey(), key -> new int[2]);
-                entityStats[0]++;
-                entityStats[1] = Math.max(entityStats[1], entry.getValue());
-            }
-        }
-        spawnCache = new SpawnCache(biomes, stats);
-        return stats;
-    }
-
-    private record SpawnCache(Registry<Biome> biomes, Map<EntityType<?>, int[]> stats) {
+        return members.get(random.nextInt(members.size()));
     }
 
     private record PoolCache(List<Identifier> entities, Map<FossilType, List<EntityType<?>>> pools) {
@@ -290,25 +209,25 @@ public final class FossilPools {
         }
         Body result = new Body(false, null);
         try {
-            Entity entity = type.create(level, net.minecraft.world.entity.EntitySpawnReason.LOAD);
+            Entity entity = type.create(level, EntitySpawnReason.LOAD);
             if (entity != null) {
                 boolean flies = entity instanceof FlyingAnimal
                         || type == EntityType.GHAST || type == EntityType.PHANTOM
                         || entity instanceof AmbientCreature
                         || (entity instanceof Mob mob && mob.getNavigation() instanceof FlyingPathNavigation);
                 FossilType kind = null;
-                if (entity instanceof net.minecraft.world.entity.animal.squid.Squid) {
+                if (entity instanceof Squid) {
                     kind = FossilType.TENTACLE;
-                } else if (entity instanceof net.minecraft.world.entity.animal.fish.AbstractFish) {
+                } else if (entity instanceof AbstractFish) {
                     kind = FossilType.FIN;
-                } else if (entity instanceof net.minecraft.world.entity.animal.turtle.Turtle || entity instanceof net.minecraft.world.entity.animal.armadillo.Armadillo || entity instanceof net.minecraft.world.entity.monster.Shulker) {
+                } else if (entity instanceof Turtle || entity instanceof Armadillo || entity instanceof Shulker) {
                     kind = FossilType.SHELL;
-                } else if (entity instanceof net.minecraft.world.entity.monster.skeleton.AbstractSkeleton || entity instanceof net.minecraft.world.entity.monster.zombie.Zombie || entity instanceof net.minecraft.world.entity.monster.Phantom) {
+                } else if (entity instanceof AbstractSkeleton || entity instanceof Zombie || entity instanceof Phantom) {
                     kind = FossilType.SKULL;
-                } else if (entity instanceof net.minecraft.world.entity.monster.spider.Spider) {
+                } else if (entity instanceof Spider) {
                     kind = FossilType.CLAW;
-                } else if (entity instanceof net.minecraft.world.entity.animal.cow.AbstractCow || entity instanceof net.minecraft.world.entity.animal.goat.Goat || entity instanceof net.minecraft.world.entity.animal.sheep.Sheep
-                        || entity instanceof net.minecraft.world.entity.monster.hoglin.Hoglin || entity instanceof net.minecraft.world.entity.monster.Ravager) {
+                } else if (entity instanceof AbstractCow || entity instanceof Goat || entity instanceof Sheep
+                        || entity instanceof Hoglin || entity instanceof Ravager) {
                     kind = FossilType.HORN;
                 }
                 result = new Body(flies, kind);
