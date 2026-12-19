@@ -111,7 +111,9 @@ public class RoyalGuardianArmorItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         super.inventoryTick(stack, level, entity, slot);
-        RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
+        if (entity.tickCount % RoyalGearHelper.CHECK_TICKS == 0) {
+            RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
+        }
     }
 
     @Override

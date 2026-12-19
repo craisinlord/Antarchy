@@ -32,8 +32,12 @@ final class ThreeHeads extends QueenPlateAttack {
     private static final double BEST = 15.0D;
     private static final double TURN_PER_TICK = 5.0D;
     private static final float WIDE = 100.0F;
+    private static final double SOONER = 0.1D;
+    private static final int EXTRA_SHOT_DODGING = 2;
 
     private final boolean fireballs;
+    private final int dodging;
+    private final double haste;
     @Nullable
     private final Integer plate;
     private boolean risen;
@@ -42,6 +46,8 @@ final class ThreeHeads extends QueenPlateAttack {
     ThreeHeads(QueenFight fight, LivingEntity target, boolean fireballs) {
         super(fight, target);
         this.fireballs = fireballs;
+        this.dodging = fight.chooser().dodging();
+        this.haste = 1.0D - SOONER * this.dodging;
         this.plate = this.plates == null ? null : this.pick();
     }
 
@@ -134,7 +140,7 @@ final class ThreeHeads extends QueenPlateAttack {
             this.roar(this.ground(middle).add(0.0D, 2.0D * this.up(), 0.0D), 4.0F, 1.1F);
             this.fight.effects().shake(0.5F, 8);
         });
-        this.shoot(out + WATCH + QueenMove.PEEK_SHOT);
+        this.shoot(out + WATCH * this.haste + QueenMove.PEEK_SHOT);
     }
 
     private void shoot(double first) {
@@ -144,6 +150,7 @@ final class ThreeHeads extends QueenPlateAttack {
         double last = first;
         QueenHead spent = heads.getFirst();
         boolean rains = heads.contains(QueenHead.CENTER) && (this.fireballs || stage == 3);
+        int shots = this.dodging >= EXTRA_SHOT_DODGING ? stage + 1 : stage;
         int rounds = this.fireballs && stage == 1 ? 1 : 2;
         for (int round = 0; round < rounds; round++) {
             boolean raining = rains && (round == 0) == this.fireballs;
@@ -156,11 +163,11 @@ final class ThreeHeads extends QueenPlateAttack {
                     firing.add(firing.removeFirst());
                 }
             }
-            int count = Math.min(firing.size(), raining || round == 0 ? stage : Math.max(1, stage - 1));
+            int count = Math.min(firing.size(), raining || round == 0 ? shots : Math.max(1, stage - 1));
             double start = round == 0 ? first : last + this.real(ROUNDS_APART);
             for (int i = 0; i < count; i++) {
                 boolean rain = raining && i == 0;
-                double shot = start + this.real((raining && i > 0 ? i + 1 : i) * RIPPLE);
+                double shot = start + this.real((raining && i > 0 ? i + 1 : i) * RIPPLE * this.haste);
                 this.fire(firing.get(i), shot, rain);
                 last = Math.max(last, shot + (rain ? this.real(RAIN_LASTS) : 0.0D));
                 spent = firing.get(i);
@@ -219,7 +226,7 @@ final class ThreeHeads extends QueenPlateAttack {
         if (!this.risen) {
             return;
         }
-        if (this.target == null || !this.target.isAlive() || this.fight.upOf(this.target) != this.up()) {
+        if (!this.targetHere() || this.fight.upOf(this.target) != this.up()) {
             this.drop();
             return;
         }

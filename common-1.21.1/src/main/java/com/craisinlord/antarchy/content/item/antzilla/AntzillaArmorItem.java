@@ -151,7 +151,7 @@ public class AntzillaArmorItem extends ArmorItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
-        if (!level.isClientSide && missingEnchantments(stack, level.registryAccess())) {
+        if (entity.tickCount % RoyalGearHelper.CHECK_TICKS == 0 && !level.isClientSide && missingEnchantments(stack, level.registryAccess())) {
             RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
         }
         if (entity instanceof ServerPlayer wearer && wearer.getItemBySlot(this.type.getSlot()) == stack) {

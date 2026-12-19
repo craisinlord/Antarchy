@@ -87,7 +87,8 @@ public class KingShotRenderer extends GeoEntityRenderer<KingShotEntity> {
         }
         double time = BossClock.renderTime(partialTick);
         Vec3 at = entity.at(time).subtract(entity.getPosition(partialTick));
-        Vec3 tail = at.subtract(entity.way().scale(TAIL));
+        double flown = entity.at(time).distanceTo(entity.at(0.0D));
+        Vec3 tail = at.subtract(entity.way().scale(Math.min(TAIL, flown)));
         KingLightning bolt = new KingLightning(time, -100.0D);
         bolt.zap(tail, at, 0.3D, 0.9D, 0.5D, 0);
         for (int i = 0; i < SPARKS; i++) {

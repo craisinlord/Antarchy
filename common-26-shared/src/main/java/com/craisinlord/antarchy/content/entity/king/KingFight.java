@@ -1,16 +1,13 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
-import com.craisinlord.anthology.boss.BossArmor;
-import com.craisinlord.anthology.boss.ground.FightFloor;
-import com.craisinlord.anthology.boss.ground.GroundMark;
-import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import com.craisinlord.anthology.boss.BossArmor;
+import com.craisinlord.anthology.boss.MotionPath;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.List;
-import java.util.function.Predicate;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
@@ -20,78 +17,71 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class KingFight {
     public static final double TICKS = 20.0D;
-    static final int WARNING_GAP_TICKS = 10;
-    private static final double[] SPEEDS = {1.1D, 1.18D, 1.28D};
+    static final int LAST_ACT = 3;
+    private static final double[] PACES = {0.85D, 0.93D, 1.0D};
     private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 96.0D;
-    private static final double RESCAN_DISTANCE = 16.0D;
-    private static final int RESCAN_TICKS = 10;
-    private static final float HIT_SCALE = 1.4F;
-    private static final double BURN_STEP = 3.0D;
-    private static final double TORN_BURST = 2.0D;
+    private static final double FASTEST = 3.0D;
+    private static final double TORN_BURST = 2.6D;
 
     private final KingEntity boss;
     private final ServerLevel level;
     private final KingEffects effects;
-    private final KingChooser chooser;
-    private final KingLaw law;
     private final KingTree tree;
-    private final KingDefeat defeat;
+    private final KingPlace place;
     private final KingRead read;
-    private final KingCourt court;
-    private final List<KingAttack> running = new ArrayList<>();
-    private final List<KingStrike> strikes = new ArrayList<>();
+    private final KingLaws laws;
+    private final KingFlow flow;
+    private final KingDefeat defeat;
+    private final KingFlyers flyers;
+    private final List<KingScript> sides = new ArrayList<>();
+    private final List<KingHazard> hazards = new ArrayList<>();
     private final List<Entity> leftovers = new ArrayList<>();
-    private final List<Burning> burning = new ArrayList<>();
-    @Nullable
-    private FightFloor floor;
-    @Nullable
-    private Vec3 scanned;
-    private long scannedAt = Long.MIN_VALUE / 2;
+    private final List<Entity> tornHeads = new ArrayList<>();
     private long lastTick;
-    private long lastWarning = Long.MIN_VALUE / 2;
-    private boolean marksChanged;
     @Nullable
     private List<Player> players;
     private long playersAt = Long.MIN_VALUE;
+    @Nullable
+    private Vec3 wasAt;
+    private Vec3 velocity = Vec3.ZERO;
 
     public KingFight(KingEntity boss, ServerLevel level) {
         this.boss = boss;
         this.level = level;
         this.effects = new KingEffects(this);
-        this.chooser = new KingChooser(this);
-        this.law = new KingLaw(this);
         this.tree = new KingTree(this);
-        this.defeat = new KingDefeat(this);
+        this.place = new KingPlace(this);
         this.read = new KingRead(this);
-        this.court = new KingCourt(this);
+        this.laws = new KingLaws(this);
+        this.flow = new KingFlow(this);
+        this.defeat = new KingDefeat(this);
+        this.flyers = new KingFlyers(this);
     }
 
-    public KingCourt court() {
-        return this.court;
-    }
-
-    public KingChooser chooser() {
-        return this.chooser;
-    }
-
-    public KingLaw law() {
-        return this.law;
+    public KingPlace place() {
+        return this.place;
     }
 
     public KingTree tree() {
         return this.tree;
     }
 
+    public KingFlow flow() {
+        return this.flow;
+    }
+
     public KingDefeat defeat() {
         return this.defeat;
+    }
+
+    KingLaws laws() {
+        return this.laws;
     }
 
     KingRead read() {
@@ -118,70 +108,49 @@ public final class KingFight {
         return this.level.getGameTime();
     }
 
-    public double speed() {
-        return SPEEDS[Math.clamp(this.boss.stage(), 1, SPEEDS.length) - 1];
+    double seconds() {
+        return this.now() / TICKS;
     }
 
-    double up() {
-        return 1.0D;
+    long tick(double later) {
+        return this.now() + Math.round(later * TICKS);
     }
 
-    FightFloor floor() {
-        Vec3 center = this.boss.position();
-        LivingEntity target = this.target();
-        if (target != null) {
-            Vec3 between = center.lerp(target.position(), 0.5D);
-            center = this.boss.isFlying() ? target.position() : new Vec3(between.x, target.getY(), between.z);
-        }
-        boolean risen = this.scanned == null || Math.abs(this.scanned.y - center.y) > 4.0D;
-        boolean moved = risen || this.scanned.subtract(center).horizontalDistance() > RESCAN_DISTANCE;
-        if (moved && !risen && this.floor != null && this.boss.isFlying() && this.floor.open(center.x, center.z)) {
-            moved = false;
-        }
-        if (this.floor == null || moved && this.now() - this.scannedAt >= RESCAN_TICKS) {
-            this.scanned = center;
-            this.scannedAt = this.now();
-            this.floor = FightFloor.scan(this.level, this.boss.groundAt(center), false);
-        }
-        return this.floor;
-    }
-
-    void rescan() {
-        this.floor = null;
+    double pace() {
+        return PACES[Math.clamp(this.boss.stage(), 1, PACES.length) - 1];
     }
 
     Vec3 ground(Vec3 at) {
-        FightFloor floor = this.floor();
-        return floor.open(at.x, at.z) ? floor.onGround(at.x, at.z) : this.boss.groundAt(at);
-    }
-
-    boolean onFloor(Vec3 at) {
-        return this.floor().open(at.x, at.z);
+        return this.place.ground(at);
     }
 
     Vec3 forward() {
         return this.boss.facing();
     }
 
-    Vec3 right() {
-        Vec3 forward = this.forward();
+    private static Vec3 rightOf(Vec3 forward) {
         return new Vec3(-forward.z, 0.0D, forward.x);
     }
 
     Vec3 body(double ahead, double up, double out) {
-        return this.boss.position().add(this.forward().scale(ahead)).add(this.right().scale(out)).add(0.0D, up, 0.0D);
+        Vec3 forward = this.forward();
+        return this.boss.position().add(forward.scale(ahead)).add(rightOf(forward).scale(out)).add(0.0D, up, 0.0D);
     }
 
     Vec3 mouth(KingHead head) {
-        return this.body(head.mouthAhead(), head.mouthUp(), head.mouthOut());
+        Vec3 at = this.boss.mouth(head, this.now());
+        return this.body(at.x, at.y, at.z);
     }
 
-    Vec3 neck(KingHead head) {
+    Vec3 mouth(KingHead head, Vec3 way) {
+        Vec3 forward = this.forward();
+        double angle = Mth.wrapDegrees(Math.toDegrees(Math.atan2(way.x, way.z) - Math.atan2(forward.x, forward.z)));
+        Vec3 at = KingMouths.turned(this.boss.mouth(head, this.now()), Math.toRadians(Math.clamp(angle, -KingGaze.MOST_AIM, KingGaze.MOST_AIM)));
+        return this.body(at.x, at.y, at.z);
+    }
+
+    private Vec3 neck(KingHead head) {
         return this.body(head.neckAhead(), head.neckUp(), head.neckOut());
-    }
-
-    void face(Vec3 at) {
-        this.boss.turnTo(angleTo(this.boss.position(), at), 360.0F);
     }
 
     static double angleTo(Vec3 from, Vec3 to) {
@@ -193,169 +162,91 @@ public final class KingFight {
     }
 
     static Vec3 flat(Vec3 from, Vec3 to) {
-        Vec3 difference = new Vec3(to.x - from.x, 0.0D, to.z - from.z);
-        return difference.lengthSqr() < 1.0E-6D ? new Vec3(0.0D, 0.0D, 1.0D) : difference.normalize();
+        Vec3 way = new Vec3(to.x - from.x, 0.0D, to.z - from.z);
+        return way.lengthSqr() < 1.0E-6D ? new Vec3(0.0D, 0.0D, 1.0D) : way.normalize();
     }
 
-    @Nullable
-    LivingEntity target() {
-        LivingEntity target = this.boss.getTarget();
-        return target != null && this.boss.canTargetEntity(target) ? target : null;
+    static double apart(Vec3 a, Vec3 b) {
+        return Math.hypot(a.x - b.x, a.z - b.z);
     }
 
-    public void flinch(KingHead head) {
-        KingTrack track = KingTrack.of(head);
-        long now = this.now();
-        if (this.busy(track) || this.boss.move(track).playing(this.boss.moveTime(track, now))) {
-            return;
-        }
-        this.boss.startMove(track, KingMove.FLINCH, now, 1.0F);
+    static double across(Vec3 at, Vec3 from, Vec3 way) {
+        return at.subtract(from).dot(rightOf(way));
     }
 
-    @Nullable
-    public LivingEntity gazeFor(KingHead head) {
-        LivingEntity target = this.target();
-        if (target == null) {
-            return null;
-        }
-        List<Player> players = this.players();
-        if (head == KingHead.CROWN) {
-            Player named = this.law.single(players);
-            return named != null ? named : target;
-        }
-        LivingEntity best = target;
-        double bestDistance = target.distanceToSqr(this.boss);
-        for (Player player : players) {
-            double distance = player.distanceToSqr(this.boss);
-            if (head == KingHead.FIRE ? distance > bestDistance : distance < bestDistance) {
-                best = player;
-                bestDistance = distance;
+    static double along(Vec3 at, Vec3 from, Vec3 way) {
+        return (at.x - from.x) * way.x + (at.z - from.z) * way.z;
+    }
+
+    static Vec3 spot(Vec3 from, Vec3 way, double ahead, double out) {
+        return from.add(way.scale(ahead)).add(rightOf(way).scale(out));
+    }
+
+    static double smooth(double share) {
+        double f = Math.clamp(share, 0.0D, 1.0D);
+        return f * f * (3.0D - 2.0D * f);
+    }
+
+    List<KingHead> heads() {
+        List<KingHead> heads = new ArrayList<>();
+        for (KingHead head : KingHead.values()) {
+            if (!this.boss.broken(head)) {
+                heads.add(head);
             }
         }
-        return best;
+        return heads;
     }
 
-    List<Player> players() {
-        long now = this.now();
-        if (this.players == null || this.playersAt != now || !this.stillPresent(this.players)) {
-            this.players = Collections.unmodifiableList(this.collectPlayers());
-            this.playersAt = now;
-        }
-        return this.players;
+    KingHead anyHead() {
+        List<KingHead> heads = this.heads();
+        return heads.isEmpty() ? KingHead.CROWN : heads.get(this.random().nextInt(heads.size()));
     }
 
-    private boolean stillPresent(List<Player> players) {
-        for (Player player : players) {
-            if (player.isRemoved() || !player.isAlive()) {
-                return false;
-            }
-        }
-        return true;
+    KingHead sideHead() {
+        return this.heads().stream().filter(head -> head != KingHead.CROWN).findFirst().orElse(KingHead.CROWN);
     }
 
-    private List<LivingEntity> foes() {
-        List<LivingEntity> foes = new ArrayList<>();
-        for (Player player : this.level.players()) {
-            if (this.boss.canTargetEntity(player) && player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE) {
-                foes.add(player);
-            }
-        }
-        LivingEntity target = this.target();
-        if (target != null && !foes.contains(target)) {
-            foes.add(target);
-        }
-        return foes;
+    void play(KingMove move, double rate) {
+        this.boss.startMove(KingTrack.CROWN, move, this.now(), (float) rate);
     }
 
-    private List<Player> collectPlayers() {
-        List<Player> players = new ArrayList<>();
-        for (LivingEntity foe : this.foes()) {
-            if (foe instanceof Player player) {
-                players.add(player);
-            }
-        }
-        return players;
+    void play(KingMove move) {
+        this.play(move, 1.0D);
     }
 
-    boolean busy(KingTrack track) {
-        for (KingAttack attack : this.running) {
-            if (attack.uses(track)) {
-                return true;
-            }
-        }
-        return false;
+    void base(KingMove move) {
+        this.boss.startMove(KingTrack.BODY, move, this.now(), 1.0F);
     }
 
-    int headsActing() {
-        int acting = 0;
-        for (KingTrack track : KingTrack.ALL) {
-            if (track != KingTrack.BODY && this.busy(track)) {
-                acting++;
-            }
-        }
-        return acting;
+    void stand() {
+        this.boss.endMove(KingTrack.BODY);
     }
 
-    List<KingAttack> running() {
-        return this.running;
+    void glide(Vec3 to, double seconds, double hop, MotionPath.Ease ease) {
+        this.boss.followPath(MotionPath.from(this.now(), this.boss.position()).arc(Math.max(1L, Math.round(seconds * TICKS)), to, ease, hop).build());
     }
 
-    boolean canWarnAt(long tick) {
-        return Math.abs(tick - this.lastWarning) >= WARNING_GAP_TICKS;
+    void turn(double angle, double seconds) {
+        Vec3 forward = this.forward();
+        double from = Math.atan2(forward.x, forward.z);
+        double by = Math.toRadians(Mth.wrapDegrees(Math.toDegrees(angle - from)));
+        this.side().during(seconds, share -> this.boss.turnTo(from + by * smooth(share), 360.0F));
     }
 
-    public void tick() {
-        long now = this.now();
-        if (this.lastTick != 0L && now - this.lastTick > SKIPPED_TICKS_LIMIT) {
-            this.cancel();
-        }
-        this.lastTick = now;
-        for (KingAttack attack : List.copyOf(this.running)) {
-            if (this.running.contains(attack) && attack.advance(now)) {
-                this.running.remove(attack);
-                attack.end();
-                this.chooser.finished(attack);
-            }
-        }
-        this.leftovers.removeIf(Entity::isRemoved);
-        this.read.tick(now);
-        this.tree.tick(now);
-        this.tickBurning(now);
-        this.law.tick(now);
-        this.court.tick(now);
-        this.chooser.tick(now);
-        this.runStrikes(now);
-        this.sendMarks();
+    KingScript side() {
+        KingScript script = new KingScript(this.seconds());
+        this.sides.add(script);
+        return script;
     }
 
-    void start(KingAttack attack) {
-        attack.begin(this.now());
-        this.running.add(attack);
-        if (attack.dangerous()) {
-            this.lastWarning = attack.firstWarning();
-        }
+    <T extends KingHazard> T hazard(T hazard) {
+        this.hazards.add(hazard);
+        return hazard;
     }
 
-    public void cancel() {
-        for (KingAttack attack : this.running) {
-            attack.end();
-        }
-        this.running.clear();
-        if (!this.strikes.isEmpty()) {
-            this.strikes.clear();
-            this.marksChanged = true;
-        }
-        this.boss.stopPath();
-        this.sendMarks();
-    }
-
-    void cancel(Predicate<KingAttack> which) {
-        for (KingAttack attack : List.copyOf(this.running)) {
-            if (which.test(attack)) {
-                this.running.remove(attack);
-                attack.end();
-                this.withdraw(strike -> strike.owner == attack);
-            }
+    void stop(KingHazard hazard) {
+        if (this.hazards.remove(hazard)) {
+            hazard.stop();
         }
     }
 
@@ -363,15 +254,69 @@ public final class KingFight {
         this.leftovers.add(entity);
     }
 
+    Vec3 velocity() {
+        return this.velocity;
+    }
+
+    void measure() {
+        Vec3 at = this.boss.position();
+        Vec3 gone = this.wasAt == null ? Vec3.ZERO : at.subtract(this.wasAt);
+        this.velocity = gone.length() > FASTEST ? Vec3.ZERO : gone;
+        this.wasAt = at;
+    }
+
+    public void tick() {
+        long now = this.now();
+        boolean skipped = this.lastTick != 0L && now - this.lastTick > SKIPPED_TICKS_LIMIT;
+        this.lastTick = now;
+        if (skipped) {
+            this.flow.restart();
+        }
+        this.measure();
+        this.read.tick(now);
+        this.place.tick(now);
+        this.laws.tick(now);
+        this.flow.tick(this.seconds());
+        this.flyers.tick(now);
+        for (KingScript side : List.copyOf(this.sides)) {
+            if (this.sides.contains(side) && side.tick(this.seconds())) {
+                this.sides.remove(side);
+            }
+        }
+        for (KingHazard hazard : List.copyOf(this.hazards)) {
+            if (this.hazards.contains(hazard) && hazard.tick(now)) {
+                this.stop(hazard);
+            }
+        }
+        this.leftovers.removeIf(Entity::isRemoved);
+    }
+
+    public void cancel() {
+        this.sides.clear();
+        for (KingHazard hazard : this.hazards) {
+            hazard.stop();
+        }
+        this.hazards.clear();
+        this.laws.cancel();
+        this.boss.open(KingOpening.NONE, 0L);
+        this.boss.stopPath();
+        this.stand();
+        this.boss.endMove(KingTrack.CROWN);
+    }
+
     public void clearLeftovers() {
         for (Entity leftover : this.leftovers) {
             retire(leftover);
         }
         this.leftovers.clear();
-        this.law.clear();
-        this.court.clear();
         this.read.clear();
-        this.tree.melt();
+        this.flyers.clear();
+        this.place.end();
+    }
+
+    public void clearHeads() {
+        this.tornHeads.forEach(Entity::discard);
+        this.tornHeads.clear();
     }
 
     static void retire(Entity entity) {
@@ -385,164 +330,121 @@ public final class KingFight {
         }
     }
 
-    public void breakHead(KingHead head) {
-        this.cancel(attack -> attack.head() == head || attack.uses(KingTrack.of(head)));
-        this.boss.endMove(KingTrack.of(head));
-        if (head == KingHead.CROWN) {
-            return;
+    public void flinch(KingHead head) {
+        long now = this.now();
+        for (KingTrack track : KingTrack.ALL) {
+            if (!this.boss.move(track).isStance() && this.boss.move(track).playing(this.boss.moveTime(track, now))) {
+                return;
+            }
         }
-        this.tearOff(head);
-        this.boss.raiseStage();
-        this.chooser.rest(40);
-        this.law.voidDecree();
-        this.court.mourn();
-        this.tree.climb();
-        if (!this.tree.climbing() && !this.tree.here()) {
-            this.chooser.convene();
-        }
+        this.boss.startMove(KingTrack.of(head), KingMove.flinch(head), now, 1.0F);
     }
 
     void tearOff(KingHead head) {
-        this.boss.breakHead(head);
         Vec3 neck = this.neck(head);
-        Vec3 rest = this.ground(this.mouth(head).lerp(neck, 0.35D).add(this.right().scale(head.sign() * 3.0D)));
-        if (Double.isNaN(GroundSurface.height(this.level, Mth.floor(rest.x), Mth.floor(rest.z), rest.y))) {
-            Vec3 under = new Vec3(rest.x, this.level.getMinY(), rest.z);
-            rest = this.level.clip(new ClipContext(rest, under, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.boss)).getLocation();
-        }
+        this.boss.breakHead(head);
+        Vec3 rest = this.ground(this.place.inside(this.mouth(head).lerp(neck, 0.35D).add(rightOf(this.forward()).scale(head.sign() * 3.0D)), 2.0D));
         float yaw = this.boss.getYRot() + (float) head.sign() * 25.0F;
-        this.leave(KingHeadEntity.fall(this.level, this.boss, head, neck, rest, yaw, this.boss.isGlimmerEcho()));
+        this.tornHeads.add(KingHeadEntity.fall(this.level, this.boss, head, neck, rest, yaw, this.boss.isGlimmerEcho()));
         this.effects.burst(head, neck, TORN_BURST);
         this.effects.smoke(neck);
-        this.effects.sound(AntarchySoundEvents.KING_HURT.get(), neck, 4.0F, 0.55F);
+        this.effects.sound(AntarchySoundEvents.KING_HURT.get(), neck, 5.0F, 0.6F);
         this.effects.sound(SoundEvents.GENERIC_EXPLODE.value(), neck, 2.0F, 0.6F);
-        this.effects.shake(0.6F, 14);
+        this.effects.shake(0.8F, 16);
     }
 
-    private record Burning(Vec3 from, Vec3 to, long until) {
-    }
-
-    void burn(Vec3 from, Vec3 to, long until) {
-        this.burning.add(new Burning(from, to, until));
-    }
-
-    private void tickBurning(long now) {
-        this.burning.removeIf(burn -> now >= burn.until());
-        if (now % 4 != 0) {
-            return;
+    @Nullable
+    LivingEntity target() {
+        LivingEntity target = this.watched();
+        if (target == null || this.place.spares(target)) {
+            List<LivingEntity> foes = this.foes();
+            return foes.isEmpty() ? null : foes.getFirst();
         }
-        double offset = now % 8 == 0 ? 0.0D : BURN_STEP;
-        for (Burning burn : this.burning) {
-            double length = burn.from().distanceTo(burn.to());
-            for (double s = offset; s < length; s += BURN_STEP * 2.0D) {
-                Vec3 at = burn.from().lerp(burn.to(), s / Math.max(0.1D, length));
-                this.level.sendParticles(this.effects.particle(ParticleTypes.FLAME), at.x, at.y + 0.2D, at.z,
-                        8, 1.1D, 0.15D, 1.1D, 0.01D);
-            }
-        }
+        return target;
     }
 
-    void strike(KingStrike strike) {
-        this.strikes.add(strike);
-        if (strike.isShown()) {
-            this.marksChanged = true;
+    Vec3 aim() {
+        LivingEntity target = this.target();
+        return target == null ? this.place.middle() : target.position();
+    }
+
+    void pickTarget() {
+        List<Player> players = this.players();
+        if (players.size() > 1) {
+            this.boss.setTarget(players.get(this.random().nextInt(players.size())));
         }
     }
 
-    void withdraw(Predicate<KingStrike> which) {
+    @Nullable
+    private LivingEntity watched() {
+        LivingEntity target = this.boss.getTarget();
+        return target != null && this.boss.canTargetEntity(target) ? target : null;
+    }
+
+    @Nullable
+    public LivingEntity gazeFor(KingHead head) {
+        LivingEntity target = this.watched();
+        if (target == null || head == KingHead.CROWN) {
+            return target;
+        }
+        Comparator<LivingEntity> near = Comparator.comparingDouble(player -> player.distanceToSqr(this.boss));
+        return this.players().stream().map(LivingEntity.class::cast).min(head == KingHead.FIRE ? near : near.reversed()).orElse(target);
+    }
+
+    List<Player> players() {
         long now = this.now();
-        if (this.strikes.removeIf(strike -> now < strike.mark.strike() && which.test(strike))) {
-            this.marksChanged = true;
-        }
-    }
-
-    void dropStrikes(Predicate<KingStrike> which) {
-        if (this.strikes.removeIf(which)) {
-            this.marksChanged = true;
-        }
-    }
-
-    private void runStrikes(long now) {
-        double up = this.up();
-        AABB reach = null;
-        for (int i = 0; i < this.strikes.size(); i++) {
-            KingStrike strike = this.strikes.get(i);
-            strike.land(now);
-            if (strike.hit != null && strike.mark.live(now)) {
-                AABB area = strike.area(up);
-                reach = reach == null ? area : reach.minmax(area);
-            }
-        }
-        List<LivingEntity> near = reach == null ? List.of() : this.level.getEntitiesOfClass(LivingEntity.class, reach, this::canHit);
-        List<KingStrike> standing = List.copyOf(this.strikes);
-        for (int i = standing.size() - 1; i >= 0; i--) {
-            KingStrike strike = standing.get(i);
-            if (!this.strikes.contains(strike)) {
-                continue;
-            }
-            if (strike.hit != null && strike.mark.live(now) && !near.isEmpty()) {
-                AABB area = strike.area(up);
-                for (LivingEntity victim : near) {
-                    if (!this.strikes.contains(strike)) {
-                        break;
-                    }
-                    if (victim.getBoundingBox().intersects(area) && strike.touches(victim, now, up)) {
-                        strike.remember(victim);
-                        this.hit(strike, victim);
-                    }
+        if (this.players == null || this.playersAt != now || this.players.stream().anyMatch(player -> player.isRemoved() || !player.isAlive())) {
+            List<Player> found = new ArrayList<>();
+            for (Player player : this.level.players()) {
+                if (this.boss.canTargetEntity(player) && !this.place.spares(player)
+                        && (player.distanceToSqr(this.boss) < FOE_RANGE * FOE_RANGE || this.place.near(player))) {
+                    found.add(player);
                 }
             }
-            if (strike.mark.expired(now)) {
-                this.strikes.remove(strike);
-                if (strike.isShown()) {
-                    this.marksChanged = true;
+            this.players = Collections.unmodifiableList(found);
+            this.playersAt = now;
+        }
+        return this.players;
+    }
+
+    List<LivingEntity> foes() {
+        List<LivingEntity> foes = new ArrayList<>(this.players());
+        LivingEntity target = this.watched();
+        if (target != null && !foes.contains(target) && !this.place.spares(target)) {
+            foes.add(target);
+        }
+        return foes;
+    }
+
+    @Nullable
+    KingHead mouthNear(double reach) {
+        KingHead nearest = null;
+        double least = reach;
+        for (KingHead head : this.heads()) {
+            Vec3 mouth = this.mouth(head);
+            for (LivingEntity foe : this.foes()) {
+                double away = apart(mouth, foe.position());
+                if (away < least) {
+                    least = away;
+                    nearest = head;
                 }
             }
         }
+        return nearest;
     }
 
-    private boolean canHit(LivingEntity entity) {
-        return this.boss.canTargetEntity(entity);
-    }
-
-    void hit(KingStrike strike, LivingEntity victim) {
-        this.hurt(victim, strike.hit, this.awayFrom(strike.mark, victim));
-    }
-
-    void hurt(LivingEntity victim, KingHit hit, Vec3 away) {
+    boolean hurt(LivingEntity victim, KingHit hit, Vec3 away) {
         DamageSource source = hit.magic ? this.level.damageSources().indirectMagic(this.boss, this.boss) : this.level.damageSources().mobAttack(this.boss);
-        float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage * HIT_SCALE * this.boss.glimmerEchoDamageMultiplier();
-        if (!victim.hurtServer(this.level, source, BossArmor.soften(this.level, victim, source, damage)) || hit.knockback <= 0.0D) {
-            return;
+        float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage * this.boss.glimmerEchoDamageMultiplier();
+        if (!victim.hurtServer(this.level, source, BossArmor.soften(this.level, victim, source, damage))) {
+            return false;
         }
-        this.boss.shove(victim, away.scale(hit.knockback), 0.3D);
-    }
-
-    private Vec3 awayFrom(GroundMark mark, LivingEntity victim) {
-        Vec3 direction;
-        if (mark.shape() == GroundMark.Shape.LANE) {
-            double sin = Math.sin(mark.angle());
-            double cos = Math.cos(mark.angle());
-            double across = (victim.getX() - mark.x()) * cos - (victim.getZ() - mark.z()) * sin;
-            double side = across < 0.0D ? -1.0D : 1.0D;
-            direction = new Vec3(sin * 0.5D + cos * side, 0.0D, cos * 0.5D - sin * side);
-        } else {
-            direction = new Vec3(victim.getX() - mark.x(), 0.0D, victim.getZ() - mark.z());
+        if (hit.knockback > 0.0D) {
+            this.boss.shove(victim, away.scale(hit.knockback), 0.3D);
         }
-        return direction.lengthSqr() < 1.0E-4D ? Vec3.ZERO : direction.normalize();
-    }
-
-    private void sendMarks() {
-        if (!this.marksChanged) {
-            return;
+        if (victim instanceof Player player) {
+            this.laws.knock(player);
         }
-        this.marksChanged = false;
-        List<GroundMark> shown = new ArrayList<>();
-        for (KingStrike strike : this.strikes) {
-            if (strike.isShown()) {
-                shown.add(strike.drawn());
-            }
-        }
-        this.boss.showMarks(shown);
+        return true;
     }
 }

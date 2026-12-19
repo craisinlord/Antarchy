@@ -4,7 +4,6 @@ import org.jetbrains.annotations.Nullable;
 
 public enum KingOpening {
     NONE(null),
-    CHEST(null),
     FIRE(KingHead.FIRE),
     CROWN(KingHead.CROWN),
     ICE(KingHead.ICE),

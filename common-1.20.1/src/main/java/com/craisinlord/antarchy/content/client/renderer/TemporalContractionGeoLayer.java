@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.anthology.time.client.ContractionAfterimages;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.Deque;
@@ -10,6 +11,7 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Matrix3f;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
@@ -37,6 +39,7 @@ public final class TemporalContractionGeoLayer<T extends GeoAnimatable> extends 
         double curZ = Mth.lerp(partialTick, entity.zo, entity.getZ());
         int now = (int) (entity.level().getGameTime() & 0x7fffffffL);
         Matrix4f inverse = new Matrix4f(poseStack.last().pose()).invert();
+        Matrix3f view = new Matrix3f(RenderSystem.getInverseViewRotationMatrix()).invert();
         RenderType type = RenderType.entityTranslucent(this.getRenderer().getTextureLocation(animatable));
         VertexConsumer consumer = bufferSource.getBuffer(type);
         int index = 0;
@@ -52,7 +55,7 @@ public final class TemporalContractionGeoLayer<T extends GeoAnimatable> extends 
             if (fade <= 0.02F) {
                 continue;
             }
-            Vector3f local = inverse.transformDirection(new Vector3f((float) dx, (float) dy, (float) dz));
+            Vector3f local = inverse.transformDirection(view.transform(new Vector3f((float) dx, (float) dy, (float) dz)));
             int color = ((int) (0.42F * fade * 255.0F) & 0xFF) << 24 | ContractionAfterimages.colorFor(entity);
             poseStack.pushPose(); poseStack.translate(local.x, local.y, local.z);
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, type, consumer,

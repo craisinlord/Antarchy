@@ -6,7 +6,6 @@ import com.craisinlord.antarchy.content.client.ElythiaEventClient;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
 import com.craisinlord.antarchy.content.client.hive.FissionHeartPulse;
-import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
@@ -38,7 +37,6 @@ public final class HerculesBeetleClientHandler {
             return;
         }
         HerculesBeetleImpactShakeClientState.tick();
-        KingJudgmentFlashClientState.tick();
         HordeClientState.tick();
         FissionHeartPulse.tick();
         ThrowbackClientState.tick();

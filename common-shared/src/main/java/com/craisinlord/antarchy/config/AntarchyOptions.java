@@ -109,7 +109,7 @@ public final class AntarchyOptions {
     private static final Group SPRINGBUG = mobs("springbug");
     public static final DoubleOption SPRINGBUG_HEALTH = SPRINGBUG.defineInRange("springbugHealth", "health", 100.0D, 1.0D, 32768.0D, "Base max health.");
     public static final DoubleOption SPRINGBUG_POUNCE_DAMAGE = SPRINGBUG.defineInRange("springbugPounceDamage", "pounceDamage", 2.0D, 0.0D, 1024.0D,
-            "Damage dealt on a successful pounce latch.");
+            "Base damage. A stomp or a leap does 4 times this, a ricochet 3 times, being thrown down from a grab 3 times (6 at most).");
     public static final DoubleOption SPRINGBUG_CAMOUFLAGE_ALPHA = SPRINGBUG.defineInRange("springbugCamouflageAlpha", "camouflageAlpha", 0.18D, 0.01D, 1.0D,
             "Renderer alpha while camouflaged.");
 
@@ -157,7 +157,7 @@ public final class AntarchyOptions {
     public static final DoubleOption ANTZILLA_DAMAGE_RANGE = ANTZILLA.defineInRange("antzillaDamageRange", "damageRange", 40.0D, 1.0D, 256.0D,
             "Attacker distance in blocks at which Antzilla takes full damage. Damage falls off beyond this and reaches zero at 1.6 times this range.");
     public static final BooleanOption ANTZILLA_BREAKS_BLOCKS = ANTZILLA.define("antzillaBreaksBlocks", "breaksBlocks", true,
-            "If true, Antzilla carves his arena out of the ground when he arrives, and his meltdown leaves a crater. Also needs the mobGriefing game rule. If false, summoning him needs an open space.");
+            "If true, Antzilla carves his arena out of the ground when he arrives, and his meltdown leaves a crater. The crater also needs the mobGriefing game rule, the arena does not. If false, summoning him needs an open space.");
     public static final DoubleOption ANTZILLA_HORDE_CHANCE = ANTZILLA.defineInRange("antzillaHordeChance", "hordeChance", 0.02D, 0.0D, 1.0D,
             "Chance that Antzilla answers the last Cavaryn horde in place of its Hercules Beetles.");
     public static final IntOption ANTZILLA_HORDE_TIMEOUT_TICKS = ANTZILLA.defineInRange("antzillaHordeTimeoutTicks", "hordeTimeoutTicks", 12000, 200, 1000000,
@@ -246,93 +246,23 @@ public final class AntarchyOptions {
             "Base knockback resistance shared by King and Queen.");
     public static final DoubleOption ROYAL_BOSS_STEP_HEIGHT = ROYAL_BOSSES.defineInRange("royalBossStepHeight", "stepHeight", 3.0D, 0.0D, 32.0D,
             "Base step height shared by King and Queen.");
-    public static final DoubleOption ROYAL_BOSS_MAX_SINGLE_HIT_DAMAGE = ROYAL_BOSSES.defineInRange("royalBossMaxSingleHitDamage", "maxSingleHitDamage", 250.0D, 1.0D, 32768.0D,
-            "Maximum damage a single hit can deal to a Royal boss before later anti-burst systems are added.");
-    public static final DoubleOption ROYAL_BOSS_HIT_OVERFLOW_RATE = ROYAL_BOSSES.defineInRange("royalBossHitOverflowRate", "hitOverflowRate", 0.25D, 0.0D, 1.0D,
-            "Share of damage above maxSingleHitDamage that still lands. 0 makes the cap a hard limit.");
-    public static final DoubleOption ROYAL_BOSS_BITE_REACH = ROYAL_BOSSES.defineInRange("royalBossBiteReach", "biteReach", 12.0D, 1.0D, 64.0D,
-            "Radius around each head anchor that a King or Queen bite can hit.");
-    public static final DoubleOption ROYAL_BOSS_BITE_DAMAGE_MULTIPLIER = ROYAL_BOSSES.defineInRange("royalBossBiteDamageMultiplier", "biteDamageMultiplier", 1.6D, 0.0D, 32.0D,
-            "Multiplier applied to base attack damage for King and Queen head bites.");
-    public static final IntOption ROYAL_BOSS_BITE_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("royalBossBiteCooldownTicks", "biteCooldownTicks", 45, 1, 1200,
-            "Base cooldown in ticks between bites for a single King or Queen head (scaled down at later phases).");
     public static final BooleanOption ROYAL_BOSS_MULTIPLAYER_SCALING_ENABLED = ROYAL_BOSSES.define("royalBossMultiplayerScalingEnabled", "multiplayerScalingEnabled", true);
     public static final IntOption ROYAL_BOSS_SCALING_MAX_PLAYERS = ROYAL_BOSSES.defineInRange("royalBossScalingMaxPlayers", "scalingMaxPlayers", 4, 1, 32);
     public static final DoubleOption ROYAL_BOSS_HEALTH_PER_ADDITIONAL_PLAYER = ROYAL_BOSSES.defineInRange("royalBossHealthPerAdditionalPlayer", "healthPerAdditionalPlayer", 0.35D, 0.0D, 4.0D);
     public static final DoubleOption ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER = ROYAL_BOSSES.defineInRange("royalBossDamagePerAdditionalPlayer", "damagePerAdditionalPlayer", AntarchyConfigVersion.ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER, 0.0D, 2.0D);
-    public static final DoubleOption ROYAL_BOUNDARY_RADIUS = ROYAL_BOSSES.defineInRange("royalBoundaryRadius", "royalBoundaryRadius", 192.0D, 32.0D, 1024.0D);
-    public static final DoubleOption ROYAL_BOUNDARY_WARNING_RADIUS = ROYAL_BOSSES.defineInRange("royalBoundaryWarningRadius", "royalBoundaryWarningRadius", 160.0D, 16.0D, 1024.0D);
-    public static final IntOption ROYAL_BOUNDARY_GRACE_TICKS = ROYAL_BOSSES.defineInRange("royalBoundaryGraceTicks", "royalBoundaryGraceTicks", 60, 0, 2400);
-    public static final DoubleOption KING_BEAM_DAMAGE = ROYAL_BOSSES.defineInRange("kingBeamDamage", "kingBeamDamage", AntarchyConfigVersion.KING_BEAM_DAMAGE, 0.0D, 1024.0D);
-    public static final DoubleOption KING_BEAM_RANGE = ROYAL_BOSSES.defineInRange("kingBeamRange", "kingBeamRange", 100.0D, 1.0D, 256.0D);
-    public static final DoubleOption KING_BEAM_MINIMUM_RANGE = ROYAL_BOSSES.defineInRange("kingBeamMinimumRange", "kingBeamMinimumRange", 32.0D, 0.0D, 256.0D,
-            "Minimum distance from the King before he may begin or maintain a beam.");
-    public static final IntOption KING_BEAM_DURATION_TICKS = ROYAL_BOSSES.defineInRange("kingBeamDurationTicks", "kingBeamDurationTicks", 30, 1, 1200);
-    public static final IntOption KING_BEAM_WINDUP_TICKS = ROYAL_BOSSES.defineInRange("kingBeamWindupTicks", "kingBeamWindupTicks", 20, 0, 1200,
-            "Charge time before the King beam actually fires.");
-    public static final IntOption KING_BEAM_TRAVEL_TICKS = ROYAL_BOSSES.defineInRange("kingBeamTravelTicks", "kingBeamTravelTicks", 12, 1, 1200,
-            "Time for the King beam to extend from its head to its committed range.");
-    public static final IntOption KING_BEAM_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("kingBeamCooldownTicks", "kingBeamCooldownTicks", 90, 1, 2400);
-    public static final IntOption KING_BEAM_VOLLEY_GAP_TICKS = ROYAL_BOSSES.defineInRange("kingBeamVolleyGapTicks", "kingBeamVolleyGapTicks", 140, 0, 2400,
-            "Quiet time shared by all three heads after a King beam volley ends, before any head may beam again. Scaled down in later phases. During the gap he closes in instead of holding beam range.");
-    public static final DoubleOption KING_BEAM_TRACKING = ROYAL_BOSSES.defineInRange("kingBeamTracking", "kingBeamTracking", 0.1D, 0.0D, 1.0D);
-    public static final DoubleOption KING_BEAM_TERRAIN_RADIUS = ROYAL_BOSSES.defineInRange("kingBeamTerrainRadius", "kingBeamTerrainRadius", 5.0D, 0.0D, 32.0D);
-    public static final IntOption KING_BEAM_TERRAIN_CAP = ROYAL_BOSSES.defineInRange("kingBeamTerrainCap", "kingBeamTerrainCap", 192, 0, 4096);
-    public static final IntOption ROYAL_DECREE_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("royalDecreeCooldownTicks", "royalDecreeCooldownTicks", 700, 1, 72000,
-            "Cooldown in ticks between the end of one King decree and the next.");
-    public static final IntOption ROYAL_DECREE_VIOLATION_PENALTY_TICKS = ROYAL_BOSSES.defineInRange("royalDecreeViolationPenaltyTicks", "royalDecreeViolationPenaltyTicks", 300, 20, 72000,
-            "Ticks a second decree breach halves the player's max health.");
-    public static final DoubleOption ROYAL_DECREE_WARNING_DAMAGE = ROYAL_BOSSES.defineInRange("royalDecreeWarningDamage", "royalDecreeWarningDamage", 4.0D, 0.0D, 100.0D,
-            "Magic damage dealt by the warning on a first decree breach, before royal damage scaling.");
-    public static final IntOption ROYAL_FAVOR_TICKS = ROYAL_BOSSES.defineInRange("royalFavorTicks", "royalFavorTicks", 160, 0, 72000,
-            "Ticks of Royal Favor granted to players who finish a decree without a breach.");
-    public static final DoubleOption ROYAL_FAVOR_DAMAGE_MULTIPLIER = ROYAL_BOSSES.defineInRange("royalFavorDamageMultiplier", "royalFavorDamageMultiplier", 1.25D, 1.0D, 10.0D,
-            "Damage multiplier against the King while a player has Royal Favor.");
-    public static final IntOption KING_STOMP_WINDUP_TICKS = ROYAL_BOSSES.defineInRange("kingStompWindupTicks", "kingStompWindupTicks", 22, 1, 100,
-            "Ticks between the King's stomp telegraph and impact.");
-    public static final DoubleOption KING_STOMP_RADIUS = ROYAL_BOSSES.defineInRange("kingStompRadius", "kingStompRadius", 18.0D, 4.0D, 64.0D,
-            "Radius in blocks of the King's stomp shockwave. Airborne players are not hit.");
-    public static final DoubleOption ROYAL_DECREE_DURATION_MULTIPLIER = ROYAL_BOSSES.defineInRange("royalDecreeDurationMultiplier", "royalDecreeDurationMultiplier", 1.0D, 0.25D, 4.0D,
-            "Multiplier on each King decree's active duration.");
-    public static final DoubleOption ROYAL_CLOSE_QUARTERS_RADIUS = ROYAL_BOSSES.defineInRange("royalCloseQuartersRadius", "royalCloseQuartersRadius", 22.0D, 8.0D, 64.0D,
-            "Radius in blocks of the circle players must reach during Close Quarters.");
-    public static final DoubleOption ROYAL_COME_NO_CLOSER_RADIUS = ROYAL_BOSSES.defineInRange("royalComeNoCloserRadius", "royalComeNoCloserRadius", 16.0D, 4.0D, 64.0D,
-            "Radius in blocks players must stay outside during Come No Closer.");
-    public static final DoubleOption ROYAL_STAND_YOUR_GROUND_DRIFT = ROYAL_BOSSES.defineInRange("royalStandYourGroundDrift", "royalStandYourGroundDrift", 10.0D, 2.0D, 64.0D,
-            "Blocks a player may drift from their anchor during Stand Your Ground.");
-    public static final IntOption KING_ROYAL_MUSTER_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("kingRoyalMusterCooldownTicks", "kingRoyalMusterCooldownTicks", 500, 1, 72000,
-            "Cooldown in ticks between King's command pulses.");
-    public static final IntOption KING_ROYAL_MUSTER_WINDUP_TICKS = ROYAL_BOSSES.defineInRange("kingRoyalMusterWindupTicks", "kingRoyalMusterWindupTicks", 30, 0, 1200,
-            "Warning time before the King commands nearby hostile mobs.");
-    public static final IntOption KING_ROYAL_MUSTER_DURATION_TICKS = ROYAL_BOSSES.defineInRange("kingRoyalMusterDurationTicks", "kingRoyalMusterDurationTicks", 600, 1, 72000,
-            "Duration of Commanded applied by the King's muster.");
-    public static final DoubleOption KING_ROYAL_MUSTER_RADIUS = ROYAL_BOSSES.defineInRange("kingRoyalMusterRadius", "kingRoyalMusterRadius", 32.0D, 1.0D, 128.0D,
-            "Radius of the King's command aura.");
-    public static final IntOption KING_ROYAL_MUSTER_CAP = ROYAL_BOSSES.defineInRange("kingRoyalMusterCap", "kingRoyalMusterCap", 12, 1, 128,
-            "Maximum hostile mobs affected by one command pulse.");
     public static final DoubleOption QUEEN_BLACK_HOLE_RADIUS = ROYAL_BOSSES.defineInRange("queenBlackHoleRadius", "queenBlackHoleRadius", 14.0D, 1.0D, 64.0D);
     public static final IntOption QUEEN_BLACK_HOLE_ACTIVE_TICKS = ROYAL_BOSSES.defineInRange("queenBlackHoleActiveTicks", "queenBlackHoleActiveTicks", 120, 20, 1200,
             "Active duration for Royal Assailant axe black holes. Queen black holes always follow their 20.125-second animation.");
     public static final DoubleOption QUEEN_BLACK_HOLE_PULL_STRENGTH = ROYAL_BOSSES.defineInRange("queenBlackHolePullStrength", "queenBlackHolePullStrength", 0.16D, 0.0D, 2.0D);
     public static final IntOption QUEEN_BLACK_HOLE_BLOCK_SUCTION_CAP = ROYAL_BOSSES.defineInRange("queenBlackHoleBlockSuctionCap", "queenBlackHoleBlockSuctionCap", 160, 0, 4096,
             "Maximum terrain blocks a single Queen black hole may pull into itself.");
-    public static final DoubleOption KING_FIREBALL_DAMAGE = ROYAL_BOSSES.defineInRange("kingFireballDamage", "kingFireballDamage", AntarchyConfigVersion.KING_FIREBALL_DAMAGE, 0.0D, 1024.0D);
-    public static final DoubleOption KING_FIREBALL_RADIUS = ROYAL_BOSSES.defineInRange("kingFireballRadius", "kingFireballRadius", 4.5D, 0.5D, 32.0D);
-    public static final IntOption KING_FIREBALL_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("kingFireballCooldownTicks", "kingFireballCooldownTicks", 150, 1, 2400);
-    public static final DoubleOption KING_ICEBALL_DAMAGE = ROYAL_BOSSES.defineInRange("kingIceballDamage", "kingIceballDamage", AntarchyConfigVersion.KING_ICEBALL_DAMAGE, 0.0D, 1024.0D);
-    public static final DoubleOption KING_ICEBALL_RADIUS = ROYAL_BOSSES.defineInRange("kingIceballRadius", "kingIceballRadius", 5.0D, 0.5D, 32.0D);
-    public static final IntOption KING_ICEBALL_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("kingIceballCooldownTicks", "kingIceballCooldownTicks", 190, 1, 2400);
     public static final DoubleOption KING_ICE_SPIKE_DAMAGE = ROYAL_BOSSES.defineInRange("kingIceSpikeDamage", "kingIceSpikeDamage", AntarchyConfigVersion.KING_ICE_SPIKE_DAMAGE, 0.0D, 1024.0D);
-    public static final IntOption KING_ICE_SPIKE_COOLDOWN_TICKS = ROYAL_BOSSES.defineInRange("kingIceSpikeCooldownTicks", "kingIceSpikeCooldownTicks", 240, 1, 2400);
-    public static final IntOption KING_ELEMENTAL_TERRAIN_CAP = ROYAL_BOSSES.defineInRange("kingElementalTerrainCap", "kingElementalTerrainCap", 256, 0, 4096);
     public static final DoubleOption ROYAL_BOSS_SOUND_VOLUME = ROYAL_BOSSES.defineInRange("royalBossSoundVolume", "royalBossSoundVolume", 4.5D, 0.5D, 16.0D,
             "Volume multiplier for large King and Queen presence, movement, and attack sounds.");
     public static final DoubleOption GLIMMER_KING_HEALTH_MULTIPLIER = ROYAL_BOSSES.defineInRange("glimmerKingHealthMultiplier", "kingGlimmerHealthMultiplier", 1.75D, 0.1D, 100.0D,
             "Max health multiplier for the Glimmer King summoned with a Glimmer Sigil.");
     public static final DoubleOption GLIMMER_KING_DAMAGE_MULTIPLIER = ROYAL_BOSSES.defineInRange("glimmerKingDamageMultiplier", "kingGlimmerDamageMultiplier", 1.35D, 0.0D, 100.0D,
             "Damage multiplier for the Glimmer King's attacks.");
-    public static final DoubleOption GLIMMER_KING_COOLDOWN_MULTIPLIER = ROYAL_BOSSES.defineInRange("glimmerKingCooldownMultiplier", "kingGlimmerCooldownMultiplier", 0.65D, 0.05D, 10.0D,
-            "Cooldown multiplier for the Glimmer King's royal attack cooldowns (lower = more often).");
     public static final DoubleOption GLIMMER_QUEEN_HEALTH_MULTIPLIER = ROYAL_BOSSES.defineInRange("glimmerQueenHealthMultiplier", "queenGlimmerHealthMultiplier", 1.75D, 0.1D, 100.0D,
             "Max health multiplier for the Glimmer Queen summoned with a Glimmer Sigil.");
     public static final DoubleOption GLIMMER_QUEEN_DAMAGE_MULTIPLIER = ROYAL_BOSSES.defineInRange("glimmerQueenDamageMultiplier", "queenGlimmerDamageMultiplier", 1.35D, 0.0D, 100.0D,
@@ -433,13 +363,13 @@ public final class AntarchyOptions {
     public static final DoubleOption ROLLY_POLLY_MOVEMENT_SPEED = ROLLY_POLLY.defineInRange("rollyPollyMovementSpeed", "movementSpeed", 0.3D, 0.0D, 10.0D,
             "Base movement speed.");
     public static final DoubleOption ROLLY_POLLY_ROLL_SPEED_MULTIPLIER = ROLLY_POLLY.defineInRange("rollyPollyRollSpeedMultiplier", "rollSpeedMultiplier", 2.2D, 0.1D, 20.0D,
-            "Speed multiplier while rolled up.");
+            "How fast it rolls. 2.2 is the normal speed, 4.4 is twice as fast.");
     public static final IntOption ROLLY_POLLY_TAME_CHANCE = ROLLY_POLLY.defineInRange("rollyPollyTameChance", "tameChance", 3, 1, 100,
             "Taming succeeds with a 1-in-N chance per food item.");
     public static final DoubleOption ROLLY_POLLY_BOWLING_DAMAGE = ROLLY_POLLY.defineInRange("rollyPollyBowlingDamage", "bowlingDamage", 3.0D, 0.0D, 1024.0D,
-            "Damage dealt by a tamed rolly polly's rolling bowling attack.");
+            "Damage dealt by a rolling rolly polly at 4 blocks a second. Faster hits harder: its own charge (11 blocks a second) does about 2.75 times this.");
     public static final DoubleOption ROLLY_POLLY_BOWLING_KNOCKBACK = ROLLY_POLLY.defineInRange("rollyPollyBowlingKnockback", "bowlingKnockback", 0.8D, 0.0D, 20.0D,
-            "Knockback strength of a tamed rolly polly's rolling bowling attack.");
+            "How far a rolling rolly polly throws what it hits.");
     public static final DoubleOption ROLLY_POLLY_ARMOR = ROLLY_POLLY.defineInRange("rollyPollyArmor", "armor", 2.0D, 0.0D, 100.0D, "Base armor value.");
     public static final DoubleOption ROLLY_POLLY_ROLLED_ARMOR_BONUS = ROLLY_POLLY.defineInRange("rollyPollyRolledArmorBonus", "rolledArmorBonus", 16.0D, 0.0D, 100.0D,
             "Additional armor gained while rolled up.");
@@ -715,9 +645,9 @@ public final class AntarchyOptions {
             "Base melee damage for ground and flying attacks.");
     public static final DoubleOption HERCULES_BEETLE_CHARGE_DAMAGE = HERCULES_BEETLE.defineInRange("herculesBeetleChargeDamage", "chargeDamage", AntarchyConfigVersion.HERCULES_BEETLE_CHARGE_DAMAGE, 0.0D, 1024.0D,
             "AOE impact damage dealt when a charge collides.");
-    public static final DoubleOption HERCULES_BEETLE_ARMOR_PIERCE = HERCULES_BEETLE.defineInRange("herculesBeetleArmorPierce", "armorPierce", 0.5D, 0.0D, 1.0D,
+    public static final DoubleOption HERCULES_BEETLE_ARMOR_PIERCE = HERCULES_BEETLE.defineInRange("herculesBeetleArmorPierce", "armorPierce", 0.35D, 0.0D, 1.0D,
             "How much of the armor and Protection reduction the boss fight ignores. 0 leaves armor as it is, 1 ignores it.");
-    public static final DoubleOption HERCULES_BEETLE_MOST_HEALTH_PER_HIT = HERCULES_BEETLE.defineInRange("herculesBeetleMostHealthPerHit", "mostHealthPerHit", 0.6D, 0.05D, 1.0D,
+    public static final DoubleOption HERCULES_BEETLE_MOST_HEALTH_PER_HIT = HERCULES_BEETLE.defineInRange("herculesBeetleMostHealthPerHit", "mostHealthPerHit", 0.45D, 0.05D, 1.0D,
             "The largest share of a target's max health one hit can take, after armor. 1 turns the limit off.");
     public static final DoubleOption HERCULES_BEETLE_DAMAGE_RANGE = HERCULES_BEETLE.defineInRange("herculesBeetleDamageRange", "damageRange", 25.0D, 1.0D, 256.0D,
             "Range in blocks a player must be within for the Hercules Beetle to be able to take damage. Prevents cheesing it from outside its aggro range.");
@@ -933,6 +863,14 @@ public final class AntarchyOptions {
     public static final DoubleOption ROYAL_GUARDIAN_SWORD_STORM_JUMP_RANGE = ROYAL_GEAR.defineInRange("royalGuardianSwordStormJumpRange", "guardianSwordStormJumpRange", 9.0D, 0.0D, 128.0D);
     public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_DAMAGE = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeAttackDamage", "assailantBattleAxeAttackDamage", 151.0D, 0.0D, 4096.0D);
     public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_SPEED = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeAttackSpeed", "assailantBattleAxeAttackSpeed", -2.9D, -10.0D, 10.0D);
+    public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_ECHO_DAMAGE_SHARE = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeEchoDamageShare", "assailantBattleAxeEchoDamageShare", 0.35D, 0.0D, 10.0D);
+    public static final IntOption ROYAL_ASSAILANT_BATTLE_AXE_ECHO_COOLDOWN_TICKS = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeEchoCooldownTicks", "assailantBattleAxeEchoCooldownTicks", 100, 0, 72000);
+    public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_RIFT_RANGE = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeRiftRange", "assailantBattleAxeRiftRange", 12.0D, 2.0D, 64.0D);
+    public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_RIFT_DAMAGE_SHARE = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeRiftDamageShare", "assailantBattleAxeRiftDamageShare", 0.5D, 0.0D, 10.0D);
+    public static final IntOption ROYAL_ASSAILANT_BATTLE_AXE_RIFT_COOLDOWN_TICKS = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeRiftCooldownTicks", "assailantBattleAxeRiftCooldownTicks", 160, 0, 72000);
+    public static final IntOption ROYAL_ASSAILANT_BATTLE_AXE_BLACK_HOLE_COOLDOWN_TICKS = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeBlackHoleCooldownTicks", "assailantBattleAxeBlackHoleCooldownTicks", 400, 0, 72000);
+    public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_COLLAPSE_DAMAGE_PER_ENEMY = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeCollapseDamagePerEnemy", "assailantBattleAxeCollapseDamagePerEnemy", 12.0D, 0.0D, 4096.0D);
+    public static final DoubleOption ROYAL_ASSAILANT_BATTLE_AXE_COLLAPSE_MAX_DAMAGE = ROYAL_GEAR.defineInRange("royalAssailantBattleAxeCollapseMaxDamage", "assailantBattleAxeCollapseMaxDamage", 100.0D, 0.0D, 4096.0D);
     public static final DoubleOption ROYAL_WEAPON_ATTACK_REACH_BONUS = ROYAL_GEAR.defineInRange("royalWeaponAttackReachBonus", "weaponAttackReachBonus", 3.2D, 0.0D, 32.0D);
     public static final DoubleOption ROYAL_WEAPON_ATTACK_KNOCKBACK_BONUS = ROYAL_GEAR.defineInRange("royalWeaponAttackKnockbackBonus", "weaponAttackKnockbackBonus", 1.0D, 0.0D, 32.0D);
     public static final IntOption ROYAL_WEAPON_DURABILITY = ROYAL_GEAR.defineInRange("royalWeaponDurability", "weaponDurability", 4608, 1, 100000);

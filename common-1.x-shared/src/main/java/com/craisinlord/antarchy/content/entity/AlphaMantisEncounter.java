@@ -73,7 +73,7 @@ final class AlphaMantisEncounter {
                 this.alpha.disengageTicks = 0;
                 return;
             }
-            this.resetEncounter();
+            this.giveUp();
             return;
         }
 
@@ -97,7 +97,7 @@ final class AlphaMantisEncounter {
 
         this.alpha.disengageTicks = 0;
         if (!this.alpha.isGlimmerEcho()) {
-            this.resetEncounter();
+            this.giveUp();
         }
     }
 
@@ -154,9 +154,22 @@ final class AlphaMantisEncounter {
         this.alpha.getNavigation().moveTo(homeCenter.x, this.alpha.encounterHome.getY(), homeCenter.z, HOME_RETURN_SPEED);
     }
 
+    private void giveUp() {
+        if (this.alpha.getHealth() >= this.alpha.getMaxHealth()) {
+            this.resetEncounter();
+            return;
+        }
+        this.alpha.leaveFight();
+        this.settleAtHome();
+    }
+
     private void resetEncounter() {
-        this.announceReturn();
         this.alpha.resetFight();
+        this.settleAtHome();
+    }
+
+    private void settleAtHome() {
+        this.announceReturn();
         this.alpha.getNavigation().stop();
         this.alpha.returningHome = false;
         this.alpha.encounterActive = false;

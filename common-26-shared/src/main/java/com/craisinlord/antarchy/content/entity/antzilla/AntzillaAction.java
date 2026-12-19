@@ -30,7 +30,11 @@ public enum AntzillaAction {
     TURN_RIGHT(1.0D, Cut.play(0.0D, "turn_right")),
     FLINCH(0.6D, Cut.play(0.0D, "flinch")),
     ROAR(2.8D, Cut.play(0.0D, "roar")),
-    CRAWL(60.0D, Cut.loop(0.0D, "walk", 1.0D));
+    CRAWL(60.0D, Cut.loop(0.0D, "walk", 1.0D)),
+    SIT(4.0D, Cut.fast(0.0D, "attack.stomp_waltz", 3.3D, 1.0D), Cut.fast(3.0D, "attack.stomp_waltz", 6.3D, 2.0D)),
+    SWAT_LEFT(4.0D, Cut.play(0.0D, "attack.abdomen_swat_left")),
+    CHARGE_LOOKBACK_LEFT(8.4D, Cut.idle(0.0D), Cut.play(1.0D, "attack.charge_windup"), Cut.loop(3.3D, "attack.charge_run", 0.4D),
+            Cut.play(4.3D, "attack.charge_skid"), Cut.play(4.6D, "attack.abdomen_swat_left"));
 
     private static final AntzillaAction[] VALUES = values();
 
@@ -66,12 +70,13 @@ public enum AntzillaAction {
             case SCISSORS -> during(time, 5.2D, 6.4D, Opening.CLAWS);
             case VOLLEY -> during(time, VolleyAttack.ARMS_UP, VolleyAttack.BIG_SHOT, Opening.CHEST);
             case CHARGE -> during(time, 4.8D, 6.0D, Opening.SPIKES);
-            case CHARGE_LOOKBACK -> during(time, 6.7D, 7.8D, Opening.SPIKES);
+            case CHARGE_LOOKBACK, CHARGE_LOOKBACK_LEFT -> during(time, 6.7D, 7.8D, Opening.SPIKES);
             case GRAB -> during(time, 1.9D, 3.0D, Opening.RIGHT_CLAW);
             case GRAB_CAUGHT -> during(time, 2.0D, GrabAttack.SLAM, Opening.RIGHT_CLAW);
-            case SWAT -> during(time, 2.1D, 3.2D, Opening.SPIKES);
+            case SWAT, SWAT_LEFT -> during(time, 2.1D, 3.2D, Opening.SPIKES);
             case SCREAM_BREAK -> during(time, 0.3D, 2.7D, Opening.HEAD);
             case STOMPS -> during(time, 5.6D, 6.7D, Opening.HEAD);
+            case SIT -> during(time, 2.2D, 3.3D, Opening.HEAD);
             case LASER -> during(time, 0.6D, 4.3D, Opening.HEAD);
             case LASER_SLOW -> during(time, 0.6D, 5.35D, Opening.HEAD);
             case MISFIRE -> during(time, 0.7D, 5.3D, Opening.ALL);

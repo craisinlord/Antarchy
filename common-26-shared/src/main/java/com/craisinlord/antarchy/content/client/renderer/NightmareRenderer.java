@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.util.ARGB;
 
@@ -81,7 +80,7 @@ public class NightmareRenderer extends GeoEntityRenderer<NightmareEntity, Living
             }
             int channel = Math.round(255 * lit);
             int colour = ARGB.color(255, channel, channel, channel);
-            RenderType emissiveType = RenderTypes.eyes(NightmareModel.emissiveTextureFor(renderPassInfo.renderState()));
+            RenderType emissiveType = QueenBeamRenderer.swirl(NightmareModel.emissiveTextureFor(renderPassInfo.renderState()));
             int passes = renderPassInfo.getOrDefaultGeckolibData(FACE_GLOW, false) ? 2 : 1;
             for (int i = 0; i < passes; i++) {
                 BoneSubmits.model(renderPassInfo, renderTasks, emissiveType, 1, 0xF000F0, OverlayTexture.NO_OVERLAY, colour);

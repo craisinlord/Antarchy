@@ -68,6 +68,7 @@ public record RollyCavesGiantCavernFeature() implements Feature {
         try {
             return tryPlace(level, random, origin);
         } catch (RuntimeException exception) {
+            Antarchy.LOGGER.error("Failed to place giant cavern at {}", origin, exception);
             return false;
         }
     }

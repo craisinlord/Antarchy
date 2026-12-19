@@ -9,15 +9,19 @@ import java.util.Map;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public final class KingGaze {
-    private static final double MOST_YAW = 55.0D;
-    private static final double MOST_PITCH = 22.0D;
-    private static final double MOST_BONE_YAW = 35.0D;
-    private static final double MOST_BONE_PITCH = 30.0D;
-    private static final double MOST_INWARD = 15.0D;
+    static final double MOST_AIM = 70.0D;
+    private static final double AIM_SECONDS = 0.16D;
+    private static final double[] AIM_SHARE = {0.35D, 0.0D, 0.3D, 0.4D};
+    private static final double MOST_YAW = 50.0D;
+    private static final double MOST_CROWN_YAW = 24.0D;
+    private static final double MOST_UP = 30.0D;
+    private static final double MOST_DOWN = 42.0D;
+    private static final double MOST_INWARD = 22.0D;
+    private static final double FASTEST_TURN = 200.0D;
     private static final double BEHIND = 110.0D;
-    private static final double MOUTH_CLEARANCE = 4.0D;
     private static final double LOST_SLOWER = 3.0D;
     private static final double FADE_SECONDS = 0.15D;
     private static final double DART_SECONDS = 0.45D;
@@ -28,8 +32,7 @@ public final class KingGaze {
     private static final double CONFER_UNTIL = 5.6D;
     private static final double CONFER_DROP = 1.5D;
     private static final double QUIET_SECONDS = 1.4D;
-    private static final double[] YAW_SHARE = {0.3D, 0.25D, 0.15D, 0.3D};
-    private static final double[] PITCH_SHARE = {0.0D, 0.2D, 0.3D, 0.5D};
+    private static final double[] SHARE = {0.15D, 0.2D, 0.25D, 0.4D};
 
     private final Map<KingHead, Head> heads = new EnumMap<>(KingHead.class);
     private double last = Double.NaN;
@@ -41,17 +44,21 @@ public final class KingGaze {
         }
     }
 
+    void fires(KingBeamEntity beam) {
+        this.heads.get(beam.head()).beam = beam;
+    }
+
     private static boolean driven(KingEntity king, KingHead head, double clock) {
         for (KingTrack track : KingTrack.ALL) {
             KingMove move = king.move(track);
-            if (move.drives(head, track.head()) && move.playing(king.moveTime(track, clock))) {
+            if (move.drives(head) && move.playing(king.moveTime(track, clock))) {
                 return true;
             }
         }
         return false;
     }
 
-    public void update(KingEntity king, float partialTick) {
+    public void update(KingEntity king, float partialTick, Map<KingHead, Sight> sights) {
         double now = (king.tickCount + partialTick) / 20.0D;
         double dt = Double.isNaN(this.last) ? 0.0D : Math.clamp(now - this.last, 0.0D, 0.1D);
         this.last = now;
@@ -68,6 +75,14 @@ public final class KingGaze {
         boolean confer = now > this.busyUntil && now % CONFER_EVERY >= CONFER_FROM && now % CONFER_EVERY <= CONFER_UNTIL;
         Frame frame = Frame.of(king, partialTick);
         for (Head head : this.heads.values()) {
+            head.follow(frame, partialTick, clock, dt);
+        }
+        for (Head head : this.heads.values()) {
+            Sight sight = sights.get(head.head);
+            if (sight == null) {
+                continue;
+            }
+            head.faces = sight.yaw();
             Entity foe = king.gazeTarget(head.head);
             if (foe == null) {
                 head.forget();
@@ -86,12 +101,12 @@ public final class KingGaze {
                 }
                 want = head.spot;
             }
-            if (confer && head.head != KingHead.CROWN && !king.broken(KingHead.CROWN)) {
-                want = Head.mouth(KingHead.CROWN).add(0.0D, -CONFER_DROP, 0.0D);
+            if (confer && head.head != KingHead.CROWN && !king.broken(KingHead.CROWN) && sights.containsKey(KingHead.CROWN)) {
+                want = sights.get(KingHead.CROWN).mouth().add(0.0D, -CONFER_DROP, 0.0D);
             } else if (confer && head.head == KingHead.CROWN) {
                 want = want.add(0.0D, -2.0D * CONFER_DROP, 0.0D);
             }
-            head.aim(want, dt);
+            head.aim(want, sight, Math.max(0.0D, this.heads.get(KingHead.CROWN).yaw * head.head.sign()), dt);
         }
     }
 
@@ -101,6 +116,20 @@ public final class KingGaze {
 
     public Iterable<Head> heads() {
         return this.heads.values();
+    }
+
+    public record Sight(Vec3 mouth, double yaw, double pitch) {
+        public static Sight of(Vec3 mouth, Vec3 facing) {
+            return new Sight(mouth, yaw(facing), pitch(facing));
+        }
+
+        private static double yaw(Vec3 way) {
+            return Math.toDegrees(Math.atan2(way.x, way.z));
+        }
+
+        private static double pitch(Vec3 way) {
+            return Math.toDegrees(Math.atan2(-way.y, way.horizontalDistance()));
+        }
     }
 
     private record Frame(Vec3 at, Vec3 forward, Vec3 right) {
@@ -125,16 +154,16 @@ public final class KingGaze {
         private final KingHead head;
         private final Temper temper;
         private final String[] bones;
-        private final double[] yawGain;
-        private final double[] pitchGain;
-        private final Vec3 root;
-        private final Vec3 rest;
         private final Deque<double[]> trail = new ArrayDeque<>();
         private int target = -1;
+        private double faces;
         private double yaw;
         private double pitch;
         private double weight;
         private boolean busy;
+        @Nullable
+        private KingBeamEntity beam;
+        private double aimed;
         private long beat = Long.MIN_VALUE;
         private Vec3 spot = Vec3.ZERO;
 
@@ -146,18 +175,6 @@ public final class KingGaze {
                 case ICE -> new String[]{"R_neck", "R_neck2", "R_neck3", "R_head", "R_jaw"};
                 case FIRE -> new String[]{"L_neck", "L_neck2", "L_neck3", "L_head", "L_jaw"};
             };
-            this.yawGain = head == KingHead.CROWN ? new double[]{0.893D, 0.694D, 0.508D, 0.256D} : new double[]{0.73D, 0.785D, 0.527D, 0.253D};
-            this.pitchGain = head == KingHead.CROWN ? new double[]{1.0D, 0.827D, 0.554D, 0.267D} : new double[]{0.986D, 0.785D, 0.531D, 0.255D};
-            this.root = head == KingHead.CROWN ? new Vec3(0.0D, 12.97D, 7.37D) : new Vec3(2.62D * head.sign(), 11.96D, 7.85D);
-            this.rest = angles(mouth(head).subtract(this.root));
-        }
-
-        static Vec3 mouth(KingHead head) {
-            return head == KingHead.CROWN ? new Vec3(0.0D, 12.45D, 23.8D) : new Vec3(11.13D * head.sign(), 8.28D, 22.41D);
-        }
-
-        private static Vec3 angles(Vec3 v) {
-            return new Vec3(Math.toDegrees(Math.atan2(v.x, v.z)), Math.toDegrees(Math.atan2(-v.y, Math.hypot(v.x, v.z))), 0.0D);
         }
 
         private void remember(int id, double now, Vec3 eye) {
@@ -191,32 +208,43 @@ public final class KingGaze {
             return new Vec3((end[1] - start[1]) / span, 0.0D, (end[3] - start[3]) / span);
         }
 
-        private void aim(Vec3 want, double dt) {
+        private void aim(Vec3 want, Sight sight, double crowded, double dt) {
             this.fade(dt);
             if (this.busy && this.weight <= 0.0D) {
                 this.yaw = 0.0D;
                 this.pitch = 0.0D;
                 return;
             }
-            Vec3 a = angles(want.subtract(this.root));
-            double turn = Mth.wrapDegrees(a.x - this.rest.x);
-            double errYaw = Math.abs(turn) > BEHIND ? this.yaw : Math.clamp(turn, -MOST_YAW, MOST_YAW);
+            Vec3 way = want.subtract(sight.mouth());
+            double turn = Mth.wrapDegrees(Sight.yaw(way) - sight.yaw());
+            double most = this.head == KingHead.CROWN ? MOST_CROWN_YAW : MOST_YAW;
+            double errYaw = Math.abs(turn) > BEHIND ? this.yaw : Math.clamp(turn, -most, most);
             double inward = -this.head.sign();
-            if (inward != 0.0D && errYaw * inward > MOST_INWARD) {
-                errYaw = MOST_INWARD * inward;
+            double room = MOST_INWARD - crowded;
+            if (inward != 0.0D && errYaw * inward > room) {
+                errYaw = room * inward;
             }
-            double wanted = a.y - this.rest.y + this.temper.pitch;
-            double errPitch = wanted < -MOST_PITCH ? -MOST_PITCH : Math.min(wanted, Math.min(MOST_PITCH, this.lowest()));
+            double errPitch = Math.clamp(Sight.pitch(way) - sight.pitch() + this.temper.pitch, -MOST_UP, MOST_DOWN);
             double k = dt <= 0.0D ? 0.0D : 1.0D - Math.exp(-dt / this.temper.tau);
-            this.yaw += (errYaw - this.yaw) * k;
-            this.pitch += (errPitch - this.pitch) * k;
+            double step = FASTEST_TURN * dt;
+            this.yaw += Math.clamp((errYaw - this.yaw) * k, -step, step);
+            this.pitch += Math.clamp((errPitch - this.pitch) * k, -step, step);
         }
 
-        private double lowest() {
-            Vec3 arm = mouth(this.head).subtract(this.root);
-            double reach = arm.length();
-            double drop = Math.clamp((this.root.y - MOUTH_CLEARANCE) / reach, -1.0D, 1.0D);
-            return Math.toDegrees(Math.asin(drop)) - this.rest.y;
+        private void follow(Frame frame, float partialTick, double clock, double dt) {
+            if (this.beam != null && (this.beam.isRemoved() || this.beam.over(clock))) {
+                this.beam = null;
+            }
+            double want = 0.0D;
+            if (this.beam != null) {
+                Vec3 way = this.beam.to(partialTick).subtract(this.beam.from(partialTick));
+                want = Math.clamp(Math.toDegrees(Math.atan2(way.dot(frame.right), way.dot(frame.forward))), -MOST_AIM, MOST_AIM);
+            }
+            this.aimed += (want - this.aimed) * (dt <= 0.0D ? 0.0D : 1.0D - Math.exp(-dt / AIM_SECONDS));
+        }
+
+        public double aimDegrees(int part) {
+            return AIM_SHARE[part] * this.aimed;
         }
 
         private void relax(double dt) {
@@ -231,6 +259,10 @@ public final class KingGaze {
             this.weight = Math.clamp(this.weight + (this.busy ? -step : step), 0.0D, 1.0D);
         }
 
+        public KingHead head() {
+            return this.head;
+        }
+
         public String bone(int part) {
             return this.bones[part];
         }
@@ -240,11 +272,15 @@ public final class KingGaze {
         }
 
         public double yawDegrees(int part) {
-            return Math.clamp(YAW_SHARE[part] * this.yaw / this.yawGain[part], -MOST_BONE_YAW, MOST_BONE_YAW);
+            return SHARE[part] * this.yaw;
         }
 
         public double pitchDegrees(int part) {
-            return PITCH_SHARE[part] == 0.0D ? 0.0D : Math.clamp(PITCH_SHARE[part] * this.pitch / this.pitchGain[part], -MOST_BONE_PITCH, MOST_BONE_PITCH);
+            return SHARE[part] * this.pitch;
+        }
+
+        public double heading() {
+            return this.faces + this.yaw;
         }
 
         public double fidgetDegrees(double now) {

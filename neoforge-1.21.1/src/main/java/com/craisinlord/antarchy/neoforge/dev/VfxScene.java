@@ -47,10 +47,38 @@ final class VfxScene {
     }
 
     static boolean on() {
-        return NAME.equals(System.getProperty(BossHarness.PROPERTY)) || AntzillaScene.on() || QueenScene.on();
+        return NAME.equals(System.getProperty(BossHarness.PROPERTY)) || AntzillaScene.on() || QueenScene.on() || QueenHeadScene.on() || QueenAfterScene.on() || KrakenScene.on() || BugScene.on() || PackScene.on() || JerryScene.on() || RollyScene.on();
     }
 
     static void setUp(ServerLevel level, ServerPlayer player) {
+        if (RollyScene.on()) {
+            RollyScene.setUp(level, player);
+            return;
+        }
+        if (JerryScene.on()) {
+            JerryScene.setUp(level, player);
+            return;
+        }
+        if (PackScene.on()) {
+            PackScene.setUp(level, player);
+            return;
+        }
+        if (BugScene.on()) {
+            BugScene.setUp(level, player);
+            return;
+        }
+        if (KrakenScene.on()) {
+            KrakenScene.setUp(level, player);
+            return;
+        }
+        if (QueenAfterScene.on()) {
+            QueenAfterScene.setUp(player);
+            return;
+        }
+        if (QueenHeadScene.on()) {
+            QueenHeadScene.setUp(player);
+            return;
+        }
         if (QueenScene.on()) {
             QueenScene.setUp(player);
             return;
@@ -70,6 +98,27 @@ final class VfxScene {
     }
 
     static boolean server(ServerLevel level, ServerPlayer player, long t) {
+        if (RollyScene.on()) {
+            return RollyScene.server(level, player, t);
+        }
+        if (JerryScene.on()) {
+            return JerryScene.server(level, player, t);
+        }
+        if (PackScene.on()) {
+            return PackScene.server(level, player, t);
+        }
+        if (BugScene.on()) {
+            return BugScene.server(level, player, t);
+        }
+        if (KrakenScene.on()) {
+            return KrakenScene.server(level, player, t);
+        }
+        if (QueenAfterScene.on()) {
+            return QueenAfterScene.server(level, player, t);
+        }
+        if (QueenHeadScene.on()) {
+            return QueenHeadScene.server(level, player, t);
+        }
         if (QueenScene.on()) {
             return QueenScene.server(level, player, t);
         }
@@ -185,6 +234,34 @@ final class VfxScene {
     static void client(Minecraft mc, long t, boolean first) {
         if (first) {
             atlasSize(mc);
+        }
+        if (RollyScene.on()) {
+            RollyScene.client(mc, t, first);
+            return;
+        }
+        if (JerryScene.on()) {
+            JerryScene.client(mc, t, first);
+            return;
+        }
+        if (PackScene.on()) {
+            PackScene.client(mc, t, first);
+            return;
+        }
+        if (BugScene.on()) {
+            BugScene.client(mc, t, first);
+            return;
+        }
+        if (KrakenScene.on()) {
+            KrakenScene.client(mc, t);
+            return;
+        }
+        if (QueenAfterScene.on()) {
+            QueenAfterScene.client(mc, t, first);
+            return;
+        }
+        if (QueenHeadScene.on()) {
+            QueenHeadScene.client(mc, t, first);
+            return;
         }
         if (QueenScene.on()) {
             QueenScene.client(mc, t, first);

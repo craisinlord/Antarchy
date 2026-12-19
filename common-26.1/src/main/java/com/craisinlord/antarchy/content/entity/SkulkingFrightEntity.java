@@ -4,6 +4,11 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.enchantment.ImplantBond;
 import com.craisinlord.antarchy.content.enchantment.ImplantHatched;
+import com.craisinlord.antarchy.content.entity.cavaryn.BugBody;
+import com.craisinlord.antarchy.content.entity.cavaryn.BugLegs;
+import com.craisinlord.antarchy.content.entity.cavaryn.BugMove;
+import com.craisinlord.antarchy.content.entity.cavaryn.FrightHuntGoal;
+import com.craisinlord.antarchy.content.entity.cavaryn.PackBug;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -12,8 +17,13 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
@@ -31,7 +41,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.control.FlyingMoveControl;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
@@ -45,21 +54,36 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantHatched {
+public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantHatched, PackBug {
+    private static final EntityDataAccessor<Integer> MOVE =
+            SynchedEntityData.defineId(SkulkingFrightEntity.class, EntityDataSerializers.INT);
+
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation FLY_ANIM = RawAnimation.begin().thenLoop("fly");
-    private static final RawAnimation ATTACK_LAND_ANIM = RawAnimation.begin().thenLoop("attackland");
-    private static final RawAnimation ATTACK_AIR_ANIM = RawAnimation.begin().thenLoop("attackair");
-    private static final byte ATTACK_ANIM_EVENT = 5;
+    private static final Map<BugMove, RawAnimation> MOVE_ANIMS = new EnumMap<>(BugMove.class);
+
+    static {
+        for (BugMove move : BugMove.values()) {
+            if (move.clip() != null) {
+                MOVE_ANIMS.put(move, RawAnimation.begin().thenLoop(move.clip()));
+            }
+        }
+    }
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
-    private int attackAnimTicks = 0;
+    private final BugBody body = new BugBody(BugLegs.SIX);
     private ImplantBond implantBond;
 
     public SkulkingFrightEntity(EntityType<? extends SkulkingFrightEntity> type, Level level) {
         super(type, level);
         this.moveControl = new FlyingMoveControl(this, 10, true);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(MOVE, 0);
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -140,9 +164,38 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantH
     }
 
     @Override
+    public BugMove move() {
+        return BugMove.of(this.entityData.get(MOVE));
+    }
+
+    @Override
+    public void setMove(BugMove move) {
+        this.entityData.set(MOVE, move.ordinal());
+    }
+
+    @Override
+    public boolean bite(LivingEntity target) {
+        return this.doHurtTarget((ServerLevel) this.level(), target);
+    }
+
+    @Override
+    public BugBody body() {
+        return this.body;
+    }
+
+    @Override
+    public boolean servesPlayer() {
+        return this.implantBond != null;
+    }
+
+    public boolean beatsWings() {
+        return this.isAlive() && !this.onGround() && !this.move().silencesWings();
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new MeleeAttackGoal(this, 1.0D, true));
+        this.goalSelector.addGoal(1, new FrightHuntGoal<>(this));
         this.goalSelector.addGoal(2, new WaterAvoidingRandomStrollGoal(this, 0.85D));
         this.goalSelector.addGoal(3, new LookAtPlayerGoal(this, Player.class, 8.0F));
         this.goalSelector.addGoal(4, new RandomLookAroundGoal(this));
@@ -152,29 +205,23 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantH
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<SkulkingFrightEntity>("main_controller", 3, this::mainAnimController)
-                .receiveTriggeredAnimations()
-                .triggerableAnim("attackland", ATTACK_LAND_ANIM)
-                .triggerableAnim("attackair", ATTACK_AIR_ANIM));
+        controllers.add(new AnimationController<SkulkingFrightEntity>("main_controller", 3, this::mainAnimController));
     }
 
     private PlayState mainAnimController(AnimationTest<SkulkingFrightEntity> state) {
-        if (state.controller().isPlayingTriggeredAnimation()) {
-            return PlayState.CONTINUE;
-        }
-        if (attackAnimTicks > 0) {
-            if (!this.onGround()) {
-                return state.setAndContinue(ATTACK_AIR_ANIM);
-            }
-            return state.setAndContinue(ATTACK_LAND_ANIM);
+        BugMove move = this.move();
+        RawAnimation clip = MOVE_ANIMS.get(move);
+        if (clip != null) {
+            state.controller().setAnimationSpeed(move.speed());
+            return state.setAndContinue(clip);
         }
         if (!this.onGround()) {
+            state.controller().setAnimationSpeed(1.0D);
             return state.setAndContinue(FLY_ANIM);
         }
-        if (state.isMoving()) {
-            return state.setAndContinue(WALK_ANIM);
-        }
-        return state.setAndContinue(IDLE_ANIM);
+        boolean walking = this.body.isMoving();
+        state.controller().setAnimationSpeed(walking ? this.body.walkRate() : 1.0D);
+        return state.setAndContinue(walking ? WALK_ANIM : IDLE_ANIM);
     }
 
     @Override
@@ -187,15 +234,13 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantH
         boolean result = super.doHurtTarget(level, target);
         if (result) {
             this.playSound(AntarchySoundEvents.SKULKING_FRIGHT_BITE.get(), 1.0F, 0.95F + this.random.nextFloat() * 0.1F);
-            this.setAttackAnimTicks(20);
-            this.level().broadcastEntityEvent(this, ATTACK_ANIM_EVENT);
         }
         return result;
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return AntarchySoundEvents.SKULKING_FRIGHT_SNARL.get();
+        return this.move().silencesWings() ? null : AntarchySoundEvents.SKULKING_FRIGHT_SNARL.get();
     }
 
     @Override
@@ -209,35 +254,18 @@ public class SkulkingFrightEntity extends Monster implements GeoEntity, ImplantH
     }
 
     @Override
-    public void handleEntityEvent(byte id) {
-        if (id == ATTACK_ANIM_EVENT) {
-            this.setAttackAnimTicks(20);
-            return;
-        }
-        super.handleEntityEvent(id);
-    }
-
-    @Override
     public void tick() {
-        CavarynBurrowingMobBehavior.moveOutOfBlocks(this);
         super.tick();
         ImplantBond.tick(this, this.implantBond);
         CavarynBurrowingMobBehavior.moveOutOfBlocks(this);
-        if (!this.level().isClientSide() && !this.onGround() && this.tickCount % 80 == 0) {
-            this.playSound(AntarchySoundEvents.SKULKING_FRIGHT_FLY_LOOP.get(), 0.45F, 0.95F + this.random.nextFloat() * 0.1F);
+        if (this.level().isClientSide()) {
+            this.body.tick(this, this.move(), this.onGround() && this.move().standsOnGround());
         }
-        if (attackAnimTicks > 0) this.setAttackAnimTicks(attackAnimTicks - 1);
     }
 
-    private void setAttackAnimTicks(int ticks) {
-        int clamped = Math.max(0, ticks);
-        if (this.attackAnimTicks <= 0 && clamped > 0) {
-            this.triggerAnim("main_controller", this.onGround() ? "attackland" : "attackair");
-        } else if (this.attackAnimTicks > 0 && clamped <= 0) {
-            this.stopTriggeredAnim("main_controller", "attackland");
-            this.stopTriggeredAnim("main_controller", "attackair");
-        }
-        this.attackAnimTicks = clamped;
+    @Override
+    public float maxUpStep() {
+        return 1.0F;
     }
 
     @Override

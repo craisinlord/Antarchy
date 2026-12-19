@@ -27,8 +27,6 @@ final class ArmLashAttack extends KrakenAttack {
     static final double GRIP_LET_GO = GRIP_LAND + GRIP_HOLD;
     static final double LET_GO = 0.55D;
     static final double GRIP_LENGTH = GRIP_LET_GO + LET_GO + 0.3D;
-    private static final double GRIP_CHANCE = 0.35D;
-    private static final double SKY_GRIP_CHANCE = 0.5D;
     private static final double SEA_SWING = 26.0D;
     private static final double SKY_SWING = 60.0D;
     private static final int WRIST = 5;
@@ -36,17 +34,16 @@ final class ArmLashAttack extends KrakenAttack {
     private static final double AIM = TURN - 0.33D;
     private static final double SMASH = 1.55D;
     private static final double SPLASH = 1.6D;
-    private static final double LOW_FROM = 1.6D;
-    private static final double LOW_SECONDS = 1.0D;
     private static final double SHORTEST = 6.0D;
     private static final double LONGEST = 21.5D;
     private static final double RADIUS = 1.3D;
-    private static final long TRAIL_EVERY = 4L;
     private static final double PADDING = 0.4D;
     private static final double FLYER_SLACK = 1.5D;
     private static final float DAMAGE = 1.0F;
     private static final double KNOCKBACK = 1.1D;
     private static final double LIFT = 0.35D;
+    private static final double LEAD_LIMIT = 5.0D;
+    private static final double ON_WATER = 3.0D;
     private static final double RING_DELAY = 0.4D;
     private static final double RING_START = 2.0D;
     private static final double RING_SPEED = 8.0D;
@@ -72,15 +69,16 @@ final class ArmLashAttack extends KrakenAttack {
     @Nullable
     private Vec3 ringCenter;
     private long ringFrom;
+    @Nullable
+    private KrakenWave wave;
 
-    ArmLashAttack(KrakenFight fight, LivingEntity victim) {
+    ArmLashAttack(KrakenFight fight, LivingEntity victim, boolean grip) {
         super(fight);
         this.victim = victim;
         this.left = fight.random().nextBoolean();
         this.clip = this.left ? KrakenArms.Clip.SWING_LEFT : KrakenArms.Clip.SWING_RIGHT;
-        boolean aloft = fight.aloft();
-        this.grip = !victim.isFallFlying() && fight.random().nextDouble() < (aloft ? SKY_GRIP_CHANCE : GRIP_CHANCE);
-        this.swing = (aloft ? SKY_SWING : SEA_SWING) * (fight.random().nextBoolean() ? 1.0D : -1.0D);
+        this.grip = grip && !victim.isFallFlying();
+        this.swing = (fight.aloft() ? SKY_SWING : SEA_SWING) * (fight.random().nextBoolean() ? 1.0D : -1.0D);
     }
 
     @Override
@@ -117,7 +115,6 @@ final class ArmLashAttack extends KrakenAttack {
             return;
         }
         this.at(SWING_FROM + SPLASH, this::splash);
-        this.at(SWING_FROM + LOW_FROM, this::lowArm);
     }
 
     private void aim() {
@@ -126,7 +123,7 @@ final class ArmLashAttack extends KrakenAttack {
         if (this.fight.canHit(this.victim) && this.victim.isFallFlying()) {
             yaw = this.flyerPass(AIM).yaw();
         } else {
-            Vec3 target = this.fight.canHit(this.victim) ? this.victim.position() : feet.add(KrakenFight.ahead(this.boss.facingYaw()).scale(15.0D));
+            Vec3 target = this.fight.canHit(this.victim) ? this.swimmerAhead() : feet.add(KrakenFight.ahead(this.boss.facingYaw()).scale(15.0D));
             yaw = KrakenArms.yawToPass(this.clip, SMASH, feet, target);
         }
         this.face(yaw);
@@ -139,6 +136,15 @@ final class ArmLashAttack extends KrakenAttack {
             path.to(this.tick(SWING_FROM + key[0]) - start, at, MotionPath.Ease.SMOOTH);
         }
         this.boss.followPath(path.build());
+    }
+
+    private Vec3 swimmerAhead() {
+        Vec3 at = this.victim.position();
+        if (this.fight.aloft()) {
+            return at;
+        }
+        Vec3 swum = KrakenFight.flat(this.fight.motionOf(this.victim)).scale(this.ticksBetween(AIM, SWING_FROM + SMASH));
+        return at.add(swum.length() > LEAD_LIMIT ? swum.normalize().scale(LEAD_LIMIT) : swum);
     }
 
     private KrakenArms.Pass flyerPass(double time) {
@@ -171,6 +177,9 @@ final class ArmLashAttack extends KrakenAttack {
     @Override
     protected void everyTick(long now) {
         this.ring(now);
+        if (this.wave != null && this.wave.tick(now)) {
+            this.wave = null;
+        }
         double time = this.time();
         if (time < HIT_FROM || time > (this.grip ? GRIP_LAND : HIT_TO)) {
             if (this.grip && time >= GRIP_LAND && time < GRIP_LET_GO) {
@@ -179,9 +188,6 @@ final class ArmLashAttack extends KrakenAttack {
             return;
         }
         Vec3[] arm = KrakenArms.world(this.clip, time - SWING_FROM, this.boss.position(), this.boss.facingYaw());
-        if (now % TRAIL_EVERY == 0L) {
-            KrakenEffects.lashTrail(this.fight.level(), arm[KrakenArms.HAND]);
-        }
         AABB area = new AABB(arm[1], arm[1]);
         for (Vec3 point : arm) {
             area = area.minmax(new AABB(point, point));
@@ -205,10 +211,34 @@ final class ArmLashAttack extends KrakenAttack {
         return false;
     }
 
+    private void makeWave(double seconds) {
+        if (this.fight.aloft()) {
+            return;
+        }
+        Vec3[] arm = KrakenArms.world(this.clip, seconds, this.boss.position(), this.boss.facingYaw());
+        double surface = this.fight.site().seaY();
+        Vec3 center = arm[KrakenArms.HAND];
+        double nearest = Double.MAX_VALUE;
+        for (int i = 1; i <= KrakenArms.HAND; i++) {
+            double gap = KrakenFight.flat(arm[i].subtract(this.victim.position())).length();
+            if (arm[i].y < surface + ON_WATER && gap < nearest) {
+                nearest = gap;
+                center = arm[i];
+            }
+        }
+        this.wave = new KrakenWave(this.fight, this.fight.site().onSea(center), this.boss.isGlimmerEcho() ? this.ringStruck : this.struck);
+    }
+
     private void splash() {
         Vec3 hand = KrakenArms.world(this.clip, SPLASH, this.boss.position(), this.boss.facingYaw())[KrakenArms.HAND];
         Vec3 water = this.fight.site().onSea(hand);
-        KrakenEffects.splash(this.fight.level(), water, 5.0D);
+        this.makeWave(SPLASH);
+        this.until(Math.max(LENGTH, SWING_FROM + SPLASH + KrakenWave.SECONDS * this.speed() + 0.1D));
+        if (this.fight.aloft()) {
+            KrakenEffects.splash(this.fight.level(), water, 5.0D);
+        } else {
+            KrakenEffects.impact(this.fight.level(), water, 1.2F);
+        }
         this.soundAt(water, SoundEvents.GENERIC_SPLASH, 3.0F, 0.55F);
         this.boss.shake(0.35F, 8);
         if (this.boss.isGlimmerEcho()) {
@@ -247,6 +277,7 @@ final class ArmLashAttack extends KrakenAttack {
     }
 
     private void grip() {
+        this.makeWave(GRIP);
         float yaw = this.boss.facingYaw();
         Vec3[] arm = KrakenArms.world(this.clip, GRIP, this.boss.position(), yaw);
         Vec3 wrist = arm[WRIST];
@@ -287,10 +318,5 @@ final class ArmLashAttack extends KrakenAttack {
 
     private void creak() {
         this.sound(SoundEvents.HONEY_BLOCK_SLIDE, 2.5F, 0.5F);
-    }
-
-    private void lowArm() {
-        Vec3 hand = KrakenArms.world(this.clip, LOW_FROM, this.boss.position(), this.boss.facingYaw())[KrakenArms.HAND];
-        KrakenLimb.reach(this.fight, hand, LOW_SECONDS);
     }
 }

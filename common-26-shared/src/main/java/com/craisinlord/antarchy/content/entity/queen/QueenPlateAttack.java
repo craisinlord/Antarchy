@@ -97,10 +97,6 @@ abstract class QueenPlateAttack extends QueenAttack {
         this.play(QueenTrack.of(head), move, from);
     }
 
-    protected final void withdraw(QueenHead head, double now) {
-        this.playHead(head, QueenMove.PLUNGE, now - QueenMove.PLUNGE_BITE - 0.15D);
-    }
-
     protected final boolean occupied(int plate) {
         for (LivingEntity foe : this.fight.foes()) {
             if (this.fight.plateUnder(foe) == plate) {

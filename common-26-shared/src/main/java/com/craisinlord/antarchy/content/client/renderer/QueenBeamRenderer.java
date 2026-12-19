@@ -102,7 +102,7 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity, QueenBeam
         poseStack.popPose();
     }
 
-    private static RenderType swirl(Identifier texture) {
+    static RenderType swirl(Identifier texture) {
         return SWIRLS.computeIfAbsent(texture, location -> RenderTypes.energySwirl(location, 0.0F, 0.0F));
     }
 
@@ -115,7 +115,7 @@ public class QueenBeamRenderer extends EntityRenderer<QueenBeamEntity, QueenBeam
         };
     }
 
-    private static void drawTube(VertexConsumer buffer, Matrix4f pose, float length, float radius, float repeat, float scroll,
+    static void drawTube(VertexConsumer buffer, Matrix4f pose, float length, float radius, float repeat, float scroll,
                                  float[] color, float strength) {
         float endV = scroll + length / repeat;
         for (int i = 0; i < SIDES; i++) {

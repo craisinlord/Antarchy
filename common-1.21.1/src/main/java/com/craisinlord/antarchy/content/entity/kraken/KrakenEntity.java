@@ -9,12 +9,14 @@ import com.craisinlord.antarchy.content.boss.BossCombatUtil;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
 import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageTypes;
+import com.craisinlord.antarchy.content.effect.InkedMobEffect;
 import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
 import com.craisinlord.antarchy.content.entity.OctopusBombEntity;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
+import com.craisinlord.anthology.multipart.PassableParts;
 import com.craisinlord.anthology.shake.CameraShakeSync;
 import java.util.ArrayList;
 import java.util.List;
@@ -62,15 +64,19 @@ import net.minecraft.world.level.storage.loot.LootTable;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.animatable.GeoEntity;
 import software.bernie.geckolib.animatable.instance.AnimatableInstanceCache;
 import software.bernie.geckolib.animation.AnimatableManager;
 import software.bernie.geckolib.util.GeckoLibUtil;
 
-public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityOwner, GlimmerEcho {
+public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityOwner, PassableParts, GlimmerEcho {
+    private static final int STORM_CLEARED_TICKS = 6000;
+    private static final String OLD_STAGE_KEY = "PhaseTwo";
     private static final int KILLER_REMEMBERED_TICKS = 100;
     private static final double KILLER_STAND_IN_RANGE = 96.0D;
     private static final double SUMMON_DEPTH = 30.0D;
+    private static final double HIDDEN_PARTS_BELOW = 48.0D;
     private static final double EGG_USER_RANGE = 16.0D;
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.INT);
@@ -80,6 +86,16 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final EntityDataAccessor<CompoundTag> MOTION = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.COMPOUND_TAG);
     private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<CompoundTag> WATER = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.COMPOUND_TAG);
+    private static final EntityDataAccessor<Long> VOLLEY_ARMS = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> VOLLEY_TENTACLES = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> SHIELDED = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Vector3f> FALL_MARK = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Long> FALL_MARKED = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> FALL_LANDS = SynchedEntityData.defineId(KrakenEntity.class, EntityDataSerializers.LONG);
+    private static final long NEVER = Long.MIN_VALUE / 2L;
+    private static final int SHIELD_TICKS = 16;
+    private static final int WASH_EVERY_TICKS = 4;
+    private static final double TIP_PAST_LAST_BOX = 0.5D;
 
     private static final int BASE_XP_REWARD = 60;
     private static final int GLIMMER_XP_REWARD = BASE_XP_REWARD * 5;
@@ -91,13 +107,18 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private static final double HITBOX_CREST_HEIGHT = 8.0D;
     private static final int RANGE_FEEDBACK_INTERVAL = 20;
     private static final double BODY_BOTTOM = 22.0D;
-    private static final double BODY_TOP = 40.0D;
+    static final double BODY_TOP = 40.0D;
     private static final double BODY_RADIUS = 4.5D;
+    static final double LEGS_BOTTOM = 10.0D;
+    private static final double LEGS_RADIUS = 3.75D;
+    private static final float SQUID_SHARE = 0.025F;
     private static final double BODY_STEP = 0.5D;
     private static final double SOUND_HEIGHT = 26.0D;
     private static final float SHAKE_RADIUS = 96.0F;
     private static final float CLIENT_TURN_STEP = 6.0F;
-    private static final int LEAVE_TICKS = 70;
+    private static final float CLIENT_TURN_SHARE = 0.34F;
+    private static final double SWAY_STEP = 0.05D;
+    private static final float SWAY_TURN = 5.0F;
     private static final int LOOT_FALLBACK_TICKS = 3;
     private static final double GLIMMER_ABANDON_RANGE = 80.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
@@ -108,6 +129,8 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     @Nullable
     private Entity[] multipartParts;
+    private final KrakenHitboxes hitboxes = new KrakenHitboxes();
+    private int partsMovedAt = -1;
     @Nullable
     private KrakenFight fight;
     @Nullable
@@ -120,6 +143,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     @Nullable
     private Summons summons;
     private boolean freshSummons;
+    private KrakenConduits conduits = new KrakenConduits();
     private boolean started;
     @Nullable
     private DamageSource defeatSource;
@@ -130,7 +154,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     private boolean lootDropped;
     private boolean finished;
     private boolean loadedFromSave;
-    private long leaveAt = Long.MAX_VALUE;
+    private boolean ownsStorm;
+    private final KrakenGlide glide = new KrakenGlide();
+    private double swaying = -1.0D;
+    private float swayYaw;
     private int rangeFeedbackTick;
     private int glimmerAbandonTicks;
 
@@ -212,6 +239,12 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         builder.define(MOTION, new CompoundTag());
         builder.define(FACING, 0.0F);
         builder.define(WATER, new CompoundTag());
+        builder.define(VOLLEY_ARMS, NEVER);
+        builder.define(VOLLEY_TENTACLES, NEVER);
+        builder.define(SHIELDED, NEVER);
+        builder.define(FALL_MARK, new Vector3f());
+        builder.define(FALL_MARKED, NEVER);
+        builder.define(FALL_LANDS, NEVER);
     }
 
     @Override
@@ -221,7 +254,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             return;
         }
         if (MOTION.equals(key)) {
-            this.path = MotionPath.load(this.entityData.get(MOTION));
+            this.changePath(MotionPath.load(this.entityData.get(MOTION)));
         } else if (WATER.equals(key)) {
             this.water = KrakenWater.load(this.entityData.get(WATER));
             if (this.water.isEmpty()) {
@@ -239,6 +272,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(KrakenAnimationController.idle(this), new KrakenAnimationController(this));
+        controllers.add(new KrakenVolleyController(this, KrakenVolley.ARMS), new KrakenVolleyController(this, KrakenVolley.TENTACLES));
     }
 
     @Override
@@ -300,6 +334,73 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         }
     }
 
+    private static EntityDataAccessor<Long> accessor(KrakenVolley volley) {
+        return volley == KrakenVolley.ARMS ? VOLLEY_ARMS : VOLLEY_TENTACLES;
+    }
+
+    void startVolley(KrakenVolley volley, long now) {
+        this.entityData.set(accessor(volley), now);
+    }
+
+    long volleyStart(KrakenVolley volley) {
+        return this.entityData.get(accessor(volley));
+    }
+
+    double volleyTime(KrakenVolley volley, double time) {
+        return (time - this.volleyStart(volley)) / KrakenFight.TICKS;
+    }
+
+    public boolean volleyGlows(KrakenVolley volley, double time) {
+        return KrakenVolley.glows(this.volleyTime(volley, time));
+    }
+
+    Vec3 limbTip(int limb) {
+        Entity[] parts = this.multipartParts;
+        int last = KrakenVolley.firstPart(limb) + KrakenVolley.limbParts(limb) - 1;
+        if (parts == null || parts.length <= last) {
+            return this.position().add(0.0D, BODY_TOP, 0.0D);
+        }
+        Vec3 end = parts[last].getBoundingBox().getCenter();
+        return end.add(end.subtract(parts[last - 1].getBoundingBox().getCenter()).scale(TIP_PAST_LAST_BOX));
+    }
+
+    void raiseShield(long now) {
+        this.entityData.set(SHIELDED, now);
+    }
+
+    void dropShield() {
+        this.entityData.set(SHIELDED, NEVER);
+    }
+
+    public float shield(double time) {
+        long from = this.entityData.get(SHIELDED);
+        return from == NEVER ? 0.0F : (float) Mth.clamp((time - from) / SHIELD_TICKS, 0.0D, 1.0D);
+    }
+
+    void markFall(Vec3 spot, long now, long lands) {
+        this.entityData.set(FALL_MARK, spot.toVector3f());
+        this.entityData.set(FALL_LANDS, lands);
+        this.entityData.set(FALL_MARKED, now);
+    }
+
+    public Vec3 fallMark() {
+        return new Vec3(this.entityData.get(FALL_MARK));
+    }
+
+    public double fallMarkRadius() {
+        return KrakenPlunge.RADIUS;
+    }
+
+    public double fallMarkFill(double time) {
+        long marked = this.entityData.get(FALL_MARKED);
+        long lands = this.entityData.get(FALL_LANDS);
+        return time < marked || time >= lands ? -1.0D : (time - marked) / Math.max(1.0D, lands - marked);
+    }
+
+    public double fallMarkAge(double time) {
+        return time - this.entityData.get(FALL_MARKED);
+    }
+
     public KrakenAction.Glow glowAt(double time) {
         return this.action().glowAt(this.actionTime(time));
     }
@@ -308,8 +409,21 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return this.action().openAt(this.actionTime(time));
     }
 
+    private void changePath(@Nullable MotionPath next) {
+        if (this.path != null) {
+            this.glide.change(this.path, next, BossClock.now(this.level()));
+        }
+        this.path = next;
+        if (this.action() == KrakenAction.GRIP_LEFT || this.action() == KrakenAction.GRIP_RIGHT) {
+            double time = this.actionTime(BossClock.now(this.level()));
+            if (time >= ArmLashAttack.GRIP_LAND && time < ArmLashAttack.GRIP_LET_GO) {
+                this.glide.clear();
+            }
+        }
+    }
+
     void followPath(MotionPath path) {
-        this.path = path;
+        this.changePath(path);
         this.entityData.set(MOTION, path.save());
     }
 
@@ -320,6 +434,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     Vec3 base() {
         return this.base != null ? this.base : this.position();
+    }
+
+    Vec3 baseAt(double tick) {
+        return this.path != null ? this.glide.at(this.path, tick) : this.base();
     }
 
     public float facingYaw() {
@@ -352,7 +470,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         double time = this.actionTime(now);
         KrakenAction.Cut cut = this.action().cutAt(time);
         KrakenArms.Clip clip = KrakenArms.Clip.IDLE_LEFT;
-        double seconds = this.tickCount / KrakenFight.TICKS;
+        double seconds = now / KrakenFight.TICKS;
         if (cut != null && cut.clip() != null) {
             switch (cut.clip()) {
                 case "grab" -> clip = KrakenArms.Clip.GRAB;
@@ -369,13 +487,21 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     }
 
     double bodyAlong(Vec3 from, Vec3 to, double margin) {
-        Vec3 bottom = this.position().add(0.0D, BODY_BOTTOM, 0.0D);
-        Vec3 top = this.position().add(0.0D, BODY_TOP, 0.0D);
+        return along(from, to, this.position(), BODY_BOTTOM, BODY_RADIUS + margin);
+    }
+
+    double legsAlong(Vec3 from, Vec3 to, Vec3 feet, double margin) {
+        return along(from, to, feet, LEGS_BOTTOM, LEGS_RADIUS + margin);
+    }
+
+    private static double along(Vec3 from, Vec3 to, Vec3 feet, double lowest, double radius) {
+        Vec3 bottom = feet.add(0.0D, lowest, 0.0D);
+        Vec3 top = feet.add(0.0D, BODY_TOP, 0.0D);
         double length = from.distanceTo(to);
         int steps = Math.max(1, (int) Math.ceil(length / BODY_STEP));
         for (int i = 0; i <= steps; i++) {
             Vec3 at = from.lerp(to, i / (double) steps);
-            if (KrakenWater.distanceToSegment(at.x, at.y, at.z, bottom, top) < BODY_RADIUS + margin) {
+            if (KrakenWater.distanceToSegment(at.x, at.y, at.z, bottom, top) < radius) {
                 return length * i / steps;
             }
         }
@@ -415,21 +541,32 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         this.setAirSupply(this.getMaxAirSupply());
         this.setDeltaMovement(Vec3.ZERO);
         this.resetFallDistance();
-        this.placeParts();
+        long now = BossClock.now(this.level());
+        this.sway();
         if (!this.level().isClientSide) {
+            this.place(now);
             this.tickServer();
         }
-        long now = BossClock.now(this.level());
-        if (this.path != null) {
-            this.base = this.path.at(now);
-        }
-        if (this.base != null) {
-            Vec3 sway = this.stage().fighting() && !this.isDeadOrDying() ? KrakenMotion.sway(now, this.facingYaw()) : Vec3.ZERO;
-            this.setPos(this.base.add(sway));
-        }
+        this.place(now);
         this.holdFacing();
+        this.anthology$syncMultipartParts();
         if (this.level().isClientSide) {
             KrakenSpray.tick(this, now);
+        }
+    }
+
+    private void sway() {
+        double wanted = this.stage().fighting() && !this.isDeadOrDying() ? 1.0D : 0.0D;
+        this.swayYaw = this.swaying < 0.0D ? this.facingYaw() : Mth.approachDegrees(this.swayYaw, this.facingYaw(), SWAY_TURN);
+        this.swaying = this.swaying < 0.0D ? wanted : Mth.clamp(wanted, this.swaying - SWAY_STEP, this.swaying + SWAY_STEP);
+    }
+
+    private void place(long now) {
+        if (this.path != null) {
+            this.base = this.baseAt(now);
+        }
+        if (this.base != null) {
+            this.setPos(this.base.add(KrakenMotion.sway(now, this.swayYaw).scale(this.swaying)));
         }
     }
 
@@ -456,18 +593,50 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             return;
         }
         this.checkStage();
+        if (this.stage() == KrakenStage.CONDUITS && !this.fight.busy() && !this.isDeadOrDying()) {
+            this.fight.start(new ConduitsAttack(this.fight, this.conduits));
+        }
+        if (this.tickCount % WASH_EVERY_TICKS == 0) {
+            this.washPlayers(level);
+        }
         if (this.isVehicle() && !this.fight.running(SkippingStoneAttack.class)) {
             this.ejectPassengers();
-        }
-        if (BossClock.now(level) >= this.leaveAt) {
-            this.discard();
-            return;
         }
         this.updateBossBar();
         if (this.isGlimmerEcho() && !this.isDeadOrDying()) {
             GlimmerEchoes.tickAmbient(this, 4, 8);
             this.tickGlimmerAbandonment();
         }
+    }
+
+    private void washPlayers(ServerLevel level) {
+        if (this.water.isEmpty()) {
+            return;
+        }
+        long now = BossClock.now(level);
+        for (Player player : this.fight.players()) {
+            Vec3 middle = player.position().add(0.0D, player.getBbHeight() * 0.5D, 0.0D);
+            if (this.water.flow(middle, now).lengthSqr() > 0.0D) {
+                InkedMobEffect.wash(player);
+            }
+        }
+    }
+
+    void loseToBacklash(float amount) {
+        this.setHealth(Math.max(1.0F, this.getHealth() - amount));
+        this.level().broadcastDamageEvent(this, this.damageSources().generic());
+    }
+
+    void fallFromConduits() {
+        this.dropShield();
+        Vec3 landing = KrakenFall.landing(this.fight);
+        this.fight.cancel();
+        if (landing == null) {
+            this.fight.beginStage(KrakenStage.LAST);
+            return;
+        }
+        this.fight.beginStage(KrakenStage.FALLING);
+        this.fight.start(new KrakenPlunge(this.fight, landing));
     }
 
     private boolean begin() {
@@ -484,6 +653,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         }
         if (stage == KrakenStage.RISING) {
             this.fight.beginStage(KrakenStage.SKY);
+        } else if (stage == KrakenStage.FALLING) {
+            this.fight.sky().clear();
+            this.fight.beginStage(KrakenStage.LAST_SEA);
         } else if (!this.loadedFromSave && !this.isDeadOrDying()) {
             this.fight.beginStage(this.fight.site().sea() ? KrakenStage.SEA : KrakenStage.SKY);
             this.fight.start(new KrakenArrival(this.fight));
@@ -491,37 +663,46 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         return true;
     }
 
-    private void giveBackInk() {
+    void claimStorm() {
+        this.ownsStorm = this.level() instanceof ServerLevel level && !KrakenEffects.storming(level);
+    }
+
+    void giveBackInk() {
         if (this.summons != null && this.level() instanceof ServerLevel level) {
             KrakenSummoning.refund(level, this.summons.altar(), this.summons.ink());
             this.summons = null;
         }
     }
 
-    private void placeParts() {
-        boolean hidden = this.stage().hidden();
-        if (hidden && this.multipartParts != null) {
-            this.anthology$discardMultipartParts();
-        } else if (!hidden && this.multipartParts == null && !this.isRemoved()) {
-            this.anthology$spawnMultipartParts();
+    // dont recreate the parts, the level only picks them up when the kraken is added
+    @Override
+    public void anthology$syncMultipartParts() {
+        if (this.multipartParts == null) {
+            return;
         }
+        long now = BossClock.now(this.level());
+        Vec3 feet = this.stage().hidden() ? this.position().add(0.0D, -HIDDEN_PARTS_BELOW, 0.0D) : this.position();
+        if (this.partsMovedAt != this.tickCount) {
+            this.partsMovedAt = this.tickCount;
+            KrakenHitboxes.remember(this.multipartParts);
+        }
+        this.hitboxes.idle(now);
+        this.hitboxes.act(this.action(), this.actionTime(now));
+        for (KrakenVolley volley : KrakenVolley.values()) {
+            double time = this.volleyTime(volley, now);
+            if (time >= 0.0D && time < KrakenVolley.SECONDS) {
+                this.hitboxes.play(volley.clip, time * KrakenVolley.CLIP_SPEED, KrakenVolley.share(time));
+            }
+        }
+        this.hitboxes.place(this.multipartParts, feet, this.yBodyRot);
     }
 
     private void holdFacing() {
         float facing = this.facingYaw();
-        float yaw = this.level().isClientSide ? Mth.approachDegrees(this.yBodyRot, facing, CLIENT_TURN_STEP) : facing;
+        float yaw = this.level().isClientSide ? Mth.approachDegrees(this.yBodyRot, facing, Math.max(CLIENT_TURN_STEP, Math.abs(Mth.wrapDegrees(facing - this.yBodyRot)) * CLIENT_TURN_SHARE)) : facing;
         this.setYRot(yaw);
         this.yBodyRot = yaw;
         this.setYHeadRot(yaw);
-    }
-
-    void sinkAway(double depth) {
-        Vec3 from = this.base();
-        long now = BossClock.now(this.level());
-        this.followPath(MotionPath.from(now, from).to(LEAVE_TICKS, from.add(0.0D, -depth, 0.0D), MotionPath.Ease.IN).build());
-        this.water.burstAll(now, 3.0D);
-        this.waterChanged();
-        this.leaveAt = now + LEAVE_TICKS;
     }
 
     void emerged() {
@@ -532,6 +713,18 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         if (this.fight != null && this.fight.running(BombThrowAttack.class) && this.stage().fighting()) {
             this.fight.replace(new BombThrowAttack.Recoil(this.fight));
         }
+    }
+
+    void struckBySquid(Entity cause) {
+        if (!this.stage().fighting() || this.isDeadOrDying()) {
+            return;
+        }
+        this.sound(AntarchySoundEvents.KRAKEN_HURT.get(), 2.4F, 0.9F);
+        this.shake(0.35F, 8);
+        if (this.fight != null) {
+            this.fight.flinch();
+        }
+        this.hurtByOwn(cause, this.getMaxHealth() * SQUID_SHARE);
     }
 
     void hurtByOwn(Entity cause, float amount) {
@@ -560,6 +753,9 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     public boolean hurt(DamageSource source, float amount) {
         boolean bypasses = source.is(DamageTypeTags.BYPASSES_INVULNERABILITY);
         if (!bypasses && !this.stage().fighting()) {
+            if (this.stage() == KrakenStage.CONDUITS) {
+                this.playRangeFeedback(source);
+            }
             return false;
         }
         if (source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypes.IN_WALL) || source.is(DamageTypes.DROWN)
@@ -595,6 +791,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.stage() == KrakenStage.SEA && before > rise && this.getHealth() > 0.0F) {
             this.setHealth(Math.max(this.getHealth(), rise));
         }
+        float last = this.getMaxHealth() * LAST_AT;
+        if (!source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) && this.stage() == KrakenStage.SKY && before > last && this.getHealth() > 0.0F) {
+            this.setHealth(Math.max(this.getHealth(), last));
+        }
         this.checkStage();
     }
 
@@ -609,7 +809,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             this.fight.beginStage(KrakenStage.RISING);
             this.fight.start(new KrakenRise(this.fight));
         } else if (stage == KrakenStage.SKY && this.getHealth() <= max * LAST_AT) {
-            this.fight.beginStage(KrakenStage.LAST);
+            this.conduits = new KrakenConduits();
+            this.fight.cancel();
+            this.fight.beginStage(KrakenStage.CONDUITS);
+            this.fight.start(new ConduitsAttack(this.fight, this.conduits));
         }
     }
 
@@ -655,6 +858,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
             if (this.isRemoved()) {
                 return;
             }
+            this.dropShield();
             this.fight.beginStage(KrakenStage.DEFEATED);
             this.fight.start(new KrakenDefeat(this.fight));
             this.bossEvent.setProgress(0.0F);
@@ -705,6 +909,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         this.waterChanged();
         if (this.level() instanceof ServerLevel level) {
             KrakenEffects.weather(level, 12000, 0, false, false);
+            this.ownsStorm = false;
         }
         this.remove(RemovalReason.KILLED);
     }
@@ -764,7 +969,7 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
 
     @Override
     public boolean isPickable() {
-        return !this.stage().hidden() && super.isPickable();
+        return false;
     }
 
     @Override
@@ -830,8 +1035,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
         super.addAdditionalSaveData(tag);
         tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
         tag.putInt("Stage", this.stage().ordinal());
+        tag.put("Conduits", this.conduits.save());
         tag.putBoolean("KilledByPlayer", this.killedByPlayer);
         tag.putBoolean("LootDropped", this.lootDropped);
+        tag.putBoolean("OwnsStorm", this.ownsStorm);
         if (this.defeatKiller != null) {
             tag.putUUID("DefeatKiller", this.defeatKiller);
         }
@@ -856,22 +1063,26 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     @Override
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
-        this.loadedFromSave = true;
         this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
         if (tag.contains("Stage")) {
+            this.loadedFromSave = true;
             this.setStage(KrakenStage.byId(tag.getInt("Stage")));
-        } else {
+        } else if (tag.contains(OLD_STAGE_KEY)) {
+            this.loadedFromSave = true;
             this.setStage(this.getHealth() <= this.getMaxHealth() * RISE_AT ? KrakenStage.RISING : KrakenStage.SEA);
         }
+        this.conduits = KrakenConduits.load(tag.getCompound("Conduits"));
         this.killedByPlayer = tag.getBoolean("KilledByPlayer");
         this.lootDropped = tag.getBoolean("LootDropped");
+        this.ownsStorm = tag.getBoolean("OwnsStorm");
         this.defeatKiller = tag.hasUUID("DefeatKiller") ? tag.getUUID("DefeatKiller") : null;
         this.entityData.set(FACING, tag.getFloat("Facing"));
         if (tag.contains("BaseX")) {
             this.base = new Vec3(tag.getDouble("BaseX"), tag.getDouble("BaseY"), tag.getDouble("BaseZ"));
         }
-        this.summons = NbtUtils.readBlockPos(tag, "Altar").map(altar -> new Summons(altar, tag.getInt("Ink"), null, false)).orElse(null);
-        this.freshSummons = false;
+        if (!this.freshSummons) {
+            this.summons = NbtUtils.readBlockPos(tag, "Altar").map(altar -> new Summons(altar, tag.getInt("Ink"), null, false)).orElse(null);
+        }
         this.savedFight = tag.getCompound("Fight");
         this.entityData.set(ACTION, KrakenAction.NONE.ordinal());
     }
@@ -886,6 +1097,10 @@ public class KrakenEntity extends Monster implements GeoEntity, MultipartEntityO
     public void remove(Entity.RemovalReason reason) {
         if (this.fight != null && !this.level().isClientSide) {
             this.fight.cancel();
+        }
+        if (this.ownsStorm && reason.shouldDestroy() && this.level() instanceof ServerLevel level) {
+            this.ownsStorm = false;
+            KrakenEffects.weather(level, STORM_CLEARED_TICKS, 0, false, false);
         }
         this.ejectPassengers();
         KrakenWaters.remove(this);

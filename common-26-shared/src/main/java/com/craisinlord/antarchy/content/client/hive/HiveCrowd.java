@@ -40,7 +40,11 @@ public final class HiveCrowd {
     private static final double MOUTH_EDGE = 48.0D;
     private static final float DIG_UP_SPEED = 1.0F / 34.0F;
     private static final float DIG_DOWN_SPEED = 1.0F / 18.0F;
+    private static final float DUCK_SPEED = 1.0F / 8.0F;
+    private static final float RISE_SPEED = 1.0F / 24.0F;
+    private static final float DUCK_HEARD = 0.3F;
     private static final int DIRT = 5;
+    private static final int DUCK_DIRT = 2;
     private static final float THROUGH_MOUTH = 0.45F;
     private static final float TURN = 0.3F;
     private static final int BLEND_TICKS = 6;
@@ -50,8 +54,8 @@ public final class HiveCrowd {
     private static final String[] DANCES = {"dance_bounce", "dance_headbang", "dance_sway", "dance_shuffle"};
     private static final int BEATS_PER_DANCE = 16;
     private static final int CRY_COOLDOWN = 70;
-    private static final float ARENA_LIGHT = 0.8F;
-    private static final float BEAT_LIGHT = 0.14F;
+    private static final float ARENA_LIGHT = 0.45F;
+    private static final float BEAT_LIGHT = 0.1F;
     private static final int SHARDS = 90;
 
     private final Seat[] seats = new Seat[HiveSeats.ALL.size()];
@@ -297,6 +301,9 @@ public final class HiveCrowd {
         private int light = LightCoordsUtil.pack(DARKEST, 0);
         private int waited;
         private boolean wasOut;
+        private float sunk;
+        private float sunkO;
+        private boolean ducking;
         private String clip = "idle";
         private String before = "idle";
         private int changedAt = -BLEND_TICKS;
@@ -321,6 +328,10 @@ public final class HiveCrowd {
         }
 
         boolean shown() {
+            return this.present() && (this.sunk < 1.0F || this.sunkO < 1.0F);
+        }
+
+        private boolean present() {
             return this.out > 0.0F || this.outO > 0.0F;
         }
 
@@ -343,6 +354,10 @@ public final class HiveCrowd {
 
         float share(float partialTick) {
             return Mth.lerp(partialTick, this.outO, this.out);
+        }
+
+        float sunk(float partialTick) {
+            return Mth.lerp(partialTick, this.sunkO, this.sunk);
         }
 
         float y(float partialTick) {
@@ -370,6 +385,7 @@ public final class HiveCrowd {
             if (hive.empty(index)) {
                 this.out = 0.0F;
                 this.outO = 0.0F;
+                this.surface();
                 return;
             }
             boolean wanted = mood.out();
@@ -378,7 +394,8 @@ public final class HiveCrowd {
                 this.wasOut = wanted;
             }
             this.out = Mth.approach(this.out, this.wasOut ? 1.0F : 0.0F, this.place.kind().digs() ? this.wasOut ? DIG_UP_SPEED : DIG_DOWN_SPEED : this.wasOut ? WALK_SPEED : RUN_SPEED);
-            if (!this.shown()) {
+            if (!this.present()) {
+                this.surface();
                 return;
             }
             double x = this.x(this.out);
@@ -391,6 +408,7 @@ public final class HiveCrowd {
             if (Math.floorMod(ticks + index, LIGHT_EVERY) == 0 || this.outO <= 0.0F) {
                 this.light = lightAt(hive.level(), hive.getX() + x, hive.getY() + floor + 1.0D, hive.getZ() + z);
             }
+            this.duck(hive, mood, hive.getX() + x, hive.getY() + this.y, hive.getZ() + z);
             boolean walking = this.out != this.outO;
             boolean digging = walking && this.place.kind().digs();
             if (digging) {
@@ -404,7 +422,32 @@ public final class HiveCrowd {
                 toward = (float) Math.toDegrees(Math.atan2(climber.getX() - hive.getX() - x, climber.getZ() - hive.getZ() - z));
             }
             this.yaw = Mth.rotLerp(TURN, this.yaw, toward);
-            this.perform(walking ? "scuttle" : angry ? "rear" : this.act(mood, beats), ticks);
+            this.perform(this.ducking ? "cower" : walking ? "scuttle" : angry ? "rear" : this.act(mood, beats), ticks);
+        }
+
+        private void surface() {
+            this.sunk = 0.0F;
+            this.sunkO = 0.0F;
+            this.ducking = false;
+        }
+
+        private void duck(AntzillaHiveEntity hive, HiveMood mood, double x, double y, double z) {
+            Level level = hive.level();
+            boolean crowded = level.getNearestPlayer(x, y, z, this.place.shy() + (this.ducking ? HiveSeats.CALM_MARGIN : 0.0D), false) != null;
+            this.ducking = crowded || this.ducking && !mood.out();
+            this.sunkO = this.sunk;
+            this.sunk = Mth.approach(this.sunk, this.ducking ? 1.0F : 0.0F, this.ducking ? DUCK_SPEED : RISE_SPEED);
+            if (this.sunk == this.sunkO) {
+                return;
+            }
+            BlockParticleOption dirt = new BlockParticleOption(ParticleTypes.BLOCK, AntarchyObjects.CHITIN_BLOCK.get().defaultBlockState());
+            double spread = this.place.kind().reach() * this.place.kind().scale() * 0.25D;
+            for (int i = 0; i < DUCK_DIRT; i++) {
+                level.addParticle(dirt, x + level.getRandom().nextGaussian() * spread, y + 0.2D, z + level.getRandom().nextGaussian() * spread, 0.0D, 0.2D, 0.0D);
+            }
+            if ((this.sunkO <= 0.0F || this.sunkO >= 1.0F) && this.place.chance() < DUCK_HEARD) {
+                level.playLocalSound(x, y, z, BlockSounds.vanilla("block.rooted_dirt.break"), SoundSource.HOSTILE, 1.0F, 0.6F + this.place.chance(), false);
+            }
         }
 
         private void throwDirt(AntzillaHiveEntity hive, double x, double y, double z) {
@@ -433,7 +476,6 @@ public final class HiveCrowd {
                 case CHEERING -> "cheer";
                 case HUSHED, STOPPED -> "still";
                 case COWERING -> "cower";
-                case MOURNING -> "bow";
                 default -> "idle";
             };
         }

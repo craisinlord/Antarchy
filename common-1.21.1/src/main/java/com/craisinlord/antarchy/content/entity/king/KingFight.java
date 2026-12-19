@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.anthology.boss.MotionPath;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -11,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -36,6 +38,7 @@ public final class KingFight {
     private final KingLaws laws;
     private final KingFlow flow;
     private final KingDefeat defeat;
+    private final KingFlyers flyers;
     private final List<KingScript> sides = new ArrayList<>();
     private final List<KingHazard> hazards = new ArrayList<>();
     private final List<Entity> leftovers = new ArrayList<>();
@@ -58,6 +61,7 @@ public final class KingFight {
         this.laws = new KingLaws(this);
         this.flow = new KingFlow(this);
         this.defeat = new KingDefeat(this);
+        this.flyers = new KingFlyers(this);
     }
 
     public KingPlace place() {
@@ -273,6 +277,7 @@ public final class KingFight {
         this.place.tick(now);
         this.laws.tick(now);
         this.flow.tick(this.seconds());
+        this.flyers.tick(now);
         for (KingScript side : List.copyOf(this.sides)) {
             if (this.sides.contains(side) && side.tick(this.seconds())) {
                 this.sides.remove(side);
@@ -305,6 +310,7 @@ public final class KingFight {
         }
         this.leftovers.clear();
         this.read.clear();
+        this.flyers.clear();
         this.place.end();
     }
 
@@ -428,8 +434,9 @@ public final class KingFight {
     }
 
     boolean hurt(LivingEntity victim, KingHit hit, Vec3 away) {
+        DamageSource source = hit.magic ? this.level.damageSources().indirectMagic(this.boss, this.boss) : this.level.damageSources().mobAttack(this.boss);
         float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage * this.boss.glimmerEchoDamageMultiplier();
-        if (!victim.hurt(this.level.damageSources().mobAttack(this.boss), damage)) {
+        if (!victim.hurt(source, BossArmor.soften(this.level, victim, source, damage))) {
             return false;
         }
         if (hit.knockback > 0.0D) {

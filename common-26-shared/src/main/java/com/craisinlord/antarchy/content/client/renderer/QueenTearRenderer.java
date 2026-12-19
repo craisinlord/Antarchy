@@ -108,7 +108,7 @@ public class QueenTearRenderer extends GeoEntityRenderer<QueenTearEntity, QueenT
                 return;
             }
             TearRenderState state = pass.renderState();
-            RenderType glow = RenderTypes.eyes(this.getRenderer().getTextureLocation(state));
+            RenderType glow = QueenBeamRenderer.swirl(this.getRenderer().getTextureLocation(state));
             if (state.strength > 0.0F) {
                 int grey = channel(state.strength);
                 BoneSubmits.model(pass, collector, glow, 1, 0xF000F0, OverlayTexture.NO_OVERLAY, ARGB.color(255, grey, grey, grey));

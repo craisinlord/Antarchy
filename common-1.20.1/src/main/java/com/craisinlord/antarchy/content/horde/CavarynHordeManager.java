@@ -14,6 +14,7 @@ import com.craisinlord.antarchy.content.entity.JerryEntity;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.HerculesBeetleImpactShakePayload;
 import com.craisinlord.antarchy.content.network.HordeIntensityPayload;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -166,7 +167,7 @@ public final class CavarynHordeManager {
     }
 
     public static void recordBlockBreak(ServerPlayer player, BlockState brokenState, BlockPos pos) {
-        if (!(player.level() instanceof ServerLevel level)) {
+        if (BlockBreakPermission.isAsking() || !(player.level() instanceof ServerLevel level)) {
             return;
         }
         triggerTigersEyeBlockBreak(player, level, brokenState);

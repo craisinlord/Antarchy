@@ -12,4 +12,8 @@ public interface AntarchyLivingRenderStateAccess {
     boolean antarchy$isTigerEyeCamouflaged();
 
     void antarchy$setTigerEyeCamouflaged(boolean camouflaged);
+
+    boolean antarchy$isHoldingKingBanner();
+
+    void antarchy$setHoldingKingBanner(boolean holding);
 }

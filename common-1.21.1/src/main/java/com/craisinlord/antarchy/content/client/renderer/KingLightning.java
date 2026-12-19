@@ -95,28 +95,48 @@ final class KingLightning {
     }
 
     private static void rod(VertexConsumer buffer, Matrix4f pose, Rod rod, double half, float[] colour, float alpha) {
-        Vec3 way = rod.b().subtract(rod.a());
-        if (way.lengthSqr() < 1.0E-6D) {
+        double ax = rod.a().x;
+        double ay = rod.a().y;
+        double az = rod.a().z;
+        double wx = rod.b().x - ax;
+        double wy = rod.b().y - ay;
+        double wz = rod.b().z - az;
+        double length = wx * wx + wy * wy + wz * wz;
+        if (length < 1.0E-6D) {
             return;
         }
         double size = rod.wide() * half;
-        way = way.normalize();
-        Vec3 side = way.cross(Math.abs(way.y) > 0.9D ? new Vec3(1.0D, 0.0D, 0.0D) : new Vec3(0.0D, 1.0D, 0.0D)).normalize();
-        Vec3 over = way.cross(side).scale(size);
-        side = side.scale(size);
-        Vec3[] corners = {side.add(over), side.subtract(over), side.scale(-1.0D).subtract(over), over.subtract(side)};
-        Vec3 end = rod.b().add(way.scale(size * 0.5D));
+        length = Math.sqrt(length);
+        wx /= length;
+        wy /= length;
+        wz /= length;
+        boolean upright = Math.abs(wy) > 0.9D;
+        double sx = upright ? 0.0D : -wz;
+        double sy = upright ? wz : 0.0D;
+        double sz = upright ? -wy : wx;
+        double sideLength = Math.sqrt(sx * sx + sy * sy + sz * sz);
+        sx *= size / sideLength;
+        sy *= size / sideLength;
+        sz *= size / sideLength;
+        double ox = (wy * sz - wz * sy);
+        double oy = (wz * sx - wx * sz);
+        double oz = (wx * sy - wy * sx);
+        double[] cx = {sx + ox, sx - ox, -sx - ox, ox - sx};
+        double[] cy = {sy + oy, sy - oy, -sy - oy, oy - sy};
+        double[] cz = {sz + oz, sz - oz, -sz - oz, oz - sz};
+        double ex = rod.b().x + wx * size * 0.5D;
+        double ey = rod.b().y + wy * size * 0.5D;
+        double ez = rod.b().z + wz * size * 0.5D;
         for (int i = 0; i < 4; i++) {
-            Vec3 p = corners[i];
-            Vec3 q = corners[(i + 1) % 4];
-            corner(buffer, pose, rod.a().add(p), colour, alpha);
-            corner(buffer, pose, end.add(p), colour, alpha);
-            corner(buffer, pose, end.add(q), colour, alpha);
-            corner(buffer, pose, rod.a().add(q), colour, alpha);
+            int j = (i + 1) % 4;
+            corner(buffer, pose, ax + cx[i], ay + cy[i], az + cz[i], colour, alpha);
+            corner(buffer, pose, ex + cx[i], ey + cy[i], ez + cz[i], colour, alpha);
+            corner(buffer, pose, ex + cx[j], ey + cy[j], ez + cz[j], colour, alpha);
+            corner(buffer, pose, ax + cx[j], ay + cy[j], az + cz[j], colour, alpha);
         }
     }
 
-    private static void corner(VertexConsumer buffer, Matrix4f pose, Vec3 at, float[] colour, float alpha) {
-        buffer.addVertex(pose, (float) at.x, (float) at.y, (float) at.z).setColor(colour[0], colour[1], colour[2], alpha);
+    private static void corner(VertexConsumer buffer, Matrix4f pose, double x, double y, double z, float[] colour, float alpha) {
+        buffer.addVertex(pose, (float) x, (float) y, (float) z).setColor(colour[0], colour[1], colour[2], alpha);
     }
 }

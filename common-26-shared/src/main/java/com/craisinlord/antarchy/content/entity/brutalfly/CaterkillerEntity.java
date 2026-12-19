@@ -1,5 +1,9 @@
 package com.craisinlord.antarchy.content.entity.brutalfly;
 
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
+import java.util.UUID;
+import net.minecraft.core.UUIDUtil;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.boss.BossGeometry;
 import com.craisinlord.anthology.boss.ground.GroundMark;
@@ -44,7 +48,7 @@ import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
 
-public class CaterkillerEntity extends Monster implements GeoEntity {
+public class CaterkillerEntity extends Monster implements GeoEntity, GlimmerEcho {
     private static final EntityDataAccessor<Integer> SKIN = SynchedEntityData.defineId(CaterkillerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> SPINNING = SynchedEntityData.defineId(CaterkillerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
@@ -79,6 +83,9 @@ public class CaterkillerEntity extends Monster implements GeoEntity {
     private int hits;
     private boolean spinner;
     private double side;
+    private boolean glimmerEcho;
+    @Nullable
+    private UUID glimmerEchoOwner;
     @Nullable
     private BlockPos nest;
     @Nullable
@@ -142,6 +149,21 @@ public class CaterkillerEntity extends Monster implements GeoEntity {
         return Math.clamp(this.entityData.get(SKIN), 0, SKINS - 1);
     }
 
+    @Override
+    public boolean isGlimmerEcho() {
+        return this.glimmerEcho;
+    }
+
+    @Override
+    public void setGlimmerEcho(boolean glimmerEcho) {
+        this.glimmerEcho = glimmerEcho;
+    }
+
+    @Override
+    public void setGlimmerEchoOwner(@Nullable UUID owner) {
+        this.glimmerEchoOwner = owner;
+    }
+
     public void setSide(double side) {
         this.side = side;
     }
@@ -200,6 +222,9 @@ public class CaterkillerEntity extends Monster implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        if (this.glimmerEcho && GlimmerEchoes.tickOwnedSummon(this, this.glimmerEchoOwner)) {
+            return;
+        }
         if (!this.level().isClientSide() && this.getTarget() != null && !this.inReach(this.getTarget())) {
             this.setTarget(null);
         }
@@ -259,6 +284,10 @@ public class CaterkillerEntity extends Monster implements GeoEntity {
         tag.putInt("Hits", this.hits);
         tag.putBoolean("Spinner", this.spinner);
         tag.putDouble("Side", this.side);
+        tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.glimmerEcho);
+        if (this.glimmerEchoOwner != null) {
+            tag.store("GlimmerEchoOwner", UUIDUtil.CODEC, this.glimmerEchoOwner);
+        }
         if (this.nest != null) {
             tag.putInt("NestX", this.nest.getX());
             tag.putInt("NestY", this.nest.getY());
@@ -275,6 +304,8 @@ public class CaterkillerEntity extends Monster implements GeoEntity {
         this.hits = Math.clamp(tag.getInt("Hits").orElse(0), 0, HITS - 1);
         this.spinner = tag.getBoolean("Spinner").orElse(false);
         this.side = tag.getDouble("Side").orElse(0.0D);
+        this.glimmerEcho = tag.getBoolean(GlimmerEchoes.SAVE_KEY).orElse(false);
+        this.glimmerEchoOwner = tag.read("GlimmerEchoOwner", UUIDUtil.CODEC).orElse(null);
         if (tag.contains("NestX")) {
             this.setNest(new BlockPos(tag.getInt("NestX").orElse(0), tag.getInt("NestY").orElse(0), tag.getInt("NestZ").orElse(0)));
         }

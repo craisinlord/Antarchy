@@ -4,6 +4,7 @@ import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.KingModel;
 import com.craisinlord.antarchy.content.client.vfx.ShadowPass;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -14,17 +15,20 @@ import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
+import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 import software.bernie.geckolib.util.Color;
 
 public class KingRenderer extends GeoEntityRenderer<KingEntity> {
@@ -51,8 +55,19 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity> {
     public KingRenderer(EntityRendererProvider.Context context) {
         super(context, new KingModel());
         this.shadowRadius = SHADOW_RADIUS;
+        this.addRenderLayer(new Emissive(this));
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, KingModel.GLIMMER_EMISSIVE_TEXTURE));
         this.addRenderLayer(new KingOpeningLayer(this));
+    }
+
+    @Override
+    protected int getBlockLightLevel(KingEntity entity, BlockPos pos) {
+        return KingLight.around(entity.level(), pos, LightLayer.BLOCK);
+    }
+
+    @Override
+    protected int getSkyLightLevel(KingEntity entity, BlockPos pos) {
+        return KingLight.around(entity.level(), pos, LightLayer.SKY);
     }
 
     @Override
@@ -130,6 +145,23 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity> {
             this.throats.at[head.ordinal()] = this.camera.add(at.x, at.y, at.z);
         }
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+    }
+
+    private static final class Emissive extends GeoRenderLayer<KingEntity> {
+        private Emissive(KingRenderer renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void render(PoseStack poseStack, KingEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
+            if (GlimmerEchoes.isGlimmerEcho(animatable)) {
+                return;
+            }
+            RenderType glow = RenderType.entityTranslucentEmissive(KingModel.EMISSIVE_TEXTURE);
+            this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, glow, bufferSource.getBuffer(glow), partialTick,
+                    0xF000F0, packedOverlay, 0xFFFFFFFF);
+        }
     }
 
     private static final class Stumps {

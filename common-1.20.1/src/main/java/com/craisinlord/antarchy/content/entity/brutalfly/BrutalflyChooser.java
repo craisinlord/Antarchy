@@ -45,18 +45,6 @@ final class BrutalflyChooser {
         this.boss = fight.boss();
     }
 
-    void reset() {
-        this.ready.clear();
-        this.last = null;
-        this.lesson = 0;
-        this.airLesson = 0;
-        this.stormTaught = false;
-        this.groundLeft = 0;
-        this.waitingFor = null;
-        this.inFace = 0;
-        this.restUntil = 0L;
-    }
-
     void rest() {
         int ticks = this.last == null ? FIRST_REST_TICKS : REST_TICKS + this.fight.random().nextInt(REST_SPREAD);
         this.restUntil = this.fight.now() + this.scaled(ticks);

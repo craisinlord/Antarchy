@@ -11,7 +11,6 @@ public class MissileSquidModel extends GeoModel<MissileSquidEntity> {
     public static final DataTicket<Boolean> GLIMMER_ECHO = DataTicket.create("antarchy_missile_squid_glimmer_echo", Boolean.class);
     public static final Identifier GLIMMER_TEXTURE = Antarchy.id("textures/entity/glimmer/missile_squid_glimmer.png");
     public static final Identifier GLIMMER_EMISSIVE_TEXTURE = Antarchy.id("textures/entity/glimmer/missile_squid_glimmer_emissive.png");
-    public static final Identifier EMISSIVE_TEXTURE = Antarchy.id("textures/entity/missile_squid_emissive.png");
 
     @Override
     public void addAdditionalStateData(MissileSquidEntity animatable, Object relatedObject, GeoRenderState renderState) {

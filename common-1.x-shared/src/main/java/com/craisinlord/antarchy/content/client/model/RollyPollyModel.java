@@ -3,9 +3,8 @@ package com.craisinlord.antarchy.content.client.model;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.RollyPollyEntity;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
 
-public class RollyPollyModel extends GeoModel<RollyPollyEntity> {
+public class RollyPollyModel extends RollyShellModel {
     private static final ResourceLocation TEXTURE =
             Antarchy.id("textures/entity/rolly_polly/rolly_polly.png");
 

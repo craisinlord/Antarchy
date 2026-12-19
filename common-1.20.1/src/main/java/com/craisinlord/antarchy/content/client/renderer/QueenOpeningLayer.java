@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.queen.QueenHead;
 import com.craisinlord.antarchy.content.entity.queen.QueenOpening;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
@@ -18,7 +19,7 @@ import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 final class QueenOpeningLayer extends GeoRenderLayer<QueenEntity> {
     private static final Set<String> BODY = Set.of("Torso", "R_tight", "R_leg", "R_foot", "L_tight", "L_leg", "L_foot");
-    private static final ResourceLocation PLAIN = new ResourceLocation("textures/misc/white.png");
+    private static final ResourceLocation MASK = Antarchy.id("textures/entity/queen/queen_mask.png");
     private static final double PULSE_SPEED = 0.4D;
     private static final int PULSE_STEPS = 4;
     private static final float DIMMEST = 0.16F;
@@ -38,7 +39,7 @@ final class QueenOpeningLayer extends GeoRenderLayer<QueenEntity> {
         if (opening == QueenOpening.NONE || !opens(opening, bone)) {
             return;
         }
-        RenderType glow = RenderType.eyes(PLAIN);
+        RenderType glow = RenderType.eyes(MASK);
         float strength = gold(time);
         this.getRenderer().renderCubesOfBone(poseStack, bone, bufferSource.getBuffer(glow), 0xF000F0, OverlayTexture.NO_OVERLAY,
                 channel(strength), channel(strength * GOLD_GREEN), channel(strength * GOLD_BLUE), 1.0F);

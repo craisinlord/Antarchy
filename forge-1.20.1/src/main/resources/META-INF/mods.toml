@@ -42,7 +42,7 @@ displayTest="MATCH_VERSION"
 [[dependencies.${mod_id}]]
     modId="anthology"
     mandatory=true
-    versionRange="[1.0.7,)"
+    versionRange="[1.2.1,)"
     ordering="AFTER"
     side="BOTH"
 

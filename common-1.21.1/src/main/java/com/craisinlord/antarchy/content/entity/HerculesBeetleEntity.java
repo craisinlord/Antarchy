@@ -17,6 +17,7 @@ import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAction;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAnimationController;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesFight;
+import com.craisinlord.antarchy.content.entity.hercules.HerculesLegs;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesMotion;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesPath;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesRockEntity;
@@ -27,6 +28,7 @@ import com.craisinlord.antarchy.content.network.HerculesBeetleImpactShakePayload
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
+import com.craisinlord.anthology.legs.LegPlanter;
 import com.craisinlord.anthology.shake.CameraShakeSync;
 import java.util.List;
 import java.util.Objects;
@@ -172,20 +174,30 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     private static final RawAnimation GET_UP_ANIM = RawAnimation.begin().thenPlay("get_up");
     private static final RawAnimation OPEN_WINGS_ANIM = RawAnimation.begin().thenPlay("open_wings");
     private static final RawAnimation CLOSE_WINGS_ANIM = RawAnimation.begin().thenPlay("close_wings");
-    private static final RawAnimation LEGS_ANIM = RawAnimation.begin().thenLoop("walk_legs");
+    private static final RawAnimation QUIRK_ANIM = RawAnimation.begin().thenPlay("quirk");
     private static final RawAnimation DEATH_ANIM = RawAnimation.begin().thenPlayAndHold("death");
 
-    private static final int CRY_TICKS = 30;
-    private static final int ATTACK_TICKS = 10;
-    private static final int ATTACK_HIT_TICK = 5;
+    private static final int CRY_TICKS = 40;
+    private static final int ATTACK_TICKS = 28;
+    private static final int ATTACK_HIT_TICK = 4;
     private static final int FLY_ATTACK_TICKS = 10;
     private static final int FLYING_JAB_COOLDOWN_TICKS = 44;
     private static final int FLY_ATTACK_HIT_TICK = 5;
     private static final int OPEN_WINGS_TICKS = 10;
     private static final int CLOSE_WINGS_TICKS = 5;
-    private static final int CHARGE_START_TICKS = 15;
-    private static final int KNOCKED_DOWN_TICKS = 16;
-    private static final int GET_UP_TICKS = 20;
+    private static final int CHARGE_START_TICKS = 16;
+    private static final int KNOCKED_DOWN_TICKS = 30;
+    private static final int GET_UP_TICKS = 25;
+    private static final int DEATH_TICKS = 30;
+    private static final int FLY_SOUND_TICKS = 34;
+    private static final int QUIRK_CHANCE = 260;
+    private static final int QUIRK_COOLDOWN_TICKS = 100;
+    private static final float LEG_BLEND = 0.2F;
+    private static final double LEGS_KEEP_UP = 0.45D;
+    private static final double SEAT_HEIGHT = 1.87D;
+    private static final double SEAT_AHEAD = 1.76D;
+    private static final double FLYING_SEAT_HEIGHT = 2.25D;
+    private static final double FLYING_SEAT_AHEAD = 1.8D;
     private static final int MAX_PLAYER_CHARGE_TICKS = 40;
     private static final int MIN_MOUNTED_CHARGE_TICKS = 40;
     static final int MAX_CHARGE_TICKS = 200;
@@ -254,6 +266,11 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     private List<GroundMark> marks = List.of();
     private boolean woken;
     private boolean fighting;
+    private int quirkCooldown;
+    private final LegPlanter legs = new LegPlanter(HerculesLegs.RIG);
+    private final boolean[] footUp = new boolean[HerculesLegs.RIG.size()];
+    private float legWeight;
+    private float legWeightO;
 
     public HerculesBeetleEntity(EntityType<? extends HerculesBeetleEntity> entityType, Level level) {
         super(entityType, level);
@@ -409,14 +426,72 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
                 .triggerableAnim("attack", ATTACK_ANIM)
                 .triggerableAnim("charge_start", CHARGE_START_ANIM));
         controllers.add(new AnimationController<>(this, "flying_charge_controller", 0, this::flyingChargeAnimController));
-        controllers.add(new AnimationController<>(this, "legs_controller", 3, this::legsAnimController));
+        controllers.add(new AnimationController<>(this, "quirk_controller", 0, state -> PlayState.STOP)
+                .triggerableAnim("quirk", QUIRK_ANIM));
     }
 
-    private PlayState legsAnimController(AnimationState<HerculesBeetleEntity> state) {
-        if (this.isActing() && this.action().walks() && this.motion.striding()) {
-            return state.setAndContinue(LEGS_ANIM);
+    public LegPlanter legs() {
+        return this.legs;
+    }
+
+    public float legWeight(float partialTick) {
+        return Mth.lerp(partialTick, this.legWeightO, this.legWeight);
+    }
+
+    private boolean legsWanted() {
+        if (this.isUnderground() || this.isFlying() || this.gravityDirection() != GravityDirection.DOWN) {
+            return false;
         }
-        return PlayState.STOP;
+        if (this.isActing()) {
+            return switch (this.action()) {
+                case STANCE, RISEN, SLAM, JAB, WINDUP, SKID, HEAVE, STUCK, HAMMER, THROW -> true;
+                default -> false;
+            };
+        }
+        int state = this.getAnimationState();
+        return state != ANIM_FLY && state != ANIM_FLY_ATTACK && state != ANIM_CHARGE && state != ANIM_CLOSE_WINGS;
+    }
+
+    private void tickLegs() {
+        this.legWeightO = this.legWeight;
+        double speed = Math.hypot(this.getX() - this.xo, this.getZ() - this.zo);
+        float wanted = this.legsWanted() && speed < LEGS_KEEP_UP ? 1.0F : 0.0F;
+        this.legWeight = Mth.approach(this.legWeight, wanted, LEG_BLEND);
+        if (this.legWeight <= 0.0F) {
+            this.legs.reset();
+            return;
+        }
+        this.legs.tick(this, this.yBodyRot);
+        this.footfalls();
+    }
+
+    private void footfalls() {
+        double yaw = Math.toRadians(this.yBodyRot);
+        for (int leg = 0; leg < this.footUp.length; leg++) {
+            boolean up = this.legs.isStepping(leg);
+            if (this.footUp[leg] && !up && this.legWeight >= 1.0F) {
+                Vec3 rest = HerculesLegs.RIG.leg(leg).rest();
+                double x = this.getX() - rest.x * Math.cos(yaw) - rest.z * Math.sin(yaw);
+                double z = this.getZ() - rest.x * Math.sin(yaw) + rest.z * Math.cos(yaw);
+                this.level().playLocalSound(x, this.getY(), z, AntarchySoundEvents.HERCULES_BEETLE_STEP.get(), this.getSoundSource(),
+                        0.45F, 0.9F + this.random.nextFloat() * 0.2F, false);
+            }
+            this.footUp[leg] = up;
+        }
+    }
+
+    private void tickQuirk() {
+        if (this.quirkCooldown > 0) {
+            this.quirkCooldown--;
+            return;
+        }
+        boolean resting = this.isActing() ? this.action() == HerculesAction.STANCE : this.getAnimationState() == ANIM_IDLE;
+        if (!resting || this.isFlying() || this.isKnockedDown() || this.random.nextInt(QUIRK_CHANCE) != 0) {
+            return;
+        }
+        this.quirkCooldown = QUIRK_COOLDOWN_TICKS;
+        this.triggerAnim("quirk_controller", "quirk");
+        this.playSound(AntarchySoundEvents.HERCULES_BEETLE_WING_QUIRK.get(), 0.8F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     private PlayState mainAnimController(AnimationState<HerculesBeetleEntity> state) {
@@ -486,6 +561,7 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             boolean stunned = action == HerculesAction.STUCK || action == HerculesAction.FLIP;
             BossVfx.stunStars(this, stunned && action.openingAt(BossClock.now(this.level()) - this.actionStart()) != HerculesAction.Opening.NONE,
                     this.dazedHead(action == HerculesAction.FLIP));
+            this.tickLegs();
             return;
         }
 
@@ -513,6 +589,9 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         }
         if (this.cryCooldown > 0) {
             this.cryCooldown--;
+        }
+        if (this.isAlive()) {
+            this.tickQuirk();
         }
 
         if (this.getTarget() == null) {
@@ -556,8 +635,8 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
             this.flightCooldown--;
         }
 
-        if (this.isFlying() && this.tickCount % 32 == 0) {
-            this.playSound(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 0.5F, 0.85F + this.random.nextFloat() * 0.1F);
+        if (this.isFlying() && this.tickCount % FLY_SOUND_TICKS == 0) {
+            this.playSound(AntarchySoundEvents.HERCULES_BEETLE_FLY.get(), 0.5F, 1.0F);
         }
 
         if (this.isKnockedDown()) {
@@ -1637,13 +1716,9 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         if (this.hasPassenger(passenger)) {
             Vec3 localForward = this.toLocalPlane(this.getLookAngle());
             Vec3 forward = localForward.lengthSqr() > 1.0E-4D ? this.toWorld(localForward.normalize()) : this.toWorld(0.0D, 0.0D, 1.0D);
-            boolean mountedFlightPose = this.isFlying();
-            double yOffset = mountedFlightPose ? 5.3D : 3.0D;
-            double forwardOffset = mountedFlightPose ? 2.2D : 1.25D;
-            if (!this.isFlying()) {
-                yOffset -= 0.25D;
-                forwardOffset += 0.25D;
-            }
+            boolean flying = this.isFlying();
+            double yOffset = (flying ? FLYING_SEAT_HEIGHT : SEAT_HEIGHT) - passenger.getVehicleAttachmentPoint(this).y;
+            double forwardOffset = flying ? FLYING_SEAT_AHEAD : SEAT_AHEAD;
             Vec3 seatOffset = forward.scale(forwardOffset).add(this.toWorld(0.0D, yOffset, 0.0D));
             moveFunction.accept(
                     passenger,
@@ -1748,12 +1823,16 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
         if (this.level().isClientSide || !this.dead) {
             return;
         }
+        if (this.hasSaddle()) {
+            this.setSaddled(false);
+            this.spawnAtLocation(new ItemStack(Items.SADDLE));
+        }
         this.setFlying(false);
         this.setNoGravity(false);
         this.noPhysics = false;
         if (this.diesSlowly()) {
             this.startAction(HerculesAction.DEFEAT, this.level().getGameTime());
-            this.sound(AntarchySoundEvents.HERCULES_BEETLE_CRY.get(), 2.4F, 0.6F);
+            this.sound(AntarchySoundEvents.HERCULES_BEETLE_DEATH.get(), 2.4F, 0.75F);
         }
     }
 
@@ -1764,7 +1843,11 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     @Override
     protected void tickDeath() {
         if (!this.diesSlowly()) {
-            super.tickDeath();
+            this.deathTime++;
+            if (this.deathTime >= DEATH_TICKS && !this.level().isClientSide && !this.isRemoved()) {
+                this.level().broadcastEntityEvent(this, (byte) 60);
+                this.remove(RemovalReason.KILLED);
+            }
             return;
         }
         this.deathTime++;
@@ -1988,8 +2071,9 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
     }
 
     @Override
+    @Nullable
     protected SoundEvent getDeathSound() {
-        return AntarchySoundEvents.HERCULES_BEETLE_HURT.get();
+        return this.diesSlowly() ? null : AntarchySoundEvents.HERCULES_BEETLE_DEATH.get();
     }
 
     @Override
@@ -1999,7 +2083,10 @@ public class HerculesBeetleEntity extends TamableAnimal implements GeoEntity, Fl
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.RAVAGER_STEP, 0.28F, 0.92F);
+        if (this.legsWanted()) {
+            return;
+        }
+        this.playSound(AntarchySoundEvents.HERCULES_BEETLE_STEP.get(), 0.4F, 0.95F + this.random.nextFloat() * 0.1F);
     }
 
     private void tickMountedCharge() {

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.block.entity;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
@@ -99,6 +100,7 @@ public class StatueBlockEntity extends BlockEntity {
         try {
             entity = EntityType.loadEntityRecursive(savedData, level, loaded -> loaded);
         } catch (RuntimeException exception) {
+            Antarchy.LOGGER.warn("Could not load {} for a statue", entityTypeId, exception);
             return null;
         }
         if (entity == null) {

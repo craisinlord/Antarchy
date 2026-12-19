@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity.brutalfly;
 import com.craisinlord.antarchy.content.block.CaterkillerEggBlock;
 import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageTypes;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.anthology.boss.ground.GroundSurface;
@@ -125,7 +126,11 @@ final class BrutalflyFight {
             BrutalflyTwister.putDown(this.level, this.droppedAt, this.dropped);
             this.dropped.clear();
         }
-        this.twisters.removeIf(twister -> twister.tick(now));
+        for (BrutalflyTwister twister : List.copyOf(this.twisters)) {
+            if (this.twisters.contains(twister) && twister.tick(now)) {
+                this.twisters.remove(twister);
+            }
+        }
         this.runStrikes(now);
         this.orbs.removeIf(BrutalflyOrbEntity::isRemoved);
         this.core.expireDrawings(now);
@@ -208,6 +213,9 @@ final class BrutalflyFight {
             this.clutches.remove(clutch);
             List<CaterkillerEntity> born = clutch.laid() ? CaterkillerEggBlock.hatch(this.level, clutch.pos())
                     : BrutalflyClutch.spawn(this.level, clutch.ground(), clutch.eggs());
+            for (CaterkillerEntity caterkiller : born) {
+                GlimmerEchoes.markSummon(this.boss, caterkiller);
+            }
             this.hatched(born);
             if (clutch.then() != null && clutch.attack() == this.attack) {
                 clutch.then().accept(born);

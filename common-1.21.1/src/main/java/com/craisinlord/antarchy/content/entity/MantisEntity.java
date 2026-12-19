@@ -87,6 +87,8 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     protected static final int ANIM_FLY_ATTACK = 4;
     private static final int AIRBORNE_FLY_ANIM_TICKS = 8;
     private static final int CORPSE_TICKS = 199;
+    private static final int DEATH_TICKS = 40;
+    private static final double CORPSE_ALPHA_RANGE = 32.0D;
     private static final double OWNED_MINION_COMBAT_SPEED = 0.94D;
     private static final int OWNED_MINION_SLOWNESS_TICKS = 30;
     private static final double MINION_RING_RADIUS = 7.0D;
@@ -156,6 +158,7 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
     private boolean attackAnimSettled;
     private int missingOwnerTicks;
     private boolean recruited;
+    private boolean leavesCorpse;
     private final MantisMotion motion = new MantisMotion(this);
     private final MantisFollower follower = new MantisFollower(this);
 
@@ -420,7 +423,10 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
 
     @Override
     protected void tickDeath() {
-        if (this.deathTime < CORPSE_TICKS) {
+        if (this.deathTime == 0) {
+            this.leavesCorpse = this.alphaNearby();
+        }
+        if (this.deathTime < (this.leavesCorpse ? CORPSE_TICKS : DEATH_TICKS)) {
             this.deathTime++;
             return;
         }
@@ -428,6 +434,11 @@ public class MantisEntity extends Monster implements GeoEntity, GlimmerEcho {
             return;
         }
         super.tickDeath();
+    }
+
+    private boolean alphaNearby() {
+        return this.hasAlpha() || !this.level().getEntitiesOfClass(AlphaMantisEntity.class, this.getBoundingBox().inflate(CORPSE_ALPHA_RANGE),
+                alpha -> alpha != this && alpha.isAlive()).isEmpty();
     }
 
     protected boolean diesSlowly() {

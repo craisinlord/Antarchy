@@ -55,6 +55,7 @@ public final class CavarynBileVeinFeature extends Feature<NoneFeatureConfigurati
 
             return growVeinNetwork(level, start, bileVeinBlock, bileBlock, random);
         } catch (RuntimeException exception) {
+            Antarchy.LOGGER.error("Failed to place bile vein at {}", context.origin(), exception);
             return false;
         }
     }

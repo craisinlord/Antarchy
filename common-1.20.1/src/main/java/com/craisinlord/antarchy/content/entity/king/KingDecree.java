@@ -1,42 +1,43 @@
 package com.craisinlord.antarchy.content.entity.king;
 
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import java.util.Locale;
 import net.minecraft.network.chat.Component;
+import net.minecraft.util.Mth;
+import org.jetbrains.annotations.Nullable;
 
 public enum KingDecree {
-    KNEEL(4.18D),
-    COME_NO_CLOSER(5.0D),
-    APPROACH(4.95D),
-    HOLD_YOUR_GROUND(0.6D),
-    THE_LINE(0.6D);
+    APPROACH(KingHead.FIRE),
+    COME_NO_CLOSER(KingHead.ICE),
+    HOLD_YOUR_GROUND(KingHead.CROWN),
+    KNEEL(null);
 
-    public static final double LENGTH = 11.0D;
-    public static final double NO_CLOSER_RADIUS = 18.0D;
-    public static final double APPROACH_RADIUS = 16.0D;
-    public static final double APPROACH_REACH = 32.0D;
-    public static final double HOLD_HALF = 2.5D;
-    public static final double LINE_BACK = 3.0D;
-    public static final double LINE_HALF_LENGTH = 22.0D;
+    private static final KingDecree[] VALUES = values();
 
-    private final double obey;
+    @Nullable
+    private final KingHead head;
 
-    KingDecree(double obey) {
-        this.obey = obey;
+    KingDecree(@Nullable KingHead head) {
+        this.head = head;
     }
 
-    double obey() {
-        return this.obey;
+    public static KingDecree byId(int id) {
+        return VALUES[Mth.clamp(id, 0, VALUES.length - 1)];
     }
 
-    String key() {
-        return "entity.antarchy.king.decree." + this.name().toLowerCase(Locale.ROOT);
+    KingHead caster() {
+        return this.head == null ? KingHead.CROWN : this.head;
+    }
+
+    boolean inForce(KingEntity boss) {
+        return !boss.broken(KingHead.CROWN) && (this.head == null || !boss.broken(this.head));
+    }
+
+    public String id() {
+        return this.name().toLowerCase(Locale.ROOT);
     }
 
     Component title() {
-        return Component.translatable(this.key());
-    }
-
-    Component rule() {
-        return Component.translatable(this.key() + ".rule");
+        return Component.translatable("entity.antarchy.king.decree." + this.id());
     }
 }

@@ -64,7 +64,7 @@ public record QueenCageLayout(long id, int centerX, int centerZ) {
                 || Math.abs(y) > CAGE_HEIGHT + 2) {
             return null;
         }
-        for (QueenCageLayout cage : QueenCages.get(server).known()) {
+        for (QueenCageLayout cage : QueenCages.get(server).around(x, z)) {
             if (Math.abs(x - cage.centerX()) <= CAGE_HALF && Math.abs(z - cage.centerZ()) <= CAGE_HALF
                     && cage.inCage(x, y, z)) {
                 return cage;

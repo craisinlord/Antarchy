@@ -3,9 +3,17 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.entity.jerry.AlphaJerryGoal;
+import com.craisinlord.antarchy.content.entity.jerry.EatNucleusGoal;
+import com.craisinlord.antarchy.content.entity.jerry.GammaJerryGoal;
+import com.craisinlord.antarchy.content.entity.jerry.JerryBody;
+import com.craisinlord.antarchy.content.entity.jerry.JerryGrip;
+import com.craisinlord.antarchy.content.entity.jerry.JerryHopControl;
+import com.craisinlord.antarchy.content.entity.jerry.JerryMove;
+import com.craisinlord.antarchy.content.entity.jerry.JerryThrow;
+import com.craisinlord.antarchy.content.entity.jerry.YoungJerryGoal;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.craisinlord.anthology.gravity.GravityApi;
-import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -15,7 +23,12 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.EnumSet;
+import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
 import java.util.function.IntFunction;
 import net.minecraft.core.BlockPos;
@@ -26,6 +39,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.ByIdMap;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -36,59 +50,106 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.arrow.ThrownTrident;
+import net.minecraft.world.item.ArrowItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class JerryEntity extends Monster implements GeoEntity {
     private static final EntityDataAccessor<Integer> STAGE =
             SynchedEntityData.defineId(JerryEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> ATTACK_ANIM_TICKS =
+    private static final EntityDataAccessor<Integer> MOVE =
+            SynchedEntityData.defineId(JerryEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> HOST =
+            SynchedEntityData.defineId(JerryEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> SLOT =
+            SynchedEntityData.defineId(JerryEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ARROWS =
             SynchedEntityData.defineId(JerryEntity.class, EntityDataSerializers.INT);
 
     private static final String STAGE_KEY = "JerryStage";
     private static final String STAGE_AGE_KEY = "JerryStageAge";
     private static final int GROWTH_TICKS = 24000;
     private static final int GROWTH_AMOUNT_SAMPLE_TICKS = 20;
-    private static final int ATTACH_DAMAGE_INTERVAL = 20;
-    private static final int ATTACK_ANIM_DURATION = 16;
+    private static final String FOOD_KEY = "JerryFood";
+    private static final String ARROWS_KEY = "JerryArrows";
+    private static final int NO_HOST = 0;
+    private static final int SWALLOW_TICKS = 40;
+    private static final int MOST_EATEN = 3;
+    private static final int MOST_RIDERS = 3;
+    private static final int MOST_ARROWS = 5;
+    private static final int ARROWS_WANTED = 3;
+    private static final int ARROWS_HELD_FOR = 80;
+    private static final float CAUGHT_ARROW_DAMAGE = 0.5F;
+    private static final double ARROW_SPEED = 1.1D;
+    private static final double ARROW_DAMAGE = 3.5D;
+    private static final double STEP_HEIGHT = 0.6D;
+    private static final double GAMMA_STEP_HEIGHT = 1.0D;
+    private static final Vec3[] SEATS = {new Vec3(0.35D, 0.95D, 0.1D), new Vec3(-0.35D, 0.95D, -0.1D), new Vec3(0.0D, 0.95D, -0.45D)};
+    private static final EntityDimensions INFANT_SIZE = EntityDimensions.scalable(0.65F, 0.65F);
+    private static final EntityDimensions MATURE_SIZE = EntityDimensions.scalable(0.9F, 0.95F);
+    private static final EntityDimensions ALPHA_SIZE = EntityDimensions.scalable(1.2F, 1.3F);
+    private static final EntityDimensions GAMMA_SIZE = EntityDimensions.scalable(1.4F, 1.4F);
 
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation FLOAT_ANIM = RawAnimation.begin().thenLoop("float");
-    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
-    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
+    private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("stalk");
+    private static final RawAnimation SHAKE_ANIM = RawAnimation.begin().thenLoop("shake");
+    private static final Map<JerryMove, RawAnimation> MOVE_ANIMS = moveAnims();
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
+    private final JerryGrip grip = new JerryGrip(this);
+    private final JerryBody body = new JerryBody();
+    private final List<CaughtArrow> caught = new ArrayList<>();
+    private ItemStack food = ItemStack.EMPTY;
     private int stageAgeTicks;
     private int cachedGrowthTickAmount;
-    private int attachDamageTicks;
-    private int attackCooldownTicks;
-    private int alphaDiveCooldownTicks;
-    private boolean attachedToTarget;
+    private int moveTicks;
+    private int restUntil;
+    private int firstArrowAt;
+    @Nullable
+    private LivingEntity.SwingDescription lastSwing;
 
     public JerryEntity(EntityType<? extends JerryEntity> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 12;
+        this.moveControl = new JerryHopControl(this);
+        this.refreshDimensions();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -113,15 +174,25 @@ public class JerryEntity extends Monster implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(STAGE, Stage.INFANT.id());
-        builder.define(ATTACK_ANIM_TICKS, 0);
+        builder.define(MOVE, JerryMove.NONE.ordinal());
+        builder.define(HOST, NO_HOST);
+        builder.define(SLOT, 0);
+        builder.define(ARROWS, 0);
     }
 
     @Override
     protected void registerGoals() {
-        this.goalSelector.addGoal(1, new GammaMeleeGoal());
+        this.goalSelector.addGoal(0, new HoldStillGoal());
+        this.goalSelector.addGoal(1, new FloatGoal(this));
+        this.goalSelector.addGoal(1, new EatNucleusGoal(this));
+        this.goalSelector.addGoal(2, new YoungJerryGoal(this));
+        this.goalSelector.addGoal(2, new AlphaJerryGoal(this));
+        this.goalSelector.addGoal(2, new GammaJerryGoal(this));
+        this.goalSelector.addGoal(4, new DriftGoal());
+        this.goalSelector.addGoal(4, new WanderGoal());
         this.goalSelector.addGoal(5, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(6, new RandomLookAroundGoal(this));
-        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this, JerryEntity.class));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
     }
 
@@ -137,37 +208,34 @@ public class JerryEntity extends Monster implements GeoEntity {
 
     @Override
     public void tick() {
+        this.moveTicks++;
         super.tick();
-
-        if (this.getStage() == Stage.GAMMA) {
-            this.setNoGravity(false);
-        } else {
-            this.setNoGravity(true);
-            this.fallDistance = 0.0F;
-        }
-
-        int attackTicks = this.entityData.get(ATTACK_ANIM_TICKS);
-        if (attackTicks > 0) {
-            this.setAttackAnimTicks(attackTicks - 1);
-        }
+        this.fallDistance = 0.0F;
 
         if (this.level().isClientSide()) {
+            LivingEntity host = this.host();
+            if (host != null) {
+                this.setPos(JerryGrip.anchor(this, host, this.slot(), 1.0F));
+                this.face(host.position());
+            }
+            this.body.tick(this);
             return;
         }
 
+        this.grip.tick();
+        LivingEntity host = this.host();
+        if (host != null) {
+            this.face(host.position());
+        }
+        if (this.isDeadOrDying()) {
+            return;
+        }
         this.tickGrowth();
-        if (this.attackCooldownTicks > 0) {
-            this.attackCooldownTicks--;
-        }
-        if (this.alphaDiveCooldownTicks > 0) {
-            this.alphaDiveCooldownTicks--;
-        }
-
-        Stage stage = this.getStage();
-        if (stage == Stage.INFANT || stage == Stage.MATURE) {
-            this.tickAttachedForm(stage);
-        } else if (stage == Stage.ALPHA) {
-            this.tickAlpha();
+        JerryMove move = this.move();
+        if (move == JerryMove.SWALLOW && this.moveTicks >= SWALLOW_TICKS) {
+            this.digest();
+        } else if ((move == JerryMove.TUMBLE || move == JerryMove.LEAP) && this.getTarget() == null && this.moveTicks > 2 && this.onGround()) {
+            this.begin(JerryMove.NONE);
         }
     }
 
@@ -183,13 +251,7 @@ public class JerryEntity extends Monster implements GeoEntity {
         if (this.stageAgeTicks < GROWTH_TICKS) {
             return;
         }
-        this.stageAgeTicks = 0;
-        this.setStage(switch (stage) {
-            case INFANT -> Stage.MATURE;
-            case MATURE -> Stage.ALPHA;
-            case ALPHA -> Stage.GAMMA;
-            case GAMMA -> Stage.GAMMA;
-        });
+        this.setStage(this.nextGrowthStage());
     }
 
     private int growthTickAmount() {
@@ -209,126 +271,363 @@ public class JerryEntity extends Monster implements GeoEntity {
         return 1 + Math.round(intensity * intensity * 99.0F);
     }
 
-    private void tickAttachedForm(Stage stage) {
-        LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) {
-            this.attachedToTarget = false;
-            this.drift();
-            return;
-        }
-
-        Vec3 targetPos = target.getEyePosition().add(this.toWorld(0.0D, -0.15D, 0.0D));
-        Vec3 toTarget = targetPos.subtract(this.position());
-        double distance = toTarget.length();
-        if (distance > 0.01D) {
-            Vec3 motion = toTarget.normalize().scale(stage == Stage.INFANT ? 0.16D : 0.19D);
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.55D).add(motion));
-        }
-        if (distance < 1.15D) {
-            this.attachedToTarget = true;
-            this.setPos(targetPos.x, targetPos.y, targetPos.z);
-            this.setDeltaMovement(Vec3.ZERO);
-            if (++this.attachDamageTicks >= ATTACH_DAMAGE_INTERVAL) {
-                this.attachDamageTicks = 0;
-                Vec3 targetMotion = target.getDeltaMovement();
-                this.playSound(this.attackSoundForCurrentStage(), 0.85F, this.voicePitch());
-                target.hurt(this.damageSources().mobAttack(this), (float) stage.attackDamage());
-                target.setDeltaMovement(targetMotion);
-                target.syncVelocity = true;
-            }
-        } else {
-            this.attachedToTarget = false;
-            this.attachDamageTicks = 0;
-        }
+    public JerryMove move() {
+        return JerryMove.of(this.entityData.get(MOVE));
     }
 
-    private void tickAlpha() {
-        LivingEntity target = this.getTarget();
-        if (target == null || !target.isAlive()) {
-            this.drift();
-            return;
-        }
-
-        Stage stage = this.getStage();
-        Vec3 targetPos = target.getEyePosition();
-        Vec3 hoverPos = targetPos.add(this.toWorld(0.0D, 5.0D, 0.0D));
-        Vec3 toHover = hoverPos.subtract(this.position());
-        Vec3 toTarget = targetPos.subtract(this.position());
-        double hoverDistance = toHover.length();
-        double targetDistance = toTarget.length();
-        double horizontalDistance = this.toLocalPlane(this.position().subtract(targetPos)).length();
-        this.faceTarget(target);
-        if (this.alphaDiveCooldownTicks > 0) {
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.8D).add(toTarget.normalize().scale(0.28D)).add(this.toWorld(0.0D, -0.08D, 0.0D)));
-        } else if (hoverDistance > 0.01D) {
-            Vec3 desiredMotion = toHover.normalize().scale(0.20D);
-            this.setDeltaMovement(this.getDeltaMovement().scale(0.72D).add(desiredMotion));
-        }
-
-        if (this.alphaDiveCooldownTicks <= 0 && targetDistance < 9.0D && horizontalDistance < 7.0D) {
-            this.alphaDiveCooldownTicks = 30;
-            this.setDeltaMovement(this.getDeltaMovement().add(this.toWorld(0.0D, -0.55D, 0.0D)).add(toTarget.normalize().scale(0.42D)));
-        }
-
-        if (targetDistance < 2.3D && this.attackCooldownTicks <= 0) {
-            this.faceTarget(target);
-            this.attackCooldownTicks = 24;
-            this.setAttackAnimTicks(ATTACK_ANIM_DURATION);
-            this.playSound(this.attackSoundForCurrentStage(), 1.0F, this.voicePitch());
-            target.hurt(this.damageSources().mobAttack(this), (float) stage.attackDamage());
-        }
+    public float swallowed(float partialTick) {
+        return Math.min(1.0F, (this.moveTicks + partialTick) / SWALLOW_TICKS);
     }
 
-    private void faceTarget(LivingEntity target) {
-        Vec3 toTarget = this.toLocal(target.position().subtract(this.position()));
-        Vec3 horizontal = new Vec3(toTarget.x, 0.0D, toTarget.z);
-        if (horizontal.lengthSqr() <= 0.0001D) {
+    public int moveTicks() {
+        return this.moveTicks;
+    }
+
+    public void begin(JerryMove move) {
+        if (this.move() != move) {
+            this.entityData.set(MOVE, move.ordinal());
+            this.moveTicks = 0;
+        }
+        this.updateGravity();
+    }
+
+    private void updateGravity() {
+        JerryMove move = this.move();
+        this.setNoGravity(this.getStage() == Stage.ALPHA && move != JerryMove.DROP && move != JerryMove.SWALLOW && this.isAlive());
+    }
+
+    public void rest(int ticks) {
+        this.restUntil = Math.max(this.restUntil, this.tickCount + ticks);
+    }
+
+    public boolean rested() {
+        return this.tickCount >= this.restUntil;
+    }
+
+    public JerryGrip grip() {
+        return this.grip;
+    }
+
+    public JerryBody body() {
+        return this.body;
+    }
+
+    @Nullable
+    public LivingEntity host() {
+        int id = this.entityData.get(HOST);
+        return id != NO_HOST && this.level().getEntity(id) instanceof LivingEntity living ? living : null;
+    }
+
+    public int slot() {
+        return this.entityData.get(SLOT);
+    }
+
+    public void setHost(@Nullable LivingEntity host, int slot) {
+        this.entityData.set(SLOT, slot);
+        this.entityData.set(HOST, host == null ? NO_HOST : host.getId());
+    }
+
+    public int caughtArrows() {
+        return this.entityData.get(ARROWS);
+    }
+
+    public void face(Vec3 spot) {
+        Vec3 way = this.toLocal(spot.subtract(this.position()));
+        if (way.x * way.x + way.z * way.z <= 0.0001D) {
             return;
         }
-        float targetYaw = (float) (Mth.atan2(horizontal.z, horizontal.x) * (180.0F / Math.PI)) - 90.0F;
-        this.setYRot(Mth.approachDegrees(this.getYRot(), targetYaw, 30.0F));
+        float yaw = (float) (Mth.atan2(way.z, way.x) * (180.0F / Math.PI)) - 90.0F;
+        this.setYRot(Mth.approachDegrees(this.getYRot(), yaw, 30.0F));
         this.yBodyRot = this.getYRot();
         this.yHeadRot = this.getYRot();
-        this.getLookControl().setLookAt(target, 30.0F, 30.0F);
     }
 
-    private void drift() {
-        if (this.tickCount % 45 == 0) {
-            this.setDeltaMovement(
-                    (this.random.nextDouble() - 0.5D) * 0.12D,
-                    (this.random.nextDouble() - 0.5D) * 0.08D,
-                    (this.random.nextDouble() - 0.5D) * 0.12D
-            );
+    public Vec3 inFront(double distance) {
+        double yaw = Math.toRadians(this.getYRot());
+        return this.position().add(this.toWorld(new Vec3(-Math.sin(yaw) * distance, this.getBbHeight() * 0.5D, Math.cos(yaw) * distance)));
+    }
+
+    public boolean bite(LivingEntity target, float volume) {
+        boolean hurt = this.level() instanceof ServerLevel level && target.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (hurt) {
+            this.playAttack(volume, 1.0F);
+        }
+        return hurt;
+    }
+
+    public void biteHeld(LivingEntity held) {
+        Vec3 motion = held.getDeltaMovement();
+        if (this.bite(held, 0.85F)) {
+            held.setDeltaMovement(motion);
+            held.syncVelocity = true;
+        }
+    }
+
+    public boolean justSwung(Player player) {
+        LivingEntity.SwingDescription swing = player.getCurrentSwing();
+        boolean started = swing != null && swing != this.lastSwing && swing.hand() == InteractionHand.MAIN_HAND;
+        this.lastSwing = swing;
+        return started;
+    }
+
+    public void takeSwing(Player player, float strength) {
+        if (this.level() instanceof ServerLevel level) {
+            DamageSource source = this.damageSources().playerAttack(player);
+            float damage = (float) player.getAttributeValue(Attributes.ATTACK_DAMAGE) * strength;
+            this.hurtServer(level, source, EnchantmentHelper.modifyDamage(level, player.getWeaponItem(), this, source, damage));
+        }
+    }
+
+    public void slow(LivingEntity held, int slot, double amount) {
+        AttributeInstance speed = held.getAttribute(Attributes.MOVEMENT_SPEED);
+        if (speed == null) {
+            return;
+        }
+        speed.removeModifier(Antarchy.id("jerry_grip_" + slot));
+        if (amount != 0.0D) {
+            speed.addTransientModifier(new AttributeModifier(Antarchy.id("jerry_grip_" + slot), amount, AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL));
+        }
+    }
+
+    public void launch(Vec3 motion) {
+        this.setDeltaMovement(motion);
+        this.setOnGround(false);
+        this.needsSync = true;
+    }
+
+    public boolean hitAround(Vec3 middle, double radius, @Nullable LivingEntity target) {
+        boolean hit = false;
+        for (LivingEntity living : this.level().getEntitiesOfClass(LivingEntity.class, AABB.ofSize(middle, radius * 2.0D, radius * 2.0D, radius * 2.0D),
+                living -> living == target || living instanceof Player && this.canAttack(living))) {
+            if (living.getBoundingBox().distanceToSqr(middle) <= radius * radius) {
+                hit |= this.level() instanceof ServerLevel level && living.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+            }
+        }
+        return hit;
+    }
+
+    public void thud(float volume, float pitch) {
+        this.playSound(SoundEvents.SLIME_BLOCK_FALL, volume, pitch);
+        this.playSound(SoundEvents.SLIME_SQUISH, volume * 0.7F, pitch);
+    }
+
+    public void playIdle(float volume, float pitch) {
+        this.playSound(Objects.requireNonNull(this.getAmbientSound()), volume, this.voicePitch() * pitch);
+    }
+
+    public void playAttack(float volume, float pitch) {
+        this.playSound(this.attackSoundForCurrentStage(), volume, this.voicePitch() * pitch);
+    }
+
+    public void playHurt(float volume, float pitch) {
+        this.playSound(this.isAdultStage() ? AntarchySoundEvents.JERRY_ADULT_HURT.get() : AntarchySoundEvents.JERRY_YOUNG_HURT.get(), volume, this.voicePitch() * pitch);
+    }
+
+    public static boolean isNucleus(ItemStack stack) {
+        return stack.is(BuiltInRegistries.ITEM.getValue(Antarchy.id("jerry_nucleus")));
+    }
+
+    public void swallow(ItemEntity item) {
+        ItemStack rest = item.getItem().copy();
+        this.food = rest.split(MOST_EATEN);
+        if (rest.isEmpty()) {
+            item.discard();
+        } else {
+            item.setItem(rest);
+        }
+        this.setDeltaMovement(Vec3.ZERO);
+        this.begin(JerryMove.SWALLOW);
+        this.playSound(SoundEvents.SLIME_ATTACK, 1.0F, 0.8F);
+    }
+
+    private void digest() {
+        this.food = ItemStack.EMPTY;
+        this.setStage(this.nextGrowthStage());
+        this.begin(JerryMove.NONE);
+        this.rest(10);
+        this.playSound(SoundEvents.PLAYER_BURP, 0.8F, this.isAdultStage() ? 0.7F : 1.2F);
+    }
+
+    private void spit() {
+        if (this.food.isEmpty()) {
+            return;
+        }
+        ItemEntity item = new ItemEntity(this.level(), this.getX(), this.getY() + this.getBbHeight() * 0.5D, this.getZ(), this.food);
+        item.setDefaultPickUpDelay();
+        this.food = ItemStack.EMPTY;
+        this.level().addFreshEntity(item);
+        this.playSound(SoundEvents.ITEM_PICKUP, 0.9F, 0.6F);
+        if (this.move() == JerryMove.SWALLOW) {
+            this.begin(JerryMove.NONE);
         }
     }
 
     @Override
-    public boolean doHurtTarget(ServerLevel level, Entity target) {
-        this.setAttackAnimTicks(ATTACK_ANIM_DURATION);
-        if (target instanceof LivingEntity living) {
-            this.faceTarget(living);
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        JerryMove move = this.move();
+        AbstractArrow arrow = source.getDirectEntity() instanceof AbstractArrow found && !(found instanceof ThrownTrident) ? found : null;
+        boolean catches = arrow != null && this.getStage() == Stage.GAMMA && this.onGround() && move != JerryMove.SNAP && move != JerryMove.POUNCE;
+        Vec3 motion = this.getDeltaMovement();
+        if (!super.hurtServer(level, source, catches ? amount * CAUGHT_ARROW_DAMAGE : amount)) {
+            return false;
         }
-        this.playSound(this.attackSoundForCurrentStage(), 1.0F, this.voicePitch());
-        return target instanceof LivingEntity living
-                ? living.hurtServer(level, this.damageSources().mobAttack(this), (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE))
-                : super.doHurtTarget(level, target);
+        if (catches) {
+            this.setDeltaMovement(motion);
+        }
+        this.spit();
+        if (this.isDeadOrDying()) {
+            return true;
+        }
+        if (source.getEntity() != null) {
+            this.grip.wasHit();
+        }
+        if (catches && this.caught.size() < MOST_ARROWS) {
+            if (this.caught.isEmpty()) {
+                this.firstArrowAt = this.tickCount;
+            }
+            this.caught.add(new CaughtArrow(arrow.getPickupItemStackOrigin().copyWithCount(1), arrow.pickup));
+            this.entityData.set(ARROWS, this.caught.size());
+            this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.9F, 0.8F);
+        }
+        if (this.getStage() == Stage.ALPHA && move != JerryMove.DROP && source.getDirectEntity() instanceof Projectile) {
+            this.shotDown();
+        }
+        return true;
     }
 
-    private GravityDirection gravityDirection() {
-        return GravityApi.getGravityDirection(this);
+    private void shotDown() {
+        List<Entity> riders = List.copyOf(this.getPassengers());
+        for (int i = 0; i < riders.size(); i++) {
+            Entity rider = riders.get(i);
+            rider.stopRiding();
+            if (rider instanceof JerryEntity young) {
+                double angle = Math.toRadians(this.getYRot()) + i * 2.1D;
+                young.begin(JerryMove.TUMBLE);
+                young.rest(20);
+                JerryThrow.go(young, young.position().add(this.toWorld(new Vec3(Math.cos(angle) * 1.8D, 0.0D, Math.sin(angle) * 1.8D))), 8);
+            }
+        }
+        this.setDeltaMovement(this.getDeltaMovement().scale(0.4D));
+        this.begin(JerryMove.DROP);
     }
 
-    private Vec3 toLocal(Vec3 worldVector) {
-        return GravityRotationUtil.vecWorldToPlayer(worldVector, this.gravityDirection());
+    public boolean wantsToThrowBack() {
+        return this.caught.size() >= ARROWS_WANTED || !this.caught.isEmpty() && this.tickCount - this.firstArrowAt >= ARROWS_HELD_FOR;
     }
 
-    private Vec3 toWorld(double x, double y, double z) {
-        return GravityRotationUtil.vecPlayerToWorld(x, y, z, this.gravityDirection());
+    public boolean throwBack(Vec3 aim) {
+        if (this.caught.isEmpty()) {
+            return false;
+        }
+        CaughtArrow held = this.caught.remove(0);
+        this.entityData.set(ARROWS, this.caught.size());
+        ItemStack stack = held.item().isEmpty() ? new ItemStack(Items.ARROW) : held.item();
+        ArrowItem item = stack.getItem() instanceof ArrowItem found ? found : (ArrowItem) Items.ARROW;
+        AbstractArrow arrow = item.createArrow(this.level(), stack, this, null);
+        Vec3 from = this.inFront(0.6D);
+        arrow.setPos(from);
+        Vec3 way = aim.subtract(from);
+        double flight = way.length() / ARROW_SPEED;
+        arrow.shoot(way.x, way.y + 0.025D * flight * flight, way.z, (float) ARROW_SPEED, 0.0F);
+        arrow.setBaseDamage(ARROW_DAMAGE);
+        arrow.pickup = held.pickup();
+        this.level().addFreshEntity(arrow);
+        this.playSound(SoundEvents.SKELETON_SHOOT, 0.9F, 0.8F);
+        return !this.caught.isEmpty();
     }
 
-    private Vec3 toLocalPlane(Vec3 worldVector) {
-        Vec3 local = this.toLocal(worldVector);
-        return new Vec3(local.x, 0.0D, local.z);
+    private void dropArrows(ServerLevel level) {
+        for (CaughtArrow held : this.caught) {
+            if (held.pickup() == AbstractArrow.Pickup.ALLOWED && !held.item().isEmpty()) {
+                this.spawnAtLocation(level, held.item());
+            }
+        }
+        this.caught.clear();
+        this.entityData.set(ARROWS, 0);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        super.die(source);
+        if (this.level() instanceof ServerLevel level) {
+            this.spit();
+            this.dropArrows(level);
+            this.grip.letGo();
+            this.ejectPassengers();
+            this.updateGravity();
+        }
+    }
+
+    @Override
+    public void remove(RemovalReason reason) {
+        this.grip.letGo();
+        super.remove(reason);
+    }
+
+    public boolean takesRiders() {
+        return this.isAlive() && this.getStage() == Stage.ALPHA && this.move() == JerryMove.NONE && this.getPassengers().size() < MOST_RIDERS;
+    }
+
+    @Override
+    protected boolean canAddPassenger(Entity passenger) {
+        return passenger instanceof JerryEntity young && young.getStage() == Stage.INFANT && this.takesRiders();
+    }
+
+    @Override
+    @Nullable
+    public LivingEntity getControllingPassenger() {
+        return null;
+    }
+
+    @Override
+    protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+        int index = this.getPassengers().indexOf(passenger);
+        if (index < 0) {
+            return;
+        }
+        Vec3 seat = SEATS[Math.min(index, SEATS.length - 1)];
+        double yaw = Math.toRadians(this.yBodyRot);
+        Vec3 spot = this.position().add(this.toWorld(new Vec3(-Math.cos(yaw) * seat.x - Math.sin(yaw) * seat.z, seat.y,
+                -Math.sin(yaw) * seat.x + Math.cos(yaw) * seat.z)));
+        move.accept(passenger, spot.x, spot.y, spot.z);
+    }
+
+    @Override
+    public Vec3 getDismountLocationForPassenger(LivingEntity passenger) {
+        return passenger.position();
+    }
+
+    @Override
+    protected EntityDimensions getDefaultDimensions(Pose pose) {
+        return switch (this.getStage()) {
+            case INFANT -> INFANT_SIZE;
+            case MATURE -> MATURE_SIZE;
+            case ALPHA -> ALPHA_SIZE;
+            case GAMMA -> GAMMA_SIZE;
+        };
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (STAGE.equals(key)) {
+            this.refreshDimensions();
+        } else if (MOVE.equals(key) && this.level().isClientSide()) {
+            this.moveTicks = 0;
+        }
+    }
+
+    @Override
+    public boolean isInWall() {
+        return this.host() == null && !this.isPassenger() && super.isInWall();
+    }
+
+    public Vec3 toLocal(Vec3 world) {
+        return GravityRotationUtil.vecWorldToPlayer(world, GravityApi.getGravityDirection(this));
+    }
+
+    public Vec3 toWorld(Vec3 local) {
+        return GravityRotationUtil.vecPlayerToWorld(local, GravityApi.getGravityDirection(this));
     }
 
     @Override
@@ -355,7 +654,7 @@ public class JerryEntity extends Monster implements GeoEntity {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        if (stack.is(BuiltInRegistries.ITEM.getValue(Antarchy.id("jerry_nucleus")))) {
+        if (isNucleus(stack)) {
             if (!this.level().isClientSide()) {
                 Stage nextStage = this.nextGrowthStage();
                 if (nextStage != this.getStage()) {
@@ -386,39 +685,37 @@ public class JerryEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<JerryEntity>("main_controller", 3, this::mainAnimController)
-                .receiveTriggeredAnimations()
-                .triggerableAnim("attack", ATTACK_ANIM));
-        controllers.add(new AnimationController<JerryEntity>("attack_controller", 0, this::attackAnimController)
-                .receiveTriggeredAnimations()
-                .triggerableAnim("attack", ATTACK_ANIM));
+        controllers.add(new AnimationController<JerryEntity>("main_controller", 3, this::mainAnimController));
     }
 
     private PlayState mainAnimController(AnimationTest<JerryEntity> state) {
-        if (state.controller().isPlayingTriggeredAnimation()) {
-            return PlayState.CONTINUE;
-        }
         Stage stage = this.getStage();
+        JerryMove move = this.move();
+        RawAnimation moveAnim = MOVE_ANIMS.get(move);
+        if (this.isAdultStage() && moveAnim != null) {
+            return state.setAndContinue(moveAnim);
+        }
         if (stage == Stage.GAMMA) {
             return state.setAndContinue(state.isMoving() ? WALK_ANIM : IDLE_ANIM);
         }
-        if (stage == Stage.ALPHA && this.entityData.get(ATTACK_ANIM_TICKS) > 0) {
-            return state.setAndContinue(ATTACK_ANIM);
-        }
-        if (stage == Stage.ALPHA) {
+        if (stage == Stage.ALPHA && move != JerryMove.SWALLOW) {
             return state.setAndContinue(state.isMoving() ? FLOAT_ANIM : IDLE_ANIM);
         }
         return state.setAndContinue(IDLE_ANIM);
     }
 
-    private PlayState attackAnimController(AnimationTest<JerryEntity> state) {
-        if (state.controller().isPlayingTriggeredAnimation()) {
-            return PlayState.CONTINUE;
+    private static Map<JerryMove, RawAnimation> moveAnims() {
+        Map<JerryMove, RawAnimation> anims = new EnumMap<>(JerryMove.class);
+        for (JerryMove move : JerryMove.values()) {
+            if (move == JerryMove.SHAKE) {
+                anims.put(move, SHAKE_ANIM);
+            } else if ("idle".equals(move.clip())) {
+                anims.put(move, IDLE_ANIM);
+            } else if (move.clip() != null) {
+                anims.put(move, RawAnimation.begin().thenPlayAndHold(move.clip()));
+            }
         }
-        if (this.getStage() == Stage.GAMMA && this.entityData.get(ATTACK_ANIM_TICKS) > 0) {
-            return state.setAndContinue(ATTACK_ANIM);
-        }
-        return PlayState.STOP;
+        return anims;
     }
 
     @Override
@@ -433,12 +730,12 @@ public class JerryEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean isPushable() {
-        return !this.isAttachedYoungStage() && super.isPushable();
+        return this.host() == null && super.isPushable();
     }
 
     @Override
     public void push(Entity entity) {
-        if (this.isAttachedYoungStage()) {
+        if (this.host() != null) {
             return;
         }
         super.push(entity);
@@ -446,7 +743,7 @@ public class JerryEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean canBeCollidedWith(@Nullable Entity other) {
-        return !this.isAttachedYoungStage() && super.canBeCollidedWith(other);
+        return this.host() == null && super.canBeCollidedWith(other);
     }
 
     @Override
@@ -458,6 +755,17 @@ public class JerryEntity extends Monster implements GeoEntity {
         super.addAdditionalSaveData(output);
         output.putString(STAGE_KEY, this.getStage().getSerializedName());
         output.putInt(STAGE_AGE_KEY, this.stageAgeTicks);
+        if (!this.food.isEmpty()) {
+            output.store(FOOD_KEY, ItemStack.CODEC, this.food);
+        }
+        if (!this.caught.isEmpty()) {
+            ValueOutput.ValueOutputList list = output.childrenList(ARROWS_KEY);
+            for (CaughtArrow held : this.caught) {
+                ValueOutput entry = list.addChild();
+                entry.store("Item", ItemStack.OPTIONAL_CODEC, held.item());
+                entry.putInt("Pickup", held.pickup().ordinal());
+            }
+        }
     }
 
     @Override
@@ -466,6 +774,16 @@ public class JerryEntity extends Monster implements GeoEntity {
         this.setStage(Stage.byName(input.getStringOr(STAGE_KEY, "")));
         this.stageAgeTicks = input.getIntOr(STAGE_AGE_KEY, 0);
         this.applyStageAttributes(this.getStage(), false);
+        this.food = input.read(FOOD_KEY, ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        if (!this.food.isEmpty()) {
+            this.begin(JerryMove.SWALLOW);
+        }
+        this.caught.clear();
+        for (ValueInput held : input.childrenListOrEmpty(ARROWS_KEY)) {
+            this.caught.add(new CaughtArrow(held.read("Item", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY),
+                    AbstractArrow.Pickup.byOrdinal(held.getIntOr("Pickup", 0))));
+        }
+        this.entityData.set(ARROWS, this.caught.size());
     }
 
     public Stage getStage() {
@@ -479,17 +797,15 @@ public class JerryEntity extends Monster implements GeoEntity {
         if (previous != stage) {
             this.stageAgeTicks = 0;
             this.refreshDimensions();
+            this.ejectPassengers();
+            if (stage != Stage.INFANT) {
+                this.stopRiding();
+            }
+            this.getNavigation().stop();
+            this.begin(JerryMove.NONE);
+            this.spit();
         }
-    }
-
-    private void setAttackAnimTicks(int ticks) {
-        int clamped = Math.max(0, ticks);
-        int previous = this.entityData.get(ATTACK_ANIM_TICKS);
-        this.entityData.set(ATTACK_ANIM_TICKS, clamped);
-        if (previous <= 0 && clamped > 0) {
-            this.triggerAnim("main_controller", "attack");
-            this.triggerAnim("attack_controller", "attack");
-        }
+        this.updateGravity();
     }
 
     private void applyStageAttributes(Stage stage, boolean fillIfNew) {
@@ -497,6 +813,7 @@ public class JerryEntity extends Monster implements GeoEntity {
         float healthRatio = oldMaxHealth > 0.0D ? this.getHealth() / (float) oldMaxHealth : 1.0F;
         Objects.requireNonNull(this.getAttribute(Attributes.MAX_HEALTH)).setBaseValue(stage.maxHealth());
         Objects.requireNonNull(this.getAttribute(Attributes.ATTACK_DAMAGE)).setBaseValue(stage.attackDamage());
+        Objects.requireNonNull(this.getAttribute(Attributes.STEP_HEIGHT)).setBaseValue(stage == Stage.GAMMA ? GAMMA_STEP_HEIGHT : STEP_HEIGHT);
         if (fillIfNew && this.getHealth() <= 0.0F) {
             this.setHealth(this.getMaxHealth());
         } else {
@@ -504,7 +821,7 @@ public class JerryEntity extends Monster implements GeoEntity {
         }
     }
 
-    private boolean isAdultStage() {
+    public boolean isAdultStage() {
         Stage stage = this.getStage();
         return stage == Stage.ALPHA || stage == Stage.GAMMA;
     }
@@ -530,24 +847,60 @@ public class JerryEntity extends Monster implements GeoEntity {
         return this.random.nextBoolean() ? Stage.ALPHA : Stage.GAMMA;
     }
 
-    private boolean isAttachedYoungStage() {
-        Stage stage = this.getStage();
-        return this.attachedToTarget && (stage == Stage.INFANT || stage == Stage.MATURE);
+    private record CaughtArrow(ItemStack item, AbstractArrow.Pickup pickup) {
     }
 
-    private class GammaMeleeGoal extends MeleeAttackGoal {
-        GammaMeleeGoal() {
-            super(JerryEntity.this, 1.35D, false);
+    private final class HoldStillGoal extends Goal {
+        private HoldStillGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK, Flag.JUMP));
         }
 
         @Override
         public boolean canUse() {
-            return JerryEntity.this.getStage() == Stage.GAMMA && super.canUse();
+            return JerryEntity.this.move() == JerryMove.SWALLOW || JerryEntity.this.host() != null;
         }
 
         @Override
-        public boolean canContinueToUse() {
-            return JerryEntity.this.getStage() == Stage.GAMMA && super.canContinueToUse();
+        public void start() {
+            JerryEntity.this.getNavigation().stop();
+        }
+    }
+
+    private final class WanderGoal extends RandomStrollGoal {
+        private WanderGoal() {
+            super(JerryEntity.this, 0.9D);
+        }
+
+        @Override
+        public boolean canUse() {
+            return JerryEntity.this.getStage() != Stage.ALPHA && !JerryEntity.this.isPassenger() && super.canUse();
+        }
+    }
+
+    private final class DriftGoal extends Goal {
+        private static final double FLOATS_AT = 2.5D;
+
+        private Vec3 drift = Vec3.ZERO;
+
+        private DriftGoal() {
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return JerryEntity.this.getStage() == Stage.ALPHA && JerryEntity.this.move() == JerryMove.NONE;
+        }
+
+        @Override
+        public void tick() {
+            JerryEntity jerry = JerryEntity.this;
+            if (jerry.random.nextInt(30) == 0) {
+                boolean low = jerry.level().clip(new ClipContext(jerry.position(), jerry.position().add(jerry.toWorld(new Vec3(0.0D, -FLOATS_AT, 0.0D))),
+                        ClipContext.Block.COLLIDER, ClipContext.Fluid.ANY, jerry)).getType() != HitResult.Type.MISS;
+                this.drift = new Vec3((jerry.random.nextDouble() - 0.5D) * 0.12D, low ? 0.05D : -0.03D, (jerry.random.nextDouble() - 0.5D) * 0.12D);
+            }
+            jerry.setDeltaMovement(jerry.getDeltaMovement().lerp(this.drift, 0.1D));
+            jerry.face(jerry.position().add(jerry.toWorld(this.drift.scale(20.0D))));
         }
     }
 

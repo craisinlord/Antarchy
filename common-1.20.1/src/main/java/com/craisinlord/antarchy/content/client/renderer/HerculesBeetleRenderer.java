@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.HerculesBeetleModel;
+import com.craisinlord.antarchy.content.client.model.HerculesBeetleRigModel;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAction;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
@@ -26,7 +27,7 @@ public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEnti
     private final Matrix4f feet = new Matrix4f();
 
     public HerculesBeetleRenderer(EntityRendererProvider.Context context) {
-        super(context, new HerculesBeetleModel());
+        super(context, new HerculesBeetleRigModel());
         this.addRenderLayer(new HerculesBeetleEmissiveLayer(this));
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, GlimmerEchoRendering.emissiveTexture("hercules_beetle")));
         this.addRenderLayer(new HerculesHeldRockLayer(this));
@@ -75,7 +76,7 @@ public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEnti
 
     @Override
     protected float getDeathMaxRotation(HerculesBeetleEntity animatable) {
-        return animatable.action() == HerculesAction.DEFEAT ? 0.0F : super.getDeathMaxRotation(animatable);
+        return 0.0F;
     }
 
     @Override

@@ -501,6 +501,11 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     }
 
     @Override
+    public boolean canChangeDimensions() {
+        return this.colonyOwner == null && super.canChangeDimensions();
+    }
+
+    @Override
     public boolean shouldBeSaved() {
         return this.colonyOwner == null && super.shouldBeSaved();
     }

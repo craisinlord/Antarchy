@@ -80,7 +80,7 @@ public final class ScorpionWhipTetherRenderHandler {
                     buffer,
                     pose,
                     tetherStart(player, event.getPartialTick()),
-                    target.position().add(0.0D, target.getBbHeight() * 0.5D, 0.0D),
+                    target.getPosition(event.getPartialTick()).add(0.0D, target.getBbHeight() * 0.5D, 0.0D),
                     cameraPos
             );
         }

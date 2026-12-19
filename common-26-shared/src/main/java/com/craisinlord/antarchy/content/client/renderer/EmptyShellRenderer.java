@@ -28,6 +28,11 @@ public class EmptyShellRenderer extends GeoEntityRenderer<EmptyShellEntity, Enti
     }
 
     @Override
+    protected boolean affectedByCulling(EmptyShellEntity shell) {
+        return false;
+    }
+
+    @Override
     protected void applyRotations(RenderPassInfo<EntityRenderState> pass, PoseStack poseStack, float nativeScale) {
         poseStack.last().rotate(Axis.YP.rotationDegrees(180.0F - pass.getOrDefaultGeckolibData(YAW, 0.0F)));
     }

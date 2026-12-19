@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#minecraft:dirt",
+    "minecraft:mud",
+    "antarchy:loam",
+    "antarchy:truffled_loam"
+  ]
+}

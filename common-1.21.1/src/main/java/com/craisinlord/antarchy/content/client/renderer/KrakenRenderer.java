@@ -4,6 +4,7 @@ import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.client.model.KrakenModel;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenAction;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenVolley;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.IdentityHashMap;
@@ -14,6 +15,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.FastColor;
 import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.cache.object.GeoBone;
@@ -26,8 +28,13 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("kraken");
 
     private final KrakenGlowBatch danger = new KrakenGlowBatch();
+    private final KrakenGlowBatch volley = new KrakenGlowBatch();
+    private final Map<GeoBone, KrakenVolley> volleyBones = new IdentityHashMap<>();
+    private boolean armsGlow;
+    private boolean tentaclesGlow;
     private final Map<GeoBone, Integer> glowMasks = new IdentityHashMap<>();
     private KrakenAction.Glow glow = KrakenAction.Glow.NONE;
+    private boolean bodyInView = true;
 
     public KrakenRenderer(EntityRendererProvider.Context context) {
         super(context, new KrakenModel());
@@ -36,20 +43,23 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
         this.addRenderLayer(new KrakenEmissiveLayer(this));
         this.addRenderLayer(new GlimmerEchoRendering.EmissiveLayer<>(this, GlimmerEchoRendering.emissiveTexture("kraken")));
         this.addRenderLayer(new DangerLayer(this));
+        this.addRenderLayer(new ShieldLayer(this));
     }
 
     @Override
     public boolean shouldRender(KrakenEntity animatable, Frustum frustum, double x, double y, double z) {
-        if (!animatable.water().isEmpty() && frustum.isVisible(animatable.water().bounds().inflate(1.0D))) {
-            return true;
-        }
-        return super.shouldRender(animatable, frustum, x, y, z) && frustum.isVisible(animatable.getBoundingBox().inflate(ARM_REACH));
+        boolean body = super.shouldRender(animatable, frustum, x, y, z) && frustum.isVisible(animatable.getBoundingBox().inflate(ARM_REACH));
+        boolean water = !animatable.water().isEmpty() && frustum.isVisible(animatable.water().bounds().inflate(1.0D));
+        this.bodyInView = body || !water;
+        return body || water;
     }
 
     @Override
     public void render(KrakenEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         KrakenWaterRenderer.render(entity, partialTick, poseStack, bufferSource);
-        if (entity.isInvisible()) {
+        boolean body = this.bodyInView;
+        this.bodyInView = true;
+        if (entity.isInvisible() || !body) {
             return;
         }
         double time = BossClock.renderTime(partialTick);
@@ -64,8 +74,16 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
                 this.danger.begin(KrakenGlows.gold(time));
             }
         }
+        this.armsGlow = entity.volleyGlows(KrakenVolley.ARMS, time);
+        this.tentaclesGlow = entity.volleyGlows(KrakenVolley.TENTACLES, time);
+        if (this.armsGlow || this.tentaclesGlow) {
+            this.volley.begin(KrakenGlows.pink(time));
+        } else {
+            this.volley.skip();
+        }
         super.render(entity, entityYaw, partialTick, poseStack, bufferSource, packedLight);
         this.danger.skip();
+        this.volley.skip();
     }
 
     @Override
@@ -98,6 +116,21 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
         return (mask & (1 << this.glow.ordinal())) != 0;
     }
 
+    private boolean raised(GeoBone bone) {
+        KrakenVolley pair = this.volleyBones.computeIfAbsent(bone, KrakenRenderer::volleyOf);
+        return pair == KrakenVolley.ARMS ? this.armsGlow : pair == KrakenVolley.TENTACLES && this.tentaclesGlow;
+    }
+
+    @Nullable
+    private static KrakenVolley volleyOf(GeoBone bone) {
+        for (KrakenVolley volley : KrakenVolley.values()) {
+            if (volley.owns(bone.getName())) {
+                return volley;
+            }
+        }
+        return null;
+    }
+
     private static int glowMask(GeoBone bone) {
         int mask = 0;
         for (KrakenAction.Glow glow : KrakenAction.Glow.values()) {
@@ -122,6 +155,9 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
             if (this.kraken.danger.open() && this.kraken.lit(bone)) {
                 this.kraken.danger.note(poseStack, bone);
             }
+            if (this.kraken.volley.open() && this.kraken.raised(bone)) {
+                this.kraken.volley.note(poseStack, bone);
+            }
         }
 
         @Override
@@ -129,6 +165,32 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity> {
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
                            int packedLight, int packedOverlay) {
             this.kraken.danger.draw(this.kraken, poseStack, bufferSource);
+            this.kraken.volley.draw(this.kraken, poseStack, bufferSource);
+        }
+    }
+
+    private static final class ShieldLayer extends GeoRenderLayer<KrakenEntity> {
+        private static final ResourceLocation PATTERN = ResourceLocation.withDefaultNamespace("textures/entity/wither/wither_armor.png");
+        private static final float DRIFT = 0.005F;
+
+        private ShieldLayer(GeoEntityRenderer<KrakenEntity> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void render(PoseStack poseStack, KrakenEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
+                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick,
+                           int packedLight, int packedOverlay) {
+            double time = BossClock.renderTime(partialTick);
+            float strength = animatable.shield(time);
+            if (strength <= 0.0F) {
+                return;
+            }
+            float drift = (float) (time * DRIFT % 1.0D);
+            RenderType swirl = RenderType.energySwirl(PATTERN, drift, drift);
+            int colour = FastColor.ARGB32.color(255, Math.round(0x4F * strength), Math.round(0xD0 * strength), Math.round(0xE8 * strength));
+            this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, swirl, bufferSource.getBuffer(swirl),
+                    partialTick, 0xF000F0, OverlayTexture.NO_OVERLAY, colour);
         }
     }
 

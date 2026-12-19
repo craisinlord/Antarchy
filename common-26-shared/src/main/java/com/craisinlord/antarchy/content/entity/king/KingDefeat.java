@@ -16,40 +16,45 @@ public final class KingDefeat {
     private static final int FALLS = 24;
     private static final double GRAVITY = 0.08D;
     private static final int MOST_DROP = 320;
+    private static final double INSIDE = 8.0D;
 
     private final KingFight fight;
     @Nullable
     private Vec3 landing;
+    @Nullable
+    private Vec3 onBough;
     private int landsAt = Integer.MAX_VALUE;
+    private int falls = FALLS;
 
     KingDefeat(KingFight fight) {
         this.fight = fight;
     }
 
-    public void begin() {
+    public void begin(boolean down) {
         KingEntity boss = this.fight.boss();
         long now = this.fight.now();
         for (KingTrack track : KingTrack.ALL) {
             boss.endMove(track);
         }
         boss.stopPath();
-        boss.startMove(KingTrack.BODY, KingMove.DEFEAT, now, 1.0F);
+        this.fight.tearOff(KingHead.CROWN);
+        boss.startMove(KingTrack.CROWN, KingMove.DEFEAT, now, 1.0F);
         boss.setStriding(false);
         boss.open(KingOpening.NONE, 0L);
-        this.fight.law().clear();
-        this.fight.court().clear();
         this.fight.effects().lastLight();
         this.fight.effects().sound(AntarchySoundEvents.KING_DEATH.get(), boss.position(), 5.0F, 1.0F);
         this.landsAt = Integer.MAX_VALUE;
         this.landing = null;
+        this.onBough = this.fight.place().onTree() ? boss.footing(this.fight.place().inside(boss.position(), INSIDE)) : null;
+        this.falls = down ? 0 : FALLS;
     }
 
     public void tick(int deathTime) {
         KingEntity boss = this.fight.boss();
-        if (deathTime >= FALLS && this.landing == null) {
+        if (deathTime >= this.falls && this.landing == null) {
             Vec3 from = boss.position();
-            this.landing = this.floorUnder(from);
-            double drop = from.y - this.landing.y;
+            this.landing = this.onBough != null ? this.onBough : this.floorUnder(from);
+            double drop = from.distanceTo(this.landing);
             int ticks = Math.max(4, (int) Math.round(Math.sqrt(2.0D * Math.max(0.0D, drop) / GRAVITY)));
             if (drop > 0.5D) {
                 boss.followPath(MotionPath.from(this.fight.now(), from).to(ticks, this.landing, MotionPath.Ease.IN).build());

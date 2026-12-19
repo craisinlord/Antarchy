@@ -131,10 +131,13 @@ final class FoldedBeam extends QueenHeadAttack {
     static void stepThrough(QueenFight fight, QueenTearEntity tear, QueenHead head) {
         Vec3 door = tear.center();
         for (Player player : fight.level().getEntitiesOfClass(Player.class, tear.getBoundingBox().inflate(STEP_IN))) {
-            if (!fight.boss().canTargetEntity(player) || player.getBoundingBox().getCenter().distanceTo(door) > STEP_IN) {
+            if (!fight.boss().canTargetEntity(player) || player.isPassenger() || player.getBoundingBox().getCenter().distanceTo(door) > STEP_IN) {
                 continue;
             }
             Vec3 beside = fight.mouth(head).add(fight.forward().scale(-BESIDE_HEAD)).add(fight.right().scale(head.side() * BESIDE_HEAD));
+            if (fight.cage() != null) {
+                QueenCagePlates.putOnSide(player, fight.upAt(beside) < 0.0D);
+            }
             player.teleportTo(beside.x, beside.y, beside.z);
             player.resetFallDistance();
             player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, OPENING_TICKS, 0, false, false, true));

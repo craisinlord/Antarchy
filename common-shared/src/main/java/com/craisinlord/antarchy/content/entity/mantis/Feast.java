@@ -85,7 +85,7 @@ final class Feast extends AlphaAttack {
         double best = RANGE;
         Vec3 at = this.boss.position();
         for (MantisEntity mantis : this.fight.level().getEntitiesOfClass(MantisEntity.class,
-                this.boss.getBoundingBox().inflate(RANGE), candidate -> !candidate.isRemoved() && !candidate.isPassenger() && !(candidate instanceof AlphaMantisEntity))) {
+                this.boss.getBoundingBox().inflate(RANGE), candidate -> !candidate.isRemoved() && !candidate.isPassenger() && !candidate.hasCustomName() && !(candidate instanceof AlphaMantisEntity))) {
             double distance = AlphaFight.flatDistance(at, mantis.position());
             if (distance < best && Math.abs(mantis.getY() - at.y) < 4.0D
                     && (!this.fight.colony().owns(mantis) || mantis.follower().free())

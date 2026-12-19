@@ -172,7 +172,7 @@ final class AntzillaFight {
                 continue;
             }
             strike.land(now);
-            if (strike.mark.live(now) && strike.kind != AntzillaStrike.Kind.LASER) {
+            if (strike.mark.live(now)) {
                 for (LivingEntity victim : this.level.getEntitiesOfClass(LivingEntity.class, strike.area(), this.boss::canTargetEntity)) {
                     if (!this.strikes.contains(strike)) {
                         break;

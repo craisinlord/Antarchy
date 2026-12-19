@@ -105,7 +105,7 @@ public final class WormHookTetherRenderHandler {
             Vec3 handPos = tetherStart(player, event.getPartialTick());
             for (int i = points.size() - 1; i > 0; i--) {
                 Vec3 start = i == points.size() - 1 ? handPos : points.get(i);
-                Vec3 end = points.get(i - 1);
+                Vec3 end = i == 1 ? hook.getPosition(event.getPartialTick()) : points.get(i - 1);
                 buildTether(buffer, pose, start, end, cameraPos);
             }
         }

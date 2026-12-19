@@ -28,6 +28,7 @@ import net.minecraft.world.item.equipment.ArmorType;
 import org.jspecify.annotations.Nullable;
 
 public class RoyalAssailantArmorItem extends Item {
+    private static final String TOGGLED_INVERSION_TAG = "antarchy.toggled_inversion";
     private final ArmorType armorType;
 
     public RoyalAssailantArmorItem(ArmorMaterial material, ArmorType type, Item.Properties properties) {
@@ -103,13 +104,8 @@ public class RoyalAssailantArmorItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         super.inventoryTick(stack, level, entity, slot);
-        RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
-
-        if (this.armorType != ArmorType.CHESTPLATE || !(entity instanceof LivingEntity living)) {
-            return;
-        }
-        if (!isWearingChestplate(living)) {
-            clearToggledInversion(living);
+        if (entity.tickCount % RoyalGearHelper.CHECK_TICKS == 0) {
+            RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
         }
     }
 
@@ -141,12 +137,23 @@ public class RoyalAssailantArmorItem extends Item {
         MobEffectInstance existing = player.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
         if (existing != null && existing.isInfiniteDuration()) {
             player.removeEffect(AntarchyObjects.INVERTED_EFFECT.get());
+            player.removeTag(TOGGLED_INVERSION_TAG);
         } else {
+            player.addTag(TOGGLED_INVERSION_TAG);
             player.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), -1, 0, false, false, true));
         }
     }
 
+    public static void endInversionWithoutChestplate(ServerPlayer player) {
+        if (!isWearingChestplate(player)) {
+            clearToggledInversion(player);
+        }
+    }
+
     private static void clearToggledInversion(LivingEntity entity) {
+        if (!entity.removeTag(TOGGLED_INVERSION_TAG)) {
+            return;
+        }
         MobEffectInstance existing = entity.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
         if (existing != null && existing.isInfiniteDuration()) {
             entity.removeEffect(AntarchyObjects.INVERTED_EFFECT.get());

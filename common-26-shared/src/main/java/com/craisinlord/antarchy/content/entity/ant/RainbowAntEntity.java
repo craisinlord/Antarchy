@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.ant;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.compat.infinity.InfinityCompat;
 import com.craisinlord.antarchy.compat.infinity.InfinityWarpResult;
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -416,7 +417,8 @@ public class RainbowAntEntity extends BaseAntEntity implements GeoEntity {
                     throw new RuntimeException(exception);
                 }
             });
-        } catch (IOException | RuntimeException ignored) {
+        } catch (IOException | RuntimeException exception) {
+            Antarchy.LOGGER.warn("Could not delete {}", path, exception);
         }
     }
 }

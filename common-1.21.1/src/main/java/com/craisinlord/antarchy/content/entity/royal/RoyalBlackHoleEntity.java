@@ -8,6 +8,7 @@ import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCageLayout;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
+import com.craisinlord.antarchy.content.item.RoyalGuardianSwordAbilities;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.time.TimeDilationAnchor;
 import com.craisinlord.anthology.time.TimeDilationApi;
@@ -80,6 +81,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     private static final double CONFINED_CORE_RADIUS = 2.5D;
     private static final int OPEN_ACTIVE_TICKS = 200;
     private static final int CAST_COLLAPSE_TICKS = 18;
+    private static final int THROW_TICKS = 12;
     private static final double CAST_FIELD_SHARE = 0.55D;
     private static final double CAST_FIELD_RATE = 0.6D;
     private static final double FIELD_RATE = 0.18D;
@@ -150,6 +152,8 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
     @Nullable
     private Vec3 destination;
     private boolean cast;
+    private boolean crushed;
+    private double crushDamage;
     @Nullable
     private Runnable onCollapse;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -189,6 +193,35 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
         hole.entityData.set(CONFINED, confined);
         hole.setGravityInverted(inverted);
         return hole;
+    }
+
+    public void throwTo(Vec3 lands) {
+        this.destination = lands;
+        this.travelTicksRemaining = THROW_TICKS;
+        this.entityData.set(VISUAL_GROWTH, 0.15F);
+    }
+
+    public boolean isOwnedBy(Player player) {
+        return player.getUUID().equals(this.ownerId);
+    }
+
+    public boolean holds(Vec3 point) {
+        return this.effectCenter().distanceTo(point) <= this.effectRadius();
+    }
+
+    public boolean crush(double damagePerEnemy, double mostDamage) {
+        if (this.isCollapsing() || this.travelTicksRemaining > 0 || !(this.level() instanceof ServerLevel level)) {
+            return false;
+        }
+        Vec3 center = this.effectCenter();
+        long caught = level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(this.effectRadius()),
+                living -> living.isAlive() && !this.isImmune(living) && this.holds(living.position())).size();
+        this.crushed = true;
+        this.crushDamage = Math.min(mostDamage, caught * damagePerEnemy);
+        this.entityData.set(COLLAPSING, true);
+        this.age = 0;
+        level.playSound(null, center.x, center.y, center.z, SoundEvents.BEACON_DEACTIVATE, SoundSource.PLAYERS, 2.0F, 0.6F);
+        return true;
     }
 
     public static int castCollapseTicks() {
@@ -356,7 +389,7 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             }
             return;
         }
-        if (this.cast) {
+        if (this.cast || this.crushed) {
             this.entityData.set(VISUAL_GROWTH, this.fullSize() * Math.max(0.12F, 1.0F - this.age / (float) this.collapseDurationTicks()));
         }
         if (this.usesColumnEffects() && !this.isConfined() && this.age % 3 == 0 && this.level() instanceof ServerLevel level) {
@@ -734,7 +767,10 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             }
             double distance = Math.max(1.0D, living.position().distanceTo(center));
             float falloff = (float) Math.max(0.25D, 1.0D - distance / radius);
-            living.hurt(source, this.scaledHoleDamage(26.0D * falloff));
+            if (this.crushed) {
+                living.invulnerableTime = 0;
+            }
+            living.hurt(source, this.scaledHoleDamage((26.0D + this.crushDamage) * falloff));
             Vec3 launch = living.position().subtract(center).normalize().scale(2.6D * falloff);
             living.setDeltaMovement(launch.x, 1.1D * falloff + 0.4D, launch.z);
             living.hasImpulse = true;
@@ -750,6 +786,9 @@ public class RoyalBlackHoleEntity extends Entity implements GeoEntity, TimeDilat
             return true;
         }
         LivingEntity owner = this.ownerEntity();
+        if (owner instanceof Player player && RoyalGuardianSwordAbilities.isFriendly(player, entity)) {
+            return true;
+        }
         if (owner instanceof QueenEntity) {
             return entity.getType().is(AntarchyTags.Entities.QUEEN_DOES_NOT_ATTACK);
         }

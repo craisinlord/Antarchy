@@ -26,8 +26,19 @@ final class KrakenClipBlend {
         mix(rest, bones, snapshots, share);
     }
 
+    static void over(ControllerState clip, BoneSnapshots snapshots, float share) {
+        BoneAnimation[] bones = clip.animationPoint().animation().boneAnimations();
+        float[] under = kept(bones, snapshots);
+        AnimationProcessor.createBoneSnapshots(clip, snapshots);
+        mix(under, bones, snapshots, share);
+    }
+
     private static float[] pose(ControllerState state, BoneAnimation[] bones, BoneSnapshots snapshots) {
         AnimationProcessor.createBoneSnapshots(state, snapshots);
+        return kept(bones, snapshots);
+    }
+
+    private static float[] kept(BoneAnimation[] bones, BoneSnapshots snapshots) {
         float[] pose = new float[bones.length * VALUES];
         for (int i = 0; i < bones.length; i++) {
             BoneSnapshot bone = snapshots.get(bones[i].boneName()).orElse(null);

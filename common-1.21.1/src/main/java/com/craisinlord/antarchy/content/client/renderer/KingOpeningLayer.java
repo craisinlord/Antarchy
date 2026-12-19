@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.anthology.boss.BossClock;
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.king.KingOpening;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
@@ -22,7 +23,7 @@ import software.bernie.geckolib.cache.object.GeoBone;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
 
 final class KingOpeningLayer extends GeoRenderLayer<KingEntity> {
-    private static final ResourceLocation PLAIN = ResourceLocation.withDefaultNamespace("textures/misc/white.png");
+    private static final ResourceLocation MASK = Antarchy.id("textures/entity/king/king_mask.png");
     private static final double PULSE_SPEED = 0.4D;
     private static final int PULSE_STEPS = 4;
     private static final float DIMMEST = 0.16F;
@@ -30,10 +31,9 @@ final class KingOpeningLayer extends GeoRenderLayer<KingEntity> {
     private static final float GOLD_GREEN = 0.74F;
     private static final float GOLD_BLUE = 0.22F;
 
-    private static final RenderType GLOW = RenderType.eyes(PLAIN);
+    private static final RenderType GLOW = RenderType.eyes(MASK);
 
     private final List<Lit> lit = new ArrayList<>();
-    private KingOpening opening = KingOpening.NONE;
     private double time;
 
     KingOpeningLayer(KingRenderer renderer) {
@@ -44,14 +44,14 @@ final class KingOpeningLayer extends GeoRenderLayer<KingEntity> {
     public void preRender(PoseStack poseStack, KingEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                           MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
         this.lit.clear();
-        this.time = BossClock.renderTime(partialTick);
-        this.opening = animatable.openingAt(this.time);
     }
 
     @Override
     public void renderForBone(PoseStack poseStack, KingEntity animatable, GeoBone bone, RenderType renderType,
                               MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-        if (this.opening == KingOpening.NONE || bone.isHidden() || !opens(this.opening, bone)) {
+        this.time = BossClock.renderTime(partialTick);
+        KingOpening opening = animatable.openingAt(this.time);
+        if (opening == KingOpening.NONE || bone.isHidden() || !opens(opening, bone)) {
             return;
         }
         PoseStack.Pose pose = poseStack.last();

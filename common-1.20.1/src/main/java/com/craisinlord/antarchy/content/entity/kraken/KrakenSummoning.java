@@ -46,8 +46,8 @@ final class KrakenSummoning extends KrakenAttack {
     private static final double BOMB_SURFACES = 1.4D;
     private static final double BOMB_RADIUS = 4.0D;
     private static final double BOMB_FLOAT = 0.2D;
-    private static final double THROW_OUT = 1.5D;
-    private static final double THROW_UP = 0.7D;
+    private static final double THROW_OUT = 0.8D;
+    private static final double THROW_UP = 0.45D;
     private static final int CALM_HEARTBEAT = 20;
     private static final int HAZARD_HEARTBEAT = 12;
     private static final int BOLT_TICKS = 50;
@@ -105,6 +105,7 @@ final class KrakenSummoning extends KrakenAttack {
         this.phaseStart = this.fight.now();
         this.soundAt(this.middle, SoundEvents.CONDUIT_ACTIVATE, 5.0F, 0.5F);
         this.soundAt(this.middle, SoundEvents.SQUID_SQUIRT, 3.0F, 0.5F);
+        this.boss.claimStorm();
         KrakenEffects.weather(this.fight.level(), 0, STORM_TICKS, true, true);
     }
 
@@ -230,7 +231,7 @@ final class KrakenSummoning extends KrakenAttack {
         long fires = this.whirlTick(strike);
         long hangs = fires - Math.round((tell + SETTLE) * KrakenFight.TICKS);
         long leaves = hangs - Math.round((LEAP - SETTLE) * KrakenFight.TICKS);
-        KrakenMissile.launch(this.fight, victim, start, hang, leaves, hangs, fires, true);
+        KrakenMissile.launch(this.fight, victim, start, hang, leaves, hangs, fires, true, false);
         KrakenEffects.splash(this.fight.level(), new Vec3(hang.x, seaY, hang.z), 1.5D);
     }
 
@@ -354,8 +355,8 @@ final class KrakenSummoning extends KrakenAttack {
         this.boss.water().setWhirl(null);
         this.boss.water().setSwell(null);
         this.boss.waterChanged();
-        this.boss.emerged();
-        refund(this.fight.level(), this.altar, this.ink);
+        this.boss.giveBackInk();
+        KrakenEffects.weather(this.fight.level(), STORM_TICKS, 0, false, false);
         if (!this.boss.isRemoved()) {
             this.boss.discard();
         }

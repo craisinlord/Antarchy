@@ -134,6 +134,6 @@ final class Snatch extends AlphaAttack {
 
     private boolean edible(LivingEntity other) {
         return other != this.boss && other.getBbWidth() < WIDEST_PREY && other.getVehicle() != this.boss
-                && (this.boss.canFight(other) || other instanceof MantisEntity && other.isAlive() && !other.isPassenger());
+                && (this.boss.canFight(other) || other instanceof MantisEntity && other.isAlive() && !other.isPassenger() && !other.hasCustomName());
     }
 }

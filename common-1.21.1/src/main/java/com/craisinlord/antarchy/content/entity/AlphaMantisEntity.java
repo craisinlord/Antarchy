@@ -1037,14 +1037,20 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         this.bossEvent.removeAllPlayers();
     }
 
-    void resetFight() {
+    void leaveFight() {
         if (this.fight != null) {
             this.fight.cancel();
-            this.fight.chooser().reset();
             this.fight.colony().release();
         }
         this.finishCommittedAttack();
         this.stopFlightBurst();
+    }
+
+    void resetFight() {
+        this.leaveFight();
+        if (this.fight != null) {
+            this.fight.chooser().reset();
+        }
         this.woken = false;
         this.justSpawned = false;
         this.entityData.set(STAGE, 1);

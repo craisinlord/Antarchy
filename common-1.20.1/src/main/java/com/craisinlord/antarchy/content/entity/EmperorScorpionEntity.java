@@ -679,13 +679,20 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
             }
             return;
         }
+        if (!this.encounterActive && this.getHealth() < this.getMaxHealth()) {
+            return;
+        }
         if (!this.returning && this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
             this.disengageTicks = 0;
             return;
         }
         this.disengageTicks++;
         if (this.disengageTicks >= RESET_DELAY_TICKS || this.returning && this.isHome()) {
-            this.resetEncounter();
+            if (this.getHealth() >= this.getMaxHealth()) {
+                this.resetEncounter();
+            } else {
+                this.leaveEncounter();
+            }
         }
     }
 
@@ -710,6 +717,18 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         return !this.isBusy() && this.getTarget() == null && this.disengageTicks > 0 && !this.isHome();
     }
 
+    private void leaveEncounter() {
+        this.fight.cancel();
+        this.fight.venom().clear();
+        this.fight.small().discardAll();
+        this.encounterActive = false;
+        this.returning = false;
+        this.disengageTicks = 0;
+        this.getNavigation().stop();
+        this.goHome();
+        this.fight.small().fillSeats();
+    }
+
     private void resetEncounter() {
         this.fight.cancel();
         this.fight.chooser().reset();
@@ -730,6 +749,12 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
         this.disengageTicks = 0;
         this.getNavigation().stop();
         this.setHealth(this.getMaxHealth());
+        this.goHome();
+        this.fallAsleep();
+        this.fight.small().fillSeats();
+    }
+
+    private void goHome() {
         this.sendReturnEffects();
         BlockPos home = this.encounterHome;
         if (home != null && !this.isHome() && this.level().hasChunkAt(home)) {
@@ -738,8 +763,6 @@ public class EmperorScorpionEntity extends Monster implements GeoEntity, Glimmer
             this.setDeltaMovement(Vec3.ZERO);
             this.sendReturnEffects();
         }
-        this.fallAsleep();
-        this.fight.small().fillSeats();
     }
 
     private void sendReturnEffects() {

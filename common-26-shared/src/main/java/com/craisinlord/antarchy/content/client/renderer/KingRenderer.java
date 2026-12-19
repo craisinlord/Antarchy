@@ -1,8 +1,7 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.KingModel;
-import com.craisinlord.antarchy.content.client.model.NeckDroop;
-import com.craisinlord.antarchy.content.entity.king.KingGaze;
+import com.craisinlord.antarchy.content.client.vfx.ShadowPass;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.king.KingOpening;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
@@ -13,9 +12,7 @@ import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -24,13 +21,17 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 
 public class KingRenderer extends GeoEntityRenderer<KingEntity, KingRenderer.KingRenderState> {
     private static final float SHADOW_RADIUS = 3.0F * KingModel.RENDER_SCALE;
@@ -39,12 +40,22 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity, KingRenderer.Kin
     private static final double CULL_OUT = 22.0D;
     private static final double CULL_UP = 24.0D;
 
+    private static final Map<KingEntity, Throats> THROATS = new WeakHashMap<>();
+    private static final Map<String, KingHead> THROAT_BONES = Map.of("beam_anchor_left", KingHead.FIRE, "beam_anchor_center", KingHead.CROWN, "beam_anchor_right", KingHead.ICE);
+    private static final double THROAT_FRESH_TICKS = 2.0D;
+
+    private final KingModel posed;
     private final Map<KingEntity, Stumps> stumps = new WeakHashMap<>();
-    private final Map<KingEntity, NeckDroop> droops = new WeakHashMap<>();
 
     public KingRenderer(EntityRendererProvider.Context context) {
-        super(context, new KingModel());
+        this(context, new KingModel());
+    }
+
+    private KingRenderer(EntityRendererProvider.Context context, KingModel model) {
+        super(context, model);
+        this.posed = model;
         this.shadowRadius = SHADOW_RADIUS;
+        this.withRenderLayer(new Emissive(this));
         this.withRenderLayer(new GlimmerLayer(this));
         this.withRenderLayer(new KingOpeningLayer(this));
     }
@@ -57,42 +68,16 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity, KingRenderer.Kin
     @Override
     public void addRenderData(KingEntity entity, Void relatedObject, KingRenderState state, float partialTick) {
         super.addRenderData(entity, relatedObject, state, partialTick);
+        state.king = entity;
+        state.renderTick = partialTick;
         state.clockTime = BossClock.renderTime(partialTick);
         state.opening = entity.openingAt(state.clockTime);
         state.broken = entity.brokenHeads();
         state.glimmer = entity.isGlimmerEcho();
-        state.turns = turns(entity, partialTick);
-        NeckDroop droop = this.droops.computeIfAbsent(entity, ignored -> new NeckDroop());
-        for (KingHead head : KingHead.values()) {
-            float sag = droop.sag(head, entity.broken(head), state.clockTime);
-            if (sag > 0.0F) {
-                state.turns.add(new Turn(head.stumpBone(), -NeckDroop.SPLAY * sag * (float) head.sign(), NeckDroop.PITCH * sag));
-            }
-        }
+        state.flashing = entity.hurtTime > 0 && !entity.isDeadOrDying();
         state.stumps = this.stumps.computeIfAbsent(entity, ignored -> new Stumps(state.broken));
         state.stumps.watch(state.broken, state.clockTime);
         state.stumps.smoke(entity, state.clockTime);
-    }
-
-    private static List<Turn> turns(KingEntity king, float partialTick) {
-        KingGaze gaze = king.gaze();
-        gaze.update(king, partialTick);
-        double now = gaze.now();
-        List<Turn> turns = new ArrayList<>();
-        for (KingGaze.Head head : gaze.heads()) {
-            double weight = head.weight();
-            if (weight <= 0.0D) {
-                continue;
-            }
-            for (int part = 0; part < 4; part++) {
-                double fidget = part == 3 ? head.fidgetDegrees(now) : 0.0D;
-                double yaw = Math.toRadians(head.yawDegrees(part) + fidget) * weight;
-                double pitch = Math.toRadians(head.pitchDegrees(part)) * weight;
-                turns.add(new Turn(head.bone(part), (float) yaw, (float) pitch));
-            }
-            turns.add(new Turn(head.bone(4), 0.0F, (float) (Math.toRadians(head.jawDegrees(now)) * weight)));
-        }
-        return turns;
     }
 
     @Override
@@ -105,20 +90,36 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity, KingRenderer.Kin
                 pass.addBonePositionListener(head.pieceBone(), (world, model, local) -> state.stumps.tornAt(head, world));
             }
         }
+        if (state.king != null && !ShadowPass.isDrawing()) {
+            Throats throats = THROATS.computeIfAbsent(state.king, ignored -> new Throats());
+            throats.time = state.clockTime;
+            THROAT_BONES.forEach((name, head) ->
+                    pass.model().getBone(name).ifPresent(bone -> pass.addPerBoneRender(bone, (posed, part, tasks) -> throats.find(posed, head))));
+        }
     }
 
     @Override
     public void adjustModelBonesForRender(RenderPassInfo<KingRenderState> pass, BoneSnapshots snapshots) {
         super.adjustModelBonesForRender(pass, snapshots);
         KingRenderState state = pass.renderState();
-        for (Turn turn : state.turns) {
-            snapshots.ifPresent(turn.bone(), bone -> bone.setRotY(bone.getRotY() - turn.yaw()).setRotX(bone.getRotX() - turn.pitch()));
+        if (state.king != null) {
+            this.posed.pose(state.king, pass.model().boneLookup().get().values(), snapshots, state.renderTick);
         }
         for (KingHead head : KingHead.values()) {
             if ((state.broken & head.bit()) != 0) {
                 snapshots.ifPresent(head.pieceBone(), bone -> bone.skipRender(true).skipChildrenRender(true));
             }
         }
+    }
+
+    @Override
+    protected int getBlockLightLevel(KingEntity entity, BlockPos pos) {
+        return KingLight.around(entity.level(), pos, LightLayer.BLOCK);
+    }
+
+    @Override
+    protected int getSkyLightLevel(KingEntity entity, BlockPos pos) {
+        return KingLight.around(entity.level(), pos, LightLayer.SKY);
     }
 
     @Override
@@ -149,6 +150,20 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity, KingRenderer.Kin
         return 0.0F;
     }
 
+    private static final class Emissive extends GeoRenderLayer<KingEntity, Void, KingRenderState> {
+        private Emissive(GeoRenderer<KingEntity, Void, KingRenderState> renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void submitRenderTask(RenderPassInfo<KingRenderState> pass, SubmitNodeCollector collector) {
+            KingRenderState state = pass.renderState();
+            if (pass.willRender() && !state.glimmer && !state.flashing) {
+                BoneSubmits.model(pass, collector, RenderTypes.eyes(KingModel.EMISSIVE_TEXTURE), 1, 0xF000F0, OverlayTexture.NO_OVERLAY, 0xFFFFFFFF);
+            }
+        }
+    }
+
     private static final class GlimmerLayer extends GeoRenderLayer<KingEntity, Void, KingRenderState> {
         private GlimmerLayer(GeoRenderer<KingEntity, Void, KingRenderState> renderer) {
             super(renderer);
@@ -163,16 +178,34 @@ public class KingRenderer extends GeoEntityRenderer<KingEntity, KingRenderer.Kin
         }
     }
 
-    private record Turn(String bone, float yaw, float pitch) {
+    @Nullable
+    public static Vec3 throat(@Nullable KingEntity king, KingHead head, double time) {
+        Throats throats = king == null ? null : THROATS.get(king);
+        return throats != null && Math.abs(time - throats.time) < THROAT_FRESH_TICKS ? throats.at[head.ordinal()] : null;
+    }
+
+    private static final class Throats {
+        private final Vec3[] at = new Vec3[KingHead.values().length];
+        private double time;
+
+        private void find(RenderPassInfo<KingRenderState> pass, KingHead head) {
+            if ((pass.renderState().broken & head.bit()) == 0) {
+                Vector3f point = pass.poseStack().last().pose().transformPosition(new Vector3f());
+                this.at[head.ordinal()] = pass.cameraState().pos.add(point.x, point.y, point.z);
+            }
+        }
     }
 
     public static final class KingRenderState extends LivingEntityRenderState {
         KingOpening opening = KingOpening.NONE;
         double clockTime;
-        private List<Turn> turns = List.of();
+        @Nullable
+        private KingEntity king;
+        private float renderTick;
         private Stumps stumps = new Stumps(0);
         private int broken;
         private boolean glimmer;
+        private boolean flashing;
     }
 
     private static final class Stumps {

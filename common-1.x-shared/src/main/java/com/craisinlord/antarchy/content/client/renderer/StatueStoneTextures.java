@@ -133,6 +133,7 @@ public final class StatueStoneTextures {
         try (InputStream stream = resource.get().open()) {
             return NativeImage.read(stream);
         } catch (IOException | RuntimeException exception) {
+            Antarchy.LOGGER.warn("Could not read {}", location, exception);
             return null;
         }
     }

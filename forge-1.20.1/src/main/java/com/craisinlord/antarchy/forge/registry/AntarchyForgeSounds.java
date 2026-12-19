@@ -191,12 +191,17 @@ public final class AntarchyForgeSounds {
     public static final RegistryObject<SoundEvent> SKULKING_FRIGHT_HURT = registerSoundEvent("skulking_fright_hurt");
     public static final RegistryObject<SoundEvent> SKULKING_FRIGHT_BITE = registerSoundEvent("skulking_fright_bite");
     public static final RegistryObject<SoundEvent> SKULKING_FRIGHT_FLY_LOOP = registerSoundEvent("skulking_fright_fly_loop");
+    public static final RegistryObject<SoundEvent> SKULKING_FRIGHT_HUSH = registerSoundEvent("skulking_fright_hush");
     public static final RegistryObject<SoundEvent> HERCULES_BEETLE_IDLE = registerSoundEvent("hercules_beetle_idle");
     public static final RegistryObject<SoundEvent> HERCULES_BEETLE_HURT = registerSoundEvent("hercules_beetle_hurt");
     public static final RegistryObject<SoundEvent> HERCULES_BEETLE_ATTACK = registerSoundEvent("hercules_beetle_attack");
     public static final RegistryObject<SoundEvent> HERCULES_BEETLE_CRY = registerSoundEvent("hercules_beetle_cry");
     public static final RegistryObject<SoundEvent> HERCULES_BEETLE_CHARGE_START = registerSoundEvent("hercules_beetle_charge_start");
     public static final RegistryObject<SoundEvent> HERCULES_BEETLE_KNOCKED_DOWN = registerSoundEvent("hercules_beetle_knocked_down");
+    public static final RegistryObject<SoundEvent> HERCULES_BEETLE_DEATH = registerSoundEvent("hercules_beetle_death");
+    public static final RegistryObject<SoundEvent> HERCULES_BEETLE_STEP = registerSoundEvent("hercules_beetle_step");
+    public static final RegistryObject<SoundEvent> HERCULES_BEETLE_FLY = registerSoundEvent("hercules_beetle_fly");
+    public static final RegistryObject<SoundEvent> HERCULES_BEETLE_WING_QUIRK = registerSoundEvent("hercules_beetle_wing_quirk");
     public static final RegistryObject<SoundEvent> SPRINGBUG_IDLE = registerSoundEvent("springbug_idle");
     public static final RegistryObject<SoundEvent> SPIT_BUG_IDLE = registerSoundEvent("spit_bug_idle");
     public static final RegistryObject<SoundEvent> SPRINGBUG_HURT = registerSoundEvent("springbug_hurt");
@@ -363,6 +368,8 @@ public final class AntarchyForgeSounds {
     public static final RegistryObject<SoundEvent> BRUTALFLY_SCREECH = registerSoundEvent("brutalfly_screech");
     public static final RegistryObject<SoundEvent> BRUTALFLY_THEME_INTRO = registerSoundEvent("brutalfly_theme_intro");
     public static final RegistryObject<SoundEvent> BRUTALFLY_THEME_LOOP = registerSoundEvent("brutalfly_theme_loop");
+    public static final RegistryObject<SoundEvent> ANTZILLA_THEME_INTRO = registerSoundEvent("antzilla_theme_intro");
+    public static final RegistryObject<SoundEvent> ANTZILLA_THEME_LOOP = registerSoundEvent("antzilla_theme_loop");
     public static final RegistryObject<SoundEvent> BRUTALFLY_CHARGE = registerSoundEvent("brutalfly_charge");
     public static final RegistryObject<SoundEvent> BRUTALFLY_SPLAT = registerSoundEvent("brutalfly_splat");
     public static final RegistryObject<SoundEvent> BRUTALFLY_SLAM = registerSoundEvent("brutalfly_slam");

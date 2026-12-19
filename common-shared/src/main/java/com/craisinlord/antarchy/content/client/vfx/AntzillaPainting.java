@@ -116,11 +116,16 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
             switch (action) {
                 case EMERGE -> this.roar(pen, time - 8.0D, 1.6D, false);
                 case ROAR -> this.roar(pen, time - 0.4D, 1.2D, false);
-                case SWAT -> this.slice(pen, time - SWAT_SWINGS, 0.8D, -0.7D, SWAT_REACH, 2.5D, -1.0D);
+                case SWAT -> this.swat(pen, time, 1.0D);
+                case SWAT_LEFT -> this.swat(pen, time, -1.0D);
                 case CHARGE -> this.crouch(pen, time);
                 case CHARGE_LOOKBACK -> {
                     this.crouch(pen, time);
-                    this.slice(pen, time - 4.6D - SWAT_SWINGS, 0.8D, -0.7D, SWAT_REACH, 2.5D, -1.0D);
+                    this.swat(pen, time - 4.6D, 1.0D);
+                }
+                case CHARGE_LOOKBACK_LEFT -> {
+                    this.crouch(pen, time);
+                    this.swat(pen, time - 4.6D, -1.0D);
                 }
                 case GRAB -> this.grab(pen, time);
                 case GRAB_CAUGHT -> star(pen, this.point(1.2D, 1.8D, 12.0D), 2.4D, time - 1.75D, 0.4D);
@@ -220,6 +225,10 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
             for (int i = 0; i < 2; i++) {
                 gusts(pen, this.point(0.0D, 0.4D, 0.0D), 9, 46.0D, s - i * length / 2.0D, 0.9D, 60.0D + i * 9.0D);
             }
+        }
+
+        private void swat(VfxPen pen, double time, double side) {
+            this.slice(pen, time - SWAT_SWINGS, 0.8D * side, -0.7D * side, SWAT_REACH, 2.5D, -1.0D);
         }
 
         private void slice(VfxPen pen, double s, double from, double to, double reach, double low, double forward) {

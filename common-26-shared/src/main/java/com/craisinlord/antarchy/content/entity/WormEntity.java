@@ -2,6 +2,12 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.entity.worm.WormAct;
+import com.craisinlord.antarchy.content.entity.worm.WormClods;
+import com.craisinlord.antarchy.content.entity.worm.WormCrawl;
+import com.craisinlord.antarchy.content.entity.worm.WormEar;
+import com.craisinlord.antarchy.content.entity.worm.WormHunt;
+import com.craisinlord.antarchy.content.util.BlockSounds;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -10,9 +16,13 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
+import java.util.EnumMap;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -22,6 +32,8 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
@@ -35,6 +47,7 @@ import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.GoalSelector;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
@@ -43,6 +56,7 @@ import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.biome.Biome;
@@ -50,10 +64,12 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.MultifaceBlock;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.gameevent.DynamicGameEventListener;
 import net.minecraft.world.level.gamerules.GameRules;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public class WormEntity extends Monster implements GeoEntity {
     public enum GrowthStage {
@@ -93,8 +109,6 @@ public class WormEntity extends Monster implements GeoEntity {
         }
     }
 
-    private static final int SMALL_GROWTH_TICKS = 20 * 60 * 2;
-    private static final int MEDIUM_GROWTH_TICKS = 20 * 60 * 3;
     private static final ResourceKey<Biome> WORMY_CAVES = ResourceKey.create(
             Registries.BIOME,
             Antarchy.id("wormy_caves")
@@ -106,18 +120,33 @@ public class WormEntity extends Monster implements GeoEntity {
     private static final double MUCUS_TRAIL_MIN_DISTANCE_SQR = 0.36D;
     private static final EntityDataAccessor<Integer> ANIMATION_STATE = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> GROWTH_STAGE = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> ACT = SynchedEntityData.defineId(WormEntity.class, EntityDataSerializers.INT);
+    private static final Map<WormAct, RawAnimation> ACT_ANIMS = new EnumMap<>(WormAct.class);
     private static final int ANIM_INGROUND = 0;
     private static final int ANIM_CRAWL = 1;
-    private static final int ANIM_ATTACK = 2;
+    private static final int ANIM_RUSH = 2;
+    private static final double RUN_PLAYBACK = 3.75D;
+    private static final double RUSH_PLAYBACK = 2.0D;
     private static final RawAnimation INGROUND_ANIM = RawAnimation.begin().thenLoop("inground");
     private static final RawAnimation CRAWL_ANIM = RawAnimation.begin().thenLoop("crawl");
-    private static final RawAnimation ATTACK_ANIM = RawAnimation.begin().thenPlay("attack");
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
+
+    static {
+        for (WormAct act : WormAct.values()) {
+            if (act.clip != null) {
+                ACT_ANIMS.put(act, RawAnimation.begin().thenPlayAndHold(act.clip));
+            }
+        }
+    }
+
+    private final WormHunt hunt = new WormHunt(this);
+    private final WormClods clods = new WormClods(this);
+    private final WormCrawl crawl = new WormCrawl(this);
+    private final DynamicGameEventListener<WormEar> ear = new DynamicGameEventListener<>(new WormEar(this));
+    private int actTicks;
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
-    private int attackAnimationTicks;
     private int mucusTrailCooldown;
     private Vec3 lastMucusTrailPosition;
-    private int growthAge;
 
     public WormEntity(EntityType<? extends WormEntity> entityType, Level level) {
         super(entityType, level);
@@ -155,6 +184,196 @@ public class WormEntity extends Monster implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(ANIMATION_STATE, ANIM_INGROUND);
         builder.define(GROWTH_STAGE, GrowthStage.LARGE.id);
+        builder.define(ACT, WormAct.SURFACE.ordinal());
+    }
+
+    public WormAct act() {
+        return WormAct.byId(this.entityData.get(ACT));
+    }
+
+    public int actTicks() {
+        return this.actTicks;
+    }
+
+    public void setAct(WormAct act) {
+        this.entityData.set(ACT, act.ordinal());
+        this.actTicks = 0;
+    }
+
+    public WormHunt hunt() {
+        return this.hunt;
+    }
+
+    public WormClods clods() {
+        return this.clods;
+    }
+
+    public WormCrawl crawl() {
+        return this.crawl;
+    }
+
+    public GoalSelector goalSelector() {
+        return this.goalSelector;
+    }
+
+    public float loudness() {
+        return switch (this.getGrowthStage()) {
+            case SMALL -> 0.45F;
+            case MEDIUM -> 0.7F;
+            case LARGE -> 1.0F;
+        };
+    }
+
+    public float shrillness() {
+        return switch (this.getGrowthStage()) {
+            case SMALL -> 1.8F;
+            case MEDIUM -> 1.35F;
+            case LARGE -> 1.0F;
+        };
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return super.getSoundVolume() * this.loudness();
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return super.getVoicePitch() * this.shrillness();
+    }
+
+    public boolean strike(LivingEntity victim, float damage) {
+        return this.level() instanceof ServerLevel server && victim.hurtServer(server, this.damageSources().mobAttack(this), damage);
+    }
+
+    public void fling(LivingEntity victim, Vec3 motion) {
+        victim.setDeltaMovement(motion);
+        victim.needsSync = true;
+        EntityMotionSync.mark(victim);
+    }
+
+    public SoundEvent breakSound(BlockState state) {
+        return BlockSounds.breaking(this.level(), state);
+    }
+
+    public SoundEvent dirtSound() {
+        return this.breakSound(Blocks.ROOTED_DIRT.defaultBlockState());
+    }
+
+    public boolean isFood(ItemStack stack) {
+        return stack.has(DataComponents.FOOD);
+    }
+
+    public void munch() {
+        this.playSound(SoundEvents.GENERIC_EAT.value(), 0.7F, 0.75F);
+    }
+
+    public boolean mayTakeItems() {
+        return this.level() instanceof ServerLevel server && server.getGameRules().get(GameRules.MOB_GRIEFING);
+    }
+
+    public boolean isLarge() {
+        return this.getGrowthStage() == GrowthStage.LARGE;
+    }
+
+    @Override
+    public void setTarget(@Nullable LivingEntity target) {
+        super.setTarget(this.getGrowthStage() == GrowthStage.MEDIUM && this.act() == WormAct.SURFACE ? target : null);
+    }
+
+    @Override
+    public float maxUpStep() {
+        return this.isLarge() || this.act() == WormAct.RUN ? 1.1F : super.maxUpStep();
+    }
+
+    @Override
+    public void jumpFromGround() {
+        if (!this.isLarge()) {
+            super.jumpFromGround();
+        }
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return this.isLarge() && !this.isBurrower() && this.horizontalCollision && this.hunt.isClimbing() || super.onClimbable();
+    }
+
+    @Override
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
+        boolean hurt = super.hurtServer(level, source, amount);
+        if (hurt && source.getEntity() instanceof LivingEntity attacker && attacker != this) {
+            this.hunt.hurtBy(attacker.position());
+        }
+        return hurt;
+    }
+
+    public void face(float yaw) {
+        this.setYRot(yaw);
+        this.yBodyRot = yaw;
+        this.yHeadRot = yaw;
+    }
+
+    public Vec3 forwardFlat() {
+        return Vec3.directionFromRotation(0.0F, this.getYRot());
+    }
+
+    private boolean isBurrower() {
+        return !this.act().isAbove();
+    }
+
+    @Override
+    public void updateDynamicGameEventListener(BiConsumer<DynamicGameEventListener<?>, ServerLevel> update) {
+        if (this.level() instanceof ServerLevel server) {
+            update.accept(this.ear, server);
+        }
+    }
+
+    @Override
+    protected boolean isImmobile() {
+        return this.isBurrower() || super.isImmobile();
+    }
+
+    @Override
+    public void travel(Vec3 input) {
+        if (!this.isBurrower()) {
+            super.travel(input);
+        }
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.isBurrower() && super.isPushable();
+    }
+
+    @Override
+    protected void pushEntities() {
+        if (!this.isBurrower()) {
+            super.pushEntities();
+        }
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !this.act().leavesItsSpot() && super.isPickable();
+    }
+
+    @Override
+    public boolean isInvulnerableTo(ServerLevel level, DamageSource source) {
+        return this.act() == WormAct.BURIED && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY) || super.isInvulnerableTo(level, source);
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        if (!this.level().isClientSide()) {
+            this.hunt.hideParts();
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    public void die(DamageSource source) {
+        this.hunt.hideParts();
+        super.die(source);
     }
 
     public GrowthStage getGrowthStage() {
@@ -183,13 +402,26 @@ public class WormEntity extends Monster implements GeoEntity {
 
     @Override
     public EntityDimensions getDefaultDimensions(Pose pose) {
-        return this.getGrowthStage().dimensions;
+        if (!this.isLarge()) {
+            EntityDimensions mine = this.getGrowthStage().dimensions;
+            return (this.act() == WormAct.BURIED ? EntityDimensions.scalable(mine.width(), 0.3F) : mine);
+        }
+        return switch (this.act()) {
+            case SURFACE, RUN -> EntityDimensions.scalable(1.35F, 1.2F);
+            case BURIED, GAPE -> EntityDimensions.scalable(1.35F, 0.6F);
+            default -> EntityDimensions.scalable(1.35F, 1.2F);
+        };
     }
 
     @Override
     public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
         super.onSyncedDataUpdated(key);
         if (GROWTH_STAGE.equals(key)) this.refreshDimensions();
+        if (ACT.equals(key)) {
+            this.actTicks = 0;
+            this.noPhysics = this.isBurrower();
+            this.refreshDimensions();
+        }
     }
 
     @Override
@@ -198,23 +430,22 @@ public class WormEntity extends Monster implements GeoEntity {
         if (spawnReason == EntitySpawnReason.NATURAL || spawnReason == EntitySpawnReason.CHUNK_GENERATION || spawnReason == EntitySpawnReason.SPAWN_ITEM_USE) {
             float roll = this.random.nextFloat();
             this.setGrowthStage(roll < 0.4F ? GrowthStage.SMALL : roll < 0.6F ? GrowthStage.MEDIUM : GrowthStage.LARGE);
-            this.growthAge = 0;
         }
         return result;
     }
 
     @Override
-    public void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
-        output.putInt("GrowthStage", this.getGrowthStage().id);
-        output.putInt("GrowthAge", this.growthAge);
+    public void addAdditionalSaveData(ValueOutput tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("GrowthStage", this.getGrowthStage().id);
+        tag.putInt("Meals", this.hunt.meal().eaten());
     }
 
     @Override
-    public void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
-        this.entityData.set(GROWTH_STAGE, input.getIntOr("GrowthStage", GrowthStage.LARGE.id));
-        this.growthAge = input.getIntOr("GrowthAge", 0);
+    public void readAdditionalSaveData(ValueInput tag) {
+        super.readAdditionalSaveData(tag);
+        this.entityData.set(GROWTH_STAGE, tag.getIntOr("GrowthStage", GrowthStage.LARGE.id));
+        this.hunt.meal().setEaten(tag.getIntOr("Meals", 0));
         this.refreshDimensions();
         this.applyStageAttributes();
     }
@@ -232,24 +463,27 @@ public class WormEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<WormEntity>("main_controller", 0, this::mainAnimController)
-                .receiveTriggeredAnimations()
-                .triggerableAnim("attack", ATTACK_ANIM));
+        controllers.add(new AnimationController<WormEntity>("main_controller", 0, this::mainAnimController));
     }
 
     private PlayState mainAnimController(AnimationTest<WormEntity> state) {
-        if (state.controller().isPlayingTriggeredAnimation()) {
-            return PlayState.CONTINUE;
+        state.controller().setTransitionTicks(this.act() == WormAct.SURFACE ? 3 : this.act().blend);
+        state.controller().setAnimationSpeed(this.playback());
+        RawAnimation acting = ACT_ANIMS.get(this.act());
+        if (acting != null) {
+            return state.setAndContinue(acting);
         }
-        int animationState = this.entityData.get(ANIMATION_STATE);
-        if (this.getGrowthStage() != GrowthStage.LARGE && animationState != ANIM_CRAWL) {
-            return state.setAndContinue(IDLE_ANIM);
+        if (this.act() == WormAct.SURFACE && this.entityData.get(ANIMATION_STATE) == ANIM_INGROUND) {
+            return state.setAndContinue(this.isLarge() ? INGROUND_ANIM : IDLE_ANIM);
         }
-        return switch (animationState) {
-            case ANIM_CRAWL -> state.setAndContinue(CRAWL_ANIM);
-            case ANIM_ATTACK -> state.setAndContinue(ATTACK_ANIM);
-            default -> state.setAndContinue(INGROUND_ANIM);
-        };
+        return state.setAndContinue(CRAWL_ANIM);
+    }
+
+    private double playback() {
+        if (this.act() == WormAct.RUN) {
+            return RUN_PLAYBACK;
+        }
+        return this.act() == WormAct.SURFACE && this.entityData.get(ANIMATION_STATE) == ANIM_RUSH ? RUSH_PLAYBACK : 1.0D;
     }
 
     @Override
@@ -261,47 +495,42 @@ public class WormEntity extends Monster implements GeoEntity {
     public boolean doHurtTarget(ServerLevel level, Entity target) {
         boolean hurt = super.doHurtTarget(level, target);
         if (hurt && target instanceof LivingEntity) {
-            this.attackAnimationTicks = 45;
-            this.entityData.set(ANIMATION_STATE, ANIM_ATTACK);
-            if (this.getGrowthStage() == GrowthStage.LARGE) {
-                this.triggerAnim("main_controller", "attack");
-            }
-            this.playSound(AntarchySoundEvents.MOLEWORM_ATTACK.get(), 0.45F, 0.85F + this.random.nextFloat() * 0.2F);
+            this.playSound(AntarchySoundEvents.MOLEWORM_ATTACK.get(), 0.45F, 1.15F + this.random.nextFloat() * 0.2F);
         }
         return hurt;
     }
 
     @Override
     public void tick() {
+        this.noPhysics = this.isBurrower();
         super.tick();
+        this.actTicks++;
+        if (this.isBurrower()) {
+            this.setDeltaMovement(Vec3.ZERO);
+            this.yBodyRot = this.getYRot();
+            this.yHeadRot = this.getYRot();
+        }
         if (this.level().isClientSide()) {
+            this.clods.tick();
+            this.crawl.tick();
             return;
         }
-        this.tickGrowth();
-        this.tickMucusTrail();
-        if (this.attackAnimationTicks > 0) {
-            this.attackAnimationTicks--;
+        if (this.isAlive()) {
+            this.hunt.tick();
         }
+        this.tickMucusTrail();
         this.updateAnimationState();
     }
 
-    private void tickGrowth() {
-        GrowthStage stage = this.getGrowthStage();
-        if (stage == GrowthStage.LARGE) {
-            return;
-        }
-        this.growthAge++;
-        if (stage == GrowthStage.SMALL && this.growthAge >= SMALL_GROWTH_TICKS) {
-            this.growthAge = 0;
-            this.setGrowthStage(GrowthStage.MEDIUM);
-        } else if (stage == GrowthStage.MEDIUM && this.growthAge >= MEDIUM_GROWTH_TICKS) {
-            this.growthAge = 0;
-            this.setGrowthStage(GrowthStage.LARGE);
+    public void laySlime() {
+        if (this.onGround()) {
+            Vec3 back = this.position().subtract(this.forwardFlat().scale(0.8D));
+            this.placeFloorMucus(BlockPos.containing(back.x, this.getBoundingBox().minY + 0.01D, back.z));
         }
     }
 
     private void tickMucusTrail() {
-        if (this.getGrowthStage() == GrowthStage.SMALL) {
+        if (this.getGrowthStage() == GrowthStage.SMALL || this.act() != WormAct.SURFACE) {
             return;
         }
         if (this.mucusTrailCooldown > 0) {
@@ -348,7 +577,7 @@ public class WormEntity extends Monster implements GeoEntity {
     }
 
     private boolean placeFloorMucus(BlockPos pos) {
-        if (!(this.level() instanceof ServerLevel griefLevel) || !griefLevel.getGameRules().get(GameRules.MOB_GRIEFING)) {
+        if (!this.mayTakeItems()) {
             return false;
         }
         if (cachedMucusBlock == null) {
@@ -392,12 +621,16 @@ public class WormEntity extends Monster implements GeoEntity {
     }
 
     private void updateAnimationState() {
-        if (this.attackAnimationTicks > 0) {
-            this.entityData.set(ANIMATION_STATE, ANIM_ATTACK);
+        if (this.isLarge()) {
+            this.entityData.set(ANIMATION_STATE, ANIM_CRAWL);
+            return;
+        }
+        if (this.hunt.isScared()) {
+            this.entityData.set(ANIMATION_STATE, ANIM_RUSH);
             return;
         }
         Vec3 velocity = this.getDeltaMovement();
-        if (this.getTarget() != null || velocity.horizontalDistanceSqr() > 1.0E-4D || this.walkAnimation.speed() > 0.03F) {
+        if (this.getTarget() != null || this.hunt.meal().isBusy() || velocity.horizontalDistanceSqr() > 1.0E-4D || this.walkAnimation.speed() > 0.03F) {
             this.entityData.set(ANIMATION_STATE, ANIM_CRAWL);
             return;
         }

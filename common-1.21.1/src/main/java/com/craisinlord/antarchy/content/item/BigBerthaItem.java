@@ -18,7 +18,6 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -63,8 +62,6 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
     private static final ResourceLocation DEFAULT_TEXTURE_LOCATION = Antarchy.id("textures/item/big_bertha/big_bertha.png");
     private static final ResourceLocation ANIMATION_LOCATION = Antarchy.id("animations/static_item.animation.json");
     private static final String MODE_TAG = "antarchy.big_bertha_mode";
-    public static final int MODE_TREMORSAURUS = 8;
-    public static final int MODE_FORSAKEN = 9;
     private static final String SPIN_TICKS_TAG = "antarchy.big_bertha_spin_ticks";
     private static final String SPIN_DIRECTION_X_TAG = "antarchy.big_bertha_spin_direction_x";
     private static final String SPIN_DIRECTION_Z_TAG = "antarchy.big_bertha_spin_direction_z";
@@ -177,7 +174,7 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
             case NIGHTMARE -> applyNightmareHit(player, target, serverLevel);
             case KRAKEN -> applyKrakenHit(player, target, serverLevel);
             case HERCULES -> applyHerculesHit(player, target, serverLevel);
-            case MOLEVORE, TORETERROR, TREMORSAURUS, FORSAKEN -> {
+            case MOLEVORE, TORETERROR -> {
             }
         }
 
@@ -405,9 +402,6 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
 
     private void cycleMode(Level level, Player player, ItemStack stack) {
         BossMode nextMode = getMode(stack).next();
-        while (!nextMode.isAvailable()) {
-            nextMode = nextMode.next();
-        }
         setMode(stack, nextMode);
         clearSpinState(stack);
         if (!level.isClientSide) {
@@ -679,8 +673,6 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
         MOLEVORE(3, "tooltip.antarchy.big_bertha.mode.molevore", "message.antarchy.big_bertha.mode.molevore"),
         LUCID(4, "tooltip.antarchy.big_bertha.mode.lucid", "message.antarchy.big_bertha.mode.lucid"),
         TORETERROR(5, "tooltip.antarchy.big_bertha.mode.toreterror", "message.antarchy.big_bertha.mode.toreterror"),
-        TREMORSAURUS(MODE_TREMORSAURUS, "tooltip.antarchy.big_bertha.mode.tremorsaurus", "message.antarchy.big_bertha.mode.tremorsaurus"),
-        FORSAKEN(MODE_FORSAKEN, "tooltip.antarchy.big_bertha.mode.forsaken", "message.antarchy.big_bertha.mode.forsaken"),
         HERCULES(6, "tooltip.antarchy.big_bertha.mode.hercules", "message.antarchy.big_bertha.mode.hercules");
 
         private final int id;
@@ -702,22 +694,8 @@ public class BigBerthaItem extends SwordItem implements GeoItem {
                 case KRAKEN -> HERCULES;
                 case HERCULES -> MOLEVORE;
                 case MOLEVORE -> TORETERROR;
-                case TORETERROR -> TREMORSAURUS;
-                case TREMORSAURUS -> FORSAKEN;
-                case FORSAKEN -> NONE;
+                case TORETERROR -> NONE;
             };
-        }
-
-        private boolean isAvailable() {
-            return switch (this) {
-                case TREMORSAURUS -> alexsCavesEntityPresent("tremorsaurus");
-                case FORSAKEN -> alexsCavesEntityPresent("forsaken");
-                default -> true;
-            };
-        }
-
-        private static boolean alexsCavesEntityPresent(String path) {
-            return BuiltInRegistries.ENTITY_TYPE.containsKey(ResourceLocation.fromNamespaceAndPath("alexscaves", path));
         }
 
         private static BossMode fromId(int id) {

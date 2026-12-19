@@ -87,7 +87,7 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity, QueenRenderer.
         state.renderTick = partialTick;
         state.clockTime = BossClock.renderTime(partialTick);
         state.opening = entity.openingAt(state.clockTime);
-        state.broken = entity.brokenHeads();
+        state.broken = entity.goneHeads();
         state.glimmer = entity.isGlimmerEcho();
         state.cageScale = entity.cageScale();
         QueenCut cut = entity.cut();
@@ -229,7 +229,8 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity, QueenRenderer.
                 return;
             }
             boolean glimmer = pass.renderState().glimmer;
-            BoneSubmits.model(pass, collector, RenderTypes.eyes(glimmer ? QueenModel.GLIMMER_EMISSIVE_TEXTURE : QueenModel.EMISSIVE_TEXTURE), 1, 0xF000F0,
+            RenderType glow = glimmer ? RenderTypes.eyes(QueenModel.GLIMMER_EMISSIVE_TEXTURE) : RenderTypes.energySwirl(QueenModel.EMISSIVE_TEXTURE, 0.0F, 0.0F);
+            BoneSubmits.model(pass, collector, glow, 1, 0xF000F0,
                     OverlayTexture.NO_OVERLAY, glimmer ? GlimmerEchoRendering.emissiveColor() : 0xFFFFFFFF);
         }
     }

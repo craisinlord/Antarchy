@@ -282,7 +282,6 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         private static final float DIMMEST = 0.16F;
         private static final float PULSE = 0.44F;
 
-        private Set<String> open = Set.of();
         private final List<GeoBone> bones = new ArrayList<>();
         private final List<Matrix4f> poses = new ArrayList<>();
         private final List<Matrix3f> normals = new ArrayList<>();
@@ -294,7 +293,6 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         @Override
         public void preRender(PoseStack poseStack, AntzillaEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                               MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            this.open = BONES.getOrDefault(animatable.openingAt(BossClock.renderTime(partialTick)), Set.of());
             this.bones.clear();
             this.poses.clear();
             this.normals.clear();
@@ -303,7 +301,7 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity> {
         @Override
         public void renderForBone(PoseStack poseStack, AntzillaEntity animatable, GeoBone bone, RenderType renderType,
                                   MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            if (!this.open.contains(bone.getName())) {
+            if (!BONES.getOrDefault(animatable.openingAt(BossClock.renderTime(partialTick)), Set.of()).contains(bone.getName())) {
                 return;
             }
             this.bones.add(bone);

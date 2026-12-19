@@ -30,14 +30,6 @@ public final class QueenHeads {
         }
     }
 
-    public void mend(float total) {
-        for (QueenHead head : QueenHead.values()) {
-            if (!this.boss.broken(head)) {
-                this.health[head.ordinal()] = total / QueenHead.values().length;
-            }
-        }
-    }
-
     public void join() {
         this.split = false;
         Arrays.fill(this.health, 0.0F);

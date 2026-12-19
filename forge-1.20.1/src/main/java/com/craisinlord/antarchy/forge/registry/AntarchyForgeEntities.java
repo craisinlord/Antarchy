@@ -40,6 +40,7 @@ import com.craisinlord.antarchy.content.entity.LaunchedAnvilEntity;
 import com.craisinlord.antarchy.content.entity.ManticoreEntity;
 import com.craisinlord.antarchy.content.entity.MantisEntity;
 import com.craisinlord.antarchy.content.entity.mantis.AlphaMantisPartEntity;
+import com.craisinlord.antarchy.content.entity.worm.WormPartEntity;
 import com.craisinlord.antarchy.content.entity.MissileSquidEntity;
 import com.craisinlord.antarchy.content.entity.MolevoreEntity;
 import com.craisinlord.antarchy.content.entity.MolewormEntity;
@@ -75,10 +76,14 @@ import com.craisinlord.antarchy.content.entity.emperor.VenomGlobEntity;
 import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
 import com.craisinlord.antarchy.content.entity.king.KingHeadEntity;
-import com.craisinlord.antarchy.content.entity.king.KingPropEntity;
+import com.craisinlord.antarchy.content.entity.king.KingBannerEntity;
+import com.craisinlord.antarchy.content.entity.king.KingBeamEntity;
+import com.craisinlord.antarchy.content.entity.king.KingCloudEntity;
+import com.craisinlord.antarchy.content.entity.king.KingHazardEntity;
 import com.craisinlord.antarchy.content.entity.king.KingShotEntity;
 import com.craisinlord.antarchy.content.entity.king.KingSpikeEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenBomb;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenConduit;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenLimb;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenMissile;
@@ -439,6 +444,14 @@ public final class AntarchyForgeEntities {
                     .noSave()
                     .noSummon()
                     .build("kraken_bomb"));
+    public static final RegistryObject<EntityType<KrakenConduit>> KRAKEN_CONDUIT = ENTITY_TYPES.register("kraken_conduit",
+            () -> EntityType.Builder.<KrakenConduit>of(KrakenConduit::new, MobCategory.MISC)
+                    .sized(2.4F, 2.4F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("kraken_conduit"));
     public static final RegistryObject<EntityType<MissileSquidEntity>> MISSILE_SQUID = ENTITY_TYPES.register("missile_squid",
             () -> EntityType.Builder.of(MissileSquidEntity::new, MobCategory.MONSTER)
                     .sized(1.62F, 3.18F)
@@ -678,6 +691,14 @@ public final class AntarchyForgeEntities {
                     .noSave()
                     .noSummon()
                     .build("alpha_mantis_part"));
+    public static final RegistryObject<EntityType<WormPartEntity>> WORM_PART = ENTITY_TYPES.register("worm_part",
+            () -> EntityType.Builder.<WormPartEntity>of(WormPartEntity::new, MobCategory.MISC)
+                    .sized(WormPartEntity.SIZE, WormPartEntity.SIZE)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("worm_part"));
     public static final RegistryObject<EntityType<PrinceEntity>> PRINCE = ENTITY_TYPES.register("prince",
             () -> EntityType.Builder.of(PrinceEntity::new, MobCategory.CREATURE)
                     .sized(2.2F, 1.5F).clientTrackingRange(10).updateInterval(3).fireImmune().build("prince"));
@@ -794,15 +815,42 @@ public final class AntarchyForgeEntities {
                     .noSave()
                     .noSummon()
                     .build("king_shot"));
-    public static final RegistryObject<EntityType<KingPropEntity>> KING_PROP = ENTITY_TYPES.register("king_prop",
-            () -> EntityType.Builder.<KingPropEntity>of(KingPropEntity::new, MobCategory.MISC)
+    public static final RegistryObject<EntityType<KingBeamEntity>> KING_BEAM = ENTITY_TYPES.register("king_beam",
+            () -> EntityType.Builder.<KingBeamEntity>of(KingBeamEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .clientTrackingRange(10)
                     .updateInterval(20)
                     .fireImmune()
                     .noSave()
                     .noSummon()
-                    .build("king_prop"));
+                    .build("king_beam"));
+    public static final RegistryObject<EntityType<KingHazardEntity>> KING_HAZARD = ENTITY_TYPES.register("king_hazard",
+            () -> EntityType.Builder.<KingHazardEntity>of(KingHazardEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_hazard"));
+    public static final RegistryObject<EntityType<KingBannerEntity>> KING_BANNER = ENTITY_TYPES.register("king_banner",
+            () -> EntityType.Builder.<KingBannerEntity>of(KingBannerEntity::new, MobCategory.MISC)
+                    .sized(1.5F, 6.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_banner"));
+    public static final RegistryObject<EntityType<KingCloudEntity>> KING_CLOUD = ENTITY_TYPES.register("king_cloud",
+            () -> EntityType.Builder.<KingCloudEntity>of(KingCloudEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 1.0F)
+                    .clientTrackingRange(12)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build("king_cloud"));
     public static final RegistryObject<EntityType<RoyalBoltEntity>> ROYAL_BOLT = ENTITY_TYPES.register("royal_bolt",
             () -> EntityType.Builder.<RoyalBoltEntity>of(RoyalBoltEntity::new, MobCategory.MISC)
                     .sized(0.4F, 0.4F).clientTrackingRange(8).updateInterval(1).fireImmune().build("royal_bolt"));

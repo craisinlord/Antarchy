@@ -8,6 +8,7 @@ import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.rules.TamedBossRules;
 import com.craisinlord.antarchy.content.bloodglass.BloodglassAccess;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
@@ -52,12 +53,12 @@ import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageController;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageSync;
 import com.craisinlord.antarchy.content.transit.AntTransit;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
-import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.forge.AntarchyForgeFluidTypes;
 import com.craisinlord.antarchy.forge.network.AntarchyForgeNetworkCore;
 import com.craisinlord.antarchy.mixins.PotionBrewingInvoker;
@@ -145,14 +146,12 @@ public final class AntarchyForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateBowDamage);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateMaceDamage);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateMaceFall);
-        MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleUltimateCrossbowDamage);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleNightmareArmorDoubleDamage);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleBossMagicBurstMitigation);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleScorpionWhipAttackEntity);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleAttitudeAdjusterAttackEntity);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handlePortalGunAttackEntity);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleScorpionWhipLeftClickBlock);
-        MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleQueenCagePlateLeftClick);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handlePortalGunLeftClickBlock);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleScorpionWhipRightClickBlock);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleKrakenRitualRightClickBlock);
@@ -184,6 +183,7 @@ public final class AntarchyForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleBloodglassLogin);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleCavarynHordeKill);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleCavarynHordeBlockBreak);
+        BlockBreakPermission.bind((level, player, pos, state) -> !MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, pos, state, player)));
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::tickCavarynHordes);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::tickThoraxisUnderside);
         modEventBus.addListener(AntarchyForgeEvents::modifyEntityAttributes);
@@ -889,12 +889,6 @@ public final class AntarchyForgeEvents {
 
     }
 
-    static void handleUltimateCrossbowDamage(LivingHurtEvent event) {
-        if (!UltimateGearHelper.isUltimateCrossbowProjectile(event.getSource().getDirectEntity())) {
-            return;
-        }
-    }
-
     static void handleNightmareArmorDoubleDamage(LivingHurtEvent event) {
         if (RoyalGuardianSwordAbilities.isApplyingSecondaryDamage()) {
             return;
@@ -1005,12 +999,6 @@ public final class AntarchyForgeEvents {
         if (event.getEntity().getMainHandItem().getItem() instanceof PortalGunItem
                 || event.getEntity().getOffhandItem().getItem() instanceof PortalGunItem) {
             event.setCanceled(true);
-        }
-    }
-
-    static void handleQueenCagePlateLeftClick(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
-            QueenCagePlates.struck(player, event.getPos());
         }
     }
 
@@ -1169,6 +1157,7 @@ public final class AntarchyForgeEvents {
         }
         for (ServerLevel level : event.getServer().getAllLevels()) {
             AttitudeAdjusterSlamManager.tick(level);
+            RoyalStrikes.tick(level);
         }
     }
 

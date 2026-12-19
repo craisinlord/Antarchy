@@ -2,10 +2,14 @@ package com.craisinlord.antarchy.content.client.model;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.SkulkingFrightEntity;
+import com.craisinlord.antarchy.content.entity.cavaryn.BugLegs;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
 
-public class SkulkingFrightModel extends GeoModel<SkulkingFrightEntity> {
+public class SkulkingFrightModel extends CavarynBugModel<SkulkingFrightEntity> {
+    public SkulkingFrightModel() {
+        super(BugLegs.SIX);
+    }
+
     @Override
     public ResourceLocation getModelResource(SkulkingFrightEntity animatable) {
         return Antarchy.id("geo/skulking_fright.geo.json");

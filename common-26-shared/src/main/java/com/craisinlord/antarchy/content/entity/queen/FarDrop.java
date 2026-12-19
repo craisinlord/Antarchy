@@ -15,12 +15,20 @@ final class FarDrop extends QueenPlateAttack {
     private static final double RADIUS = 6.5D;
     private static final float BUCK = 7.0F;
     private static final int BREAKING_STAGE = 3;
+    private static final double SOONER = 0.07D;
     private final int plate;
     private final boolean breaks;
+    private final double arrives;
+    private final double sinks;
+    private final double hits;
 
     FarDrop(QueenFight fight, LivingEntity target) {
         super(fight, target);
         this.plate = fight.plateUnder(target);
+        double haste = 1.0D - SOONER * fight.chooser().dodging();
+        this.arrives = ARRIVES * haste;
+        this.sinks = SINKS * haste;
+        this.hits = HITS * haste;
         this.breaks = this.boss.stage() >= BREAKING_STAGE && this.plates != null && this.plates.mayBreak(1) && fight.random().nextBoolean();
     }
 
@@ -36,7 +44,7 @@ final class FarDrop extends QueenPlateAttack {
 
     @Override
     double settles() {
-        return HITS + 2.0D;
+        return this.hits + 2.0D;
     }
 
     @Override
@@ -50,13 +58,13 @@ final class FarDrop extends QueenPlateAttack {
         Vec3 stand = this.fight.ground(middle);
         this.boss.setFlying(true);
         this.plates.freeFeet();
-        this.crown(this.plate, HITS);
-        this.shake(this.plate, HITS);
-        this.glide(0.0D, ARRIVES, this.under(middle, 3.0D), MotionPath.Ease.SMOOTH);
-        this.at(ARRIVES, () -> this.glide(ARRIVES, SINKS, this.under(middle, DEPTH), MotionPath.Ease.SMOOTH));
-        this.at(SINKS, () -> this.glide(SINKS, HITS, stand, MotionPath.Ease.IN));
-        this.touchDown(HITS);
-        this.strike(this.circle(middle, RADIUS, 0.0D, HITS, 0.1D), QueenHit.RAM, () -> {
+        this.crown(this.plate, this.hits);
+        this.shake(this.plate, this.hits);
+        this.glide(0.0D, this.arrives, this.under(middle, 3.0D), MotionPath.Ease.SMOOTH);
+        this.at(this.arrives, () -> this.glide(this.arrives, this.sinks, this.under(middle, DEPTH), MotionPath.Ease.SMOOTH));
+        this.at(this.sinks, () -> this.glide(this.sinks, this.hits, stand, MotionPath.Ease.IN));
+        this.touchDown(this.hits);
+        this.strike(this.circle(middle, RADIUS, 0.0D, this.hits, 0.1D), QueenHit.RAM, () -> {
             if (this.breaks) {
                 this.plates.breakPlate(this.plate);
             } else {
@@ -68,8 +76,8 @@ final class FarDrop extends QueenPlateAttack {
             this.sound(SoundEvents.GENERIC_EXPLODE.value(), middle, 4.0F, 0.6F);
         }).tall();
         if (!this.breaks) {
-            this.at(HITS + 0.3D, () -> this.shut(this.plate, 0.3D));
+            this.at(this.hits + 0.3D, () -> this.shut(this.plate, 0.3D));
         }
-        this.until(HITS + this.real(PLANTED));
+        this.until(this.hits + this.real(PLANTED));
     }
 }

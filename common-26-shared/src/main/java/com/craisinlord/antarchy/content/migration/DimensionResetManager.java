@@ -347,6 +347,7 @@ public final class DimensionResetManager {
         try (Stream<Path> files = Files.list(regionFolder)) {
             return files.anyMatch(file -> file.getFileName().toString().endsWith(".mca"));
         } catch (IOException e) {
+            Antarchy.LOGGER.error("[Antarchy] Could not read {}, old terrain there may be missed", regionFolder, e);
             return false;
         }
     }

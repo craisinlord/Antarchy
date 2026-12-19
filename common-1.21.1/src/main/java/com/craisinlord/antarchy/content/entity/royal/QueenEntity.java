@@ -71,6 +71,8 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.ExperienceOrb;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.EntityType;
@@ -120,6 +122,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DANGLING = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> OPENING = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Long> OPENING_UNTIL = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> CAGE_SIZE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.BOOLEAN);
@@ -159,7 +162,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final int RESET_DELAY_TICKS = 240;
     private static final int CAGE_RESET_TICKS = 1200;
     private static final int LEFT_TICKS = 100;
-    private static final int STRANDED_TICKS = 400;
+    private static final int STRANDED_TICKS = 40;
     private static final double GLIMMER_ABANDON_RANGE = 64.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final int BOSS_BAR_FADE_TICKS = 60;
@@ -177,6 +180,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final int SETTLE_MISS_TICKS = 10;
     private static final double FALL_ACCELERATION = 0.08D;
     private static final double LOOT_CREDIT_RANGE = 96.0D;
+    private static final double LOOT_REACH = 4.0D;
     private static final String HELD_LOOT_KEY = "HeldLoot";
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Antarchy.id("entities/queen_glimmer"));
 
@@ -275,6 +279,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         builder.define(FACING, 0.0F);
         builder.define(STAGE, 1);
         builder.define(BROKEN, 0);
+        builder.define(DANGLING, 0);
         builder.define(OPENING, QueenOpening.NONE.ordinal());
         builder.define(OPENING_UNTIL, 0L);
         builder.define(CAGE_SIZE, false);
@@ -527,6 +532,22 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     public void breakHead(QueenHead head) {
         this.entityData.set(BROKEN, this.brokenHeads() | head.bit());
+    }
+
+    public int goneHeads() {
+        return this.brokenHeads() & ~this.entityData.get(DANGLING);
+    }
+
+    public boolean gone(QueenHead head) {
+        return (this.goneHeads() & head.bit()) != 0;
+    }
+
+    public void holdOn(QueenHead head) {
+        this.entityData.set(DANGLING, this.entityData.get(DANGLING) | head.bit());
+    }
+
+    public void letGo(QueenHead head) {
+        this.entityData.set(DANGLING, this.entityData.get(DANGLING) & ~head.bit());
     }
 
     public QueenHeads heads() {
@@ -899,7 +920,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     }
 
     public boolean canTargetEntity(@Nullable LivingEntity entity) {
-        if (entity == null || !entity.isAlive() || entity == this || entity.getType().is(AntarchyTags.Entities.QUEEN_DOES_NOT_ATTACK)) {
+        if (entity == null || !entity.isAlive() || entity == this || entity.level() != this.level() || entity.getType().is(AntarchyTags.Entities.QUEEN_DOES_NOT_ATTACK)) {
             return false;
         }
         if (entity instanceof ManticoreEntity || entity instanceof QueenEntity) {
@@ -933,7 +954,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     @Override
     public void tick() {
         if (!this.level().isClientSide) {
-            this.entityData.set(CAGE_SIZE, this.cage() != null);
+            this.entityData.set(CAGE_SIZE, this.cage() != null || this.naturalTrailSiteId != Long.MIN_VALUE);
         }
         super.tick();
         if (!this.level().isClientSide) {
@@ -1070,14 +1091,9 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             this.emptySince = loaded ? now - LEFT_TICKS : now;
         }
         long away = now - this.emptySince;
-        if (away >= CAGE_RESET_TICKS && (this.engaged || this.stage() > 1)) {
-            this.resetEncounter();
-            return;
-        }
         QueenCages cages = QueenCages.get(level);
         if (away >= LEFT_TICKS && (this.engaged || cages.entranceTiles(cage.id()) >= 0) && !QueenCagePlates.of(level, cage).entranceWaiting()) {
             this.standDown();
-            this.mend();
         }
     }
 
@@ -1111,7 +1127,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             }
             this.stranded = 0;
             plates.startEntrance(topside);
-            this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), 5.0F, 0.8F);
+            this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), RoyalTuning.loud(5.0F), 0.8F);
             return true;
         }
         if (plates.entranceWaiting()) {
@@ -1138,7 +1154,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             if (this.stranded >= STRANDED_TICKS) {
                 this.stranded = 0;
                 plates.startEntrance(true);
-                this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), 5.0F, 0.8F);
+                this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), RoyalTuning.loud(5.0F), 0.8F);
             }
             return participant == null;
         }
@@ -1157,8 +1173,9 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         if (target != null) {
             if (!this.engaged) {
                 this.engaged = true;
+                RoyalTuning.join(this);
                 this.bossEvent.setVisible(true);
-                this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), 4.0F, 1.0F);
+                this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), RoyalTuning.loud(4.0F), 1.0F);
             }
             this.disengageTicks = 0;
             return;
@@ -1173,22 +1190,13 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         }
         if (cage != null && this.disengageTicks == LEFT_TICKS) {
             this.fight.cancel();
-            this.mend();
         }
         if (++this.disengageTicks >= (cage != null ? CAGE_RESET_TICKS : RESET_DELAY_TICKS)) {
-            this.resetEncounter();
-        }
-    }
-
-    private void mend() {
-        float full = this.stage() <= 1 ? this.getMaxHealth() : this.getMaxHealth() * STAGE_FLOORS[this.stage() - 2];
-        if (this.heads.split()) {
-            this.heads.mend(full);
-            full = this.heads.total();
-        }
-        if (this.getHealth() < full) {
-            this.setHealth(full);
-            this.puff();
+            if (this.getHealth() >= this.getMaxHealth()) {
+                this.resetEncounter();
+            } else {
+                this.standDown();
+            }
         }
     }
 
@@ -1540,6 +1548,11 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     }
 
     @Override
+    protected boolean shouldDespawnInPeaceful() {
+        return false;
+    }
+
+    @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
         return false;
     }
@@ -1571,6 +1584,9 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         this.deathTime++;
         if (!(this.level() instanceof ServerLevel level)) {
             return;
+        }
+        if (this.upsideDown()) {
+            ThoraxisUndersideManager.applyUndersideInversion(this);
         }
         this.fight.defeat().tick(this.deathTime);
         if (this.deathTime == BOSS_BAR_FADE_TICKS) {
@@ -1608,14 +1624,24 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         if (source == null) {
             source = credited != null ? this.damageSources().playerAttack(credited) : this.damageSources().generic();
         }
+        Vec3 at = this.position();
+        Vec3 spot = this.fight.defeat().lootSpot();
+        this.setPos(spot);
         super.dropAllDeathLoot(level, source);
+        this.setPos(at);
+        if (!this.upsideDown()) {
+            return;
+        }
+        for (Entity dropped : level.getEntities(this, new AABB(spot, spot).inflate(LOOT_REACH),
+                entity -> entity.tickCount == 0 && (entity instanceof ItemEntity || entity instanceof ExperienceOrb))) {
+            GravityApi.setForcedGravityDirection(dropped, GravityDirection.UP, GravityTransition.INSTANT);
+        }
     }
 
     @Override
     public void remove(RemovalReason reason) {
         if (this.fight != null && reason.shouldDestroy() && !this.isRemoved()) {
             this.fight.cancel();
-            this.fight.defeat().end();
             this.fight.clearLeftovers();
         }
         super.remove(reason);
@@ -1658,7 +1684,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     @Override
     protected float getSoundVolume() {
-        return 4.0F;
+        return RoyalTuning.loud(4.0F);
     }
 
     @Override
@@ -1688,6 +1714,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         }
         tag.putInt("Stage", this.stage());
         tag.putInt("BrokenHeads", this.brokenHeads());
+        tag.putBoolean("CageSize", this.entityData.get(CAGE_SIZE));
         tag.putBoolean("Engaged", this.engaged);
         tag.putBoolean("OnTop", this.onTop);
         tag.putLong("EmptySince", this.emptySince);
@@ -1719,6 +1746,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         this.glimmerHealthApplied = tag.getBoolean("GlimmerHealthApplied");
+        RoyalTuning.undoOldScaling(this, tag.getInt("RoyalScalingParticipants"));
         this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
         this.entityData.set(STAGE, Mth.clamp(tag.contains("Stage", Tag.TAG_INT) ? tag.getInt("Stage") : 1, 1, LAST_STAGE));
         this.entityData.set(BROKEN, tag.getInt("BrokenHeads"));
@@ -1732,6 +1760,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
             this.naturalTrailSiteId = tag.getLong("NaturalTrailSiteId");
             this.naturalTrailHome = BlockPos.of(tag.getLong("NaturalTrailHome"));
         }
+        this.entityData.set(CAGE_SIZE, tag.getBoolean("CageSize") || this.naturalTrailSiteId != Long.MIN_VALUE);
         this.heads.load(tag);
         if (this.stage() == LAST_STAGE && !this.heads.split()) {
             this.heads.split(this.getHealth());

@@ -21,7 +21,6 @@ final class QueenHabits {
     private static final double STRAFING = 0.6D;
     private static final double BACKING = 0.5D;
     private static final double MOST_LEAD = 4.0D;
-    private static final double STROLL = 5.0D / QueenFight.TICKS;
     private static final double NEAR_STRIKE = 6.0D;
 
     private final QueenFight fight;
@@ -50,10 +49,6 @@ final class QueenHabits {
         this.trails.keySet().retainAll(seen);
     }
 
-    void reset() {
-        this.trails.clear();
-    }
-
     double strafe(LivingEntity foe) {
         Trail trail = this.trails.get(foe.getUUID());
         return trail == null ? 0.0D : trail.sideways(HABIT_TICKS, true);
@@ -79,19 +74,6 @@ final class QueenHabits {
         }
         Trail trail = this.trails.get(foe.getUUID());
         return trail == null ? 0 : trail.dodge;
-    }
-
-    Vec3 ahead(LivingEntity foe, int ticks, boolean readsSprint) {
-        Trail trail = this.trails.get(foe.getUUID());
-        if (trail == null) {
-            return Vec3.ZERO;
-        }
-        Vec3 pace = trail.velocity(PACE_TICKS);
-        if (pace.length() > STROLL && !(readsSprint && this.fight.chooser().reading() && this.strafing(foe))) {
-            return Vec3.ZERO;
-        }
-        Vec3 lead = pace.scale(ticks);
-        return lead.length() > MOST_LEAD ? lead.normalize().scale(MOST_LEAD) : lead;
     }
 
     Vec3 lead(LivingEntity foe, int ticks) {

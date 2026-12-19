@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.forge.client;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.client.QueenCageClient;
 import com.craisinlord.antarchy.content.client.QueenCageRenderer;
+import com.craisinlord.antarchy.content.client.renderer.KrakenMarkRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.event.TickEvent;
@@ -28,5 +29,6 @@ public final class QueenCageClientHandler {
             return;
         }
         QueenCageRenderer.render(event.getCamera(), event.getPoseStack().last().pose());
+        KrakenMarkRenderer.render(event.getCamera(), event.getPoseStack().last().pose());
     }
 }

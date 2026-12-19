@@ -66,6 +66,7 @@ public final class RollyCavesGiantCavernFeature extends Feature<NoneFeatureConfi
         try {
             return tryPlace(context);
         } catch (RuntimeException exception) {
+            Antarchy.LOGGER.error("Failed to place giant cavern at {}", context.origin(), exception);
             return false;
         }
     }

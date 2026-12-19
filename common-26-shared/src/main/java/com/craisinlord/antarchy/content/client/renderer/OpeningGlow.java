@@ -1,12 +1,11 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
 import net.minecraft.client.renderer.rendertype.RenderType;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 final class OpeningGlow {
-    static final RenderType TYPE = RenderTypes.eyes(Identifier.withDefaultNamespace("textures/misc/white.png"));
+    static final RenderType TYPE = QueenBeamRenderer.swirl(Identifier.withDefaultNamespace("textures/block/lightning_rod_on.png"));
     private static final double PULSE_SPEED = 0.4D;
     private static final int PULSE_STEPS = 4;
     private static final float DIMMEST = 0.16F;

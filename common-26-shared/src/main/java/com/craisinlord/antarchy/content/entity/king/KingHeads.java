@@ -38,6 +38,11 @@ public final class KingHeads {
         }
     }
 
+    public void pool(float total) {
+        this.filled = false;
+        this.fill(total);
+    }
+
     public void reset() {
         this.filled = false;
         this.decree = null;

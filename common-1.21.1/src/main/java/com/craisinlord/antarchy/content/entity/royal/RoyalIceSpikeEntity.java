@@ -5,6 +5,7 @@ import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.item.RoyalGuardianSwordAbilities;
+import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
@@ -38,6 +39,9 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO =
             SynchedEntityData.defineId(RoyalIceSpikeEntity.class,
                     EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> UPSIDE_DOWN =
+            SynchedEntityData.defineId(RoyalIceSpikeEntity.class,
+                    EntityDataSerializers.BOOLEAN);
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private boolean impacted;
     @Nullable
@@ -48,6 +52,8 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
     private int customSlowTicks;
     private int customSlowAmplifier;
     private double customKnockup = 0.35D;
+    @Nullable
+    private Set<UUID> sharedHits;
 
     public RoyalIceSpikeEntity(EntityType<? extends RoyalIceSpikeEntity> type, Level level) {
         super(type, level);
@@ -80,9 +86,26 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
         return spike;
     }
 
+    public void shareHits(Set<UUID> hits) {
+        this.sharedHits = hits;
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(GLIMMER_ECHO, false);
+        builder.define(UPSIDE_DOWN, false);
+    }
+
+    public boolean isUpsideDown() {
+        return this.entityData.get(UPSIDE_DOWN);
+    }
+
+    public void setUpsideDown(boolean upsideDown) {
+        this.entityData.set(UPSIDE_DOWN, upsideDown);
+    }
+
+    private double up() {
+        return this.isUpsideDown() ? -1.0D : 1.0D;
     }
 
     @Override
@@ -109,7 +132,7 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
             this.discard();
         }
         if (this.level().isClientSide && this.tickCount < 10) {
-            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.SNOWFLAKE), this.getX(), this.getY() + this.tickCount * 0.4D, this.getZ(), 0.0D, 0.03D, 0.0D);
+            this.level().addParticle(GlimmerEchoes.particle(this, ParticleTypes.SNOWFLAKE), this.getX(), this.getY() + this.tickCount * 0.4D * this.up(), this.getZ(), 0.0D, 0.03D * this.up(), 0.0D);
         }
     }
 
@@ -124,6 +147,9 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
                 new AABB(this.blockPosition()).inflate(this.customImpactRadius), entity -> entity.isAlive()
                         && entity.distanceToSqr(this.position()) <= this.customImpactRadius * this.customImpactRadius
                         && canHitOwnerTarget(owner, entity))) {
+            if (this.sharedHits != null && !this.sharedHits.add(living.getUUID())) {
+                continue;
+            }
             float damage = this.customImpactDamage >= 0.0F ? this.customImpactDamage
                     : (float) AntarchySettings.kingIceSpikeDamage();
             boolean hit = owner instanceof Player player && this.customImpactDamage >= 0.0F
@@ -140,7 +166,7 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
             living.setDeltaMovement(living.getDeltaMovement().add(0.0D, this.customKnockup, 0.0D));
             living.hasImpulse = true;
         }
-        level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SNOWFLAKE), this.getX(), this.getY() + 1.5D, this.getZ(), 25, 1.5D, 1.0D, 1.5D, 0.04D);
+        level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.SNOWFLAKE), this.getX(), this.getY() + 1.5D * this.up(), this.getZ(), 25, 1.5D, 1.0D, 1.5D, 0.04D);
     }
 
     private boolean canHitOwnerTarget(@Nullable Entity owner, LivingEntity target) {
@@ -159,6 +185,7 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
     @Override
     protected void readAdditionalSaveData(CompoundTag tag) {
         this.impacted = tag.getBoolean("Impacted");
+        this.setUpsideDown(tag.getBoolean("UpsideDown"));
         this.setGlimmerEcho(tag.getBoolean(GlimmerEchoes.SAVE_KEY));
         if (tag.hasUUID("Owner")) {
             this.ownerId = tag.getUUID("Owner");
@@ -176,6 +203,7 @@ public class RoyalIceSpikeEntity extends Entity implements GeoEntity, GlimmerEch
     @Override
     protected void addAdditionalSaveData(CompoundTag tag) {
         tag.putBoolean("Impacted", this.impacted);
+        tag.putBoolean("UpsideDown", this.isUpsideDown());
         tag.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
         if (this.ownerId != null) {
             tag.putUUID("Owner", this.ownerId);

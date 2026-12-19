@@ -29,7 +29,7 @@ public class KrakenBombRenderer extends KrakenPropRenderer<KrakenBomb> {
     }
 
     private static final class HeldGlow extends GeoRenderLayer<KrakenBomb, Void, EntityRenderState> {
-        private static final RenderType GLOW = RenderTypes.eyes(KrakenGlows.PLAIN);
+        private static final RenderType GLOW = RenderTypes.energySwirl(KrakenGlows.PLAIN, 0.0F, 0.0F);
 
         private HeldGlow(KrakenBombRenderer renderer) {
             super(renderer);

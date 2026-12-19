@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.forge.registry;
 
+import com.craisinlord.antarchy.content.client.renderer.RoyalStrikeRenderer;
 import com.craisinlord.antarchy.content.entity.swarm.AntSwarms;
 import com.craisinlord.antarchy.content.network.CommandAntSwarmPayload;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
@@ -8,10 +9,8 @@ import com.craisinlord.antarchy.content.client.QueenCagePlatesClient;
 import com.craisinlord.antarchy.content.client.AntarchyGameClientState;
 import com.craisinlord.antarchy.content.client.BloodCrystalKatanaTrailClientState;
 import com.craisinlord.antarchy.content.client.BloodglassClientState;
-import com.craisinlord.antarchy.content.client.ElythiaEchoes;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
 import com.craisinlord.antarchy.content.client.HordeClientState;
-import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.ScorpionWhipTetherClientState;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
 import com.craisinlord.antarchy.content.client.ThrowbackClientState;
@@ -31,15 +30,14 @@ import com.craisinlord.antarchy.content.network.AntarchyGameResultPayload;
 import com.craisinlord.antarchy.content.network.BloodCrystalKatanaTrailPayload;
 import com.craisinlord.antarchy.content.network.BloodglassStatePayload;
 import com.craisinlord.antarchy.content.network.DriftPayload;
-import com.craisinlord.antarchy.content.network.ElythiaEchoTestPayload;
 import com.craisinlord.antarchy.content.network.ElythiaEventPayload;
 import com.craisinlord.antarchy.content.network.HordeIntensityPayload;
-import com.craisinlord.antarchy.content.network.KingJudgmentFlashPayload;
 import com.craisinlord.antarchy.content.network.OpenGiantFryingPanPayload;
 import com.craisinlord.antarchy.content.network.QueenCagesPayload;
 import com.craisinlord.antarchy.content.network.QueenPlatesPayload;
 import com.craisinlord.antarchy.content.network.RoyalMountActionPayload;
 import com.craisinlord.antarchy.content.network.RoyalMountVerticalPayload;
+import com.craisinlord.antarchy.content.network.RoyalStrikePayload;
 import com.craisinlord.antarchy.content.network.ScorpionWhipTetherPayload;
 import com.craisinlord.antarchy.content.network.ThoraxisBubbleUpdatePayload;
 import com.craisinlord.antarchy.content.network.ThoraxisEventPayload;
@@ -89,11 +87,6 @@ public class AntarchyForgePayloadHandlers {
                 (payload, ctx) -> ctx.enqueueWork(() -> payload.apply(ctx.player()))
         );
         registrar.playToClient(
-                ElythiaEchoTestPayload.TYPE,
-                ElythiaEchoTestPayload.STREAM_CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() -> ElythiaEchoes.handleTest(payload.immediate()))
-        );
-        registrar.playToClient(
                 AntTransitPayload.TYPE,
                 AntTransitPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> AntTransitClientState.handle(payload))
@@ -128,12 +121,6 @@ public class AntarchyForgePayloadHandlers {
         DorrieJumpNetworking.register(registrar);
         HerculesBeetleNetworking.register(registrar);
         registrar.playToClient(
-                KingJudgmentFlashPayload.TYPE,
-                KingJudgmentFlashPayload.STREAM_CODEC,
-                (payload, ctx) -> ctx.enqueueWork(() ->
-                        KingJudgmentFlashClientState.trigger(payload.durationTicks()))
-        );
-        registrar.playToClient(
                 UltimateDungeonZonesPayload.TYPE,
                 UltimateDungeonZonesPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() ->
@@ -148,6 +135,11 @@ public class AntarchyForgePayloadHandlers {
                 QueenPlatesPayload.TYPE,
                 QueenPlatesPayload.STREAM_CODEC,
                 (payload, ctx) -> ctx.enqueueWork(() -> QueenCagePlatesClient.receive(ctx.player().level(), payload))
+        );
+        registrar.playToClient(
+                RoyalStrikePayload.TYPE,
+                RoyalStrikePayload.STREAM_CODEC,
+                (payload, ctx) -> ctx.enqueueWork(() -> RoyalStrikeRenderer.receive(payload))
         );
         registrar.playToClient(
                 UltimateTrialEventPayload.TYPE,

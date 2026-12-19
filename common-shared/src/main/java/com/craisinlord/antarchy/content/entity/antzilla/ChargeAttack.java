@@ -20,18 +20,23 @@ final class ChargeAttack extends AntzillaAttack {
     private static final double TURN_ROUND = 6.0D;
 
     private final boolean lookback;
+    private final boolean left;
     private final double startAt;
     private double runAngle = Double.NaN;
 
     ChargeAttack(AntzillaFight fight, boolean lookback, double startAt) {
         super(fight);
         this.lookback = lookback;
+        this.left = fight.random().nextBoolean();
         this.startAt = startAt;
     }
 
     @Override
     protected AntzillaAction action() {
-        return this.lookback ? AntzillaAction.CHARGE_LOOKBACK : AntzillaAction.CHARGE;
+        if (!this.lookback) {
+            return AntzillaAction.CHARGE;
+        }
+        return this.left ? AntzillaAction.CHARGE_LOOKBACK_LEFT : AntzillaAction.CHARGE_LOOKBACK;
     }
 
     @Override

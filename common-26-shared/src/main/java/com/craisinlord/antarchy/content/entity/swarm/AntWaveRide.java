@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.swarm;
 
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -13,7 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 public final class AntWaveRide {
     public static final double HEIGHT = 2.2D;
-    private static final Map<Player, AntSwarmEntity> WAVES = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<Player, WeakReference<AntSwarmEntity>> WAVES = Collections.synchronizedMap(new WeakHashMap<>());
     private static final double STEERING = 0.16D;
     private static final double GRAVITY = 0.08D;
     private static final double LEAP = 0.85D;
@@ -29,18 +30,19 @@ public final class AntWaveRide {
 
     static void track(AntSwarmEntity swarm) {
         if (swarm.state() == AntSwarmState.WAVE && swarm.owner() instanceof Player rider) {
-            WAVES.put(rider, swarm);
+            WAVES.put(rider, new WeakReference<>(swarm));
         }
     }
 
     @Nullable
     public static AntSwarmEntity under(Player rider) {
-        AntSwarmEntity swarm = WAVES.get(rider);
+        WeakReference<AntSwarmEntity> wave = WAVES.get(rider);
+        AntSwarmEntity swarm = wave == null ? null : wave.get();
         if (swarm == null) {
             return null;
         }
         if (swarm.isRemoved() || swarm.level() != rider.level() || swarm.state() != AntSwarmState.WAVE) {
-            WAVES.remove(rider, swarm);
+            WAVES.remove(rider, wave);
             return null;
         }
         return swarm;

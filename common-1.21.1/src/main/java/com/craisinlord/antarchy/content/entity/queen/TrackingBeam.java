@@ -52,8 +52,7 @@ final class TrackingBeam {
             return true;
         }
         QueenFight fight = this.attack.fight;
-        LivingEntity target = this.attack.target;
-        if (now < this.fires - LOCK_TICKS && target != null && target.isAlive() && fight.upOf(target) == this.attack.up()) {
+        if (now < this.fires - LOCK_TICKS && this.attack.targetHere() && fight.upOf(this.attack.target) == this.attack.up()) {
             this.spot = this.attack.aim();
         }
         Vec3 point = this.point(Mth.clamp((double) (now - this.fires) / Math.max(1L, this.until - this.fires), 0.0D, 1.0D));

@@ -1,11 +1,14 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.StatueBlock;
 import com.craisinlord.antarchy.content.block.entity.StatueBlockEntity;
 import com.craisinlord.antarchy.content.block.entity.StatueBones;
 import com.craisinlord.antarchy.content.block.entity.StatuePose;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
@@ -16,12 +19,14 @@ import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class StatueRenderer implements BlockEntityRenderer<StatueBlockEntity, StatueRenderer.StatueRenderState> {
+    private static final Set<EntityType<?>> WARNED = new HashSet<>();
     private final EntityRenderDispatcher entityRenderer;
 
     public StatueRenderer(BlockEntityRendererProvider.Context context) {
@@ -35,6 +40,7 @@ public class StatueRenderer implements BlockEntityRenderer<StatueBlockEntity, St
         try {
             state = dispatcher.extractEntity(entity, 1.0F);
         } catch (RuntimeException exception) {
+            warnOnce(entity.getType(), exception);
             return null;
         }
         state.nameTag = null;
@@ -45,9 +51,20 @@ public class StatueRenderer implements BlockEntityRenderer<StatueBlockEntity, St
     }
 
     public static void submitFrozen(EntityRenderDispatcher dispatcher, EntityRenderState state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
+        PoseStack.Pose before = poseStack.last();
         try {
             dispatcher.submit(state, camera, 0.0D, 0.0D, 0.0D, poseStack, StatueStoneCollector.wrap(collector));
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException exception) {
+            while (poseStack.last() != before) {
+                poseStack.popPose();
+            }
+            warnOnce(state.entityType, exception);
+        }
+    }
+
+    private static void warnOnce(EntityType<?> type, RuntimeException exception) {
+        if (WARNED.add(type)) {
+            Antarchy.LOGGER.warn("Could not render a statue of {}", EntityType.getKey(type), exception);
         }
     }
 

@@ -47,7 +47,7 @@ public final class MobGearScaling {
         }
     }
 
-    public static double chanceMultiplier(ServerLevel level) {
+    private static double chanceMultiplier(ServerLevel level) {
         if (extremeDifficulty()) {
             return AntarchySettings.mobGearExtremeChanceMultiplier();
         }
@@ -69,18 +69,18 @@ public final class MobGearScaling {
         });
     }
 
-    public static double higherTierChance(ServerLevel level) {
+    private static double higherTierChance(ServerLevel level) {
         if (extremeDifficulty()) {
             return AntarchySettings.mobGearExtremeHigherTierChance();
         }
         return level.getDifficulty() == Difficulty.HARD ? AntarchySettings.mobGearHardHigherTierChance() : 0.0D;
     }
 
-    public static boolean extremeDifficulty() {
+    private static boolean extremeDifficulty() {
         return false;
     }
 
-    public static double score(ServerPlayer player) {
+    private static double score(ServerPlayer player) {
         return player.getAttributeValue(Attributes.ARMOR) + player.getAttributeValue(Attributes.ARMOR_TOUGHNESS);
     }
 
@@ -127,7 +127,7 @@ public final class MobGearScaling {
         return tier > IRON && roll < higher + AntarchySettings.mobGearLowerTierChance() ? tier - 1 : tier;
     }
 
-    public static int tierFor(double score) {
+    private static int tierFor(double score) {
         if (score >= AntarchySettings.mobGearUltimateScore()) return ULTIMATE;
         if (score >= AntarchySettings.mobGearNetheriteScore()) return NETHERITE;
         if (score >= AntarchySettings.mobGearDiamondScore()) return DIAMOND;
@@ -139,7 +139,7 @@ public final class MobGearScaling {
                 || type == MobSpawnType.REINFORCEMENT || type == MobSpawnType.JOCKEY;
     }
 
-    public static int nearbyTier(ServerLevel level, Vec3 pos) {
+    private static int nearbyTier(ServerLevel level, Vec3 pos) {
         double range = AntarchySettings.mobGearPlayerRange();
         double rangeSqr = range * range;
         double lowest = Double.MAX_VALUE;

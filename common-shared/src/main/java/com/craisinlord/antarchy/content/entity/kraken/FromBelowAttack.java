@@ -15,17 +15,17 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class FromBelowAttack extends KrakenAttack {
-    static final double LENGTH = 11.0D;
+    static final double LENGTH = 10.2D;
     private static final double DEPTH = -33.0D;
     private static final double SINK = 1.2D;
-    private static final double RISE_FROM = 8.6D;
+    private static final double RISE_FROM = 7.8D;
     private static final double CIRCLE = 18.0D;
     private static final double LEG = 2.2D;
     private static final double TELL = 1.25D;
     private static final double FOLLOW = 0.9D;
-    private static final double[] SINGLES = {2.6D, 3.75D, 4.9D, 6.0D};
+    private static final double[] SINGLES = {2.6D, 3.75D, 4.9D};
     private static final double SINGLE_STAY = 1.1D;
-    private static final double RING_AT = 7.7D;
+    private static final double RING_AT = 6.6D;
     private static final double RING_TELL = 1.4D;
     private static final double RING_RADIUS = 4.3D;
     private static final double RING_STAY = 1.7D;

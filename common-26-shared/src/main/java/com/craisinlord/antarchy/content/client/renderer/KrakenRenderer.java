@@ -4,6 +4,8 @@ import com.craisinlord.antarchy.content.client.model.KrakenModel;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenAction;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenAnimationController;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenVolley;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenVolleyController;
 import com.craisinlord.anthology.boss.BossClock;
 import com.geckolib.animation.state.ControllerState;
 import com.geckolib.cache.model.GeoBone;
@@ -25,6 +27,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.AABB;
 import org.jetbrains.annotations.Nullable;
 
@@ -40,6 +43,7 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
         this.withScale(1.5F);
         this.withRenderLayer(new KrakenEmissiveLayer(this));
         this.withRenderLayer(new DangerLayer(this));
+        this.withRenderLayer(new ShieldLayer(this));
     }
 
     @Override
@@ -62,6 +66,11 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
             state.glow = entity.openAt(time);
             state.glowColour = KrakenGlows.gold(time);
         }
+        state.armsGlow = entity.volleyGlows(KrakenVolley.ARMS, time);
+        state.tentaclesGlow = entity.volleyGlows(KrakenVolley.TENTACLES, time);
+        state.volleyColour = KrakenGlows.pink(time);
+        state.shield = entity.shield(time);
+        state.time = time;
     }
 
     @Override
@@ -88,8 +97,19 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
         ControllerState[] states = pass.getOrDefaultGeckolibData(DataTickets.ANIMATION_CONTROLLER_STATES, NO_STATES);
         if (states.length < 2) {
             super.applyAnimationControllers(pass, snapshots);
-            return;
+        } else {
+            blendAction(pass, states, snapshots);
         }
+        for (KrakenVolleyController.Tickets volley : KrakenVolleyController.Tickets.values()) {
+            float share = pass.getOrDefaultGeckolibData(volley.share, 0.0F);
+            ControllerState pose = share > 0.0F ? pass.getOrDefaultGeckolibData(volley.pose, null) : null;
+            if (pose != null) {
+                KrakenClipBlend.over(pose, snapshots, share);
+            }
+        }
+    }
+
+    private static void blendAction(RenderPassInfo<KrakenRenderState> pass, ControllerState[] states, BoneSnapshots snapshots) {
         float handover = pass.getOrDefaultGeckolibData(KrakenAnimationController.HANDOVER, 1.0F);
         ControllerState left = handover < 1.0F ? pass.getOrDefaultGeckolibData(KrakenAnimationController.LEFT, null) : null;
         KrakenClipBlend.apply(states[0], left, handover, states[1], snapshots, pass.getOrDefaultGeckolibData(KrakenAnimationController.SHARE, 1.0F));
@@ -120,6 +140,10 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
         return (mask & (1 << glow.ordinal())) != 0;
     }
 
+    private static boolean raised(GeoBone bone, KrakenRenderState state) {
+        return state.armsGlow && KrakenVolley.ARMS.owns(bone.name()) || state.tentaclesGlow && KrakenVolley.TENTACLES.owns(bone.name());
+    }
+
     private static int glowMask(GeoBone bone) {
         int mask = 0;
         for (KrakenAction.Glow glow : KrakenAction.Glow.values()) {
@@ -131,7 +155,7 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
     }
 
     private static final class DangerLayer extends GeoRenderLayer<KrakenEntity, Void, KrakenRenderState> {
-        private static final RenderType GLOW = RenderTypes.eyes(KrakenGlows.PLAIN);
+        private static final RenderType GLOW = RenderTypes.energySwirl(KrakenGlows.PLAIN, 0.0F, 0.0F);
 
         private final KrakenRenderer kraken;
 
@@ -147,6 +171,29 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
             if (pass.willRender() && glow != KrakenAction.Glow.NONE) {
                 BoneSubmits.bones(pass, collector, GLOW, 1, bone -> this.kraken.lit(bone, glow), state.glowColour);
             }
+            if (pass.willRender() && (state.armsGlow || state.tentaclesGlow)) {
+                BoneSubmits.bones(pass, collector, GLOW, 1, bone -> raised(bone, state), state.volleyColour);
+            }
+        }
+    }
+
+    private static final class ShieldLayer extends GeoRenderLayer<KrakenEntity, Void, KrakenRenderState> {
+        private static final Identifier PATTERN = Identifier.withDefaultNamespace("textures/entity/wither/wither_armor.png");
+        private static final float DRIFT = 0.005F;
+
+        private ShieldLayer(KrakenRenderer renderer) {
+            super(renderer);
+        }
+
+        @Override
+        public void submitRenderTask(RenderPassInfo<KrakenRenderState> pass, SubmitNodeCollector collector) {
+            KrakenRenderState state = pass.renderState();
+            if (!pass.willRender() || state.shield <= 0.0F) {
+                return;
+            }
+            float drift = (float) (state.time * DRIFT % 1.0D);
+            int colour = ARGB.color(255, Math.round(0x4F * state.shield), Math.round(0xD0 * state.shield), Math.round(0xE8 * state.shield));
+            BoneSubmits.model(pass, collector, RenderTypes.energySwirl(PATTERN, drift, drift), 2, 0xF000F0, OverlayTexture.NO_OVERLAY, colour);
         }
     }
 
@@ -172,6 +219,11 @@ public class KrakenRenderer extends GeoEntityRenderer<KrakenEntity, KrakenRender
         private AABB reach;
         private KrakenAction.Glow glow = KrakenAction.Glow.NONE;
         private int glowColour;
+        private boolean armsGlow;
+        private boolean tentaclesGlow;
+        private int volleyColour;
+        private float shield;
+        private double time;
         private boolean hidden;
         private boolean glimmer;
     }

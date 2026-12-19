@@ -9,6 +9,8 @@ import com.craisinlord.antarchy.content.entity.king.KingDecree;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
+import java.util.Arrays;
+import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
@@ -17,6 +19,7 @@ import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -33,12 +36,17 @@ public class KingBannerRenderer extends GeoEntityRenderer<KingBannerEntity> {
     private static final String CROWN_BONE = "crown";
     private static final float ARC = 5.0F;
     private static final float LEANS_IN_FLIGHT = 65.0F;
-    private static final float LIES = 77.0F;
-    private static final float HELD_SIZE = 0.8F;
-    private static final float HELD_RIGHT = 0.7F;
-    private static final float HELD_UP = 0.35F;
-    private static final float HELD_AHEAD = 0.75F;
+    private static final float HELD_SIZE = 1.0F;
+    private static final float HELD_ASIDE = 0.36F;
+    private static final float HELD_UP = 0.65F;
+    private static final float HELD_AHEAD = 0.55F;
     private static final float HELD_LEANS = 6.0F;
+    private static final float OWN_SIZE = 0.2F;
+    private static final float OWN_ASIDE = 0.92F;
+    private static final float OWN_DOWN = 0.95F;
+    private static final float OWN_AHEAD = 1.0F;
+    private static final float OWN_TURNS = 20.0F;
+    private static final float OWN_LEANS = 5.0F;
     private static final Color GLIMMER = Color.ofRGB(0.6F, 0.85F, 1.0F);
 
     public KingBannerRenderer(EntityRendererProvider.Context context) {
@@ -66,11 +74,23 @@ public class KingBannerRenderer extends GeoEntityRenderer<KingBannerEntity> {
         float flight = banner.flight(BossClock.renderTime(partialTick));
         Player carrier = banner.carrier();
         if (carrier != null) {
-            float yaw = Mth.rotLerp(partialTick, carrier.yRotO, carrier.getYRot());
+            float side = carrier.getMainArm() == HumanoidArm.RIGHT ? -1.0F : 1.0F;
+            if (carrier == Minecraft.getInstance().getCameraEntity() && Minecraft.getInstance().options.getCameraType().isFirstPerson()) {
+                Camera camera = Minecraft.getInstance().gameRenderer.getMainCamera();
+                Vec3 eye = camera.getPosition().subtract(banner.getPosition(partialTick));
+                poseStack.translate(eye.x, eye.y, eye.z);
+                poseStack.mulPose(camera.rotation());
+                poseStack.translate(side * OWN_ASIDE, -OWN_DOWN, -OWN_AHEAD);
+                poseStack.mulPose(Axis.ZP.rotationDegrees(-side * OWN_LEANS));
+                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - side * OWN_TURNS));
+                poseStack.scale(OWN_SIZE, OWN_SIZE, OWN_SIZE);
+                return;
+            }
+            float yaw = Mth.rotLerp(partialTick, carrier.yBodyRotO, carrier.yBodyRot);
             Vec3 at = carrier.getPosition(partialTick).subtract(banner.getPosition(partialTick));
             poseStack.translate(at.x, at.y, at.z);
             poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - yaw));
-            poseStack.translate(HELD_RIGHT, HELD_UP, -HELD_AHEAD);
+            poseStack.translate(side * HELD_ASIDE, HELD_UP, -HELD_AHEAD);
             poseStack.mulPose(Axis.XP.rotationDegrees(-HELD_LEANS));
             poseStack.scale(HELD_SIZE, HELD_SIZE, HELD_SIZE);
             return;
@@ -80,7 +100,7 @@ public class KingBannerRenderer extends GeoEntityRenderer<KingBannerEntity> {
             poseStack.translate(from.x, from.y + ARC * Mth.sin(flight * Mth.PI), from.z);
         }
         poseStack.mulPose(Axis.YP.rotationDegrees(180.0F - banner.getYRot()));
-        poseStack.mulPose(Axis.XP.rotationDegrees(banner.lies() ? LIES : (1.0F - flight) * LEANS_IN_FLIGHT));
+        poseStack.mulPose(Axis.XP.rotationDegrees((1.0F - flight) * LEANS_IN_FLIGHT));
     }
 
     @Override
@@ -94,28 +114,17 @@ public class KingBannerRenderer extends GeoEntityRenderer<KingBannerEntity> {
     }
 
     private static final class Cloth extends GeoRenderLayer<KingBannerEntity> {
-        private static final String[] TEARS = {"whole", "torn", "rags"};
-        private static final ResourceLocation[][] TEXTURES = textures();
+        private static final ResourceLocation[] TEXTURES = Arrays.stream(KingDecree.values())
+                .map(decree -> Antarchy.id("textures/entity/king/banner/" + decree.id() + ".png")).toArray(ResourceLocation[]::new);
 
         private Cloth(KingBannerRenderer renderer) {
             super(renderer);
         }
 
-        private static ResourceLocation[][] textures() {
-            KingDecree[] decrees = KingDecree.values();
-            ResourceLocation[][] textures = new ResourceLocation[decrees.length][TEARS.length];
-            for (KingDecree decree : decrees) {
-                for (int tear = 0; tear < TEARS.length; tear++) {
-                    textures[decree.ordinal()][tear] = Antarchy.id("textures/entity/king/banner/" + decree.id() + "_" + TEARS[tear] + ".png");
-                }
-            }
-            return textures;
-        }
-
         @Override
         public void render(PoseStack poseStack, KingBannerEntity banner, BakedGeoModel model, @Nullable RenderType renderType,
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            RenderType cloth = RenderType.entityCutoutNoCull(TEXTURES[banner.decree().ordinal()][banner.tear()]);
+            RenderType cloth = RenderType.entityCutoutNoCull(TEXTURES[banner.decree().ordinal()]);
             this.getRenderer().reRender(model, poseStack, bufferSource, banner, cloth, bufferSource.getBuffer(cloth), partialTick, packedLight,
                     packedOverlay, this.getRenderer().getRenderColor(banner, partialTick, packedLight).argbInt());
         }

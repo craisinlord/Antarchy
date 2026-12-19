@@ -17,10 +17,10 @@ final class SwoopAttack extends KrakenAttack {
     private final ArmLashAttack lash;
     private final Vec3 hover;
 
-    SwoopAttack(KrakenFight fight, LivingEntity victim) {
+    SwoopAttack(KrakenFight fight, LivingEntity victim, ArmLashAttack lash) {
         super(fight);
         this.victim = victim;
-        this.lash = new ArmLashAttack(fight, victim);
+        this.lash = lash;
         this.hover = this.hover();
     }
 

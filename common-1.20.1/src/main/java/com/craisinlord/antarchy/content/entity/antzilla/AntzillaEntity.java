@@ -126,8 +126,6 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     private static final double WAY_HALF = 4.5D;
     private static final int WAY_HEIGHT = 8;
     private static final int WAY_BLOCKS_PER_TICK = 48;
-    private static final double RESET_PARTICIPANT_RADIUS = 48.0D;
-    private static final int RESET_DELAY_TICKS = 240;
     private static final int HIVE_PATIENCE_TICKS = 100;
     private static final int KILL_CREDIT_TICKS = 100;
     private static final double LOOT_RANGE = 96.0D;
@@ -187,7 +185,6 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     private int mouthSeenAt;
     private boolean beamShown;
     private int beamTicks;
-    private int disengageTicks;
     private int lastFeedbackTick = -FEEDBACK_INTERVAL_TICKS;
     private long hordeLeavesAt = Long.MAX_VALUE;
     private String hitPart = DIRECT_HIT;
@@ -483,7 +480,8 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
 
     private boolean running() {
         AntzillaAction action = this.action();
-        if (action != AntzillaAction.CHARGE && action != AntzillaAction.CHARGE_LOOKBACK) {
+        if (action != AntzillaAction.CHARGE && action != AntzillaAction.CHARGE_LOOKBACK
+                && action != AntzillaAction.CHARGE_LOOKBACK_LEFT) {
             return false;
         }
         double time = this.actionTime(BossClock.renderTime(0.0F));
@@ -492,6 +490,10 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
 
     public LegPlanter legs() {
         return this.legs;
+    }
+
+    public boolean playsTheme() {
+        return this.isAlive() && this.action() != AntzillaAction.BURIED;
     }
 
     boolean awake() {
@@ -961,18 +963,6 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         }
     }
 
-    private boolean someoneInHive() {
-        if (this.hive == null || this.hive.isRemoved()) {
-            return false;
-        }
-        for (Player player : this.level().players()) {
-            if ((this.hive.holds(player) || this.hive.climbing(player)) && this.canTargetEntity(player)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     private void tickEncounter() {
         LivingEntity target = this.getTarget();
         if (target != null && (!this.canTargetEntity(target) || target.position().distanceTo(this.home()) > LEASH_RADIUS)) {
@@ -980,37 +970,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         }
         if (this.arrival == Arrival.HORDE && this.level().getGameTime() >= this.hordeLeavesAt && !this.fight.busy()) {
             this.burrowAway();
-            return;
         }
-        if (this.meltdownStarted || this.someoneInHive() || this.level().getNearestPlayer(this.getX(), this.getY(), this.getZ(), RESET_PARTICIPANT_RADIUS,
-                entity -> entity instanceof LivingEntity living && this.canTargetEntity(living)) != null) {
-            this.disengageTicks = 0;
-            return;
-        }
-        if (++this.disengageTicks >= RESET_DELAY_TICKS && this.getHealth() < this.getMaxHealth()) {
-            this.resetEncounter();
-        }
-    }
-
-    private void resetEncounter() {
-        this.fight.cancel();
-        this.fight.chooser().reset();
-        this.parts.mendAll();
-        this.syncParts();
-        this.limp();
-        this.showerOver = false;
-        this.offered = false;
-        this.disengageTicks = 0;
-        this.participants.clear();
-        if (this.hive != null && !this.hive.isRemoved()) {
-            this.hive.bossReset();
-        }
-        this.entityData.set(STAGE, CLAWS);
-        this.setHealth(this.getMaxHealth());
-        if (this.home != null) {
-            this.teleportTo(this.home.x, this.home.y, this.home.z);
-        }
-        this.sound(AntzillaSounds.ROAR.get(), 3.0F, 1.0F);
     }
 
     private void burrowAway() {

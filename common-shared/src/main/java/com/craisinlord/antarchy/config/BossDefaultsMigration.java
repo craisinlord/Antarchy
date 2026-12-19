@@ -20,12 +20,16 @@ final class BossDefaultsMigration {
 
     private static final Map<String, Double> OLD_SHARED_DEFAULTS = Map.of(
             "alphaMantisHealth", 250.0D,
+            "krakenAttackDamage", 10.0D,
+            "herculesBeetleArmorPierce", 0.5D,
+            "herculesBeetleMostHealthPerHit", 0.6D,
             "alphaMantisDamageRange", 25.0D,
             "attitudeAdjusterBaseDamage", 47.0D,
             "krakensGraspAttackDamage", 16.0D);
     private static final Map<String, Double> OLD_TOML_ONLY_DEFAULTS = Map.of("krakensGraspThrownDamage", 16.0D);
 
     private static final Map<String, Double> OLD_FABRIC_ONLY_DEFAULTS = Map.ofEntries(
+            Map.entry("krakenHealth", 1500.0D),
             Map.entry("alphaMantisHealth", 380.0D),
             Map.entry("krakensGraspThrownDamage", 32.0D),
             Map.entry("bigBerthaAttackDamage", 62.0D),

@@ -38,10 +38,6 @@ final class AntzillaParts {
         this.taken.remove(part);
     }
 
-    void mendAll() {
-        this.taken.clear();
-    }
-
     int pack(float maxHealth) {
         int packed = 0;
         for (AntzillaPart part : AntzillaPart.values()) {

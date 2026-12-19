@@ -7,10 +7,8 @@ import com.craisinlord.antarchy.content.command.CavarynCommand;
 import com.craisinlord.antarchy.content.command.DimensionResetCommand;
 import com.craisinlord.antarchy.content.command.DimensionalTearCommand;
 import com.craisinlord.antarchy.content.command.ElythiaCommand;
-import com.craisinlord.antarchy.content.command.MobGearCommand;
 import com.craisinlord.antarchy.content.command.PortalGunCommand;
 import com.craisinlord.antarchy.content.command.QueenCageCommand;
-import com.craisinlord.antarchy.content.command.RoyalCommand;
 import com.craisinlord.antarchy.content.command.ThoraxisCommand;
 import com.craisinlord.antarchy.content.dispenser.AnvilCannonDispenseBehavior;
 import com.craisinlord.antarchy.content.dispenser.BugSprayDispenseBehavior;
@@ -34,6 +32,7 @@ import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.craisinlord.antarchy.content.item.AttitudeAdjusterItem;
 import com.craisinlord.antarchy.content.item.AttitudeAdjusterSlamManager;
+import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
 import com.craisinlord.antarchy.content.item.GiantFryingPanItem;
 import com.craisinlord.antarchy.content.item.PortalGunItem;
@@ -50,11 +49,11 @@ import com.craisinlord.antarchy.content.rules.FallenKingCrownRules;
 import com.craisinlord.antarchy.content.rules.PlayerActionRules;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.transit.AntTransit;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
-import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricBlocks;
 import com.craisinlord.antarchy.fabric.registry.AntarchyFabricItems;
@@ -122,10 +121,8 @@ public final class AntarchyFabricEvents {
             CaterpillarCommand.register(dispatcher);
             DimensionalTearCommand.register(dispatcher);
             QueenCageCommand.register(dispatcher);
-            RoyalCommand.register(dispatcher);
             PortalGunCommand.register(dispatcher);
             ElythiaCommand.register(dispatcher);
-            MobGearCommand.register(dispatcher);
             ThoraxisCommand.register(dispatcher);
             DimensionResetCommand.register(dispatcher);
         });
@@ -203,10 +200,14 @@ public final class AntarchyFabricEvents {
                     || player.getOffhandItem().getItem() instanceof PortalGunItem) {
                 return InteractionResult.FAIL;
             }
-            if (player instanceof ServerPlayer serverPlayer) {
-                QueenCagePlates.struck(serverPlayer, pos);
-            }
             return InteractionResult.PASS;
+        });
+        BlockBreakPermission.bind((level, player, pos, state) -> {
+            if (PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, null)) {
+                return true;
+            }
+            PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(level, player, pos, state, null);
+            return false;
         });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!world.isClientSide && player instanceof ServerPlayer serverPlayer) {
@@ -231,6 +232,7 @@ public final class AntarchyFabricEvents {
                 tickIchorPlayers(level);
                 tickBloodglassRecharge(level);
                 AttitudeAdjusterSlamManager.tick(level);
+                RoyalStrikes.tick(level);
                 for (ServerPlayer player : level.players()) {
                     ScorpionWhipTetherManager.tick(player);
                     WormHookTetherManager.tick(player);

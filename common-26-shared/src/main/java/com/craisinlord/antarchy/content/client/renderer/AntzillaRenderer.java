@@ -360,7 +360,7 @@ public class AntzillaRenderer extends GeoEntityRenderer<AntzillaEntity, Antzilla
             double beat = Math.floor((0.5D + 0.5D * Math.sin(state.clockTime * PULSE_SPEED)) * PULSE_STEPS) / PULSE_STEPS;
             float strength = DIMMEST + PULSE * (float) beat;
             int gold = ARGB.color(255, channel(strength), channel(strength * 0.74F), channel(strength * 0.22F));
-            renderBones(pass, collector, RenderTypes.eyes(MASK), 1, open, (bone, poseStack, buffer) ->
+            renderBones(pass, collector, QueenBeamRenderer.swirl(MASK), 1, open, (bone, poseStack, buffer) ->
                     bone.render(pass, poseStack, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY, gold));
         }
     }

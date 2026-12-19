@@ -18,7 +18,7 @@ final class KingLaws {
     private static final double FLIES = 0.65D;
     private static final double CLEAR_OF_HEADS = 7.0D;
     private static final int TRIES = 80;
-    private static final double[] PASSES = {4.0D, 5.0D, 5.0D};
+    private static final int[] PASSES = {4, 5, 5};
     private static final int LAST_PASSES = 99;
     private static final float DRAGGED = 8.0F / 150.0F;
     private static final float STRUCK = 5.0F / 150.0F;
@@ -149,7 +149,7 @@ final class KingLaws {
                 this.whileStanding(script, 17.0D, age -> {
                 });
             }
-            case KNEEL -> this.passes(script, this.last ? LAST_PASSES : (int) PASSES[Mth.clamp(this.boss().stage(), 1, PASSES.length) - 1]);
+            case KNEEL -> this.passes(script, this.last ? LAST_PASSES : PASSES[Mth.clamp(this.boss().stage(), 1, PASSES.length) - 1]);
         }
     }
 
@@ -278,7 +278,6 @@ final class KingLaws {
         Vec3 way = KingFight.flat(this.boss().position(), at);
         this.boss().setFlying(false);
         this.show(at, new KingShape.Chains(1.2D));
-        this.boss().lawful(DRAGGED, null);
         this.fight.turn(Math.atan2(way.x, way.z), 0.6D);
         this.fight.glide(this.headsAt(at, way, 24.0D, 0.0D), 0.75D, 5.0D, MotionPath.Ease.SMOOTH);
         script.hold(0.75D).then(() -> this.fight.play(KingMove.KNEEL)).hold(0.48D).then(() -> {
@@ -293,7 +292,7 @@ final class KingLaws {
                 return;
             }
             this.open(script, KingOpening.ALL, 6.5D);
-            script.then(() -> this.getUp(script));
+            script.then(() -> this.getUp(script)).then(() -> this.boss().lawful(DRAGGED, null));
         });
     }
 
@@ -302,7 +301,6 @@ final class KingLaws {
         Vec3 down = this.headsAt(at, way, 24.0D, 0.0D);
         this.boss().setFlying(false);
         this.show(at, new KingShape.Chains(1.1D));
-        this.boss().lawful(DRAGGED, null);
         this.fight.effects().sound(AntarchySoundEvents.KING_HURT.get(), this.boss().position(), 5.0F, 0.8F);
         this.fight.play(KingMove.DRAGGED, 0.7D);
         this.fight.turn(Math.atan2(way.x, way.z), 0.6D);
@@ -311,7 +309,7 @@ final class KingLaws {
             this.fight.flow().body().boom(down, 12.0D, 1.0F);
             this.fight.flow().body().boom(at, 6.0D, 0.5F);
             this.open(script, KingOpening.ALL, 6.5D);
-            script.then(() -> this.getUp(script));
+            script.then(() -> this.getUp(script)).then(() -> this.boss().lawful(DRAGGED, null));
         });
     }
 
@@ -333,12 +331,11 @@ final class KingLaws {
             this.fight.effects().sound(SoundEvents.GLASS_BREAK, at, 5.0F, 0.7F);
             this.fight.effects().burst(KingHead.ICE, at.add(0.0D, 2.0D, 0.0D), 2.0D);
             this.fight.effects().shake(0.6F, 10);
-            this.boss().lawful(DRAGGED, head);
             this.open(script, KingOpening.of(head), 6.8D);
             script.then(() -> {
                 this.fight.effects().burst(KingHead.ICE, at.add(0.0D, 2.0D, 0.0D), 2.0D);
                 this.getUp(script);
-            });
+            }).then(() -> this.boss().lawful(DRAGGED, head));
         });
     }
 
@@ -357,9 +354,9 @@ final class KingLaws {
                 this.fight.effects().shake(0.7F, 10);
                 this.fight.effects().sound(AntarchySoundEvents.KING_HURT.get(), boss, 5.0F, 0.9F);
                 this.fight.play(KingMove.KNEEL, 1.3D);
-                this.boss().lawful(STRUCK, null);
                 script.hold(0.3D);
                 this.open(script, KingOpening.ALL, third ? 3.2D : 2.3D);
+                script.then(() -> this.boss().lawful(STRUCK, null));
                 if (!third) {
                     script.hold(0.25D);
                 }

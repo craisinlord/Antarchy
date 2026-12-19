@@ -76,7 +76,7 @@ public class BomberRenderer extends GeoEntityRenderer<BomberEntity, LivingEntity
                 return;
             }
             PoseStack poseStack = renderPassInfo.poseStack();
-            RenderType flashType = RenderTypes.eyes(this.getRenderer().getTextureLocation(renderPassInfo.renderState()));
+            RenderType flashType = QueenBeamRenderer.swirl(this.getRenderer().getTextureLocation(renderPassInfo.renderState()));
             renderTasks.order(1).submitCustomGeometry(poseStack, flashType, (pose, buffer) -> {
                 poseStack.pushPose();
                 poseStack.last().set(pose);

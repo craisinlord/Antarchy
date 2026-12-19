@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
+import com.craisinlord.antarchy.content.entity.royal.RoyalTuning;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.anthology.shake.CameraShakeSync;
 import net.minecraft.core.particles.ParticleOptions;
@@ -30,7 +31,7 @@ final class QueenEffects {
     }
 
     void sound(SoundEvent sound, Vec3 at, float volume, float pitch) {
-        this.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, volume, pitch);
+        this.level().playSound(null, at.x, at.y, at.z, sound, SoundSource.HOSTILE, RoyalTuning.loud(volume), pitch);
     }
 
     void shake(float strength, int ticks) {

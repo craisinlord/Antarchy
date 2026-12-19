@@ -18,6 +18,7 @@ import com.craisinlord.antarchy.content.effect.DreadMobEffect;
 import com.craisinlord.antarchy.content.effect.EmperorVenomMobEffect;
 import com.craisinlord.antarchy.content.effect.GlimmeringMobEffect;
 import com.craisinlord.antarchy.content.effect.GoopedMobEffect;
+import com.craisinlord.antarchy.content.effect.InkedMobEffect;
 import com.craisinlord.antarchy.content.effect.GrowthMobEffect;
 import com.craisinlord.antarchy.content.effect.IrradiatedMobEffect;
 import com.craisinlord.antarchy.content.effect.LumenSoakedMobEffect;
@@ -545,6 +546,7 @@ public final class AntarchyFabricMisc {
     public static final DeferredHolder<MobEffect, StinkyMobEffect> STINKY = MOB_EFFECTS.register("stinky", StinkyMobEffect::new);
 
     public static final DeferredHolder<MobEffect, GoopedMobEffect> GOOPED = MOB_EFFECTS.register("gooped", GoopedMobEffect::new);
+    public static final DeferredHolder<MobEffect, InkedMobEffect> INKED = MOB_EFFECTS.register("inked", InkedMobEffect::new);
 
     public static final DeferredHolder<MobEffect, BloodglassWardEffect> BLOODGLASS_WARD = MOB_EFFECTS.register("bloodglass_ward", BloodglassWardEffect::new);
 

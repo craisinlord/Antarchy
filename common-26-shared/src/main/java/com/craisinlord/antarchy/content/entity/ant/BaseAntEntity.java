@@ -519,6 +519,11 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     }
 
     @Override
+    public boolean canUsePortal(boolean ignorePassenger) {
+        return this.colonyOwner == null && super.canUsePortal(ignorePassenger);
+    }
+
+    @Override
     public boolean shouldBeSaved() {
         return this.colonyOwner == null && super.shouldBeSaved();
     }

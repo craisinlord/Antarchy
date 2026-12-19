@@ -7,7 +7,6 @@ import com.geckolib.renderer.layer.GeoRenderLayer;
 import java.util.Set;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
-import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.util.ARGB;
 
 final class AlphaMantisOpeningLayer extends GeoRenderLayer<AlphaMantisEntity, Void, LivingEntityRenderState> {
@@ -31,7 +30,7 @@ final class AlphaMantisOpeningLayer extends GeoRenderLayer<AlphaMantisEntity, Vo
             return;
         }
         double tick = pass.getOrDefaultGeckolibData(AlphaMantisRenderer.ACTION_TICK, 0.0D);
-        BoneSubmits.bones(pass, collector, RenderTypes.eyes(this.renderer.getTextureLocation(pass.renderState())), 1, bone -> glows(opening, bone.name()), gold(tick));
+        BoneSubmits.bones(pass, collector, QueenBeamRenderer.swirl(this.renderer.getTextureLocation(pass.renderState())), 1, bone -> glows(opening, bone.name()), gold(tick));
     }
 
     private static boolean glows(MantisAction.Opening opening, String bone) {

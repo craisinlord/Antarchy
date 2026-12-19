@@ -8,8 +8,6 @@ import com.craisinlord.antarchy.content.command.DimensionalTearCommand;
 import com.craisinlord.antarchy.content.command.ElythiaCommand;
 import com.craisinlord.antarchy.content.command.PortalGunCommand;
 import com.craisinlord.antarchy.content.command.QueenCageCommand;
-import com.craisinlord.antarchy.content.command.RoyalCommand;
-import com.craisinlord.antarchy.content.command.MobGearCommand;
 import com.craisinlord.antarchy.content.command.ThoraxisCommand;
 import com.craisinlord.antarchy.content.entity.stratoshark.SharknadoManager;
 import com.craisinlord.antarchy.content.network.BileDigestionRecipesPayload;
@@ -36,8 +34,6 @@ public final class AntarchyNeoforgeServerEvents {
         CaterpillarCommand.register(event.getDispatcher());
         DimensionalTearCommand.register(event.getDispatcher());
         QueenCageCommand.register(event.getDispatcher());
-        RoyalCommand.register(event.getDispatcher());
-        MobGearCommand.register(event.getDispatcher());
         PortalGunCommand.register(event.getDispatcher());
     }
 

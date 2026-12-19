@@ -23,8 +23,6 @@ public final class HerculesMotion {
     private static final double SNAP_DISTANCE_SQR = 9.0D;
     private static final double NUDGE_STEP = 0.5D;
     private static final int NUDGE_RINGS = 8;
-    private static final double STRIDE = 0.035D;
-    private static final double TURN_STRIDE = 0.02D;
 
     private final HerculesBeetleEntity beetle;
     @Nullable
@@ -32,7 +30,6 @@ public final class HerculesMotion {
     private double groundY;
     private double sink;
     private double sinkO;
-    private double stride;
     private float lean;
     private float leanO;
     private float nose;
@@ -147,10 +144,6 @@ public final class HerculesMotion {
         }
         this.sink += Math.clamp(wanted - this.sink, -SINK_STEP, SINK_STEP);
 
-        double moved = Math.hypot(this.beetle.getX() - this.beetle.xo, this.beetle.getZ() - this.beetle.zo);
-        double turned = Math.abs(Mth.wrapDegrees(this.beetle.yBodyRot - this.beetle.yBodyRotO));
-        this.stride = this.stride * 0.6D + (moved + turned * TURN_STRIDE) * 0.4D;
-
         this.leanO = this.lean;
         this.noseO = this.nose;
         float wantedLean = 0.0F;
@@ -161,10 +154,6 @@ public final class HerculesMotion {
         }
         this.lean += (wantedLean - this.lean) * 0.25F;
         this.nose += (wantedNose - this.nose) * 0.25F;
-    }
-
-    public boolean striding() {
-        return this.stride > STRIDE;
     }
 
     public double sink(float partialTick) {

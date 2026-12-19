@@ -47,17 +47,16 @@ public class MissileSquidRenderer extends GeoEntityRenderer<MissileSquidEntity, 
 
         @Override
         public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> info, SubmitNodeCollector tasks) {
-            if (!info.willRender()) {
+            if (!info.willRender() || !info.getOrDefaultGeckolibData(MissileSquidModel.GLIMMER_ECHO, false)) {
                 return;
             }
-            boolean glimmer = info.getOrDefaultGeckolibData(MissileSquidModel.GLIMMER_ECHO, false);
-            RenderType type = RenderTypes.eyes(glimmer ? MissileSquidModel.GLIMMER_EMISSIVE_TEXTURE : MissileSquidModel.EMISSIVE_TEXTURE);
+            RenderType type = RenderTypes.eyes(MissileSquidModel.GLIMMER_EMISSIVE_TEXTURE);
             PoseStack stack = info.poseStack();
             tasks.order(1).submitCustomGeometry(stack, type, (pose, buffer) -> {
                 stack.pushPose();
                 stack.last().set(pose);
                 info.renderPosed(() -> info.model().render(info, buffer, 0xF000F0, OverlayTexture.NO_OVERLAY,
-                        glimmer ? GlimmerEchoRendering.emissiveColor() : 0xFFFFFFFF));
+                        GlimmerEchoRendering.emissiveColor()));
                 stack.popPose();
             });
         }

@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.forge.client;
 
 import com.craisinlord.antarchy.Antarchy;
+import com.craisinlord.antarchy.content.client.FrightWingSounds;
 import com.craisinlord.antarchy.content.client.MantisWingSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraftforge.api.distmarker.Dist;
@@ -17,6 +18,7 @@ public final class MantisWingSoundHandler {
     public static void onClientTick(TickEvent.ClientTickEvent event) {
         if (event.phase == TickEvent.Phase.END) {
             MantisWingSounds.tick(Minecraft.getInstance());
+            FrightWingSounds.tick(Minecraft.getInstance());
         }
     }
 }

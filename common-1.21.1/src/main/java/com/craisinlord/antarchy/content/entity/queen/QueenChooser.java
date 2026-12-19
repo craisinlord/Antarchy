@@ -47,10 +47,15 @@ public final class QueenChooser {
     private static final int THROW_BACK_TICKS = 500;
     private static final int COME_AFTER_TICKS = 160;
     private static final int LESSON_TRY_TICKS = 30;
+    private static final int MOST_DODGING = 3;
+    private static final int DODGING_TICKS = 240;
+    private static final int ACROSS_COUNTS = 2;
+    private static final int[] FLIP_BACK_AFTER = {Integer.MAX_VALUE, 90, 60, 35};
+    private static final int[] FLIP_BACK_GAP = {0, 160, 120, 80};
+    private static final int[] COME_SOONER = {0, 0, 30, 60};
     private static final int MOST_RUNE_KINDS = 2;
     private static final float HALFWAY = 0.5F;
     private static final int WAITING_TICKS = 100;
-    private static final int THROW_REST_TICKS = 240;
     private static final List<QueenAttacks> LESSONS = List.of(QueenAttacks.RAIN, QueenAttacks.SHELL, QueenAttacks.FOLD);
     private static final List<List<QueenAttacks>> PLATE_LESSONS = List.of(
             List.of(QueenAttacks.DROP, QueenAttacks.SINGULARITY, QueenAttacks.VOLLEY, QueenAttacks.FLIP, QueenAttacks.SWEEP),
@@ -71,7 +76,6 @@ public final class QueenChooser {
     @Nullable
     private QueenAttacks waiting;
     private long waitingUntil;
-    private long throwableFrom;
     private int patterns;
     private int stops;
     private int openedStage = 1;
@@ -88,6 +92,8 @@ public final class QueenChooser {
     private int waited;
     private long calmUntil;
     private long bigFrom = -1L;
+    private int dodged;
+    private long flipBackAt;
 
     QueenChooser(QueenFight fight) {
         this.fight = fight;
@@ -155,6 +161,12 @@ public final class QueenChooser {
         LivingEntity hanger = this.hanger();
         if (hanger != null && this.free(QueenTrack.CENTER, now) && this.roomFor(QueenAttacks.FLIP) && this.tryStart(QueenAttacks.FLIP, QueenTrack.CENTER, hanger, now)) {
             this.beneath.put(hanger.getUUID(), 0);
+            return;
+        }
+        if (this.hiding(target, now) && this.free(QueenTrack.CENTER, now) && this.roomFor(QueenAttacks.FLIP)
+                && this.tryStart(QueenAttacks.FLIP, QueenTrack.CENTER, target, now)) {
+            this.flipBackAt = now + FLIP_BACK_GAP[this.dodging()];
+            this.apart.clear();
             return;
         }
         if (this.parted() && this.startAnywhere(QueenAttacks.CROSS, now)) {
@@ -233,6 +245,10 @@ public final class QueenChooser {
         int stage = this.fight.boss().stage();
         while (!this.taught()) {
             QueenAttacks kind = this.lessons().get(this.lesson);
+            if (kind == QueenAttacks.FLIP && this.seen.contains(kind)) {
+                this.lesson++;
+                continue;
+            }
             if (kind == QueenAttacks.STOP && this.beforeHalf()) {
                 return false;
             }
@@ -256,6 +272,9 @@ public final class QueenChooser {
     }
 
     private boolean untaught(QueenAttacks kind) {
+        if (kind == QueenAttacks.FLIP && (this.dodging() > 0 || this.seen.contains(kind))) {
+            return false;
+        }
         return kind.ofPlates() && this.lessons().indexOf(kind) >= this.lesson;
     }
 
@@ -266,7 +285,16 @@ public final class QueenChooser {
     private boolean parted() {
         LivingEntity target = this.fight.target();
         return this.fight.cage() != null && target != null && QueenAttacks.CROSS.unlocked(this.openedStage) && !this.untaught(QueenAttacks.CROSS)
-                && this.apart.getOrDefault(target.getUUID(), 0) >= COME_AFTER_TICKS;
+                && this.apart.getOrDefault(target.getUUID(), 0) >= COME_AFTER_TICKS - COME_SOONER[this.dodging()];
+    }
+
+    int dodging() {
+        return this.fight.cage() == null ? 0 : Math.min(MOST_DODGING, this.dodged / DODGING_TICKS);
+    }
+
+    private boolean hiding(LivingEntity target, long now) {
+        return this.fight.cage() != null && now >= this.flipBackAt
+                && this.apart.getOrDefault(target.getUUID(), 0) >= FLIP_BACK_AFTER[this.dodging()];
     }
 
     @Nullable
@@ -289,24 +317,6 @@ public final class QueenChooser {
             }
         }
         return false;
-    }
-
-    void thrown() {
-        QueenEntity boss = this.fight.boss();
-        long now = this.fight.now();
-        if (boss.isDeadOrDying() || !boss.engaged() || boss.isFlying() || boss.lean() != null || now < this.throwableFrom || Math.abs(boss.getY()) > 2.0D) {
-            return;
-        }
-        for (QueenAttack attack : this.fight.running()) {
-            if (!attack.interruptible()) {
-                return;
-            }
-        }
-        boolean full = this.mayKnockDown();
-        this.knockedStage = boss.stage();
-        this.throwableFrom = now + THROW_REST_TICKS;
-        this.fight.cancelInterruptible();
-        this.fight.start(new Thrown(this.fight, full));
     }
 
     private boolean obeying(long now) {
@@ -431,6 +441,9 @@ public final class QueenChooser {
         }
         QueenHabits habits = this.fight.habits();
         boolean across = this.fight.upOf(target) != this.fight.up();
+        if (kind == QueenAttacks.FLIP && !across && this.dodging() > 0) {
+            return 1;
+        }
         double away = target.position().subtract(this.fight.boss().position()).horizontalDistance();
         boolean answers = switch (kind) {
             case DROP -> across || away < UNDER_HER || habits.hugging(target);
@@ -438,6 +451,7 @@ public final class QueenChooser {
             case SWEEP -> away > FAR_OFF || habits.backing(target);
             case VOLLEY -> across || habits.strafing(target);
             case RAIN -> across || this.fight.manticores() > 0;
+            case FLIP -> across && this.dodging() > 0;
             default -> false;
         };
         int weight = kind.weight * WEIGHT_STEPS * (answers ? ANSWER_WEIGHT : 1);
@@ -447,6 +461,9 @@ public final class QueenChooser {
     private boolean allowed(QueenAttacks kind) {
         QueenEntity boss = this.fight.boss();
         if (this.fight.cage() != null && kind == QueenAttacks.PACK && boss.stage() <= 1 && this.seen.contains(kind)) {
+            return false;
+        }
+        if (kind == QueenAttacks.CROSS && this.fight.now() < this.flipBackAt) {
             return false;
         }
         if (kind.ofPlates() && (this.fight.cage() == null || this.untaught(kind))) {
@@ -633,6 +650,11 @@ public final class QueenChooser {
 
     private void watch(long now) {
         QueenEntity boss = this.fight.boss();
+        LivingEntity hunted = this.fight.target();
+        if (this.fight.cage() != null && hunted instanceof Player) {
+            boolean across = this.fight.upOf(hunted) != this.fight.up();
+            this.dodged = Math.max(0, Math.min((MOST_DODGING + 1) * DODGING_TICKS, this.dodged + (across ? ACROSS_COUNTS : -1)));
+        }
         List<UUID> seen = new ArrayList<>();
         for (LivingEntity foe : this.fight.foes()) {
             UUID id = foe.getUUID();
@@ -702,7 +724,6 @@ public final class QueenChooser {
         this.recent.clear();
         this.firstTile = null;
         this.waiting = null;
-        this.throwableFrom = 0L;
         this.patterns = 0;
         this.stops = 0;
         this.openedStage = 1;
@@ -716,6 +737,8 @@ public final class QueenChooser {
         this.waited = 0;
         this.calmUntil = 0L;
         this.bigFrom = -1L;
+        this.dodged = 0;
+        this.flipBackAt = 0L;
     }
 
     public void save(CompoundTag tag) {

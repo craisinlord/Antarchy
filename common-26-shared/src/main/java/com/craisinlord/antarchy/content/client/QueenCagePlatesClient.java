@@ -13,6 +13,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
@@ -34,9 +35,13 @@ public final class QueenCagePlatesClient {
     private static final float GLOW_UV = 0.06F;
     private static final float[] STAGE_LIGHT = {0.3F, 0.42F, 0.55F};
     private static WeakReference<Level> level = new WeakReference<>(null);
+    private static WeakReference<Seen> seen = new WeakReference<>(null);
     private static final Map<Long, List<QueenCagePlates.Mark>> MARKS = new HashMap<>();
 
     private QueenCagePlatesClient() {
+    }
+
+    private record Seen(Level level, long tick, List<QueenEntity> queens) {
     }
 
     private record Glow(int x, int z, double side, float alpha) {
@@ -83,8 +88,9 @@ public final class QueenCagePlatesClient {
                 return marks.isEmpty();
             });
         }
+        List<QueenEntity> queens = queens(current);
         for (QueenCageLayout cage : cages) {
-            light(sheets, cage, current, eye, partialTick);
+            light(sheets, cage, queens, eye, partialTick);
             if (level.get() != current) {
                 continue;
             }
@@ -140,10 +146,28 @@ public final class QueenCagePlatesClient {
         }
     }
 
-    private static void light(QueenCageRenderer.Sheets sheets, QueenCageLayout cage, Level current, Vec3 eye, float partialTick) {
+    private static List<QueenEntity> queens(Level current) {
+        Seen known = seen.get();
+        if (known == null || known.level() != current || known.tick() != current.getGameTime()) {
+            List<QueenEntity> queens = new ArrayList<>();
+            for (Entity entity : ((ClientLevel) current).entitiesForRendering()) {
+                if (entity instanceof QueenEntity queen) {
+                    queens.add(queen);
+                }
+            }
+            known = new Seen(current, current.getGameTime(), queens);
+            seen = new WeakReference<>(known);
+        }
+        return known.queens();
+    }
+
+    private static void light(QueenCageRenderer.Sheets sheets, QueenCageLayout cage, List<QueenEntity> queens, Vec3 eye, float partialTick) {
         AABB area = new AABB(cage.centerX() - 48.0D, -40.0D, cage.centerZ() - 48.0D, cage.centerX() + 48.0D, 40.0D, cage.centerZ() + 48.0D);
         List<Glow> glows = new ArrayList<>();
-        for (QueenEntity queen : current.getEntitiesOfClass(QueenEntity.class, area, Entity::isAlive)) {
+        for (QueenEntity queen : queens) {
+            if (!queen.isAlive() || !area.intersects(queen.getBoundingBox())) {
+                continue;
+            }
             Vec3 at = queen.getPosition(partialTick);
             double side = queen.upsideDown() ? 1.0D : -1.0D;
             float strength = STAGE_LIGHT[Math.clamp(queen.stage(), 1, STAGE_LIGHT.length) - 1];

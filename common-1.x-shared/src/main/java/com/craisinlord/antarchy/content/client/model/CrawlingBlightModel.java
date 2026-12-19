@@ -2,10 +2,14 @@ package com.craisinlord.antarchy.content.client.model;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.CrawlingBlightEntity;
+import com.craisinlord.antarchy.content.entity.cavaryn.BugLegs;
 import net.minecraft.resources.ResourceLocation;
-import software.bernie.geckolib.model.GeoModel;
 
-public class CrawlingBlightModel extends GeoModel<CrawlingBlightEntity> {
+public class CrawlingBlightModel extends CavarynBugModel<CrawlingBlightEntity> {
+    public CrawlingBlightModel() {
+        super(BugLegs.FOUR);
+    }
+
     @Override
     public ResourceLocation getModelResource(CrawlingBlightEntity animatable) {
         return Antarchy.id("geo/crawling_blight.geo.json");

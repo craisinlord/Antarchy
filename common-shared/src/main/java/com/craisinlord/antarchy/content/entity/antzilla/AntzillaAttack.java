@@ -11,6 +11,7 @@ import org.jetbrains.annotations.Nullable;
 
 abstract class AntzillaAttack {
     private static final float TURN_RATE = 6.0F;
+    private static final double WALK_STEP = 2.0D;
 
     protected final AntzillaFight fight;
     protected final AntzillaEntity boss;
@@ -153,6 +154,18 @@ abstract class AntzillaAttack {
     protected final void glide(double from, double to, Vec3 end, MotionPath.Ease ease) {
         long start = Math.max(this.fight.now(), this.tick(from));
         this.boss.followPath(MotionPath.from(start, this.boss.position()).to(Math.max(1L, this.tick(to) - start), end, ease).build());
+    }
+
+    protected final MotionPath walk(double time, Vec3 from, Vec3 end, double speed) {
+        double distance = end.subtract(from).horizontalDistance();
+        MotionPath.Builder path = MotionPath.from(this.tick(time), this.boss.position());
+        int steps = Math.max(1, (int) Math.ceil(distance / WALK_STEP));
+        for (int i = 1; i <= steps; i++) {
+            double part = i / (double) steps;
+            Vec3 point = i == steps ? end : this.fight.onFloor(from.add(end.subtract(from).scale(part)));
+            path.to(Math.max(1L, Math.round(distance * part / speed * AntzillaFight.TICKS)), point, MotionPath.Ease.LINEAR);
+        }
+        return path.build();
     }
 
     protected final void close(double from, double to, double keepGap, double longest) {

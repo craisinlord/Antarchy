@@ -12,6 +12,7 @@ import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenSquidSummons;
 import com.craisinlord.antarchy.content.fossil.FossilPools;
+import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerNightSpawner;
@@ -29,7 +30,6 @@ import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.craisinlord.antarchy.content.item.*;
 import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
-import com.craisinlord.antarchy.content.item.ultimate.UltimateGearHelper;
 import com.craisinlord.antarchy.content.loot.AntarchyLootInjections;
 import com.craisinlord.antarchy.content.network.BloodglassStatePayload;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
@@ -43,11 +43,11 @@ import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageController;
 import com.craisinlord.antarchy.content.tigereye.TigerEyeCamouflageSync;
 import com.craisinlord.antarchy.content.transit.AntTransit;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
-import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.anthology.effect.AnthologyEffects;
 import com.craisinlord.anthology.gravity.GravityApi;
@@ -106,12 +106,10 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onInvertedEffectRemoved);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::onInvertedEffectExpired);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleIncomingDamage);
-        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleUltimateCrossbowDamage);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipAttackEntity);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleAttitudeAdjusterAttackEntity);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handlePortalGunAttackEntity);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipLeftClickBlock);
-        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleQueenLatchLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handlePortalGunLeftClickBlock);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleScorpionWhipRightClickBlock);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleKrakenRitualRightClickBlock);
@@ -142,6 +140,7 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleBloodglassLogin);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleCavarynHordeKill);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleCavarynHordeBlockBreak);
+        BlockBreakPermission.bind((level, player, pos, state) -> !NeoForge.EVENT_BUS.post(new BreakBlockEvent(level, pos, state, player)).isCanceled());
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickCavarynHordes);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickThoraxisUnderside);
         modEventBus.addListener(AntarchyNeoForgeEvents::modifyEntityAttributes);
@@ -707,12 +706,6 @@ public final class AntarchyNeoForgeEvents {
         }
     }
 
-    static void handleUltimateCrossbowDamage(LivingIncomingDamageEvent event) {
-        if (!UltimateGearHelper.isUltimateCrossbowProjectile(event.getSource().getDirectEntity())) {
-            return;
-        }
-    }
-
     static void handleAntiwaterDamage(LivingIncomingDamageEvent event) {
         if (AntiwaterRules.cancelsFallDamage(event.getEntity(), event.getSource())) {
             event.setCanceled(true);
@@ -745,12 +738,6 @@ public final class AntarchyNeoForgeEvents {
     static void handleScorpionWhipLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
         if (PlayerActionRules.whipBlocksLeftClick(event.getEntity())) {
             event.setCanceled(true);
-        }
-    }
-
-    static void handleQueenLatchLeftClickBlock(PlayerInteractEvent.LeftClickBlock event) {
-        if (event.getEntity() instanceof ServerPlayer player && event.getAction() == PlayerInteractEvent.LeftClickBlock.Action.START) {
-            QueenCagePlates.struck(player, event.getPos());
         }
     }
 
@@ -858,6 +845,7 @@ public final class AntarchyNeoForgeEvents {
     static void tickAttitudeAdjusterSlams(ServerTickEvent.Post event) {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             AttitudeAdjusterSlamManager.tick(level);
+            RoyalStrikes.tick(level);
         }
     }
 

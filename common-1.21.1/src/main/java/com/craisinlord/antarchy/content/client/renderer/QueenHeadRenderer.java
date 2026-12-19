@@ -51,10 +51,10 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
     public void render(QueenHeadEntity entity, float entityYaw, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight) {
         BakedGeoModel baked = this.getGeoModel().getBakedModel(QueenModel.GEOMETRY);
         Piece piece = this.piece(baked, entity.head());
-        if (piece == null) {
+        double time = BossClock.renderTime(partialTick);
+        if (piece == null || entity.waiting(time)) {
             return;
         }
-        double time = BossClock.renderTime(partialTick);
         float fallen = entity.fallen(time);
         float settle = fallen * fallen * (3.0F - 2.0F * fallen);
         DeadPose pose = QueenDeadPose.at(entity.head(), fallen, entity.landedFor(time));
@@ -73,8 +73,8 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
         }
         float scale = QueenModel.RENDER_SCALE * entity.scale();
         poseStack.scale(scale, scale, scale);
-        poseStack.translate(0.0F, pose.lift(piece.lifts()) * fallen, 0.0F);
-        poseStack.mulPose(Axis.XP.rotationDegrees(HANGING_PITCH * (1.0F - settle)));
+        poseStack.translate(-piece.middle().x * fallen, pose.lift(piece.lifts()) * fallen, -piece.middle().z * fallen);
+        poseStack.mulPose(Axis.XP.rotationDegrees(HANGING_PITCH * (1.0F - settle) + entity.tumble(time)));
         poseStack.translate(-piece.pivot().x, -piece.pivot().y, -piece.pivot().z);
         for (GeoBone ancestor : piece.ancestors()) {
             rest(poseStack, ancestor);
@@ -117,12 +117,14 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
         Vector3f pivot = measure.last().pose().transformPosition(root.getPivotX() / 16.0F, root.getPivotY() / 16.0F, root.getPivotZ() / 16.0F, new Vector3f());
         float[] lifts = new float[DeadPose.LIFT_STEPS + 1];
         for (int step = 0; step <= DeadPose.LIFT_STEPS; step++) {
-            lifts[step] = pivot.y - lowest(measure, root, QueenDeadPose.held((float) step / DeadPose.LIFT_STEPS), Float.MAX_VALUE);
+            lifts[step] = pivot.y - bounds(measure, root, QueenDeadPose.held((float) step / DeadPose.LIFT_STEPS), new Bounds()).low.y;
         }
-        return new Piece(root, List.copyOf(ancestors), pivot, lifts);
+        Bounds settled = bounds(measure, root, QueenDeadPose.SETTLED, new Bounds());
+        Vector3f middle = new Vector3f(settled.low).add(settled.high).mul(0.5F).sub(pivot);
+        return new Piece(root, List.copyOf(ancestors), pivot, lifts, middle);
     }
 
-    private static float lowest(PoseStack poseStack, GeoBone bone, DeadPose pose, float lowest) {
+    private static Bounds bounds(PoseStack poseStack, GeoBone bone, DeadPose pose, Bounds bounds) {
         poseStack.pushPose();
         rest(poseStack, bone, pose.of(bone.getName()));
         Vector3f point = new Vector3f();
@@ -136,16 +138,16 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
                     continue;
                 }
                 for (GeoVertex vertex : quad.vertices()) {
-                    lowest = Math.min(lowest, poseStack.last().pose().transformPosition(vertex.position(), point).y);
+                    bounds.add(poseStack.last().pose().transformPosition(vertex.position(), point));
                 }
             }
             poseStack.popPose();
         }
         for (GeoBone child : bone.getChildBones()) {
-            lowest = lowest(poseStack, child, pose, lowest);
+            bounds(poseStack, child, pose, bounds);
         }
         poseStack.popPose();
-        return lowest;
+        return bounds;
     }
 
     static void rest(PoseStack poseStack, GeoBone bone) {
@@ -163,7 +165,17 @@ public class QueenHeadRenderer extends GeoEntityRenderer<QueenHeadEntity> {
         poseStack.translate(-bone.getPivotX() / 16.0F, -bone.getPivotY() / 16.0F, -bone.getPivotZ() / 16.0F);
     }
 
-    private record Piece(GeoBone root, List<GeoBone> ancestors, Vector3f pivot, float[] lifts) {
+    private record Piece(GeoBone root, List<GeoBone> ancestors, Vector3f pivot, float[] lifts, Vector3f middle) {
+    }
+
+    private static final class Bounds {
+        private final Vector3f low = new Vector3f(Float.MAX_VALUE);
+        private final Vector3f high = new Vector3f(-Float.MAX_VALUE);
+
+        private void add(Vector3f point) {
+            this.low.min(point);
+            this.high.max(point);
+        }
     }
 
     private static final class Model extends GeoModel<QueenHeadEntity> {

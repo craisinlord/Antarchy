@@ -46,10 +46,6 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
         this.noCulling = true;
     }
 
-    public static NightmarePortalEntity spawnAt(ServerLevel level, Vec3 pos, NightmareEntity owner, Vec3 fallbackDestination, int lifetimeTicks) {
-        return spawnAt(level, pos, owner, owner.getYRot(), fallbackDestination, lifetimeTicks);
-    }
-
     public static NightmarePortalEntity spawnAt(ServerLevel level, Vec3 pos, NightmareEntity owner, float yaw, Vec3 fallbackDestination, int lifetimeTicks) {
         NightmarePortalEntity portal = new NightmarePortalEntity(AntarchyObjects.NIGHTMARE_PORTAL.get(), level);
         portal.moveTo(pos.x, pos.y, pos.z, yaw, 0.0F);
@@ -110,7 +106,6 @@ public class NightmarePortalEntity extends Entity implements GeoEntity {
         }
         if (this.ageTicks >= this.lifetimeTicks) {
             this.discard();
-            return;
         }
     }
 

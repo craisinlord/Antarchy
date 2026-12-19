@@ -35,8 +35,7 @@ public final class KingFlow {
     private int lawAct;
     private int lawsSpoken;
     private boolean newAct;
-    @Nullable
-    private KingDecree ordered;
+    private boolean arriving;
 
     KingFlow(KingFight fight) {
         this.fight = fight;
@@ -53,12 +52,17 @@ public final class KingFlow {
         return this.body;
     }
 
+    boolean arriving() {
+        return this.arriving;
+    }
+
     private KingEntity boss() {
         return this.fight.boss();
     }
 
     private KingScript fresh() {
         this.fight.cancel();
+        this.arriving = false;
         this.script = new KingScript(this.fight.seconds());
         return this.script;
     }
@@ -70,7 +74,6 @@ public final class KingFlow {
         this.lawAct = 0;
         this.lawsSpoken = 0;
         this.newAct = false;
-        this.ordered = null;
     }
 
     void restart() {
@@ -91,15 +94,6 @@ public final class KingFlow {
         if (!this.fight.laws().last()) {
             this.restart();
         }
-    }
-
-    public boolean order(KingDecree decree) {
-        if (!decree.inForce(this.boss())) {
-            return false;
-        }
-        this.ordered = decree;
-        this.restart();
-        return true;
     }
 
     void tick(double now) {
@@ -125,10 +119,6 @@ public final class KingFlow {
         if (this.newAct) {
             this.newAct = false;
             script.then(() -> this.enrage(script));
-        } else if (this.ordered != null) {
-            KingDecree decree = this.ordered;
-            this.ordered = null;
-            script.then(() -> this.fight.laws().speak(script, decree, false));
         } else if (this.boss().atLastLaw()) {
             script.then(() -> this.fight.laws().speak(script, KingDecree.KNEEL, true)).hold(0.3D);
         } else {
@@ -234,6 +224,7 @@ public final class KingFlow {
 
     private void arrive(KingScript script) {
         KingPlace place = this.fight.place();
+        this.arriving = true;
         place.take(this.fight.aim());
         place.gather();
         Vec3 from = this.boss().position();

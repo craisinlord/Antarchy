@@ -26,7 +26,6 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -36,6 +35,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -70,6 +70,16 @@ public final class QueenFight implements QueenCagePlates.Listener {
     private static final double FLOOR_RISE = 1.0D;
     private static final double TUNED_SCALE = 0.7D;
     private static final double ROOM_FOR_HEADS = 23.0D;
+    private static final double COLLAPSED = 0.5D;
+    private static final double COLLAPSED_AHEAD = 14.7D;
+    private static final double COLLAPSED_SIDE_UP = 3.3D;
+    private static final double COLLAPSED_OUT = 2.6D;
+    private static final float SLOWED_HEAD_RADIUS = 8.0F;
+    private static final double SLOWED_HEAD_MIDDLE = 4.0D;
+    private static final int SLOWED_HEAD_RISE = 12;
+    private static final int SLOWED_HEAD_HANGS = 22;
+    private static final double HEAD_DOOR_HEIGHT = 17.0D;
+    private static final int HEAD_DOOR_WAIT = 12;
 
     private final QueenEntity boss;
     private final ServerLevel level;
@@ -81,6 +91,7 @@ public final class QueenFight implements QueenCagePlates.Listener {
     private final List<QueenAttack> running = new ArrayList<>();
     private final List<QueenStrike> strikes = new ArrayList<>();
     private final List<Leftover> leftovers = new ArrayList<>();
+    private final List<SeveredHead> severed = new ArrayList<>();
     private final Map<UUID, Long> stompedUntil = new HashMap<>();
     private final List<QueenTearEntity> ring = new ArrayList<>();
     private final List<WayBack> wayBacks = new ArrayList<>();
@@ -132,10 +143,6 @@ public final class QueenFight implements QueenCagePlates.Listener {
 
     QueenEffects effects() {
         return this.effects;
-    }
-
-    QueenStride stride() {
-        return this.stride;
     }
 
     QueenHabits habits() {
@@ -531,7 +538,8 @@ public final class QueenFight implements QueenCagePlates.Listener {
                 this.chooser.finished(attack);
             }
         }
-        if (!this.busy(QueenTrack.BODY) && !this.boss.gliding()) {
+        this.severed.removeIf(head -> head.tick(now));
+        if (!this.busy(QueenTrack.BODY) && !this.boss.gliding() && !this.severing()) {
             this.stride.tick(now);
         }
         this.tickWayBacks(now);
@@ -545,7 +553,7 @@ public final class QueenFight implements QueenCagePlates.Listener {
         if (now % LEFTOVER_PRUNE_TICKS == 0L) {
             this.leftovers.removeIf(leftover -> leftover.entity().isRemoved());
         }
-        if (!this.boss.gliding()) {
+        if (!this.boss.gliding() && !this.severing()) {
             this.chooser.tick(now);
         }
         this.runStrikes(now);
@@ -572,6 +580,7 @@ public final class QueenFight implements QueenCagePlates.Listener {
     }
 
     public void cancel() {
+        this.endSevering();
         for (QueenAttack attack : this.running) {
             attack.end();
         }
@@ -682,7 +691,9 @@ public final class QueenFight implements QueenCagePlates.Listener {
         if (entity.isRemoved()) {
             return;
         }
-        if (entity instanceof QueenTearEntity tear) {
+        if (entity instanceof QueenHeadEntity head) {
+            head.vanish();
+        } else if (entity instanceof QueenTearEntity tear) {
             tear.shut();
         } else if (entity instanceof QueenShellEntity shell) {
             shell.pop();
@@ -739,19 +750,66 @@ public final class QueenFight implements QueenCagePlates.Listener {
         if (head == QueenHead.CENTER) {
             return;
         }
-        this.tearOff(head);
+        this.cancelInterruptible();
+        this.stride.halt();
+        this.boss.breakHead(head);
+        this.boss.holdOn(head);
+        this.severed.add(new SeveredHead(this, head));
     }
 
-    void tearOff(QueenHead head) {
+    boolean severing() {
+        return !this.severed.isEmpty();
+    }
+
+    Vec3 neckNow(QueenHead head) {
+        QueenMove move = this.boss.move(QueenTrack.BODY);
+        double played = this.boss.moveTime(QueenTrack.BODY, this.now());
+        if (move == QueenMove.FALL && move.playing(played) && played >= COLLAPSED) {
+            return this.body(COLLAPSED_AHEAD, COLLAPSED_SIDE_UP, COLLAPSED_OUT * head.side());
+        }
+        return this.neck(head);
+    }
+
+    void sever(QueenHead head) {
         this.boss.breakHead(head);
-        Vec3 neck = this.neck(head);
-        Vec3 rest = this.ground(this.mouth(head).lerp(neck, 0.35D).add(this.right().scale(head.side() * 3.0D)));
+        this.boss.letGo(head);
+        boolean under = this.boss.upsideDown();
+        Vec3 neck = this.neckNow(head);
+        Vec3 rest = HeadRest.near(this.level, this.ground(this.mouth(head).lerp(neck, 0.35D).add(this.right().scale(head.side() * 3.0D))), under);
         float yaw = this.boss.worldYaw() + (float) head.side() * 25.0F;
-        this.leave(QueenHeadEntity.fall(this.level, head, neck, rest, yaw, this.boss.cageScale(), this.boss.upsideDown(), this.boss.isGlimmerEcho()), null);
+        QueenHeadEntity piece;
+        if (head.law() == QueenHead.Law.TIME) {
+            Vec3 top = this.open(neck, neck.add(this.right().scale(head.side() * 4.0D)).add(this.forward().scale(3.0D)).add(0.0D, 6.0D * this.up(), 0.0D));
+            QueenShellEntity slow = QueenShellEntity.spawn(this.level, QueenShellEntity.Kind.SLOW, top.add(0.0D, SLOWED_HEAD_MIDDLE * this.up(), 0.0D), SLOWED_HEAD_RADIUS, null);
+            this.leave(slow, null);
+            this.retireLater(slow, SLOWED_HEAD_RISE + SLOWED_HEAD_HANGS);
+            this.effects.sound(SoundEvents.BEACON_DEACTIVATE, top, 4.0F, 0.5F);
+            piece = QueenHeadEntity.fall(this.level, this.boss, head, neck, top, rest, yaw, SLOWED_HEAD_RISE, SLOWED_HEAD_HANGS, 0);
+        } else {
+            Vec3 above = this.open(rest.add(0.0D, 2.0D * this.up(), 0.0D), rest.add(0.0D, HEAD_DOOR_HEIGHT * this.up(), 0.0D));
+            QueenTearEntity door = QueenTearEntity.open(this.level, above, QueenFight.angleTo(neck, rest), QueenTearEntity.Size.DOOR, HEAD_DOOR_WAIT + 12);
+            this.leave(door, null);
+            piece = QueenHeadEntity.fall(this.level, this.boss, head, above, above, rest, yaw, 0, 0, HEAD_DOOR_WAIT);
+        }
+        this.leave(piece, null);
         this.effects.smoke(neck);
-        this.effects.sound(AntarchySoundEvents.QUEEN_HURT.get(), neck, 4.0F, 0.55F);
-        this.effects.sound(SoundEvents.GENERIC_EXPLODE.value(), neck, 2.0F, 0.6F);
-        this.effects.shake(0.6F, 14);
+        this.effects.burst(neck, 5.0D);
+        this.effects.sound(AntarchySoundEvents.QUEEN_HURT.get(), neck, 5.0F, 0.5F);
+        this.effects.sound(SoundEvents.GENERIC_EXPLODE.value(), neck, 4.0F, 0.5F);
+        this.effects.shake(1.3F, 18);
+    }
+
+    private Vec3 open(Vec3 from, Vec3 to) {
+        Vec3 hit = this.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this.boss)).getLocation();
+        double way = hit.distanceTo(from);
+        return way >= to.distanceTo(from) - 0.01D ? to : from.lerp(hit, Math.max(0.0D, way - 2.0D) / Math.max(way, 0.01D));
+    }
+
+    private void endSevering() {
+        for (SeveredHead ending : List.copyOf(this.severed)) {
+            ending.finish();
+        }
+        this.severed.clear();
     }
 
     private void showFaceMarks(QueenCageLayout cage, int face, List<GroundMark> marks, List<GroundMark> drawn) {
@@ -859,11 +917,8 @@ public final class QueenFight implements QueenCagePlates.Listener {
     }
 
     @Override
-    public void turned(int plate, boolean byPlayer) {
+    public void turned(int plate) {
         this.clearTile(plate);
-        if (byPlayer && plate == this.herPlate()) {
-            this.chooser.thrown();
-        }
     }
 
     @Override
@@ -879,16 +934,6 @@ public final class QueenFight implements QueenCagePlates.Listener {
                 door.far().shut();
             }
         }
-    }
-
-    @Override
-    public boolean struck(int plate, ServerPlayer player) {
-        for (QueenAttack attack : this.running) {
-            if (attack instanceof Plunge plunge && plunge.caught(plate, player)) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private record Door(int entrancePlate, int exitPlate, QueenTearEntity near, QueenTearEntity far) {

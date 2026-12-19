@@ -49,6 +49,7 @@ import com.craisinlord.antarchy.content.entity.WaspEntity;
 import com.craisinlord.antarchy.content.entity.WaterBombEntity;
 import com.craisinlord.antarchy.content.entity.WormEntity;
 import com.craisinlord.antarchy.content.entity.WormHookProjectileEntity;
+import com.craisinlord.antarchy.content.entity.worm.WormPartEntity;
 import com.craisinlord.antarchy.content.entity.ant.BaseAntEntity;
 import com.craisinlord.antarchy.content.entity.ant.BrownAntEntity;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
@@ -71,10 +72,14 @@ import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEnt
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesRockEntity;
 import com.craisinlord.antarchy.content.entity.king.KingHeadEntity;
-import com.craisinlord.antarchy.content.entity.king.KingPropEntity;
+import com.craisinlord.antarchy.content.entity.king.KingBeamEntity;
+import com.craisinlord.antarchy.content.entity.king.KingHazardEntity;
+import com.craisinlord.antarchy.content.entity.king.KingBannerEntity;
+import com.craisinlord.antarchy.content.entity.king.KingCloudEntity;
 import com.craisinlord.antarchy.content.entity.king.KingShotEntity;
 import com.craisinlord.antarchy.content.entity.king.KingSpikeEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenBomb;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenConduit;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenLimb;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenMissile;
@@ -405,6 +410,14 @@ public final class AntarchyFabricEntities {
                     .noSave()
                     .noSummon()
                     .build(entityKey("kraken_bomb")));
+    public static final DeferredHolder<EntityType<?>, EntityType<KrakenConduit>> KRAKEN_CONDUIT = ENTITY_TYPES.register("kraken_conduit",
+            () -> EntityType.Builder.<KrakenConduit>of(KrakenConduit::new, MobCategory.MISC)
+                    .sized(2.4F, 2.4F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build(entityKey("kraken_conduit")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<MissileSquidEntity>> MISSILE_SQUID = ENTITY_TYPES.register("missile_squid",
             () -> EntityType.Builder.of(MissileSquidEntity::new, MobCategory.MONSTER).notInPeaceful()
@@ -687,7 +700,7 @@ public final class AntarchyFabricEntities {
                     .fireImmune().build(entityKey("king")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<QueenEntity>> QUEEN = ENTITY_TYPES.register("queen",
-            () -> EntityType.Builder.of(QueenEntity::new, MobCategory.MONSTER).notInPeaceful()
+            () -> EntityType.Builder.of(QueenEntity::new, MobCategory.MONSTER)
                     .sized(QueenEntity.GAMEPLAY_WIDTH, QueenEntity.GAMEPLAY_HEIGHT)
                     .clientTrackingRange(16)
                     .updateInterval(3)
@@ -793,15 +806,45 @@ public final class AntarchyFabricEntities {
                     .noSummon()
                     .build(entityKey("king_shot")));
 
-    public static final DeferredHolder<EntityType<?>, EntityType<KingPropEntity>> KING_PROP = ENTITY_TYPES.register("king_prop",
-            () -> EntityType.Builder.<KingPropEntity>of(KingPropEntity::new, MobCategory.MISC)
+    public static final DeferredHolder<EntityType<?>, EntityType<KingBeamEntity>> KING_BEAM = ENTITY_TYPES.register("king_beam",
+            () -> EntityType.Builder.<KingBeamEntity>of(KingBeamEntity::new, MobCategory.MISC)
                     .sized(0.5F, 0.5F)
                     .clientTrackingRange(10)
                     .updateInterval(20)
                     .fireImmune()
                     .noSave()
                     .noSummon()
-                    .build(entityKey("king_prop")));
+                    .build(entityKey("king_beam")));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KingHazardEntity>> KING_HAZARD = ENTITY_TYPES.register("king_hazard",
+            () -> EntityType.Builder.<KingHazardEntity>of(KingHazardEntity::new, MobCategory.MISC)
+                    .sized(0.5F, 0.5F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build(entityKey("king_hazard")));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KingBannerEntity>> KING_BANNER = ENTITY_TYPES.register("king_banner",
+            () -> EntityType.Builder.<KingBannerEntity>of(KingBannerEntity::new, MobCategory.MISC)
+                    .sized(1.5F, 6.0F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSave()
+                    .noSummon()
+                    .build(entityKey("king_banner")));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<KingCloudEntity>> KING_CLOUD = ENTITY_TYPES.register("king_cloud",
+            () -> EntityType.Builder.<KingCloudEntity>of(KingCloudEntity::new, MobCategory.MISC)
+                    .sized(3.0F, 1.0F)
+                    .passengerAttachments(1.0F)
+                    .clientTrackingRange(12)
+                    .updateInterval(20)
+                    .fireImmune()
+                    .noSummon()
+                    .build(entityKey("king_cloud")));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoyalBoltEntity>> ROYAL_BOLT = ENTITY_TYPES.register("royal_bolt",
             () -> EntityType.Builder.<RoyalBoltEntity>of(RoyalBoltEntity::new, MobCategory.MISC)
@@ -864,6 +907,14 @@ public final class AntarchyFabricEntities {
                     .noSave()
                     .noSummon()
                     .build(entityKey("antzilla_missile")));
+    public static final DeferredHolder<EntityType<?>, EntityType<WormPartEntity>> WORM_PART = ENTITY_TYPES.register("worm_part",
+            () -> EntityType.Builder.<WormPartEntity>of(WormPartEntity::new, MobCategory.MISC)
+                    .sized(WormPartEntity.SIZE, WormPartEntity.SIZE)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build(entityKey("worm_part")));
     public static final DeferredHolder<EntityType<?>, EntityType<AlphaMantisPartEntity>> ALPHA_MANTIS_PART = ENTITY_TYPES.register("alpha_mantis_part",
             () -> EntityType.Builder.<AlphaMantisPartEntity>of(AlphaMantisPartEntity::new, MobCategory.MISC)
                     .sized(3.2F, 3.2F)

@@ -19,6 +19,8 @@ final class DiveAttack extends KrakenAttack {
     private static final double BEHIND = 30.0D;
     private static final double PAST = 24.0D;
     private static final double THROUGH = 16.0D;
+    private static final double BRAKE = 16.0D;
+    private static final double BRAKE_UP = 3.0D;
     private static final double DROP = 14.0D;
     private static final double SLOPE = 0.37D;
     private static final double LEVEL = 0.93D;
@@ -118,7 +120,7 @@ final class DiveAttack extends KrakenAttack {
         Vec3 rear = this.boss.base();
         Vec3 through = me.subtract(line.scale(THROUGH)).subtract(bundle);
         Vec3 past = this.to.subtract(bundle);
-        Vec3 slowing = past.add(line.x * 8.0D, 6.0D, line.z * 8.0D);
+        Vec3 slowing = past.add(line.x * BRAKE, BRAKE_UP, line.z * BRAKE);
         if (this.leap) {
             Vec3 landing = this.landing(me, line);
             through = through.add(0.0D, LEAP_HOP, 0.0D);
@@ -152,8 +154,7 @@ final class DiveAttack extends KrakenAttack {
     }
 
     private Vec3 tip(long now) {
-        MotionPath path = this.boss.path();
-        Vec3 body = path == null ? this.boss.base() : path.at(now);
+        Vec3 body = this.boss.baseAt(now);
         Vec3 line = this.to.subtract(this.from);
         double swept = body.add(this.bundle(this.yaw)).subtract(this.from).dot(line) / line.lengthSqr();
         return this.from.lerp(this.to, Math.clamp(swept, 0.0D, 1.0D));
@@ -185,7 +186,7 @@ final class DiveAttack extends KrakenAttack {
         KrakenEffects.splash(this.fight.level(), hit.center, 8.0D);
         KrakenEffects.rain(this.fight.level(), hit.center, KrakenSky.WIDE, 80);
         if (sky.canBurst(pool, this.fight.now())) {
-            sky.burst(pool, this.fight.now());
+            sky.burstUnseen(pool, this.fight.now());
         }
     }
 }

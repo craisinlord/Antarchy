@@ -70,12 +70,11 @@ public final class AntarchyPayloads {
         toClient(WormHookTetherPayload.TYPE, WormHookTetherPayload.STREAM_CODEC);
         toClient(BrutalflyElytraAnimationPayload.TYPE, BrutalflyElytraAnimationPayload.STREAM_CODEC);
         toClient(HerculesBeetleImpactShakePayload.TYPE, HerculesBeetleImpactShakePayload.STREAM_CODEC);
-        toClient(KingJudgmentFlashPayload.TYPE, KingJudgmentFlashPayload.STREAM_CODEC);
+        toClient(RoyalStrikePayload.TYPE, RoyalStrikePayload.STREAM_CODEC);
         toClient(HordeIntensityPayload.TYPE, HordeIntensityPayload.STREAM_CODEC);
         toClient(ThrowbackZonePayload.TYPE, ThrowbackZonePayload.STREAM_CODEC);
         toClient(DriftPayload.TYPE, DriftPayload.STREAM_CODEC);
         toClient(AntTransitPayload.TYPE, AntTransitPayload.STREAM_CODEC);
-        toClient(ElythiaEchoTestPayload.TYPE, ElythiaEchoTestPayload.STREAM_CODEC);
         toClient(ElythiaEventPayload.TYPE, ElythiaEventPayload.STREAM_CODEC);
         toClient(ThoraxisEventPayload.TYPE, ThoraxisEventPayload.STREAM_CODEC);
         toClient(ThoraxisBubbleUpdatePayload.TYPE, ThoraxisBubbleUpdatePayload.STREAM_CODEC);
@@ -197,7 +196,7 @@ public final class AntarchyPayloads {
     }
 
     private static void handleGravityGunScroll(ServerPlayer player, GravityGunScrollPayload payload) {
-        if (!(player.getMainHandItem().getItem() instanceof GravityGunItem)) {
+        if (!Double.isFinite(payload.distanceDelta()) || !(player.getMainHandItem().getItem() instanceof GravityGunItem)) {
             return;
         }
         GravityGunItem.adjustHeldDistance(player.getMainHandItem(), payload.distanceDelta());
@@ -211,7 +210,7 @@ public final class AntarchyPayloads {
     }
 
     private static void handleTemporalTunerScroll(ServerPlayer player, TemporalTunerScrollPayload payload) {
-        if (TemporalTunerItem.isAvailable(player)) {
+        if (Double.isFinite(payload.delta()) && TemporalTunerItem.isAvailable(player)) {
             TemporalTunerItem.adjust(player, payload.delta());
         }
     }

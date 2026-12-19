@@ -1,0 +1,29 @@
+{
+  "parent": "antarchy:visit_cavaryn",
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.antarchy.hooked_on_a_feeling.description"
+    },
+    "frame": "task",
+    "icon": {
+      "count": 1,
+      "id": "antarchy:worm_hook"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.antarchy.hooked_on_a_feeling.title"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

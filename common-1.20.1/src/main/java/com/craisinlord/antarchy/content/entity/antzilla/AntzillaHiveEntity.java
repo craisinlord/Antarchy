@@ -66,7 +66,7 @@ public class AntzillaHiveEntity extends Entity {
     private static final int GUARDS_AT_ONCE = 5;
     private static final int GUARDS_PER_CLIMB = 10;
     private static final int GUARDS_IN_ALL = 15;
-    private static final double GUARD_RANGE = 18.0D;
+    private static final double GUARD_RANGE = 22.0D;
     private static final int CLIMB_FORGOTTEN_TICKS = 160;
     private static final int GUARDS_LEAVE_TICKS = 100;
     private static final double GUARD_LEASH = 110.0D;
@@ -78,9 +78,7 @@ public class AntzillaHiveEntity extends Entity {
     private static final int LEAST_AIMED = 1;
     private static final int MORE_AIMED = 3;
     private static final int LAST_BEAT = 42;
-    private static final int EYES_RETURN = 70;
-    private static final int MOURNERS_COME = 115;
-    private static final int MOURNING_ENDS = 150 * 20;
+    private static final int AFTERMATH_TICKS = 60;
     private static final int LEAVING_TICKS = 60;
     private static final int LOST_TICKS = 200;
     private static final double SEARCH_RANGE = 48.0D;
@@ -158,10 +156,6 @@ public class AntzillaHiveEntity extends Entity {
         return HiveMood.byId(this.entityData.get(MOOD));
     }
 
-    public double moodTime(double time) {
-        return time - this.entityData.get(MOOD_AT);
-    }
-
     public double beats(double time) {
         return (time - this.entityData.get(BEAT_AT)) / this.entityData.get(BEAT);
     }
@@ -221,7 +215,7 @@ public class AntzillaHiveEntity extends Entity {
         switch (this.stage) {
             case CARVING -> this.carve(level);
             case WATCHING -> this.watch(level);
-            case MOURNING -> this.mourn(level);
+            case AFTERMATH -> this.settle(level);
             case LEAVING -> this.leave(level);
         }
     }
@@ -509,6 +503,11 @@ public class AntzillaHiveEntity extends Entity {
         return count;
     }
 
+    private boolean ducked(HiveSeats.Seat seat) {
+        return this.level().getNearestPlayer(this.getX() + seat.x(), this.getY() + HiveShape.floor(seat.x(), seat.z()), this.getZ() + seat.z(),
+                seat.shy() + HiveSeats.CALM_MARGIN, false) != null;
+    }
+
     private boolean callGuard(ServerLevel level, ServerPlayer player) {
         int nearest = -1;
         double closest = GUARD_RANGE * GUARD_RANGE;
@@ -518,7 +517,7 @@ public class AntzillaHiveEntity extends Entity {
                 continue;
             }
             double distance = Mth.square(this.getX() + seat.x() - player.getX()) + Mth.square(this.getZ() + seat.z() - player.getZ());
-            if (distance < closest) {
+            if (distance < closest && !this.ducked(seat)) {
                 closest = distance;
                 nearest = i;
             }
@@ -609,20 +608,11 @@ public class AntzillaHiveEntity extends Entity {
     }
 
     void bossDied() {
-        this.become(Stage.MOURNING);
+        this.become(Stage.AFTERMATH);
         this.offeringTicks = -1;
         this.dismissGuards();
         this.setMood(HiveMood.FLED);
         this.entityData.set(CROWN, false);
-    }
-
-    void bossReset() {
-        this.offeringTicks = -1;
-        this.entityData.set(FED, 0);
-        this.dismissGuards();
-        this.climbs.clear();
-        this.entityData.set(LEFT_FIRST, 0L);
-        this.entityData.set(LEFT_REST, 0L);
     }
 
     private void dismissGuards() {
@@ -637,17 +627,13 @@ public class AntzillaHiveEntity extends Entity {
         this.guards.clear();
     }
 
-    private void mourn(ServerLevel level) {
+    private void settle(ServerLevel level) {
         this.dropArches(level);
         if (this.stageTicks == LAST_BEAT) {
             level.playSound(null, this.getX(), this.getY() + 6.0D, this.getZ(), AntzillaSounds.HEARTBEAT.get(), SoundSource.HOSTILE, 6.0F, 0.55F);
         }
-        if (this.stageTicks >= MOURNING_ENDS) {
+        if (this.stageTicks >= AFTERMATH_TICKS) {
             this.become(Stage.LEAVING);
-        } else if (this.stageTicks >= MOURNERS_COME) {
-            this.setMood(HiveMood.MOURNING);
-        } else if (this.stageTicks >= EYES_RETURN) {
-            this.setMood(HiveMood.PEEKING);
         }
         if (this.stageTicks % STRAY_CHECK_TICKS == 0) {
             this.burrowStrays(level);
@@ -747,7 +733,7 @@ public class AntzillaHiveEntity extends Entity {
     private enum Stage {
         CARVING,
         WATCHING,
-        MOURNING,
+        AFTERMATH,
         LEAVING;
 
         static Stage byId(int id) {

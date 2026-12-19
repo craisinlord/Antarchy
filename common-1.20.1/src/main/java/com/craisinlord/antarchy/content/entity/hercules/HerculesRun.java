@@ -391,7 +391,7 @@ final class HerculesRun {
         int mark = trip + 91;
         int strike = trip + 118;
         attack.at(mark, () -> {
-            this.boss.sound(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 1.8F, 0.7F);
+            this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_FLY.get(), 1.8F, 0.7F);
             this.fight.unmarked(landing, 3.3D, attack.time(mark), attack.time(strike), this.fight.slamDamage() * 0.7F, 1.2D, () -> {
                 this.fight.effects().burst(landing, 1.8D);
                 this.fight.shake(landing, 0.5F, 6);

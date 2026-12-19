@@ -104,7 +104,7 @@ final class Regroup extends HerculesAttack {
         }
         this.at(0, () -> {
             this.boss.follow(HerculesPath.flight(this.time(0), Vec3.ZERO, List.of(new Knot(0.0D, arc.from()), new Knot(1.0D, arc.from()))));
-            this.boss.soundAlong(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.2F, 0.6F);
+            this.boss.soundAlong(AntarchySoundEvents.HERCULES_BEETLE_FLY.get(), 2.2F, 0.6F);
         });
         List<Knot> knots = new ArrayList<>();
         for (int i = 0; i <= KNOTS; i++) {

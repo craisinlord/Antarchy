@@ -25,6 +25,7 @@ final class AirRaid extends HerculesAttack {
     private static final double MOST_LIFT = 8.0D;
     private static final double LIFT_STEP = 2.0D;
     private static final int LANDINGS_TRIED = 8;
+    private static final int[] FAR_APART_FIRST = {0, 4, 2, 6, 1, 3, 5, 7};
     private static final int LEAVE = 18;
     private static final int SWOOP_MARK = 28;
     private static final int SWOOP = 62;
@@ -55,7 +56,7 @@ final class AirRaid extends HerculesAttack {
             return false;
         }
         this.act(0, HerculesAction.TAKE_OFF, 0);
-        this.at(0, () -> this.boss.soundAlong(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.2F, 0.6F));
+        this.at(0, () -> this.boss.soundAlong(AntarchySoundEvents.HERCULES_BEETLE_FLY.get(), 2.2F, 0.6F));
         this.each(0, LEAVE + 10, tick -> {
             if (tick % 3 == 0) {
                 this.fight.effects().wash(this.fight.floor().onGround(this.boss.getX(), this.boss.getZ()));
@@ -65,8 +66,8 @@ final class AirRaid extends HerculesAttack {
         this.at(LEAVE, () -> this.boss.follow(HerculesPath.flight(this.time(LEAVE), Vec3.ZERO, this.approach)));
         this.each(LEAVE, LAND, tick -> this.steer(tick));
         this.each(30, LAND, tick -> {
-            if (tick % 60 == 0) {
-                this.boss.soundAlong(AntarchySoundEvents.MANTIS_FLY_LOOP.get(), 2.0F, 0.7F);
+            if (tick % 48 == 0) {
+                this.boss.soundAlong(AntarchySoundEvents.HERCULES_BEETLE_FLY.get(), 2.0F, 0.7F);
             }
         });
         this.at(SWOOP_MARK, () -> this.fight.lane(this.swoopFrom, this.swoopAngle, HALF_WIDTH, SWOOP_LENGTH, this.time(SWOOP_MARK), this.time(SWOOP), 17,
@@ -183,10 +184,12 @@ final class AirRaid extends HerculesAttack {
         AABB body = this.boss.getBoundingBox();
         AABB core = new AABB(body.minX + 0.25D, body.minY + 0.5D, body.minZ + 0.25D, body.maxX - 0.25D, body.maxY - 0.1D, body.maxZ - 0.25D);
         Vec3 origin = this.boss.position();
-        for (int i = 0; i + 1 < spans.length; i += 2) {
-            for (double tick = spans[i]; tick <= spans[i + 1]; tick += 1.0D) {
-                if (!this.boss.level().noBlockCollision(this.boss, core.move(path.at(tick).subtract(origin)))) {
-                    return false;
+        for (int first : FAR_APART_FIRST) {
+            for (int i = 0; i + 1 < spans.length; i += 2) {
+                for (double tick = spans[i] + first; tick <= spans[i + 1]; tick += FAR_APART_FIRST.length) {
+                    if (!this.boss.level().noBlockCollision(this.boss, core.move(path.at(tick).subtract(origin)))) {
+                        return false;
+                    }
                 }
             }
         }

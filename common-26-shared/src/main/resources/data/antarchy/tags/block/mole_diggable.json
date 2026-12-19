@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "#antarchy:molevore_breakable_blocks",
+    "antarchy:loam",
+    "antarchy:truffled_loam",
+    "antarchy:myrmite"
+  ]
+}

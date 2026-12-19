@@ -45,6 +45,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
@@ -61,7 +62,6 @@ import org.jetbrains.annotations.Nullable;
 public final class QueenCagePlates {
     public static final int COUNT = QueenCageLayout.PLATES * QueenCageLayout.PLATES;
     public static final int TURN_TICKS = 20;
-    public static final int LATCH_DELAY_TICKS = 10;
     private static final int ENTRANCE_WARNING_TICKS = 50;
     private static final int ENTRANCE_RING_TICKS = 20;
     private static final int ENTRANCE_TILES_PER_STEP = 4;
@@ -84,6 +84,7 @@ public final class QueenCagePlates {
     private static final double MOST_HOP = 1.0D;
     private static final double MOST_DRIFT = 1.3D;
     private static final double DRIFT_TICKS = 8.5D;
+    private static final double ITEM_DRIFT_TICKS = 22.0D;
     private static final double STANDING = 0.6D;
     private static final int DUST_PER_TICK = 2;
     private static final int DUST_WINDOW_TICKS = 30;
@@ -91,10 +92,8 @@ public final class QueenCagePlates {
     private static final float DUST_SCALE = 0.8F;
     private static final int GLINT_TICKS = 10;
     private static final double SLOW_HEIGHT = 4.0D;
-    private static final double LATCH_REACH = 3.0D;
     private static final double SLOW_RATE = 0.5D;
     private static final double WADE = -0.58D;
-    private static final int[][] LATCHES = {{1, 5}, {1, 6}, {10, 5}, {10, 6}};
     private static final String SLOW_KEY = "antarchy:queen_slow_plate";
     private static final UUID HEAVY_SPEED = UUID.nameUUIDFromBytes("antarchy:queen_heavy_plate".getBytes(StandardCharsets.UTF_8));
     private static final GravityTransition PASSING = new GravityTransition(12);
@@ -105,10 +104,10 @@ public final class QueenCagePlates {
     }
 
     private final ServerLevel level;
+    private final QueenCages cages;
     private final QueenCageLayout cage;
     private final ChunkPos entranceChunk;
     private final long[] turnAt = new long[COUNT];
-    private final UUID[] turnedBy = new UUID[COUNT];
     private final long[] restUntil = new long[COUNT];
     private final TurningSlabEntity[] slabs = new TurningSlabEntity[COUNT];
     private final float[] wanted = new float[COUNT];
@@ -128,16 +127,17 @@ public final class QueenCagePlates {
     @Nullable
     private Listener listener;
 
-    private QueenCagePlates(ServerLevel level, QueenCageLayout cage) {
+    private QueenCagePlates(ServerLevel level, QueenCages cages, QueenCageLayout cage) {
         this.level = level;
+        this.cages = cages;
         this.cage = cage;
         this.entranceChunk = new ChunkPos(cage.center());
         Arrays.fill(this.wanted, Float.NaN);
     }
 
     public static QueenCagePlates of(ServerLevel level, QueenCageLayout cage) {
-        return QueenCages.get(level).plateManagers()
-                .computeIfAbsent(cage.id(), ignored -> new QueenCagePlates(level, cage));
+        QueenCages cages = QueenCages.get(level);
+        return cages.plateManagers().computeIfAbsent(cage.id(), ignored -> new QueenCagePlates(level, cages, cage));
     }
 
     static void tick(ServerLevel level, Set<QueenCageLayout> active) {
@@ -153,16 +153,6 @@ public final class QueenCagePlates {
             entry.getValue().release();
             return true;
         });
-    }
-
-    public static void struck(ServerPlayer player, BlockPos pos) {
-        if (player.isSpectator() || Math.abs(pos.getY()) > QueenCageLayout.PLATE) {
-            return;
-        }
-        QueenCageLayout cage = QueenCageLayout.containing(player.level(), pos.getX() + 0.5D, pos.getY(), pos.getZ() + 0.5D);
-        if (cage != null) {
-            of(player.serverLevel(), cage).latchHit(player, pos);
-        }
     }
 
     public static void passThrough(LivingEntity entity) {
@@ -181,6 +171,20 @@ public final class QueenCagePlates {
             putOnSide(entity, false);
             setDown(entity, false);
         }
+    }
+
+    static boolean settleItem(ItemEntity item) {
+        boolean under = GravityApi.isGravityInverted(item);
+        if (under ? item.getY() > PASS_DEPTH : item.getY() < -PASS_DEPTH) {
+            under = !under;
+            if (under) {
+                GravityApi.setForcedGravityDirection(item, GravityDirection.UP, PASSING);
+            } else {
+                GravityApi.setGravityDirection(item, GravityDirection.DOWN, false, PASSING);
+            }
+            setDown(item, under, ITEM_DRIFT_TICKS);
+        }
+        return under;
     }
 
     private static boolean besideMovingPlate(LivingEntity entity) {
@@ -207,6 +211,10 @@ public final class QueenCagePlates {
     }
 
     private static void setDown(LivingEntity entity, boolean under) {
+        setDown(entity, under, DRIFT_TICKS);
+    }
+
+    private static void setDown(Entity entity, boolean under, double driftTicks) {
         QueenCageLayout cage = entity.level() instanceof ServerLevel
                 ? QueenCageLayout.containing(entity.level(), entity.getX(), entity.getY(), entity.getZ()) : null;
         if (cage == null) {
@@ -234,7 +242,7 @@ public final class QueenCagePlates {
         Vec3 across = landing.subtract(entity.position());
         double distance = across.length();
         double outward = Math.min(MOST_HOP, HOP + distance * HOP_PER_BLOCK);
-        Vec3 drift = distance < 0.1D ? Vec3.ZERO : across.normalize().scale(Math.min(MOST_DRIFT, distance / DRIFT_TICKS));
+        Vec3 drift = distance < 0.1D ? Vec3.ZERO : across.normalize().scale(Math.min(MOST_DRIFT, distance / driftTicks));
         GravityApi.setWorldVelocity(entity, drift.add(0.0D, under ? -outward : outward, 0.0D));
         entity.hurtMarked = true;
     }
@@ -262,15 +270,11 @@ public final class QueenCagePlates {
     }
 
     public boolean broken(int plate) {
-        return QueenCages.get(this.level).isBroken(this.cage, plate);
+        return this.cages.isBroken(this.cage, plate);
     }
 
     public boolean free(int plate) {
         return plate >= 0 && plate < COUNT && !this.broken(plate) && this.turnAt[plate] == 0L && this.slabs[plate] == null;
-    }
-
-    public boolean turning(int plate) {
-        return this.moving(plate) && this.slabs[plate].phase() == TurningSlabEntity.Phase.TURNING && !this.levered(plate);
     }
 
     public boolean moving() {
@@ -291,7 +295,6 @@ public final class QueenCagePlates {
             return false;
         }
         this.turnAt[plate] = Math.max(tick, this.level.getGameTime());
-        this.turnedBy[plate] = null;
         return true;
     }
 
@@ -356,7 +359,7 @@ public final class QueenCagePlates {
             this.hideTurning(plate);
             this.clear(plate, Rune.CROWN);
         }
-        QueenCages.get(this.level).turnOver(this.cage, middle);
+        this.cages.turnOver(this.cage, middle);
         this.marks.replaceAll(mark -> block.contains(mark.plate())
                 ? new Mark(QueenCageLayout.turnedOver(mark.plate(), middle), mark.rune(), mark.from(), mark.until()) : mark);
         this.version++;
@@ -364,7 +367,7 @@ public final class QueenCagePlates {
         this.sound(middle, SoundEvents.DEEPSLATE_PLACE, 5.0F, 0.5F);
         if (this.listener != null) {
             for (int plate : block) {
-                this.listener.turned(plate, false);
+                this.listener.turned(plate);
             }
         }
         return true;
@@ -458,7 +461,7 @@ public final class QueenCagePlates {
         for (BlockPos pos : BlockPos.betweenClosed(box.minX(), box.minY(), box.minZ(), box.maxX(), box.maxY(), box.maxZ())) {
             this.level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS);
         }
-        QueenCages.get(this.level).breakPlate(this.cage, plate);
+        this.cages.breakPlate(this.cage, plate);
         this.clearLooseCracks(box);
         Vec3 middle = this.middle(plate);
         if (!rubble.isAir()) {
@@ -572,44 +575,43 @@ public final class QueenCagePlates {
                 }
             }
         }
-        QueenCages.get(this.level).setEntranceTiles(this.cage.id(), pending);
+        this.cages.setEntranceTiles(this.cage.id(), pending);
         this.entranceReadyAt = this.level.getGameTime() + ENTRANCE_RECOVERY_TICKS;
         if (topside) {
-            this.announceEntrance("message.antarchy.queen.entrance");
+            this.announceEntrance();
         }
     }
 
     public boolean entranceWaiting() {
-        return QueenCages.get(this.level).entranceTiles(this.cage.id()) > 0 || this.level.getGameTime() < this.entranceReadyAt;
+        return this.cages.entranceTiles(this.cage.id()) > 0 || this.level.getGameTime() < this.entranceReadyAt;
     }
 
-    private void announceEntrance(String message) {
+    private void announceEntrance() {
         for (ServerPlayer player : this.level.players()) {
             if (!player.isSpectator() && !player.isCreative() && !GravityApi.isGravityInverted(player)
                     && this.cage.inCage(player.getX(), player.getY(), player.getZ())) {
-                player.displayClientMessage(Component.translatable(message), true);
+                player.displayClientMessage(Component.translatable("message.antarchy.queen.entrance"), true);
             }
         }
     }
 
     private void finishEntranceTile(int plate) {
-        int pending = QueenCages.get(this.level).entranceTiles(this.cage.id());
+        int pending = this.cages.entranceTiles(this.cage.id());
         if (pending <= 0 || (pending & (1 << plate)) == 0) {
             return;
         }
         pending &= ~(1 << plate);
-        QueenCages.get(this.level).setEntranceTiles(this.cage.id(), pending);
+        this.cages.setEntranceTiles(this.cage.id(), pending);
         this.entranceStarted &= ~(1 << plate);
         if (pending == 0) {
             this.entranceReadyAt = this.level.getGameTime() + ENTRANCE_RECOVERY_TICKS;
             this.removeEntranceTicket();
             this.entranceQueued = false;
-            this.announceEntrance("message.antarchy.queen.follow");
         }
     }
 
     private void queueEntrance(long now) {
-        int pending = QueenCages.get(this.level).entranceTiles(this.cage.id());
+        int pending = this.cages.entranceTiles(this.cage.id());
         if (pending <= 0 || this.entranceQueued) {
             return;
         }
@@ -681,7 +683,7 @@ public final class QueenCagePlates {
     private void tick() {
         long now = this.level.getGameTime();
         if (now % STRAY_CHECK_TICKS == 0L || !this.entranceQueued
-                && QueenCages.get(this.level).entranceTiles(this.cage.id()) > 0) {
+                && this.cages.entranceTiles(this.cage.id()) > 0) {
             this.adoptStrays();
         }
         this.queueEntrance(now);
@@ -776,7 +778,6 @@ public final class QueenCagePlates {
 
     private void begin(int plate, long now) {
         long due = this.turnAt[plate];
-        boolean byPlayer = this.turnedBy[plate] != null;
         if (this.broken(plate)) {
             this.turnAt[plate] = 0L;
             this.finishEntranceTile(plate);
@@ -789,7 +790,7 @@ public final class QueenCagePlates {
             if (now - due >= RETRY_TICKS) {
                 this.turnAt[plate] = 0L;
                 this.hideTurning(plate);
-                int pending = QueenCages.get(this.level).entranceTiles(this.cage.id());
+                int pending = this.cages.entranceTiles(this.cage.id());
                 if (pending > 0 && (pending & (1 << plate)) != 0) {
                     Antarchy.LOGGER.warn("Queen cage {} could not turn entrance tile {}: {}",
                             this.cage.id(), plate, refused.getMessage());
@@ -798,7 +799,7 @@ public final class QueenCagePlates {
             }
             return;
         }
-        int pending = QueenCages.get(this.level).entranceTiles(this.cage.id());
+        int pending = this.cages.entranceTiles(this.cage.id());
         if (pending > 0 && (pending & (1 << plate)) != 0) {
             this.entranceStarted |= 1 << plate;
         }
@@ -807,7 +808,7 @@ public final class QueenCagePlates {
         this.sound(plate, SoundEvents.PISTON_EXTEND, 3.0F, 0.5F);
         this.sound(plate, SoundEvents.DEEPSLATE_PLACE, 3.0F, 0.5F);
         if (this.listener != null) {
-            this.listener.turned(plate, byPlayer);
+            this.listener.turned(plate);
         }
     }
 
@@ -816,7 +817,7 @@ public final class QueenCagePlates {
             BlockPos corner = slab.spec().minCorner();
             int plate = this.cage.plateIndex(corner.getX(), corner.getZ());
             if (plate >= 0 && corner.getY() == -1 && this.slabs[plate] == null) {
-                int pending = QueenCages.get(this.level).entranceTiles(this.cage.id());
+                int pending = this.cages.entranceTiles(this.cage.id());
                 if (pending > 0 && (pending & (1 << plate)) != 0 && slab.targetAngle() == 180.0F) {
                     this.slabs[plate] = slab;
                     this.entranceStarted |= 1 << plate;
@@ -828,66 +829,6 @@ public final class QueenCagePlates {
                 }
             }
         }
-    }
-
-    private void latchHit(ServerPlayer player, BlockPos pos) {
-        if (QueenCages.get(this.level).entranceTiles(this.cage.id()) > 0) {
-            return;
-        }
-        long now = this.level.getGameTime();
-        for (int plate = 0; plate < COUNT; plate++) {
-            if (this.levered(plate) && this.nearLatch(this.slabs[plate], Vec3.atCenterOf(pos))) {
-                if (this.listener != null && this.listener.struck(plate, player)) {
-                    this.ring(pos, 1.4F);
-                }
-                return;
-            }
-        }
-        int plate = this.cage.plateIndex(pos.getX(), pos.getZ());
-        if (plate < 0 || pos.getY() < -1 || pos.getY() > 0 || !this.isLatch(plate, pos)) {
-            return;
-        }
-        if (this.listener != null && this.listener.struck(plate, player)) {
-            this.ring(pos, 1.4F);
-            return;
-        }
-        if (!this.free(plate) || now < this.restUntil[plate]) {
-            return;
-        }
-        this.turnAt[plate] = now + LATCH_DELAY_TICKS;
-        this.turnedBy[plate] = player.getUUID();
-        this.ring(pos, 0.8F);
-    }
-
-    private void ring(BlockPos pos, float pitch) {
-        this.level.playSound(null, pos, SoundEvents.BELL_BLOCK, SoundSource.BLOCKS, 2.0F, pitch);
-        this.level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.BLOCKS, 1.5F, pitch);
-        this.level.sendParticles(ParticleTypes.ELECTRIC_SPARK, pos.getX() + 0.5D, pos.getY() + 0.5D, pos.getZ() + 0.5D, 12, 0.5D, 0.5D, 0.5D, 0.1D);
-    }
-
-    private boolean isLatch(int plate, BlockPos pos) {
-        BoundingBox box = this.cage.plateFootprint(plate);
-        return isLatchCell(pos.getX() - box.minX(), pos.getZ() - box.minZ());
-    }
-
-    static boolean isLatchCell(int x, int z) {
-        for (int[] latch : LATCHES) {
-            if (x == latch[0] && z == latch[1]) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    private boolean nearLatch(TurningSlabEntity slab, Vec3 at) {
-        BlockPos corner = slab.spec().minCorner();
-        for (int[] latch : LATCHES) {
-            Vec3 rest = new Vec3(corner.getX() + latch[0] + 0.5D, corner.getY() + 1.0D, corner.getZ() + latch[1] + 0.5D);
-            if (slab.turned(rest.subtract(slab.position())).add(slab.position()).distanceToSqr(at) <= LATCH_REACH * LATCH_REACH) {
-                return true;
-            }
-        }
-        return false;
     }
 
     private TurningSlabSpec spec(int plate, TurningSlabSpec.Hinge hinge, boolean carry) {
@@ -1039,10 +980,8 @@ public final class QueenCagePlates {
     }
 
     public interface Listener {
-        void turned(int plate, boolean byPlayer);
+        void turned(int plate);
 
         void broke(int plate);
-
-        boolean struck(int plate, ServerPlayer player);
     }
 }

@@ -3,10 +3,11 @@ package com.craisinlord.antarchy.content.entity;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.entity.mole.PupAct;
+import com.craisinlord.antarchy.content.entity.mole.PupMoves;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
-import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
@@ -60,6 +61,9 @@ import org.jetbrains.annotations.Nullable;
 
 public class MolewormEntity extends Monster implements GeoEntity {
     private static final EntityDataAccessor<Integer> ANIMATION_STATE = SynchedEntityData.defineId(MolewormEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> PUP_ACT = SynchedEntityData.defineId(MolewormEntity.class, EntityDataSerializers.INT);
+    private static final String HOME_KEY = "BurrowHome";
+    private static final float FULL_STRENGTH = 0.84F;
 
     private static final int ANIM_IDLE = 0;
     private static final int ANIM_WALK = 1;
@@ -79,6 +83,7 @@ public class MolewormEntity extends Monster implements GeoEntity {
     private BlockPos mergeTargetPos;
     private int mergeTicks;
     private int pacifiedTicks;
+    private final PupMoves moves = new PupMoves(this);
 
     public MolewormEntity(EntityType<? extends MolewormEntity> entityType, Level level) {
         super(entityType, level);
@@ -107,11 +112,57 @@ public class MolewormEntity extends Monster implements GeoEntity {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(ANIMATION_STATE, ANIM_IDLE);
+        builder.define(PUP_ACT, 0);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (PUP_ACT.equals(key) && this.moves != null) {
+            this.moves.actChanged();
+        }
+    }
+
+    public PupMoves moves() {
+        return this.moves;
+    }
+
+    public PupAct pupAct() {
+        return PupAct.of(this.entityData.get(PUP_ACT));
+    }
+
+    public void setPupAct(PupAct act) {
+        this.entityData.set(PUP_ACT, act.ordinal());
+    }
+
+    public boolean canDigHoles() {
+        return canMobGrief(this.level());
+    }
+
+    public void syncNow() {
+        this.needsSync = true;
+    }
+
+    public void nip(LivingEntity victim) {
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.doHurtTarget(serverLevel, victim);
+        }
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !this.moves.isUnder() && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !this.moves.isBusy() && super.isPushable();
     }
 
     @Override
     protected void registerGoals() {
         this.friendsGoal = new WakeUpFriendsGoal(this);
+        this.goalSelector.addGoal(0, new KeepStillGoal(this));
         this.goalSelector.addGoal(1, new FloatGoal(this));
         this.goalSelector.addGoal(1, new ClimbOnTopOfPowderSnowGoal(this, this.level()));
         this.goalSelector.addGoal(3, this.friendsGoal);
@@ -123,7 +174,9 @@ public class MolewormEntity extends Monster implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<MolewormEntity>("main_controller", 0, this::mainAnimController)
+        ClipClockController<MolewormEntity> clip = new ClipClockController<>("main_controller", 0, this::mainAnimController);
+        clip.retime(this.moves::clipTick);
+        controllers.add(clip
                 .receiveTriggeredAnimations()
                 .triggerableAnim("dig", DIG_ANIM));
     }
@@ -131,6 +184,15 @@ public class MolewormEntity extends Monster implements GeoEntity {
     private PlayState mainAnimController(AnimationTest<MolewormEntity> state) {
         if (state.controller().isPlayingTriggeredAnimation()) {
             return PlayState.CONTINUE;
+        }
+        if (this.moves.playsDig()) {
+            return state.setAndContinue(DIG_ANIM);
+        }
+        if (this.pupAct() == PupAct.TUMBLE) {
+            return state.setAndContinue(WALK_ANIM);
+        }
+        if (this.pupAct() == PupAct.NIP) {
+            return state.setAndContinue(IDLE_ANIM);
         }
         return switch (this.getAnimationState()) {
             case ANIM_WALK -> state.setAndContinue(WALK_ANIM);
@@ -186,7 +248,7 @@ public class MolewormEntity extends Monster implements GeoEntity {
 
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
-        if (this.isInvulnerableTo(level, source)) {
+        if (this.isInvulnerableTo(level, source) || this.moves.isUnder() && !source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return false;
         }
 
@@ -198,6 +260,9 @@ public class MolewormEntity extends Monster implements GeoEntity {
         if (hurt && source.getEntity() instanceof LivingEntity) {
             this.pacifiedTicks = 0;
         }
+        if (hurt && source.getDirectEntity() instanceof Player player && source.getEntity() == player && amount >= FULL_STRENGTH * player.getAttributeValue(Attributes.ATTACK_DAMAGE)) {
+            this.moves.throwAway(player);
+        }
         if (hurt && this.isMerging()) {
             this.cancelMerge();
         }
@@ -207,7 +272,9 @@ public class MolewormEntity extends Monster implements GeoEntity {
     @Override
     public void tick() {
         this.yBodyRot = this.getYRot();
+        this.moves.beforeTick();
         super.tick();
+        this.moves.tick();
 
         if (!this.level().isClientSide() && this.isMerging()) {
             this.getNavigation().stop();
@@ -263,6 +330,7 @@ public class MolewormEntity extends Monster implements GeoEntity {
             return InteractionResult.CONSUME;
         }
         this.cancelMerge();
+        this.moves.stop();
         this.pacifiedTicks = MoleTruffles.feed(this, player, hand, this.pacifiedTicks);
         return InteractionResult.SUCCESS;
     }
@@ -271,12 +339,22 @@ public class MolewormEntity extends Monster implements GeoEntity {
     public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt(MoleTruffles.PACIFIED_KEY, this.pacifiedTicks);
+        Vec3 home = this.moves.home();
+        if (home != null) {
+            output.putDouble(HOME_KEY + "X", home.x);
+            output.putDouble(HOME_KEY + "Y", home.y);
+            output.putDouble(HOME_KEY + "Z", home.z);
+        }
     }
 
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
         this.pacifiedTicks = input.getIntOr(MoleTruffles.PACIFIED_KEY, 0);
+        double homeX = input.getDoubleOr(HOME_KEY + "X", Double.NaN);
+        if (!Double.isNaN(homeX)) {
+            this.setPos(homeX, input.getDoubleOr(HOME_KEY + "Y", this.getY()), input.getDoubleOr(HOME_KEY + "Z", this.getZ()));
+        }
     }
 
     public boolean isMerging() {
@@ -407,6 +485,20 @@ public class MolewormEntity extends Monster implements GeoEntity {
         return null;
     }
 
+    private static final class KeepStillGoal extends Goal {
+        private final MolewormEntity moleworm;
+
+        private KeepStillGoal(MolewormEntity moleworm) {
+            this.moleworm = moleworm;
+            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.moleworm.moves.isBusy();
+        }
+    }
+
     private static final class MergeWithDirtGoal extends RandomStrollGoal {
         private final MolewormEntity moleworm;
         @Nullable
@@ -421,7 +513,7 @@ public class MolewormEntity extends Monster implements GeoEntity {
 
         @Override
         public boolean canUse() {
-            if (this.moleworm.isMerging() || this.mob.getTarget() != null || !this.mob.getNavigation().isDone()) {
+            if (this.moleworm.isMerging() || this.moleworm.moves.isBusy() || this.mob.getTarget() != null || !this.mob.getNavigation().isDone()) {
                 return false;
             }
 

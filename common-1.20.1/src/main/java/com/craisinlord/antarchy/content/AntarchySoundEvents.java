@@ -153,6 +153,7 @@ public final class AntarchySoundEvents {
     public static Supplier<SoundEvent> SKULKING_FRIGHT_HURT = sound("skulking_fright_hurt");
     public static Supplier<SoundEvent> SKULKING_FRIGHT_BITE = sound("skulking_fright_bite");
     public static Supplier<SoundEvent> SKULKING_FRIGHT_FLY_LOOP = sound("skulking_fright_fly_loop");
+    public static Supplier<SoundEvent> SKULKING_FRIGHT_HUSH = sound("skulking_fright_hush");
     public static Supplier<SoundEvent> DUCT_TAPE_USE = sound("duct_tape_use");
     public static Supplier<SoundEvent> HERCULES_BEETLE_IDLE = sound("hercules_beetle_idle");
     public static Supplier<SoundEvent> HERCULES_BEETLE_HURT = sound("hercules_beetle_hurt");
@@ -160,6 +161,10 @@ public final class AntarchySoundEvents {
     public static Supplier<SoundEvent> HERCULES_BEETLE_CRY = sound("hercules_beetle_cry");
     public static Supplier<SoundEvent> HERCULES_BEETLE_CHARGE_START = sound("hercules_beetle_charge_start");
     public static Supplier<SoundEvent> HERCULES_BEETLE_KNOCKED_DOWN = sound("hercules_beetle_knocked_down");
+    public static Supplier<SoundEvent> HERCULES_BEETLE_DEATH = sound("hercules_beetle_death");
+    public static Supplier<SoundEvent> HERCULES_BEETLE_STEP = sound("hercules_beetle_step");
+    public static Supplier<SoundEvent> HERCULES_BEETLE_FLY = sound("hercules_beetle_fly");
+    public static Supplier<SoundEvent> HERCULES_BEETLE_WING_QUIRK = sound("hercules_beetle_wing_quirk");
     public static Supplier<SoundEvent> SPRINGBUG_IDLE = sound("springbug_idle");
     public static Supplier<SoundEvent> SPIT_BUG_IDLE = sound("spit_bug_idle");
     public static Supplier<SoundEvent> SPRINGBUG_HURT = sound("springbug_hurt");
@@ -170,6 +175,8 @@ public final class AntarchySoundEvents {
     public static Supplier<SoundEvent> BRUTALFLY_SCREECH = sound("brutalfly_screech");
     public static Supplier<SoundEvent> BRUTALFLY_THEME_INTRO = sound("brutalfly_theme_intro");
     public static Supplier<SoundEvent> BRUTALFLY_THEME_LOOP = sound("brutalfly_theme_loop");
+    public static Supplier<SoundEvent> ANTZILLA_THEME_INTRO = sound("antzilla_theme_intro");
+    public static Supplier<SoundEvent> ANTZILLA_THEME_LOOP = sound("antzilla_theme_loop");
     public static Supplier<SoundEvent> BRUTALFLY_HURT = sound("brutalfly_hurt");
     public static Supplier<SoundEvent> BRUTALFLY_CHARGE = sound("brutalfly_charge");
     public static Supplier<SoundEvent> BRUTALFLY_SPLAT = sound("brutalfly_splat");

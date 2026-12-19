@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.entity.StatueBones;
 import com.craisinlord.antarchy.content.item.StatueBoneSync;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
@@ -97,6 +98,7 @@ public final class StatueGeckoPoses {
             info.renderPosed(() -> {
             });
         } catch (RuntimeException exception) {
+            Antarchy.LOGGER.warn("Could not capture the statue pose of {}", mob.getType(), exception);
             return null;
         }
         return builder.build();

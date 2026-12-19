@@ -14,6 +14,7 @@ import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import com.craisinlord.antarchy.content.client.AntarchyArchivePreviews;
 import com.craisinlord.antarchy.content.client.BigBerthaClientHandler;
 import com.craisinlord.antarchy.content.client.BloodCrystalKatanaTrailHandler;
+import com.craisinlord.antarchy.content.client.renderer.RoyalStrikeRenderer;
 import com.craisinlord.antarchy.content.client.BrutalflyElytraClientHandler;
 import com.craisinlord.antarchy.content.client.BrutalflyElytraHudRenderer;
 import com.craisinlord.antarchy.content.client.DiamondMinecartClientHandler;
@@ -29,15 +30,14 @@ import com.craisinlord.antarchy.content.client.FlytrapGooHudRenderer;
 import com.craisinlord.antarchy.content.client.GiantFryingPanClientHandler;
 import com.craisinlord.antarchy.content.client.GlimmeringHudRenderer;
 import com.craisinlord.antarchy.content.client.GoopedHudRenderer;
+import com.craisinlord.antarchy.content.client.InkedHudRenderer;
 import com.craisinlord.antarchy.content.client.GravityGunClientHandler;
 import com.craisinlord.antarchy.content.client.HerculesBeetleChargeHudRenderer;
-import com.craisinlord.antarchy.content.client.BrutalflyMusicHandler;
+import com.craisinlord.antarchy.content.client.BossThemeHandler;
 import com.craisinlord.antarchy.content.client.HerculesBeetleClientHandler;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
 import com.craisinlord.antarchy.content.client.HordeHudRenderer;
-import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
-import com.craisinlord.antarchy.content.client.KingJudgmentFlashHudRenderer;
 import com.craisinlord.antarchy.content.client.AntzillaScreenEffects;
 import com.craisinlord.antarchy.content.client.LucidSoundHandler;
 import com.craisinlord.antarchy.content.client.MogglesClientRenderer;
@@ -55,6 +55,7 @@ import com.craisinlord.antarchy.content.client.SnoutCompassAngle;
 import com.craisinlord.antarchy.content.client.SpringyBootsClientHandler;
 import com.craisinlord.antarchy.content.client.SpringyBootsHudRenderer;
 import com.craisinlord.antarchy.content.client.StinkySoundHandler;
+import com.craisinlord.antarchy.content.client.FrightWingSounds;
 import com.craisinlord.antarchy.content.client.MantisWingSounds;
 import com.craisinlord.antarchy.content.client.TearIdleSoundHandler;
 import com.craisinlord.antarchy.content.client.ThoraxisEventClient;
@@ -201,7 +202,7 @@ public final class AntarchyFabricClientBootstrap {
         EntityRendererRegistry.register(AntarchyFabricEntities.BROWN_ANT.get(), context -> withTemporalGeoLayer(new AntRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.RAINBOW_ANT.get(), context -> withTemporalGeoLayer(new AntRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.MOLEWORM.get(), context -> withTemporalGeoLayer(new MolewormRenderer(context)));
-        EntityRendererRegistry.register(AntarchyFabricEntities.WORM.get(), context -> withTemporalGeoLayer(new WormRenderer(context)));
+        EntityRendererRegistry.register(AntarchyFabricEntities.WORM.get(), context -> withTemporalGeoLayer(new BurrowingWormRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.MANTIS.get(), context -> withTemporalGeoLayer(new MantisRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.ALPHA_MANTIS.get(), context -> withTemporalGeoLayer(new AlphaMantisRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.MOLEVORE.get(), context -> withTemporalGeoLayer(new MolevoreStreakRenderer(context)));
@@ -229,6 +230,7 @@ public final class AntarchyFabricClientBootstrap {
         EntityRendererRegistry.register(AntarchyFabricEntities.KRAKEN_LIMB.get(), KrakenLimbRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.KRAKEN_MISSILE.get(), KrakenMissileRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.KRAKEN_BOMB.get(), KrakenBombRenderer::new);
+        EntityRendererRegistry.register(AntarchyFabricEntities.KRAKEN_CONDUIT.get(), KrakenConduitRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.OCTOPUS_BOMB.get(), context -> withTemporalGeoLayer(new OctopusBombRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.NIGHTMARE.get(), context -> withTemporalGeoLayer(new NightmareRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.NIGHTMARE_PORTAL.get(), NightmarePortalRenderer::new);
@@ -274,6 +276,7 @@ public final class AntarchyFabricClientBootstrap {
         EntityRendererRegistry.register(AntarchyFabricEntities.HERCULES_BEETLE.get(), context -> withTemporalGeoLayer(new HerculesBeetleRenderer(context)));
         EntityRendererRegistry.register(AntarchyFabricEntities.HERCULES_ROCK.get(), HerculesRockRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.ALPHA_MANTIS_PART.get(), NoopRenderer::new);
+        EntityRendererRegistry.register(AntarchyFabricEntities.WORM_PART.get(), NoopRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.EMPEROR_SCORPION_CLAW.get(), NoopRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.EMPEROR_SCORPION_VENOM.get(), VenomGlobRenderer::new);
         EntityRendererRegistry.register(AntarchyFabricEntities.EMPEROR_SCORPION_SHELL.get(), EmptyShellRenderer::new);
@@ -476,7 +479,7 @@ public final class AntarchyFabricClientBootstrap {
         registry.register(AntarchyFabricMisc.ANTZILLA_ACID_PUFF.get(), AntzillaPuffParticle::acid);
         registry.register(AntarchyFabricMisc.ANTZILLA_HOT_PUFF.get(), AntzillaPuffParticle::hot);
         registry.register(AntarchyFabricMisc.ANTZILLA_SMOKE_PUFF.get(), AntzillaPuffParticle::smoke);
-        registry.register(AntarchyFabricMisc.KRAKEN_INK.get(), KrakenInkParticle.Provider::new);
+        registry.register(AntarchyFabricMisc.KRAKEN_INK.get(), KrakenInkCloudParticle.Provider::new);
         registry.register(AntarchyFabricMisc.VFX.get(), VfxEmitter.Provider::new);
     }
 
@@ -720,7 +723,6 @@ public final class AntarchyFabricClientBootstrap {
         AntzillaArmorItem.setViewer(() -> Minecraft.getInstance().player);
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             HerculesBeetleImpactShakeClientState.tick();
-            KingJudgmentFlashClientState.tick();
             HordeClientState.tick();
             FissionHeartPulse.tick();
             ThrowbackClientState.tick();
@@ -745,7 +747,7 @@ public final class AntarchyFabricClientBootstrap {
             WormHookTetherRenderHandler.tick();
             DorrieJumpClientHandler.tick();
             HerculesBeetleClientHandler.tick();
-            BrutalflyMusicHandler.tick();
+            BossThemeHandler.tick();
             RoyalMountClientHandler.tick();
             GiantFryingPanClientHandler.tick();
             SizeRaySoundHandler.tick(client);
@@ -762,16 +764,19 @@ public final class AntarchyFabricClientBootstrap {
         ClientTickEvents.END_CLIENT_TICK.register(LucidSoundHandler::tick);
         ClientTickEvents.END_CLIENT_TICK.register(TearIdleSoundHandler::tick);
         ClientTickEvents.END_CLIENT_TICK.register(MantisWingSounds::tick);
+        ClientTickEvents.END_CLIENT_TICK.register(FrightWingSounds::tick);
         ClientTickEvents.END_CLIENT_TICK.register(MogglesClientRenderer::tick);
         ClientTickEvents.END_CLIENT_TICK.register(StinkySoundHandler::tick);
         ClientTickEvents.END_CLIENT_TICK.register(ReverieTrailHandler::tick);
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> ReverieTrailHandler.render(context.camera(), context.matrixStack().last().pose()));
+        WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> KrakenMarkRenderer.render(context.camera(), context.matrixStack().last().pose()));
         WorldRenderEvents.AFTER_TRANSLUCENT.register(context -> QueenCageRenderer.render(context.camera(), context.matrixStack().last().pose()));
         HoverboardTrailHandler.register();
         HudRenderCallback.EVENT.register((guiGraphics, partialTick) -> {
             DreadHudRenderer.render(guiGraphics);
             HordeHudRenderer.render(guiGraphics);
             GoopedHudRenderer.render(guiGraphics);
+            InkedHudRenderer.render(guiGraphics, partialTick.getGameTimeDeltaPartialTick(false));
             GlimmeringHudRenderer.render(guiGraphics);
             ParalyzedHudRenderer.render(guiGraphics);
             if (!Minecraft.getInstance().options.hideGui) {
@@ -781,7 +786,6 @@ public final class AntarchyFabricClientBootstrap {
             FlytrapGooHudRenderer.render(guiGraphics);
             DorrieJumpHudRenderer.render(guiGraphics);
             HerculesBeetleChargeHudRenderer.render(guiGraphics);
-            KingJudgmentFlashHudRenderer.render(guiGraphics);
             AntzillaScreenEffects.render(guiGraphics, partialTick.getGameTimeDeltaPartialTick(false));
             PortalGunCrosshairRenderer.render(guiGraphics);
         });
@@ -792,6 +796,7 @@ public final class AntarchyFabricClientBootstrap {
             }
             Matrix4f pose = context.matrixStack().last().pose();
             BloodCrystalKatanaTrailHandler.render(context.camera(), pose);
+            RoyalStrikeRenderer.render(context.camera(), pose, context.tickCounter());
             ScorpionWhipTetherRenderHandler.render(context.camera(), pose, context.tickCounter());
             WormHookTetherRenderHandler.render(context.camera(), pose, context.tickCounter());
         });

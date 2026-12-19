@@ -132,10 +132,14 @@ public final class AntSwarms {
     }
 
     public static void upkeep(ServerPlayer wearer) {
+        AntSwarmEntity swarm = of(wearer);
+        if (swarm != null && swarm.isStranded()) {
+            swarm.discard();
+            return;
+        }
         if (antsFor(wearer) <= 0 || wearer.isSpectator() || sentHome(wearer)) {
             return;
         }
-        AntSwarmEntity swarm = of(wearer);
         if (swarm == null) {
             SWARMS.put(wearer.getUUID(), new WeakReference<>(AntSwarmEntity.call(wearer)));
         }
@@ -202,9 +206,21 @@ public final class AntSwarms {
         AntSwarmEntity swarm = held == null ? null : held.get();
         if (swarm == null || swarm.isRemoved() || swarm.level() != wearer.level()) {
             SWARMS.remove(wearer.getUUID());
+            if (swarm != null && swarm.isRemoved()) {
+                swarm.settle(wearer);
+            } else if (swarm != null) {
+                swarm.discard();
+            }
             return null;
         }
         return swarm;
+    }
+
+    public static void disband(ServerPlayer wearer) {
+        AntSwarmEntity swarm = of(wearer);
+        if (swarm != null) {
+            swarm.discard();
+        }
     }
 
     static void forget(AntSwarmEntity swarm) {

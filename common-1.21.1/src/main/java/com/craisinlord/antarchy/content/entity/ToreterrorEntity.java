@@ -587,7 +587,11 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho,
         }
         this.disengageTicks++;
         if (this.disengageTicks >= RESET_DELAY_TICKS) {
-            this.resetEncounter();
+            if (this.getHealth() >= this.getMaxHealth()) {
+                this.resetEncounter();
+            } else {
+                this.leaveEncounter();
+            }
         }
     }
 
@@ -605,14 +609,19 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho,
     }
 
     private void resetEncounter() {
-        this.fight.cancel();
+        this.leaveEncounter();
         this.fight.chooser().reset();
-        this.fight.reactions().reset();
         this.entityData.set(STAGE, 1);
+        this.setHealth(this.getMaxHealth());
+        this.fallAsleep();
+    }
+
+    private void leaveEncounter() {
+        this.fight.cancel();
+        this.fight.reactions().reset();
         this.encounterActive = false;
         this.disengageTicks = 0;
         this.getNavigation().stop();
-        this.setHealth(this.getMaxHealth());
         this.sendResetEffects();
         BlockPos home = this.encounterHome;
         if (home != null && this.distanceToSqr(Vec3.atBottomCenterOf(home)) > RETURN_ARRIVAL_RANGE_SQR && this.level().hasChunkAt(home)) {
@@ -625,7 +634,6 @@ public class ToreterrorEntity extends Monster implements GeoEntity, GlimmerEcho,
             }
         }
         this.encounterHome = null;
-        this.fallAsleep();
     }
 
     private void sendResetEffects() {

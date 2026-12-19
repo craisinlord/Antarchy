@@ -73,6 +73,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.structure.StructureStart;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
@@ -205,7 +206,8 @@ public class PortalGunItem extends Item implements GeoItem {
     }
 
     private static boolean isPortalBlockedAt(ServerLevel level, BlockPos pos) {
-        return !level.structureManager().getStructureWithPieceAt(pos, AntarchyTags.Structures.PORTAL_GUN_BLOCKED).getPieces().isEmpty();
+        StructureStart start = level.structureManager().getStructureWithPieceAt(pos, AntarchyTags.Structures.PORTAL_GUN_BLOCKED);
+        return start != null && !start.getPieces().isEmpty();
     }
 
     public void handlePortalImpact(ServerLevel level, LivingEntity shooter, ItemStack stack, UUID gunId, PortalGunPortalEntity.PortalSide side, BlockHitResult hitResult, Vec3 impactPos, int portalWidth, int portalHeight) {

@@ -334,7 +334,7 @@ public class BasiliskEntity extends Monster implements GeoEntity, GlimmerEcho, G
         if (this.recover > 0) this.recover--;
 
         float spitDamage = this.scaled(AntarchyOptions.BASILISK_SPIT_DAMAGE.get());
-        for (BasiliskGlob glob : this.globs) {
+        for (BasiliskGlob glob : List.copyOf(this.globs)) {
             glob.tick(level, this, spitDamage);
         }
         this.globs.removeIf(BasiliskGlob::done);

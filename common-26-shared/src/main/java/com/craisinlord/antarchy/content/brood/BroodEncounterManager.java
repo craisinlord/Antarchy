@@ -19,6 +19,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
@@ -79,7 +80,7 @@ public final class BroodEncounterManager extends SavedData {
     }
 
     public void unregister(BlockPos pos) {
-        var previous = loaded.remove(pos);
+        loaded.remove(pos);
         orientations.remove(pos);
     }
 
@@ -130,6 +131,19 @@ public final class BroodEncounterManager extends SavedData {
     public boolean confirmedDead(UUID entity, UUID encounter) {
         Ownership owner = entities.get(entity);
         return owner != null && owner.encounter.equals(encounter) && owner.dead;
+    }
+
+    public void seen(UUID entity, BlockPos at) {
+        Ownership owner = entities.get(entity);
+        if (owner != null && !owner.dead && ChunkPos.pack(owner.lastPosition) != ChunkPos.pack(at)) {
+            entities.put(entity, new Ownership(owner.encounter, owner.womb, at.immutable(), false));
+            setDirty();
+        }
+    }
+
+    public boolean vanished(ServerLevel level, UUID entity) {
+        Ownership owner = entities.get(entity);
+        return owner != null && !owner.dead && level.areEntitiesLoaded(ChunkPos.pack(owner.lastPosition));
     }
 
     public void retire(UUID entity) {

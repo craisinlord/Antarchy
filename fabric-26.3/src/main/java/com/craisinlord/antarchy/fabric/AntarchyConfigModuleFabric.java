@@ -17,6 +17,7 @@ import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -58,7 +59,7 @@ public final class AntarchyConfigModuleFabric {
             JsonElement element = loadedSection != null ? loadedSection.get(key) : null;
             if (element == null) {
                 for (JsonObject otherSection : loaded.values()) {
-                    if (otherSection != loadedSection && otherSection.has(key)) {
+                    if (otherSection != null && otherSection != loadedSection && otherSection.has(key)) {
                         element = otherSection.get(key);
                         break;
                     }
@@ -112,7 +113,18 @@ public final class AntarchyConfigModuleFabric {
             Antarchy.LOGGER.warn("Failed to read Fabric config at {}, using defaults", path, e);
         }
 
+        keepUnreadable(path);
         return null;
+    }
+
+    private static void keepUnreadable(Path path) {
+        Path copy = path.resolveSibling(path.getFileName() + ".broken");
+        try {
+            Files.copy(path, copy, StandardCopyOption.REPLACE_EXISTING);
+            Antarchy.LOGGER.warn("Kept the unreadable config as {}", copy);
+        } catch (IOException e) {
+            Antarchy.LOGGER.warn("Could not back up the unreadable config at {}", path, e);
+        }
     }
 
     private static void writeConfig(Path path, JsonObject root) {

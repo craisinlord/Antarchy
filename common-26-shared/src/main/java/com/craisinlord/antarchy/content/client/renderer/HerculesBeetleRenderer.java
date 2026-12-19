@@ -4,14 +4,18 @@ import com.craisinlord.antarchy.content.client.model.HerculesBeetleModel;
 import com.craisinlord.antarchy.content.client.renderer.GlimmerEchoRendering;
 import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import com.craisinlord.antarchy.content.entity.hercules.HerculesAction;
+import com.craisinlord.anthology.legs.LegPose;
+import com.craisinlord.anthology.legs.geckolib.GeoLegRig;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
+import com.geckolib.renderer.base.BoneSnapshots;
 import com.geckolib.renderer.base.GeoRenderState;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.List;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -20,6 +24,7 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 
 public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEntity, LivingEntityRenderState> {
     static final DataTicket<Double> ACTION_TICK = DataTicket.create("antarchy_hercules_action_tick", Double.class);
@@ -27,9 +32,17 @@ public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEnti
     private static final DataTicket<Double> SINK = DataTicket.create("antarchy_hercules_sink", Double.class);
     private static final DataTicket<Float> LEAN = DataTicket.create("antarchy_hercules_lean", Float.class);
     private static final DataTicket<Float> NOSE = DataTicket.create("antarchy_hercules_nose", Float.class);
-    private static final DataTicket<Boolean> DEFEATED = DataTicket.create("antarchy_hercules_defeated", Boolean.class);
     private static final DataTicket<Boolean> UNDERGROUND = DataTicket.create("antarchy_hercules_underground", Boolean.class);
+    private static final DataTicket<LegPose> LEG_POSE = DataTicket.create("antarchy_hercules_leg_pose", LegPose.class);
+    private static final DataTicket<Float> LEG_WEIGHT = DataTicket.create("antarchy_hercules_leg_weight", Float.class);
     private static final double BODY_MIDDLE = 1.6D;
+    private static final GeoLegRig LEGS = new GeoLegRig("body", List.of(
+            new GeoLegRig.Chain("right_front_leg", "right_front_leg2", "front_right_IK"),
+            new GeoLegRig.Chain("right_leg", "right_leg2", "right_IK"),
+            new GeoLegRig.Chain("right_back_leg", "right_back_leg2", "back_right_IK"),
+            new GeoLegRig.Chain("left_front_leg", "left_front_leg2", "front_left_IK"),
+            new GeoLegRig.Chain("left_leg", "left_leg2", "left_IK"),
+            new GeoLegRig.Chain("left_back_leg", "left_back_leg2", "back_left_IK")));
 
     private final HerculesHeldRockLayer heldRock;
 
@@ -51,8 +64,20 @@ public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEnti
         renderState.addGeckolibData(LEAN, animatable.motion().lean(partialTick));
         renderState.addGeckolibData(NOSE, animatable.motion().nose(partialTick));
         renderState.addGeckolibData(UNDERGROUND, animatable.isUnderground());
-        renderState.addGeckolibData(DEFEATED, animatable.action() == HerculesAction.DEFEAT);
+        float legWeight = animatable.legWeight(partialTick);
+        renderState.addGeckolibData(LEG_WEIGHT, legWeight);
+        renderState.addGeckolibData(LEG_POSE, legWeight <= 0.0F ? null
+                : animatable.legs().pose(animatable, Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot), partialTick));
         this.heldRock.extract(animatable, renderState, partialTick);
+    }
+
+    @Override
+    public void adjustModelBonesForRender(RenderPassInfo<LivingEntityRenderState> pass, BoneSnapshots snapshots) {
+        super.adjustModelBonesForRender(pass, snapshots);
+        LegPose pose = pass.getGeckolibData(LEG_POSE);
+        if (pose != null) {
+            LEGS.apply(snapshots, pose, pass.getOrDefaultGeckolibData(LEG_WEIGHT, 0.0F));
+        }
     }
 
     @Override
@@ -94,7 +119,7 @@ public class HerculesBeetleRenderer extends GeoEntityRenderer<HerculesBeetleEnti
 
     @Override
     protected float getDeathMaxRotation(GeoRenderState renderState) {
-        return renderState.getOrDefaultGeckolibData(DEFEATED, false) ? 0.0F : super.getDeathMaxRotation(renderState);
+        return 0.0F;
     }
 
     @Override

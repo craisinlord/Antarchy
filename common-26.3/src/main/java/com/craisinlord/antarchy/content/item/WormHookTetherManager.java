@@ -1,15 +1,20 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
+import com.craisinlord.antarchy.content.entity.WormEntity;
 import com.craisinlord.antarchy.content.entity.WormHookProjectileEntity;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.WormHookTetherPayload;
 import com.craisinlord.antarchy.content.util.WormHookRope;
+import com.craisinlord.antarchy.content.util.WormTow;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -26,6 +31,9 @@ public final class WormHookTetherManager {
     private static final double PULL_CORRECTION = 0.35D;
     private static final double FLYING_SOUND_MIN_SPEED_SQR = 0.1D * 0.1D;
     private static final int FLYING_SOUND_INTERVAL_TICKS = 24;
+
+    private static final int HOOKED_TICKS = 100;
+    private static final Identifier HOOKED = Antarchy.id("hooked_on_a_feeling");
 
     private static final Map<UUID, TetherState> TETHERS = new ConcurrentHashMap<>();
 
@@ -68,6 +76,45 @@ public final class WormHookTetherManager {
         return true;
     }
 
+    public static boolean holds(ServerPlayer player, WormHookProjectileEntity hook) {
+        TetherState state = TETHERS.get(player.getUUID());
+        return state != null && state.hookEntityId == hook.getId();
+    }
+
+    private static void ski(ServerPlayer player, TetherState state, WormHookProjectileEntity hook) {
+        WormEntity worm = hook.worm();
+        if (worm == null || !worm.hunt().ride().isRunning()) {
+            return;
+        }
+        Vec3 at = player.position();
+        Vec3 knot = hook.position();
+        double far = WormTow.flat(at, knot);
+        state.maxLen = state.maxLen <= 0.0D ? Math.min(far, WormTow.LONGEST) : state.maxLen - REEL_SPEED;
+        state.maxLen = Math.max(WormTow.ROPE, state.maxLen);
+        if (far > state.maxLen + WormTow.SNAPS) {
+            clear(player);
+            hook.removeHook();
+            player.level().playSound(null, player.blockPosition(), SoundEvents.ITEM_BREAK.value(), SoundSource.PLAYERS, 0.8F, 0.9F);
+            return;
+        }
+        boolean taut = WormTow.isTaut(at, knot, state.maxLen);
+        boolean held = taut && state.last != null && WormTow.flat(state.last, at) < 0.12D;
+        state.held = held ? state.held + 1 : 0;
+        state.last = at;
+        Vec3 motion = WormTow.pull(getWorldMotion(player), at, knot, state.maxLen);
+        if (state.held >= 5 && player.onGround()) {
+            state.held = 0;
+            motion = new Vec3(motion.x, 0.45D, motion.z);
+        }
+        setWorldMotion(player, motion);
+        player.syncVelocity = true;
+        player.fallDistance = 0;
+        tickFlyingSound(player, state);
+        if (taut && ++state.towed == HOOKED_TICKS) {
+            AntarchyAdvancements.award(player, HOOKED);
+        }
+    }
+
     public static void detach(ServerPlayer player) {
         WormHookProjectileEntity hook = getHook(player);
         clear(player);
@@ -75,6 +122,14 @@ public final class WormHookTetherManager {
             hook.removeHook();
         }
         player.level().playSound(null, player.blockPosition(), SoundEvents.FISHING_BOBBER_RETRIEVE, SoundSource.PLAYERS, 0.7F, 1.2F);
+    }
+
+    public static void release(ServerPlayer player) {
+        WormHookProjectileEntity hook = getHook(player);
+        TETHERS.remove(player.getUUID());
+        if (hook != null) {
+            hook.removeHook();
+        }
     }
 
     private static void clear(ServerPlayer player) {
@@ -96,6 +151,11 @@ public final class WormHookTetherManager {
             if (hook != null) {
                 hook.removeHook();
             }
+            return;
+        }
+
+        if (hook.isInWorm()) {
+            ski(player, state, hook);
             return;
         }
 
@@ -203,6 +263,9 @@ public final class WormHookTetherManager {
         private double maxLen;
         private WormHookRope rope;
         private int flyingSoundCooldown;
+        private Vec3 last;
+        private int held;
+        private int towed;
 
         private TetherState(int hookEntityId) {
             this.hookEntityId = hookEntityId;

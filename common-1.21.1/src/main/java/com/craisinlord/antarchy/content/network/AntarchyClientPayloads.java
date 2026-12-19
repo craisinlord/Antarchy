@@ -3,13 +3,12 @@ package com.craisinlord.antarchy.content.network;
 import com.craisinlord.antarchy.content.client.AntTransitClientState;
 import com.craisinlord.antarchy.content.client.AntarchyGameClientState;
 import com.craisinlord.antarchy.content.client.BloodCrystalKatanaTrailClientState;
+import com.craisinlord.antarchy.content.client.renderer.RoyalStrikeRenderer;
 import com.craisinlord.antarchy.content.client.BloodglassClientState;
 import com.craisinlord.antarchy.content.client.BrutalflyElytraClientState;
-import com.craisinlord.antarchy.content.client.ElythiaEchoes;
 import com.craisinlord.antarchy.content.client.ElythiaEventClient;
 import com.craisinlord.antarchy.content.client.HerculesBeetleImpactShakeClientState;
 import com.craisinlord.antarchy.content.client.HordeClientState;
-import com.craisinlord.antarchy.content.client.KingJudgmentFlashClientState;
 import com.craisinlord.antarchy.content.client.PortalGunIndicatorClientState;
 import com.craisinlord.antarchy.content.client.ScorpionWhipTetherClientState;
 import com.craisinlord.antarchy.content.client.QueenCageClient;
@@ -44,12 +43,11 @@ public final class AntarchyClientPayloads {
         on(BrutalflyElytraAnimationPayload.TYPE,
                 (player, payload) -> BrutalflyElytraClientState.trigger(payload.entityId(), payload.durationTicks(), payload.strength()));
         on(HerculesBeetleImpactShakePayload.TYPE, (player, payload) -> HerculesBeetleImpactShakeClientState.trigger(payload.durationTicks()));
-        on(KingJudgmentFlashPayload.TYPE, (player, payload) -> KingJudgmentFlashClientState.trigger(payload.durationTicks()));
+        on(RoyalStrikePayload.TYPE, (player, payload) -> RoyalStrikeRenderer.receive(payload));
         on(HordeIntensityPayload.TYPE, (player, payload) -> HordeClientState.update(payload.intensity()));
         on(ThrowbackZonePayload.TYPE, (player, payload) -> ThrowbackClientState.update(payload.strength()));
         on(DriftPayload.TYPE, (player, payload) -> payload.apply(player));
         on(AntTransitPayload.TYPE, (player, payload) -> AntTransitClientState.handle(payload));
-        on(ElythiaEchoTestPayload.TYPE, (player, payload) -> ElythiaEchoes.handleTest(payload.immediate()));
         on(ElythiaEventPayload.TYPE, (player, payload) -> ElythiaEventClient.handle(payload));
         on(ThoraxisEventPayload.TYPE, (player, payload) -> ThoraxisEventClient.handle(payload));
         on(ThoraxisBubbleUpdatePayload.TYPE, (player, payload) -> ThoraxisEventClient.handleUpdate(payload));

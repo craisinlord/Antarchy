@@ -6,6 +6,7 @@ import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.advancement.AntarchyAdvancements;
 import com.craisinlord.antarchy.content.block.BroodWombBlock;
 import com.craisinlord.antarchy.content.block.Fossils;
+import com.craisinlord.antarchy.content.brood.BroodBirth;
 import com.craisinlord.antarchy.content.brood.BroodEncounterController;
 import com.craisinlord.antarchy.content.brood.BroodEncounterManager;
 import com.craisinlord.antarchy.content.brood.BroodEncounterProfile;
@@ -115,6 +116,21 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
 
     public int eggs() {
         return this.hostile() ? this.encounter.state().visibleEggs() : 0;
+    }
+
+    @Nullable
+    public BroodBirth birth(float partialTick) {
+        if (this.level == null || !this.hostile() || this.encounter.state().queuedPosition() == null) {
+            return null;
+        }
+        var state = this.encounter.state();
+        return BroodBirth.of(this.worldPosition, this.getBlockState().getValue(BroodWombBlock.FACING), state.queuedPosition(),
+                state.nextBirth(), this.level.getGameTime() + partialTick, state.queuedSlot() < 0 ? this.eggs() : 0);
+    }
+
+    @Nullable
+    public ResourceLocation unborn() {
+        return this.hostile() ? this.encounter.state().queuedType() : null;
     }
 
     public void stir(ServerLevel level) {
@@ -257,7 +273,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
             this.updateSignal(level, pos);
             return;
         }
-        if (this.tickCounter % 10 == 0) {
+        if (this.tickCounter % 10 == 0 && this.phase() == Phase.EMPTY) {
             this.eatNearbyItems(level, pos);
         }
         if (this.fossil != null && this.mob == null && !this.pickMob(level)) {
@@ -521,6 +537,10 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
             return;
         }
         if (stack.isEmpty()) {
+            if (slot == SLOT_FOSSIL && this.fossil != null || slot == SLOT_EGG && this.phase() == Phase.READY) {
+                this.reset();
+                this.setChangedAndSync();
+            }
             return;
         }
         if (slot == SLOT_FOSSIL) {

@@ -252,7 +252,6 @@ final class LaserAttack extends AntzillaAttack {
     @Override
     void partBroken(AntzillaPart part) {
         if (part == AntzillaPart.HEAD && this.time() < this.fires) {
-            this.fight.withdraw(strike -> strike.kind == AntzillaStrike.Kind.LASER);
             this.fight.startNext(new MisfireAttack(this.fight));
             this.finishNow();
         }

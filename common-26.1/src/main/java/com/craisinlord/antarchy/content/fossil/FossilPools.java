@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.fossil;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.block.Fossils;
 import java.util.ArrayList;
@@ -233,7 +234,8 @@ public final class FossilPools {
                 result = new Body(flies, kind);
                 entity.discard();
             }
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException exception) {
+            Antarchy.LOGGER.warn("Could not load {} to pick its fossil", type, exception);
             result = new Body(false, null);
         }
         BODIES.put(type, result);

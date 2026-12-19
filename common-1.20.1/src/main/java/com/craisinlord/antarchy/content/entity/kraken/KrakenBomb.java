@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity.kraken;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.boss.BossVfx;
+import com.craisinlord.antarchy.content.effect.InkedMobEffect;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
@@ -24,7 +25,14 @@ import software.bernie.geckolib.core.animation.RawAnimation;
 
 public class KrakenBomb extends KrakenProp {
     public static final double RADIUS = 4.6D;
+    public static final double LOB_RADIUS = 3.1D;
     static final int SWELL_TICKS = 30;
+    private static final int NO_LIMB = -1;
+    private static final int LOB_SWELL_TICKS = 10;
+    private static final int LOB_STRAIGHT_DOWN_TICKS = 11;
+    private static final float LOB_DAMAGE = 0.6F;
+    private static final float LOB_KRAKEN_SHARE = 0.015F;
+    private static final int GUARD_FLIGHT_TICKS = 20;
     private static final int BAT_TICKS = 11;
     private static final double BAT_ARC = 2.0D;
     private static final double TICK_FIRST = 6.0D;
@@ -46,6 +54,13 @@ public class KrakenBomb extends KrakenProp {
     private static final EntityDataAccessor<Boolean> DRIFTS = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> BATTED = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Vector3f> BAT_FROM = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Integer> LIMB = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Long> MARKED = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Float> APEX = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Boolean> GUARDS = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Vector3f> POST = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Float> SEAT = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.FLOAT);
+    private static final EntityDataAccessor<Integer> BAT_AT = SynchedEntityData.defineId(KrakenBomb.class, EntityDataSerializers.INT);
     private static final int SURFACE_TICKS = 12;
     private static final double SURFACE_DEPTH = 2.0D;
     private static final double BOB = 0.25D;
@@ -98,6 +113,82 @@ public class KrakenBomb extends KrakenProp {
         return bomb;
     }
 
+    @Nullable
+    static KrakenBomb onTip(KrakenFight fight, int limb) {
+        KrakenBomb bomb = AntarchyObjects.KRAKEN_BOMB.get().create(fight.level());
+        if (bomb == null) {
+            return null;
+        }
+        bomb.own(fight.boss());
+        bomb.fight = fight;
+        bomb.radius = LOB_RADIUS;
+        bomb.entityData.set(LIMB, limb);
+        Vec3 tip = fight.boss().limbTip(limb);
+        bomb.moveTo(tip.x, tip.y, tip.z);
+        fight.addProp(bomb);
+        return bomb;
+    }
+
+    @Nullable
+    static KrakenBomb guard(KrakenFight fight, Vec3 conduit, float seat) {
+        KrakenBomb bomb = AntarchyObjects.KRAKEN_BOMB.get().create(fight.level());
+        if (bomb == null) {
+            return null;
+        }
+        bomb.own(fight.boss());
+        bomb.fight = fight;
+        bomb.entityData.set(GUARDS, true);
+        bomb.entityData.set(SEAT, seat);
+        bomb.post(conduit);
+        Vec3 at = bomb.at(fight.now());
+        bomb.moveTo(at.x, at.y, at.z);
+        fight.addProp(bomb);
+        return bomb;
+    }
+
+    void post(Vec3 conduit) {
+        this.entityData.set(POST, conduit.toVector3f());
+    }
+
+    void leavePost(Vec3 target, long now) {
+        this.throwAt(target, now, GUARD_FLIGHT_TICKS);
+    }
+
+    boolean onPost(long now) {
+        return this.entityData.get(GUARDS) && now < this.entityData.get(THROWN);
+    }
+
+    void lob(long now, int flightTicks, double apex, double ground) {
+        this.entityData.set(FROM, this.position().toVector3f());
+        this.entityData.set(TO, new Vector3f((float) this.getX(), (float) ground, (float) this.getZ()));
+        this.entityData.set(APEX, (float) apex);
+        this.entityData.set(THROWN, now);
+        this.entityData.set(LANDS, now + Math.max(1, flightTicks));
+    }
+
+    void mark(Vec3 spot, long now) {
+        this.entityData.set(TO, spot.toVector3f());
+        this.entityData.set(MARKED, now);
+        this.level().playSound(null, spot.x, spot.y, spot.z, SoundEvents.FIREWORK_ROCKET_LAUNCH, this.getSoundSource(), 1.6F, 0.55F);
+    }
+
+    private boolean lobbed() {
+        return this.entityData.get(LIMB) != NO_LIMB;
+    }
+
+    public double markFill(double time) {
+        long marked = this.entityData.get(MARKED);
+        return marked == Long.MAX_VALUE || time < marked ? -1.0D : Math.min(1.0D, (time - marked) / Math.max(1.0D, this.entityData.get(LANDS) - marked));
+    }
+
+    public double markAge(double time) {
+        return time - this.entityData.get(MARKED);
+    }
+
+    public Vec3 markSpot() {
+        return new Vec3(this.entityData.get(TO));
+    }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
@@ -109,6 +200,13 @@ public class KrakenBomb extends KrakenProp {
         this.entityData.define(DRIFTS, false);
         this.entityData.define(BATTED, Long.MAX_VALUE);
         this.entityData.define(BAT_FROM, new Vector3f());
+        this.entityData.define(LIMB, NO_LIMB);
+        this.entityData.define(MARKED, Long.MAX_VALUE);
+        this.entityData.define(APEX, 0.0F);
+        this.entityData.define(GUARDS, false);
+        this.entityData.define(POST, new Vector3f());
+        this.entityData.define(SEAT, 0.0F);
+        this.entityData.define(BAT_AT, -1);
     }
 
     void throwAt(Vec3 target, long now, int flightTicks) {
@@ -123,7 +221,8 @@ public class KrakenBomb extends KrakenProp {
     }
 
     public boolean swelling(long now) {
-        return now >= this.entityData.get(LANDS);
+        long lands = this.entityData.get(LANDS);
+        return lands != Long.MAX_VALUE && now >= (this.lobbed() ? lands - LOB_SWELL_TICKS : lands);
     }
 
     public boolean batted() {
@@ -137,9 +236,15 @@ public class KrakenBomb extends KrakenProp {
         if (this.entityData.get(DRIFTS)) {
             return this.drifted(now);
         }
+        if (this.onPost(now)) {
+            return KrakenConduit.seat(new Vec3(this.entityData.get(POST)), this.entityData.get(SEAT), now);
+        }
         if (this.held(now)) {
             KrakenEntity owner = this.owner();
-            return owner == null ? this.position() : owner.hand(now);
+            return owner == null ? this.position() : this.lobbed() ? owner.limbTip(this.entityData.get(LIMB)) : owner.hand(now);
+        }
+        if (this.lobbed()) {
+            return this.falling(now);
         }
         Vec3 to = new Vec3(this.entityData.get(TO));
         long thrown = this.entityData.get(THROWN);
@@ -152,10 +257,34 @@ public class KrakenBomb extends KrakenProp {
         return from.lerp(to, f).add(0.0D, ARC * 4.0D * f * (1.0D - f), 0.0D);
     }
 
+    private Vec3 falling(long now) {
+        Vec3 from = new Vec3(this.entityData.get(FROM));
+        Vec3 to = new Vec3(this.entityData.get(TO));
+        long thrown = this.entityData.get(THROWN);
+        long lands = this.entityData.get(LANDS);
+        long marked = this.entityData.get(MARKED);
+        double flight = Math.max(1L, lands - thrown);
+        double time = Mth.clamp(now - thrown, 0.0D, flight);
+        double apex = this.entityData.get(APEX);
+        double climb = Math.max(1.0D, apex - from.y);
+        double drop = Math.max(1.0D, apex - to.y);
+        double top = flight * Math.sqrt(climb) / (Math.sqrt(climb) + Math.sqrt(drop));
+        double y = time < top ? apex - climb * Mth.square(1.0D - time / top) : apex - drop * Mth.square((time - top) / (flight - top));
+        double across = marked == Long.MAX_VALUE ? 0.0D : Mth.clamp((now - marked) / (double) Math.max(1L, lands - marked - LOB_STRAIGHT_DOWN_TICKS), 0.0D, 1.0D);
+        across = across * across * (3.0D - 2.0D * across);
+        return new Vec3(Mth.lerp(across, from.x, to.x), y, Mth.lerp(across, from.z, to.z));
+    }
+
+    @Nullable
+    private KrakenConduit battedAt() {
+        return this.level().getEntity(this.entityData.get(BAT_AT)) instanceof KrakenConduit conduit ? conduit : null;
+    }
+
     private Vec3 flyingBack(long now) {
         Vec3 from = new Vec3(this.entityData.get(BAT_FROM));
         KrakenEntity owner = this.owner();
-        Vec3 to = owner == null ? from : owner.getBoundingBox().getCenter();
+        KrakenConduit conduit = this.battedAt();
+        Vec3 to = conduit != null ? conduit.center() : owner == null || this.entityData.get(BAT_AT) >= 0 ? from : owner.getBoundingBox().getCenter();
         double f = Mth.clamp((now - this.entityData.get(BATTED)) / (double) BAT_TICKS, 0.0D, 1.0D);
         return from.lerp(to, f).add(0.0D, BAT_ARC * 4.0D * f * (1.0D - f), 0.0D);
     }
@@ -178,12 +307,20 @@ public class KrakenBomb extends KrakenProp {
         }
         if (this.batted()) {
             if (now >= this.entityData.get(BATTED) + BAT_TICKS) {
-                this.burstOnKraken();
+                if (this.entityData.get(BAT_AT) >= 0) {
+                    this.burstOnConduit();
+                } else {
+                    this.burstOnKraken();
+                }
             }
             return;
         }
         long lands = this.entityData.get(LANDS);
         if (lands == Long.MAX_VALUE || now < lands) {
+            return;
+        }
+        if (this.lobbed()) {
+            this.explode(null, false);
             return;
         }
         int fuse = this.entityData.get(FUSE);
@@ -209,9 +346,14 @@ public class KrakenBomb extends KrakenProp {
 
     private boolean bat(Entity batter, long now) {
         KrakenEntity owner = this.owner();
-        if (owner == null || !owner.stage().fighting() || this.entityData.get(DRIFTS) || !this.swelling(now)) {
+        if (owner == null || this.lobbed() || this.entityData.get(DRIFTS) || !this.swelling(now) && !this.onPost(now)) {
             return false;
         }
+        KrakenConduit conduit = owner.stage() == KrakenStage.CONDUITS ? KrakenConduit.nearest(this) : null;
+        if (conduit == null && !owner.stage().fighting()) {
+            return false;
+        }
+        this.entityData.set(BAT_AT, conduit == null ? -1 : conduit.getId());
         this.batter = batter;
         this.entityData.set(BAT_FROM, this.position().toVector3f());
         this.entityData.set(BATTED, now);
@@ -221,6 +363,20 @@ public class KrakenBomb extends KrakenProp {
             BossVfx.play(level, BossVfx.CANNON_SPLASH, this.position(), 0.8F);
         }
         return true;
+    }
+
+    private void burstOnConduit() {
+        this.burst = true;
+        Vec3 at = this.position();
+        if (this.level() instanceof ServerLevel level) {
+            level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE, this.getSoundSource(), 2.4F, 0.9F);
+            KrakenEffects.inkBurst(level, this.owner(), at, LOB_RADIUS, false);
+        }
+        KrakenConduit conduit = this.battedAt();
+        if (conduit != null) {
+            conduit.strike(KrakenConduit.OWN_WEAPON_HITS);
+        }
+        this.discard();
     }
 
     private void burstOnKraken() {
@@ -247,7 +403,7 @@ public class KrakenBomb extends KrakenProp {
         KrakenEntity owner = this.owner();
         this.explode(cause, true);
         if (owner != null) {
-            owner.hurtByOwn(cause == null ? this : cause, owner.getMaxHealth() * KRAKEN_SHARE);
+            owner.hurtByOwn(cause == null ? this : cause, owner.getMaxHealth() * (this.lobbed() ? LOB_KRAKEN_SHARE : KRAKEN_SHARE));
             owner.bombBurstInHand();
         }
     }
@@ -263,12 +419,22 @@ public class KrakenBomb extends KrakenProp {
                 for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(this.radius + 2.0D), this.fight::canHit)) {
                     Vec3 middle = victim.position().add(0.0D, victim.getBbHeight() * 0.5D, 0.0D);
                     if (middle.distanceTo(at) < this.radius + victim.getBbWidth() * 0.5D) {
-                        this.fight.hit(victim, DAMAGE, at, KNOCKBACK, LIFT);
+                        if (this.fight.hit(victim, this.lobbed() ? LOB_DAMAGE : DAMAGE, at, KNOCKBACK, LIFT)) {
+                            InkedMobEffect.splatter(victim);
+                        }
                     }
                 }
             }
         }
         this.discard();
+    }
+
+    void leave() {
+        if (!this.burst && !this.isRemoved() && this.level() instanceof ServerLevel level) {
+            this.burst = true;
+            KrakenEffects.ink(level, this.owner(), this.position(), 24);
+            this.discard();
+        }
     }
 
     @Override
@@ -286,7 +452,11 @@ public class KrakenBomb extends KrakenProp {
             return false;
         }
         long now = this.now();
-        if (this.held(now)) {
+        if (this.onPost(now)) {
+            if (source.getDirectEntity() != attacker || !this.bat(attacker, now)) {
+                this.explode(attacker, false);
+            }
+        } else if (this.held(now)) {
             this.burstInHand(attacker);
         } else if (source.getDirectEntity() == attacker && this.bat(attacker, now)) {
             return true;

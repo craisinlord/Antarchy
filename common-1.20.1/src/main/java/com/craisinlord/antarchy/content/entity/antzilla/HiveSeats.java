@@ -6,6 +6,8 @@ import net.minecraft.util.RandomSource;
 
 public final class HiveSeats {
     public static final List<Seat> ALL = fill();
+    public static final double CALM_MARGIN = 3.0D;
+    private static final double SHY = 6.0D;
 
     private HiveSeats() {
     }
@@ -48,6 +50,10 @@ public final class HiveSeats {
 
         public double z() {
             return Math.cos(this.angle) * this.radius;
+        }
+
+        public double shy() {
+            return SHY + this.kind.reach() * this.kind.scale() * 0.5D;
         }
 
         public int mouth() {

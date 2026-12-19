@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.client.renderer;
 
+import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.king.KingOpening;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
@@ -7,11 +8,11 @@ import com.geckolib.cache.model.GeoBone;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
-import java.util.Set;
 import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.resources.Identifier;
 
 final class KingOpeningLayer extends GeoRenderLayer<KingEntity, Void, KingRenderer.KingRenderState> {
-    private static final Set<String> BODY = Set.of("Torso", "R_tight", "R_leg", "R_foot", "L_tight", "L_leg", "L_foot", "Tail", "Tail2", "Tail3", "Tail4");
+    private static final Identifier MASK = Antarchy.id("textures/entity/king/king_mask.png");
 
     KingOpeningLayer(GeoRenderer<KingEntity, Void, KingRenderer.KingRenderState> renderer) {
         super(renderer);
@@ -23,7 +24,7 @@ final class KingOpeningLayer extends GeoRenderLayer<KingEntity, Void, KingRender
         if (!pass.willRender() || state.opening == KingOpening.NONE) {
             return;
         }
-        BoneSubmits.bones(pass, collector, OpeningGlow.TYPE, 1, bone -> opens(state.opening, bone), OpeningGlow.gold(state.clockTime));
+        BoneSubmits.bones(pass, collector, QueenBeamRenderer.swirl(MASK), 1, bone -> opens(state.opening, bone), OpeningGlow.gold(state.clockTime));
     }
 
     private static boolean opens(KingOpening opening, GeoBone bone) {
@@ -35,8 +36,7 @@ final class KingOpeningLayer extends GeoRenderLayer<KingEntity, Void, KingRender
             }
             return false;
         }
-        KingHead head = opening.head();
-        return head == null ? BODY.contains(bone.name()) : under(head, bone);
+        return opening.head() != null && under(opening.head(), bone);
     }
 
     private static boolean under(KingHead head, GeoBone bone) {

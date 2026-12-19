@@ -12,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-// Not a CropBlock: harvest mods treat a mature default state as endlessly harvestable.
+// not a CropBlock or harvest mods never stop harvesting it
 public final class WildCornBlock extends DoublePlantBlock {
     private static final VoxelShape SHAPE = Block.box(1.0D, 0.0D, 1.0D, 15.0D, 16.0D, 15.0D);
 

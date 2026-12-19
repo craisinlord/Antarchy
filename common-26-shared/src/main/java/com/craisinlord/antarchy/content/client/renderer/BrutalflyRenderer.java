@@ -113,7 +113,7 @@ public class BrutalflyRenderer extends GeoEntityRenderer<BrutalflyEntity, Living
                 return;
             }
             PoseStack poseStack = renderPassInfo.poseStack();
-            RenderType glow = RenderTypes.eyes(BrutalflyModel.MOLTED_GLOW_TEXTURE);
+            RenderType glow = QueenBeamRenderer.swirl(BrutalflyModel.MOLTED_GLOW_TEXTURE);
             renderTasks.order(1).submitCustomGeometry(poseStack, glow, (pose, buffer) -> {
                 poseStack.pushPose();
                 poseStack.last().set(pose);

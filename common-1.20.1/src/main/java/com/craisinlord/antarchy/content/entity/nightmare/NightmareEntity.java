@@ -165,7 +165,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
     private int wingFlapCooldown;
     private int blockBreakCooldown;
     private int phaseTransitionTicks;
-    int portalAttackTicks;
     int portalTravelTicks;
     private boolean pendingPhaseTransition;
     private int lastTriggeredSpecialAnimation = SPECIAL_NONE;
@@ -1012,9 +1011,6 @@ public class NightmareEntity extends Monster implements GeoEntity {
         }
         if (specialAnimation == SPECIAL_PORTAL_EXIT) {
             return false;
-        }
-        if (specialAnimation == SPECIAL_PHASE_TWO) {
-            return true;
         }
         return true;
     }

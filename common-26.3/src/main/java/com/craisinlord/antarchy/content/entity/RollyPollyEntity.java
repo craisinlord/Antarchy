@@ -5,9 +5,17 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
-import com.craisinlord.anthology.gravity.GravityApi;
-import com.craisinlord.anthology.gravity.GravityDirection;
-import com.craisinlord.anthology.gravity.GravityRotationUtil;
+import com.craisinlord.antarchy.content.entity.rolly.RollyBall;
+import com.craisinlord.antarchy.content.entity.rolly.RollyCurledGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyEatGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyFarmGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyFightGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyGuardGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyJoyrideGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyRoll;
+import com.craisinlord.antarchy.content.entity.rolly.RollySnuggleGoal;
+import com.craisinlord.antarchy.content.entity.rolly.RollyState;
+import com.craisinlord.antarchy.content.entity.rolly.RollyTailGoal;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
@@ -16,7 +24,6 @@ import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationTest;
 import com.geckolib.util.GeckoLibUtil;
-import java.util.EnumSet;
 import net.minecraft.advancements.triggers.CriteriaTriggers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -31,7 +38,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -39,11 +45,13 @@ import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.AgeableMob;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.PathfinderMob;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
@@ -53,26 +61,20 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.BreedGoal;
 import net.minecraft.world.entity.ai.goal.FloatGoal;
 import net.minecraft.world.entity.ai.goal.FollowOwnerGoal;
-import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
-import net.minecraft.world.entity.ai.goal.MoveToBlockGoal;
 import net.minecraft.world.entity.ai.goal.PanicGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
 import net.minecraft.world.entity.ai.goal.TemptGoal;
 import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.OwnerHurtTargetGoal;
-import net.minecraft.world.entity.ai.util.DefaultRandomPos;
 import net.minecraft.world.entity.animal.Animal;
-import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.ServerLevelAccessor;
-import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.level.block.BonemealSource;
 import net.minecraft.world.level.block.CropBlock;
 import net.minecraft.world.level.block.LevelEvent;
@@ -82,36 +84,22 @@ import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
-public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
+public class RollyPollyEntity extends TamableAnimal implements GeoEntity, RollyBall {
     private static final RawAnimation IDLE_ANIM = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation WALK_ANIM = RawAnimation.begin().thenLoop("walk");
     private static final RawAnimation ROLL_UP_ANIM = RawAnimation.begin().thenPlayAndHold("wheel_mode");
     private static final RawAnimation ROLLING_ANIM = RawAnimation.begin().thenLoop("roll");
     private static final RawAnimation UNROLL_ANIM = RawAnimation.begin().thenPlayAndHold("normal_mode");
 
-    private static final int ANIM_NONE = 0;
-    private static final int ANIM_ROLL_UP = 2;
-    private static final int ANIM_UNROLL = 4;
-
-    private static final int ROLL_UP_TICKS = 15;
-    private static final int UNROLL_TICKS = 9;
-    private static final int DEFENSIVE_CURL_TICKS = 100;
-    private static final int ROLL_SOUND_INTERVAL_TICKS = 25;
     private static final Identifier ROLLED_ARMOR_MODIFIER_ID =
             Antarchy.id("rolly_polly_rolled_armor");
 
-    private static final EntityDataAccessor<Integer> ANIMATION_STATE =
+    private static final EntityDataAccessor<Integer> STATE =
             SynchedEntityData.defineId(RollyPollyEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Boolean> ROLLED =
-            SynchedEntityData.defineId(RollyPollyEntity.class, EntityDataSerializers.BOOLEAN);
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
 
-    private int rollTransitionTicks;
-    private boolean unrolling;
-    private int defensiveCurlTicks;
-    private boolean hasCompost;
-    private int rollSoundCooldown;
+    private final RollyRoll roll = new RollyRoll(this);
 
     public RollyPollyEntity(EntityType<? extends RollyPollyEntity> entityType, Level level) {
         super(entityType, level);
@@ -154,42 +142,44 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
-        builder.define(ANIMATION_STATE, ANIM_NONE);
-        builder.define(ROLLED, false);
+        builder.define(STATE, RollyState.WALKING.ordinal());
     }
 
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
-        this.goalSelector.addGoal(1, new PanicGoal(this, 1.4D) {
+        this.goalSelector.addGoal(1, new RollyFightGoal<>(this));
+        this.goalSelector.addGoal(2, new RollyCurledGoal<>(this));
+        this.goalSelector.addGoal(3, new PanicGoal(this, 1.4D) {
             @Override
             public boolean canUse() {
                 return !RollyPollyEntity.this.isRolled() && !RollyPollyEntity.this.isTame() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(2, new BowlingAttackGoal());
-        this.goalSelector.addGoal(3, new BreedGoal(this, 1.0D));
-        this.goalSelector.addGoal(4, new FertilizeCropGoal());
-        this.goalSelector.addGoal(5, new EatCompostItemGoal());
-        this.goalSelector.addGoal(6, new SnuggleOnBedGoal());
-        this.goalSelector.addGoal(7, new TemptGoal(this, 1.1D, stack -> stack.is(AntarchyTags.Items.ROLLY_POLLY_FOOD), false) {
+        this.goalSelector.addGoal(4, new BreedGoal(this, 1.0D));
+        this.goalSelector.addGoal(5, new RollyFarmGoal<>(this));
+        this.goalSelector.addGoal(6, new RollyEatGoal<>(this));
+        this.goalSelector.addGoal(7, new RollySnuggleGoal<>(this));
+        this.goalSelector.addGoal(8, new TemptGoal(this, 1.1D, stack -> stack.is(AntarchyTags.Items.ROLLY_POLLY_FOOD), false) {
             @Override
             public boolean canUse() {
                 return !RollyPollyEntity.this.isRolled() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(8, new FollowOwnerGoal(this, 1.1D, 10.0F, 2.0F));
-        this.goalSelector.addGoal(9, new RollingStrollGoal());
-        this.goalSelector.addGoal(10, new WaterAvoidingRandomStrollGoal(this, 1.0D) {
+        this.goalSelector.addGoal(9, new FollowOwnerGoal(this, 1.1D, 10.0F, 2.0F));
+        this.goalSelector.addGoal(10, new RollyTailGoal<>(this));
+        this.goalSelector.addGoal(11, new RollyJoyrideGoal<>(this));
+        this.goalSelector.addGoal(12, new WaterAvoidingRandomStrollGoal(this, 1.0D) {
             @Override
             public boolean canUse() {
                 return !RollyPollyEntity.this.isRolled() && super.canUse();
             }
         });
-        this.goalSelector.addGoal(11, new LookAtPlayerGoal(this, Player.class, 8.0F));
-        this.goalSelector.addGoal(12, new RandomLookAroundGoal(this));
+        this.goalSelector.addGoal(13, new LookAtPlayerGoal(this, Player.class, 8.0F));
+        this.goalSelector.addGoal(14, new RandomLookAroundGoal(this));
         this.targetSelector.addGoal(1, new OwnerHurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new OwnerHurtTargetGoal(this));
+        this.targetSelector.addGoal(3, new RollyGuardGoal<>(this));
     }
 
     @Override
@@ -214,7 +204,7 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
                         if (player instanceof ServerPlayer serverPlayer) {
                             CriteriaTriggers.TAME_ANIMAL.trigger(serverPlayer, this);
                         }
-                        this.stopDefensiveCurl();
+                        this.roll.settleDown();
                         this.setTarget(null);
                         this.level().broadcastEntityEvent(this, (byte) 7);
                     } else {
@@ -230,18 +220,26 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
             return InteractionResult.SUCCESS;
         }
 
-        if (!this.hasCompost && isCompostable(stack)) {
+        if (this.roll.isHungry() && this.isScrap(stack)) {
             if (!this.level().isClientSide()) {
                 ItemStack eaten = stack.copyWithCount(1);
                 if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
-                this.eatCompost(eaten);
+                this.roll.setScraps(this.roll.scraps() + 1);
+                this.crunch(eaten);
             }
             return InteractionResult.SUCCESS;
         }
 
         if (this.isFood(stack)) {
+            return InteractionResult.SUCCESS;
+        }
+
+        if (stack.isEmpty() && hand == InteractionHand.MAIN_HAND && this.isTame() && this.isOwnedBy(player)) {
+            if (!this.level().isClientSide()) {
+                this.roll.togglePark();
+            }
             return InteractionResult.SUCCESS;
         }
 
@@ -254,12 +252,13 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
         return AntarchyObjects.ROLLY_POLLY.get().create(level, EntitySpawnReason.BREEDING);
     }
 
-    private static boolean isCompostable(ItemStack stack) {
+    @Override
+    public boolean isScrap(ItemStack stack) {
         return !stack.isEmpty() && stack.has(DataComponents.COMPOSTABLE);
     }
 
-    private void eatCompost(ItemStack eaten) {
-        this.hasCompost = true;
+    @Override
+    public void crunch(ItemStack eaten) {
         Consumable consumable = eaten.get(DataComponents.CONSUMABLE);
         SoundEvent eatingSound = consumable != null ? consumable.sound().value() : SoundEvents.GENERIC_EAT.value();
         this.playSound(eatingSound, 0.9F, 1.2F);
@@ -269,29 +268,57 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
         }
     }
 
+    @Override
+    public RollyRoll roll() {
+        return this.roll;
+    }
+
+    @Override
+    public RollyState rollState() {
+        return RollyState.of(this.entityData.get(STATE));
+    }
+
+    @Override
+    public void setRollState(RollyState state) {
+        this.entityData.set(STATE, state.ordinal());
+    }
+
     public boolean isRolled() {
-        return this.entityData.get(ROLLED);
+        return this.rollState() != RollyState.WALKING;
     }
 
-    private void setRolled(boolean rolled) {
-        this.entityData.set(ROLLED, rolled);
+    @Override
+    public boolean strike(LivingEntity target, DamageSource source, float amount) {
+        return this.level() instanceof ServerLevel serverLevel && target.hurtServer(serverLevel, source, amount);
     }
 
-    private void startRollUp() {
-        this.setRolled(true);
-        this.unrolling = false;
-        this.rollTransitionTicks = ROLL_UP_TICKS;
-        this.setAnimationState(ANIM_ROLL_UP);
-        this.playSound(AntarchySoundEvents.ROLLY_POLLY_WHEEL_MODE.get(), 0.8F, 1.0F);
-        this.applyRolledArmorBonus();
+    @Override
+    public void slow(LivingEntity target, int ticks) {
+        target.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, ticks, 5, false, false), this);
     }
 
-    private void startUnroll() {
-        this.unrolling = true;
-        this.rollTransitionTicks = UNROLL_TICKS;
-        this.setAnimationState(ANIM_UNROLL);
-        this.playSound(AntarchySoundEvents.ROLLY_POLLY_NORMAL_MODE.get(), 0.8F, 1.0F);
-        this.removeRolledArmorBonus();
+    @Override
+    public boolean canGrow(BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+        return state.getBlock() instanceof CropBlock crop && crop.isValidBonemealTarget(this.level(), pos, state, BonemealSource.MOB);
+    }
+
+    @Override
+    public void grow(BlockPos pos) {
+        BlockState state = this.level().getBlockState(pos);
+        if (this.level() instanceof ServerLevel serverLevel && state.getBlock() instanceof CropBlock crop) {
+            crop.performBonemeal(serverLevel, this.random, pos, state, BonemealSource.MOB);
+            serverLevel.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, pos, 15);
+        }
+    }
+
+    @Override
+    public void setShellArmor(boolean curled) {
+        if (curled) {
+            this.applyRolledArmorBonus();
+        } else {
+            this.removeRolledArmorBonus();
+        }
     }
 
     private void applyRolledArmorBonus() {
@@ -314,85 +341,50 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
         return AntarchySoundEvents.ROLLY_POLLY_IDLE.get();
     }
 
-    private void stopDefensiveCurl() {
-        this.defensiveCurlTicks = 0;
-        if (this.isRolled()) {
-            this.startUnroll();
-        }
-    }
-
     @Override
     public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         if (this.isRolled() && source.is(DamageTypeTags.IS_PROJECTILE)) {
             amount *= 0.25F;
         }
         boolean hurt = super.hurtServer(level, source, amount);
-        if (hurt && !this.level().isClientSide() && !this.isTame() && this.isAlive()
-                && !this.isRolled() && this.rollTransitionTicks <= 0) {
-            this.defensiveCurlTicks = DEFENSIVE_CURL_TICKS;
-            this.startRollUp();
+        if (hurt && !this.level().isClientSide() && !this.isTame() && this.isAlive() && !this.isRolled()
+                && source.getEntity() instanceof LivingEntity attacker) {
+            this.roll.startle(attacker);
         }
         return hurt;
     }
 
     @Override
+    public boolean skipAttackInteraction(Entity attacker) {
+        return this.roll.takesPunt(attacker) || super.skipAttackInteraction(attacker);
+    }
+
+    @Override
+    public boolean wantsToAttack(LivingEntity target, LivingEntity owner) {
+        return !(target instanceof RollyBall) && !(target instanceof TamableAnimal pet && pet.isTame() && pet.isOwnedBy(owner))
+                && super.wantsToAttack(target, owner);
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !(this.isRolled() && this.roll.isRollingFast()) && super.isPushable();
+    }
+
+    @Override
+    public float maxUpStep() {
+        return this.roll != null && this.isRolled() ? this.roll.stepHeight() : super.maxUpStep();
+    }
+
+    @Override
     public void tick() {
         super.tick();
-        if (this.level().isClientSide()) {
-            return;
-        }
-
-        if (this.rollTransitionTicks > 0) {
-            this.rollTransitionTicks--;
-            if (this.rollTransitionTicks <= 0) {
-                if (this.unrolling) {
-                    this.setRolled(false);
-                    this.unrolling = false;
-                }
-                this.setAnimationState(ANIM_NONE);
-            }
-        }
-
-        if (this.defensiveCurlTicks > 0) {
-            this.defensiveCurlTicks--;
-            this.getNavigation().stop();
-            if (this.defensiveCurlTicks <= 0 && this.isRolled()) {
-                this.startUnroll();
-            }
-        }
-
-        this.tickRollSound();
-    }
-
-    private void tickRollSound() {
-        if (!this.isRolled() || this.rollTransitionTicks > 0 || this.toLocal(this.getDeltaMovement()).horizontalDistanceSqr() <= 0.003D) {
-            this.rollSoundCooldown = 0;
-            return;
-        }
-
-        if (this.rollSoundCooldown > 0) {
-            this.rollSoundCooldown--;
-            return;
-        }
-
-        this.rollSoundCooldown = ROLL_SOUND_INTERVAL_TICKS;
-        this.playSound(AntarchySoundEvents.ROLLY_POLLY_ROLL.get(), 0.7F, 0.9F + this.random.nextFloat() * 0.2F);
-    }
-
-    private int getAnimationState() {
-        return this.entityData.get(ANIMATION_STATE);
-    }
-
-    private void setAnimationState(int state) {
-        if (this.entityData.get(ANIMATION_STATE) != state) {
-            this.entityData.set(ANIMATION_STATE, state);
-        }
+        this.roll.tick();
     }
 
     @Override
     public void travel(Vec3 travelVector) {
-        if (this.defensiveCurlTicks > 0) {
-            super.travel(Vec3.ZERO);
+        if (this.isRolled() && !this.level().isClientSide()) {
+            this.roll.travel();
             return;
         }
         super.travel(travelVector);
@@ -409,13 +401,15 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
     @Override
     public void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
-        output.putBoolean("HasCompost", this.hasCompost);
+        output.putInt("Scraps", this.roll.scraps());
+        output.putBoolean("Parked", this.roll.isParked());
     }
 
     @Override
     public void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.hasCompost = input.getBooleanOr("HasCompost", false);
+        this.roll.setScraps(input.getIntOr("Scraps", input.getBooleanOr("HasCompost", false) ? 1 : 0));
+        this.roll.loadParked(input.getBooleanOr("Parked", false));
     }
 
     @Override
@@ -424,483 +418,16 @@ public class RollyPollyEntity extends TamableAnimal implements GeoEntity {
     }
 
     private PlayState mainAnimController(AnimationTest<RollyPollyEntity> state) {
-        AnimationController<RollyPollyEntity> controller = state.controller();
-        int transition = this.getAnimationState();
-
-        if (transition == ANIM_ROLL_UP) {
-            controller.setAnimationSpeed(1.0D);
-            return state.setAndContinue(ROLL_UP_ANIM);
-        }
-        if (transition == ANIM_UNROLL) {
-            controller.setAnimationSpeed(1.0D);
-            return state.setAndContinue(UNROLL_ANIM);
-        }
-
-        if (this.isRolled()) {
-            if (state.isMoving()) {
-                controller.setAnimationSpeed(1.0D);
-                return state.setAndContinue(ROLLING_ANIM);
-            }
-            if (controller.getCurrentRawAnimation() == ROLLING_ANIM) {
-                controller.setAnimationSpeed(0.0D);
-                return PlayState.CONTINUE;
-            }
-            controller.setAnimationSpeed(1.0D);
-            return state.setAndContinue(ROLL_UP_ANIM);
-        }
-
-        controller.setAnimationSpeed(1.0D);
-        return state.setAndContinue(state.isMoving() ? WALK_ANIM : IDLE_ANIM);
+        return state.setAndContinue(switch (this.rollState()) {
+            case CURLING -> ROLL_UP_ANIM;
+            case BALL, WINDING, SETTLING -> ROLLING_ANIM;
+            case UNCURLING -> UNROLL_ANIM;
+            case WALKING -> state.isMoving() ? WALK_ANIM : IDLE_ANIM;
+        });
     }
 
     @Override
     public AnimatableInstanceCache getAnimatableInstanceCache() {
         return this.geoCache;
-    }
-
-    private class EatCompostItemGoal extends Goal {
-        @Nullable
-        private ItemEntity targetItem;
-        private int scanCooldown;
-
-        EatCompostItemGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (RollyPollyEntity.this.hasCompost
-                    || RollyPollyEntity.this.isRolled()
-                    || RollyPollyEntity.this.defensiveCurlTicks > 0) {
-                return false;
-            }
-            if (this.scanCooldown > 0) {
-                this.scanCooldown--;
-                return false;
-            }
-            this.scanCooldown = 20;
-            this.targetItem = this.findNearestCompostItem();
-            return this.targetItem != null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return !RollyPollyEntity.this.hasCompost
-                    && !RollyPollyEntity.this.isRolled()
-                    && this.targetItem != null
-                    && this.targetItem.isAlive()
-                    && isCompostable(this.targetItem.getItem());
-        }
-
-        @Override
-        public void start() {
-            if (this.targetItem != null) {
-                RollyPollyEntity.this.getNavigation().moveTo(this.targetItem, 1.1D);
-            }
-        }
-
-        @Override
-        public void stop() {
-            this.targetItem = null;
-            RollyPollyEntity.this.getNavigation().stop();
-        }
-
-        @Override
-        public void tick() {
-            if (this.targetItem == null) {
-                return;
-            }
-            RollyPollyEntity.this.getLookControl().setLookAt(this.targetItem);
-            if (RollyPollyEntity.this.tickCount % 10 == 0) {
-                RollyPollyEntity.this.getNavigation().moveTo(this.targetItem, 1.1D);
-            }
-            if (RollyPollyEntity.this.distanceToSqr(this.targetItem) < 2.0D) {
-                ItemStack stack = this.targetItem.getItem();
-                ItemStack eaten = stack.copyWithCount(1);
-                stack.shrink(1);
-                if (stack.isEmpty()) {
-                    this.targetItem.discard();
-                } else {
-                    this.targetItem.setItem(stack.copy());
-                }
-                RollyPollyEntity.this.eatCompost(eaten);
-            }
-        }
-
-        @Nullable
-        private ItemEntity findNearestCompostItem() {
-            ItemEntity nearest = null;
-            double nearestDist = Double.MAX_VALUE;
-            for (ItemEntity item : RollyPollyEntity.this.level().getEntitiesOfClass(ItemEntity.class,
-                    RollyPollyEntity.this.getBoundingBox().inflate(8.0D, 4.0D, 8.0D),
-                    item -> item.isAlive() && isCompostable(item.getItem()))) {
-                double dist = RollyPollyEntity.this.distanceToSqr(item);
-                if (dist < nearestDist) {
-                    nearest = item;
-                    nearestDist = dist;
-                }
-            }
-            return nearest;
-        }
-    }
-
-    private class FertilizeCropGoal extends MoveToBlockGoal {
-        private static final int ROLL_ON_CROP_TICKS = 20;
-
-        private int rollTicks;
-
-        FertilizeCropGoal() {
-            super(RollyPollyEntity.this, 1.1D, 8, 2);
-        }
-
-        @Override
-        public boolean canUse() {
-            return RollyPollyEntity.this.hasCompost
-                    && !RollyPollyEntity.this.isRolled()
-                    && RollyPollyEntity.this.defensiveCurlTicks <= 0
-                    && super.canUse();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return RollyPollyEntity.this.hasCompost
-                    && super.canContinueToUse();
-        }
-
-        @Override
-        protected int nextStartTick(PathfinderMob mob) {
-            return reducedTickDelay(40 + mob.getRandom().nextInt(40));
-        }
-
-        @Override
-        protected boolean isValidTarget(LevelReader level, BlockPos pos) {
-            BlockState state = level.getBlockState(pos);
-            return state.getBlock() instanceof CropBlock crop && crop.isValidBonemealTarget(level, pos, state, BonemealSource.MOB);
-        }
-
-        @Override
-        protected BlockPos getMoveToTarget() {
-            return this.blockPos;
-        }
-
-        @Override
-        public double acceptedDistance() {
-            return 1.75D;
-        }
-
-        @Override
-        public void start() {
-            this.rollTicks = 0;
-            super.start();
-        }
-
-        @Override
-        public void stop() {
-            super.stop();
-            if (RollyPollyEntity.this.isRolled() && RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                RollyPollyEntity.this.startUnroll();
-            }
-        }
-
-        @Override
-        public void tick() {
-            super.tick();
-            if (!this.isReachedTarget()) {
-                this.rollTicks = 0;
-                return;
-            }
-            RollyPollyEntity.this.getNavigation().stop();
-            if (!RollyPollyEntity.this.isRolled()) {
-                if (RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                    RollyPollyEntity.this.startRollUp();
-                }
-                return;
-            }
-            if (RollyPollyEntity.this.rollTransitionTicks > 0) {
-                return;
-            }
-            if (++this.rollTicks >= ROLL_ON_CROP_TICKS) {
-                this.fertilize();
-            }
-        }
-
-        private void fertilize() {
-            if (RollyPollyEntity.this.level() instanceof ServerLevel serverLevel) {
-                BlockState state = serverLevel.getBlockState(this.blockPos);
-                if (state.getBlock() instanceof CropBlock crop && crop.isValidBonemealTarget(serverLevel, this.blockPos, state, BonemealSource.MOB)) {
-                    crop.performBonemeal(serverLevel, RollyPollyEntity.this.random, this.blockPos, state, BonemealSource.MOB);
-                    serverLevel.levelEvent(LevelEvent.PARTICLES_AND_SOUND_PLANT_GROWTH, this.blockPos, 15);
-                }
-            }
-            RollyPollyEntity.this.hasCompost = false;
-            RollyPollyEntity.this.startUnroll();
-        }
-    }
-
-    private class BowlingAttackGoal extends Goal {
-        private static final double CHARGE_SPEED = 1.3D;
-        private static final double HIT_RANGE_SQR = 1.75D * 1.75D;
-        private static final int ATTACK_COOLDOWN_TICKS = 20;
-
-        private int attackCooldown;
-        private int nextChaseRepathTick;
-        @Nullable
-        private Vec3 lastChaseTargetPos;
-
-        BowlingAttackGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK));
-        }
-
-        @Override
-        public boolean canUse() {
-            LivingEntity target = RollyPollyEntity.this.getTarget();
-            return RollyPollyEntity.this.isTame()
-                    && target != null
-                    && target.isAlive();
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return this.canUse();
-        }
-
-        @Override
-        public void start() {
-            this.attackCooldown = 0;
-            if (!RollyPollyEntity.this.isRolled() && RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                RollyPollyEntity.this.startRollUp();
-            }
-        }
-
-        @Override
-        public void stop() {
-            RollyPollyEntity.this.getNavigation().stop();
-            if (RollyPollyEntity.this.isRolled() && RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                RollyPollyEntity.this.startUnroll();
-            }
-        }
-
-        @Override
-        public void tick() {
-            LivingEntity target = RollyPollyEntity.this.getTarget();
-            if (target == null) {
-                return;
-            }
-
-            RollyPollyEntity.this.getLookControl().setLookAt(target, 30.0F, 30.0F);
-
-            if (this.attackCooldown > 0) {
-                this.attackCooldown--;
-            }
-
-            if (!RollyPollyEntity.this.isRolled() || RollyPollyEntity.this.rollTransitionTicks > 0) {
-                return;
-            }
-
-            if (RollyPollyEntity.this.tickCount >= this.nextChaseRepathTick
-                    || this.lastChaseTargetPos == null
-                    || target.distanceToSqr(this.lastChaseTargetPos) > 1.0D) {
-                this.lastChaseTargetPos = target.position();
-                this.nextChaseRepathTick = RollyPollyEntity.this.tickCount + (RollyPollyEntity.this.getNavigation().moveTo(target, CHARGE_SPEED) ? 4 : 10);
-            }
-
-            if (this.attackCooldown <= 0 && RollyPollyEntity.this.distanceToSqr(target) <= HIT_RANGE_SQR) {
-                this.attackCooldown = ATTACK_COOLDOWN_TICKS;
-                this.performBowlingHit(target);
-            }
-        }
-
-        private void performBowlingHit(LivingEntity target) {
-            DamageSource bowlingSource = RollyPollyEntity.this.damageSources().mobAttack(RollyPollyEntity.this);
-            float bowlingDamage = (float) RollyPollyEntity.this.getAttributeValue(Attributes.ATTACK_DAMAGE);
-            boolean hurt = RollyPollyEntity.this.level() instanceof ServerLevel serverLevel && target.hurtServer(serverLevel, bowlingSource, bowlingDamage);
-            if (!hurt) {
-                return;
-            }
-
-            Vec3 localAway = RollyPollyEntity.this.toLocalPlane(RollyPollyEntity.this.position().subtract(target.position()));
-            if (localAway.lengthSqr() < 1.0E-4D) {
-                localAway = new Vec3(1.0D, 0.0D, 0.0D);
-            }
-            Vec3 worldAway = RollyPollyEntity.this.toWorld(localAway.normalize());
-            target.knockback(AntarchySettings.rollyPollyBowlingKnockback(), worldAway.x, worldAway.z, bowlingSource, bowlingDamage);
-            RollyPollyEntity.this.playSound(AntarchySoundEvents.ROLLY_POLLY_ROLL.get(), 1.0F, 0.8F + RollyPollyEntity.this.random.nextFloat() * 0.2F);
-        }
-    }
-
-    private class RollingStrollGoal extends Goal {
-        @Nullable
-        private Vec3 targetPos;
-        private int rollingTicks;
-        private int maxRollingTicks;
-        private boolean startedMoving;
-        private boolean finished;
-
-        RollingStrollGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (RollyPollyEntity.this.isRolled()
-                    || RollyPollyEntity.this.defensiveCurlTicks > 0
-                    || RollyPollyEntity.this.hasCompost
-                    || RollyPollyEntity.this.rollTransitionTicks > 0) {
-                return false;
-            }
-            if (RollyPollyEntity.this.getRandom().nextInt(reducedTickDelay(240)) != 0) {
-                return false;
-            }
-            this.targetPos = DefaultRandomPos.getPos(RollyPollyEntity.this, 16, 4);
-            return this.targetPos != null;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return !this.finished
-                    && this.rollingTicks < this.maxRollingTicks
-                    && !RollyPollyEntity.this.hasCompost;
-        }
-
-        @Override
-        public void start() {
-            this.rollingTicks = 0;
-            this.maxRollingTicks = this.adjustedTickDelay(140 + RollyPollyEntity.this.getRandom().nextInt(100));
-            this.startedMoving = false;
-            this.finished = false;
-            RollyPollyEntity.this.startRollUp();
-        }
-
-        @Override
-        public void stop() {
-            this.targetPos = null;
-            RollyPollyEntity.this.getNavigation().stop();
-            if (RollyPollyEntity.this.isRolled() && RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                RollyPollyEntity.this.startUnroll();
-            }
-        }
-
-        @Override
-        public void tick() {
-            if (RollyPollyEntity.this.rollTransitionTicks > 0 || this.targetPos == null) {
-                return;
-            }
-            this.rollingTicks++;
-            if (RollyPollyEntity.this.getNavigation().isDone()) {
-                if (this.startedMoving) {
-                    this.finished = true;
-                } else {
-                    RollyPollyEntity.this.getNavigation().moveTo(
-                            this.targetPos.x, this.targetPos.y, this.targetPos.z,
-                            AntarchySettings.rollyPollyRollSpeedMultiplier());
-                    this.startedMoving = true;
-                }
-            }
-        }
-    }
-
-    private class SnuggleOnBedGoal extends Goal {
-        @Nullable
-        private Player ownerPlayer;
-        @Nullable
-        private BlockPos bedPos;
-        private int onBedTicks;
-
-        SnuggleOnBedGoal() {
-            this.setFlags(EnumSet.of(Goal.Flag.MOVE, Goal.Flag.LOOK, Goal.Flag.JUMP));
-        }
-
-        @Override
-        public boolean canUse() {
-            if (!RollyPollyEntity.this.isTame()) {
-                return false;
-            }
-            if (!(RollyPollyEntity.this.getOwner() instanceof Player player) || !player.isSleeping()) {
-                return false;
-            }
-            if (RollyPollyEntity.this.distanceToSqr(player) > 100.0D) {
-                return false;
-            }
-            BlockPos pos = player.blockPosition();
-            BlockState stateAt = RollyPollyEntity.this.level().getBlockState(pos);
-            if (!stateAt.is(BlockTags.BEDS)) {
-                return false;
-            }
-            this.ownerPlayer = player;
-            this.bedPos = stateAt.getOptionalValue(BedBlock.FACING)
-                    .map(direction -> pos.relative(direction.getOpposite()))
-                    .orElse(pos);
-            return true;
-        }
-
-        @Override
-        public boolean canContinueToUse() {
-            return RollyPollyEntity.this.isTame()
-                    && this.ownerPlayer != null
-                    && this.ownerPlayer.isSleeping()
-                    && this.bedPos != null;
-        }
-
-        @Override
-        public void start() {
-            this.onBedTicks = 0;
-        }
-
-        @Override
-        public void stop() {
-            this.ownerPlayer = null;
-            this.bedPos = null;
-            this.onBedTicks = 0;
-            RollyPollyEntity.this.getNavigation().stop();
-            if (RollyPollyEntity.this.isRolled() && RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                RollyPollyEntity.this.startUnroll();
-            }
-        }
-
-        @Override
-        public void tick() {
-            if (this.ownerPlayer == null || this.bedPos == null) {
-                return;
-            }
-            if (RollyPollyEntity.this.distanceToSqr(this.ownerPlayer) > 2.5D) {
-                this.onBedTicks = 0;
-                if (RollyPollyEntity.this.isRolled()) {
-                    if (RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                        RollyPollyEntity.this.startUnroll();
-                    }
-                } else {
-                    Vec3 bedTarget = Vec3.atCenterOf(this.bedPos).add(RollyPollyEntity.this.toWorld(0.0D, 0.5D, 0.0D));
-                    RollyPollyEntity.this.getNavigation().moveTo(bedTarget.x, bedTarget.y, bedTarget.z, 1.1D);
-                }
-                return;
-            }
-            RollyPollyEntity.this.getNavigation().stop();
-            if (++this.onBedTicks > this.adjustedTickDelay(16)
-                    && !RollyPollyEntity.this.isRolled()
-                    && RollyPollyEntity.this.rollTransitionTicks <= 0) {
-                RollyPollyEntity.this.startRollUp();
-            }
-        }
-    }
-
-    private GravityDirection gravityDirection() {
-        return GravityApi.getGravityDirection(this);
-    }
-
-    private Vec3 toLocal(Vec3 worldVector) {
-        return GravityRotationUtil.vecWorldToPlayer(worldVector, this.gravityDirection());
-    }
-
-    private Vec3 toWorld(Vec3 localVector) {
-        return GravityRotationUtil.vecPlayerToWorld(localVector, this.gravityDirection());
-    }
-
-    private Vec3 toWorld(double x, double y, double z) {
-        return GravityRotationUtil.vecPlayerToWorld(x, y, z, this.gravityDirection());
-    }
-
-    private Vec3 toLocalPlane(Vec3 worldVector) {
-        Vec3 local = this.toLocal(worldVector);
-        return new Vec3(local.x, 0.0D, local.z);
     }
 }

@@ -77,6 +77,8 @@ final class KrakenSky {
         this.fight.boss().waterChanged();
         this.shown.clear();
         this.center = null;
+        this.reformTo = null;
+        this.reformAt = Long.MAX_VALUE;
     }
 
     int nearestPool(Vec3 at) {
@@ -119,6 +121,14 @@ final class KrakenSky {
             pool.growth.burst(at, at + RETURN_TICKS);
             this.fight.boss().waterChanged();
         }
+    }
+
+    void burstUnseen(int index, long at) {
+        KrakenWater.Pool pool = this.pool(index);
+        if (pool != null) {
+            this.shown.put(pool.growth, at);
+        }
+        this.burst(index, at);
     }
 
     void tick(long now) {

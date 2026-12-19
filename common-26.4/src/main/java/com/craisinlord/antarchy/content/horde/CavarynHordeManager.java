@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.horde;
 
 import com.craisinlord.antarchy.content.enchantment.ImplantBond;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import com.craisinlord.antarchy.content.util.BlockSounds;
 
 import com.craisinlord.antarchy.Antarchy;
@@ -227,7 +228,7 @@ public final class CavarynHordeManager {
     }
 
     public static void recordBlockBreak(ServerPlayer player, BlockState brokenState, BlockPos pos) {
-        if (!(player.level() instanceof ServerLevel level)) {
+        if (BlockBreakPermission.isAsking() || !(player.level() instanceof ServerLevel level)) {
             return;
         }
         triggerTigersEyeBlockBreak(player, level, brokenState);

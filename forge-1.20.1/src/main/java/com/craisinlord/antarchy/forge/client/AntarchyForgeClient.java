@@ -15,8 +15,8 @@ import com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialSpawne
 import com.craisinlord.antarchy.content.client.ultimatetrial.UltimateTrialParticles;
 import com.craisinlord.antarchy.content.client.GlimmeringHudRenderer;
 import com.craisinlord.antarchy.content.client.GoopedHudRenderer;
+import com.craisinlord.antarchy.content.client.InkedHudRenderer;
 import com.craisinlord.antarchy.content.client.HordeHudRenderer;
-import com.craisinlord.antarchy.content.client.KingJudgmentFlashHudRenderer;
 import com.craisinlord.antarchy.content.client.PortalGunCrosshairRenderer;
 import com.craisinlord.antarchy.content.client.SnoutCompassAngle;
 import com.craisinlord.antarchy.content.client.TigerEyeClientHooks;
@@ -27,7 +27,10 @@ import com.craisinlord.antarchy.content.client.hive.HiveRenderer;
 import com.craisinlord.antarchy.content.client.hud.BloodglassHudRenderer;
 import com.craisinlord.antarchy.content.client.renderer.EmptyShellRenderer;
 import com.craisinlord.antarchy.content.client.renderer.KingHeadRenderer;
-import com.craisinlord.antarchy.content.client.renderer.KingPropRenderer;
+import com.craisinlord.antarchy.content.client.renderer.KingBannerRenderer;
+import com.craisinlord.antarchy.content.client.renderer.KingBeamRenderer;
+import com.craisinlord.antarchy.content.client.renderer.KingCloudRenderer;
+import com.craisinlord.antarchy.content.client.renderer.KingHazardRenderer;
 import com.craisinlord.antarchy.content.client.renderer.KingRenderer;
 import com.craisinlord.antarchy.content.client.renderer.KingShotRenderer;
 import com.craisinlord.antarchy.content.client.renderer.KingSpikeRenderer;
@@ -145,7 +148,7 @@ public final class AntarchyForgeClient {
         event.registerEntityRenderer(AntarchyForgeEntities.BROWN_ANT.get(), context -> withParalyzedGeoLayer(new AntRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.RAINBOW_ANT.get(), context -> withParalyzedGeoLayer(new AntRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.MOLEWORM.get(), context -> withParalyzedGeoLayer(new MolewormRenderer(context)));
-        event.registerEntityRenderer(AntarchyForgeEntities.WORM.get(), context -> withParalyzedGeoLayer(new WormRenderer(context)));
+        event.registerEntityRenderer(AntarchyForgeEntities.WORM.get(), context -> withParalyzedGeoLayer(new BurrowingWormRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.MANTIS.get(), context -> withParalyzedGeoLayer(new MantisRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.ALPHA_MANTIS.get(), context -> withParalyzedGeoLayer(new AlphaMantisRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.HOVERBOARD.get(), HoverboardRenderer::new);
@@ -174,6 +177,7 @@ public final class AntarchyForgeClient {
         event.registerEntityRenderer(AntarchyForgeEntities.KRAKEN_LIMB.get(), KrakenLimbRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.KRAKEN_MISSILE.get(), KrakenMissileRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.KRAKEN_BOMB.get(), KrakenBombRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.KRAKEN_CONDUIT.get(), KrakenConduitRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.MISSILE_SQUID.get(), context -> withParalyzedGeoLayer(new MissileSquidRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.OCTOPUS_BOMB.get(), context -> withParalyzedGeoLayer(new OctopusBombRenderer(context)));
         event.registerEntityRenderer(AntarchyForgeEntities.NIGHTMARE.get(), context -> withParalyzedGeoLayer(new NightmareRenderer(context)));
@@ -222,11 +226,12 @@ public final class AntarchyForgeClient {
         event.registerEntityRenderer(AntarchyForgeEntities.KING.get(), KingRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.EMPEROR_SCORPION_CLAW.get(), NoopRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.ALPHA_MANTIS_PART.get(), NoopRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.WORM_PART.get(), NoopRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.EMPEROR_SCORPION_VENOM.get(), VenomGlobRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.EMPEROR_SCORPION_SHELL.get(), EmptyShellRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.ANTZILLA.get(), AntzillaRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.ANTZILLA_MISSILE.get(), AntzillaMissileRenderer::new);
-        event.registerEntityRenderer(AntarchyForgeEntities.ANTZILLA_RIB.get(), AntzillaRibRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.ANTZILLA_RIB.get(), RisingGrowthRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.ANTZILLA_HIVE.get(), HiveRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.HIVE_OFFERING.get(), HiveOfferingRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.ANTZILLA_CARCASS.get(), AntzillaCarcassRenderer::new);
@@ -235,7 +240,10 @@ public final class AntarchyForgeClient {
         event.registerEntityRenderer(AntarchyForgeEntities.KING_HEAD.get(), KingHeadRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.KING_SPIKE.get(), KingSpikeRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.KING_SHOT.get(), KingShotRenderer::new);
-        event.registerEntityRenderer(AntarchyForgeEntities.KING_PROP.get(), KingPropRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.KING_BEAM.get(), KingBeamRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.KING_HAZARD.get(), KingHazardRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.KING_BANNER.get(), KingBannerRenderer::new);
+        event.registerEntityRenderer(AntarchyForgeEntities.KING_CLOUD.get(), KingCloudRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.QUEEN.get(), QueenRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.QUEEN_SHELL.get(), QueenShellRenderer::new);
         event.registerEntityRenderer(AntarchyForgeEntities.QUEEN_TEAR.get(), QueenTearRenderer::new);
@@ -416,7 +424,7 @@ public final class AntarchyForgeClient {
         event.registerSpriteSet(AntarchyForgeMisc.ANTZILLA_ACID_PUFF.get(), AntzillaPuffParticle::acid);
         event.registerSpriteSet(AntarchyForgeMisc.ANTZILLA_HOT_PUFF.get(), AntzillaPuffParticle::hot);
         event.registerSpriteSet(AntarchyForgeMisc.ANTZILLA_SMOKE_PUFF.get(), AntzillaPuffParticle::smoke);
-        event.registerSpriteSet(AntarchyForgeMisc.KRAKEN_INK.get(), KrakenInkParticle.Provider::new);
+        event.registerSpriteSet(AntarchyForgeMisc.KRAKEN_INK.get(), KrakenInkCloudParticle.Provider::new);
         event.registerSpriteSet(AntarchyForgeMisc.STINKY_GAS.get(), HypnoticGasParticle.Provider::new);
         event.registerSpriteSet(AntarchyForgeMisc.STINKY_FLY.get(), FireflyParticle.Provider::new);
         event.registerSpriteSet(AntarchyForgeMisc.PEACH_LEAVES_PARTICLE.get(), PeachLeavesParticle.Provider::new);
@@ -467,6 +475,10 @@ public final class AntarchyForgeClient {
                 (gui, guiGraphics, partialTick, width, height) -> GoopedHudRenderer.render(guiGraphics)
         );
         event.registerAboveAll(
+                "inked",
+                (gui, guiGraphics, partialTick, width, height) -> InkedHudRenderer.render(guiGraphics, partialTick)
+        );
+        event.registerAboveAll(
                 "glimmering_tint",
                 (gui, guiGraphics, partialTick, width, height) -> GlimmeringHudRenderer.render(guiGraphics)
         );
@@ -498,10 +510,6 @@ public final class AntarchyForgeClient {
         event.registerAboveAll(
                 "antzilla_screen",
                 (gui, guiGraphics, partialTick, width, height) -> AntzillaScreenEffects.render(guiGraphics, partialTick)
-        );
-        event.registerAboveAll(
-                "king_judgment_flash",
-                (gui, guiGraphics, partialTick, width, height) -> KingJudgmentFlashHudRenderer.render(guiGraphics)
         );
     }
 

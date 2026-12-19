@@ -70,7 +70,7 @@ final class HiveCrown {
     }
 
     static void draw(PoseStack pose, VertexConsumer out, float grown, float lamp, float pulse) {
-        float glow = Mth.clamp(0.16F + lamp * (0.5F + 0.34F * pulse), 0.0F, 1.0F);
+        float glow = Mth.clamp(0.14F + lamp * (0.32F + 0.2F * pulse), 0.0F, 1.0F);
         pose.pushPose();
         pose.translate(0.0F, -BELOW, 0.0F);
         pose.scale(CLEAR, Math.max(0.02F, grown), CLEAR);

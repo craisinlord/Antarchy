@@ -136,10 +136,6 @@ public final class BossFightCore {
     private record Cue(long at, Runnable action) {
     }
 
-    /**
-     * Raises damage so armor and protection keep only part of what they would.
-     * softening 1 leaves armor as it is, 0 lets the full hit through.
-     */
     public static float throughArmor(ServerLevel level, LivingEntity victim, DamageSource source, float damage, double softening, float mostRaised) {
         if (damage <= 0.0F || softening >= 1.0D) {
             return damage;
@@ -173,9 +169,6 @@ public final class BossFightCore {
         return high;
     }
 
-    /**
-     * Lowers damage so that, after armor, protection and difficulty, one hit takes at most the given share of max health.
-     */
     public static float capLanded(ServerLevel level, LivingEntity victim, DamageSource source, float damage, double share) {
         if (damage <= 0.0F || share >= 1.0D) {
             return damage;

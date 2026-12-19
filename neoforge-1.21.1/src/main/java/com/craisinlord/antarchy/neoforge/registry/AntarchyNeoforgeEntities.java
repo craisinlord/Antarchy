@@ -62,6 +62,7 @@ import com.craisinlord.antarchy.content.entity.WaspEntity;
 import com.craisinlord.antarchy.content.entity.WaterBombEntity;
 import com.craisinlord.antarchy.content.entity.WormEntity;
 import com.craisinlord.antarchy.content.entity.WormHookProjectileEntity;
+import com.craisinlord.antarchy.content.entity.worm.WormPartEntity;
 import com.craisinlord.antarchy.content.entity.ant.BaseAntEntity;
 import com.craisinlord.antarchy.content.entity.ant.BrownAntEntity;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
@@ -74,6 +75,7 @@ import com.craisinlord.antarchy.content.entity.flying_squirrel.FlyingSquirrelEnt
 import com.craisinlord.antarchy.content.entity.glimmer.GlimmerEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenEntity;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenBomb;
+import com.craisinlord.antarchy.content.entity.kraken.KrakenConduit;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenLimb;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenMissile;
 import com.craisinlord.antarchy.content.entity.kraken.KrakensGraspThrownTrident;
@@ -364,6 +366,14 @@ public final class AntarchyNeoforgeEntities {
                     .noSave()
                     .noSummon()
                     .build("kraken_bomb"));
+    public static final DeferredHolder<EntityType<?>, EntityType<KrakenConduit>> KRAKEN_CONDUIT = ENTITY_TYPES.register("kraken_conduit",
+            () -> EntityType.Builder.<KrakenConduit>of(KrakenConduit::new, MobCategory.MISC)
+                    .sized(2.4F, 2.4F)
+                    .clientTrackingRange(10)
+                    .updateInterval(20)
+                    .noSave()
+                    .noSummon()
+                    .build("kraken_conduit"));
     public static final DeferredHolder<EntityType<?>, EntityType<MissileSquidEntity>> MISSILE_SQUID = ENTITY_TYPES.register("missile_squid",
             () -> EntityType.Builder.of(MissileSquidEntity::new, MobCategory.MONSTER)
                     .sized(1.62F, 3.18F)
@@ -671,6 +681,14 @@ public final class AntarchyNeoforgeEntities {
                     .noSave()
                     .noSummon()
                     .build("hercules_rock"));
+    public static final DeferredHolder<EntityType<?>, EntityType<WormPartEntity>> WORM_PART = ENTITY_TYPES.register("worm_part",
+            () -> EntityType.Builder.<WormPartEntity>of(WormPartEntity::new, MobCategory.MISC)
+                    .sized(WormPartEntity.SIZE, WormPartEntity.SIZE)
+                    .clientTrackingRange(10)
+                    .updateInterval(1)
+                    .noSave()
+                    .noSummon()
+                    .build("worm_part"));
     public static final DeferredHolder<EntityType<?>, EntityType<AlphaMantisPartEntity>> ALPHA_MANTIS_PART = ENTITY_TYPES.register("alpha_mantis_part",
             () -> EntityType.Builder.<AlphaMantisPartEntity>of(AlphaMantisPartEntity::new, MobCategory.MISC)
                     .sized(3.2F, 3.2F)
@@ -833,6 +851,7 @@ public final class AntarchyNeoforgeEntities {
                     .updateInterval(20)
                     .fireImmune()
                     .noSummon()
+                    .noSave()
                     .build("king_cloud"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoyalBoltEntity>> ROYAL_BOLT = ENTITY_TYPES.register("royal_bolt",

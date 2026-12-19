@@ -88,7 +88,7 @@ public class QueenMarksRenderer extends EntityRenderer<QueenMarksEntity, QueenMa
         poseStack.pushPose();
         poseStack.last().rotate(state.upright);
         if (!state.rings.isEmpty()) {
-            collector.submitCustomGeometry(poseStack, RenderTypes.eyes(RING), (pose, buffer) -> {
+            collector.submitCustomGeometry(poseStack, QueenBeamRenderer.swirl(RING), (pose, buffer) -> {
                 Pen pen = new Pen(pose.pose(), up, buffer);
                 for (GroundMark mark : state.rings) {
                     ring(pen, mark, (float) (mark.x() - state.middleX), (float) (mark.z() - state.middleZ), state.time);
@@ -141,8 +141,6 @@ public class QueenMarksRenderer extends EntityRenderer<QueenMarksEntity, QueenMa
             float dv = 0.5F + az * in;
             pen.quad(x + ax * outer, RING_LIFT, z + az * outer, au, av, x + bx * outer, RING_LIFT, z + bz * outer, bu, bv,
                     x + bx * inner, RING_LIFT, z + bz * inner, cu, cv, x + ax * inner, RING_LIFT, z + az * inner, du, dv, shade);
-            pen.quad(x + ax * inner, RING_LIFT, z + az * inner, du, dv, x + bx * inner, RING_LIFT, z + bz * inner, cu, cv,
-                    x + bx * outer, RING_LIFT, z + bz * outer, bu, bv, x + ax * outer, RING_LIFT, z + az * outer, au, av, shade);
         }
     }
 

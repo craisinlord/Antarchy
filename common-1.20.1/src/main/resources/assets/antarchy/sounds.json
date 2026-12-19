@@ -2789,6 +2789,15 @@
       }
     ]
   },
+  "skulking_fright_hush": {
+    "subtitle": "subtitles.antarchy.skulking_fright_hush",
+    "sounds": [
+      {
+        "name": "antarchy:mob/skulking_fright/skulking_fright_fly_loop",
+        "volume": 0.01
+      }
+    ]
+  },
   "skulking_fright_hurt": {
     "subtitle": "subtitles.antarchy.skulking_fright_hurt",
     "sounds": [
@@ -2840,16 +2849,7 @@
     "subtitle": "subtitles.antarchy.hercules_beetle_attack",
     "sounds": [
       {
-        "name": "antarchy:mob/hercules_beetle/attack1"
-      },
-      {
-        "name": "antarchy:mob/hercules_beetle/attack2"
-      },
-      {
-        "name": "antarchy:mob/hercules_beetle/attack3"
-      },
-      {
-        "name": "antarchy:mob/hercules_beetle/attack4"
+        "name": "antarchy:mob/hercules_beetle/beetle_attack"
       }
     ]
   },
@@ -2857,7 +2857,7 @@
     "subtitle": "subtitles.antarchy.hercules_beetle_cry",
     "sounds": [
       {
-        "name": "antarchy:mob/hercules_beetle/cry1"
+        "name": "antarchy:mob/hercules_beetle/beetle_cry"
       }
     ]
   },
@@ -2874,6 +2874,38 @@
     "sounds": [
       {
         "name": "antarchy:mob/hercules_beetle/knocked_down1"
+      }
+    ]
+  },
+  "hercules_beetle_death": {
+    "subtitle": "subtitles.antarchy.hercules_beetle_death",
+    "sounds": [
+      {
+        "name": "antarchy:mob/hercules_beetle/beetle_cry_death"
+      }
+    ]
+  },
+  "hercules_beetle_step": {
+    "subtitle": "subtitles.antarchy.hercules_beetle_step",
+    "sounds": [
+      {
+        "name": "antarchy:mob/hercules_beetle/beetle_step"
+      }
+    ]
+  },
+  "hercules_beetle_fly": {
+    "subtitle": "subtitles.antarchy.hercules_beetle_fly",
+    "sounds": [
+      {
+        "name": "antarchy:mob/hercules_beetle/beetle_fly"
+      }
+    ]
+  },
+  "hercules_beetle_wing_quirk": {
+    "subtitle": "subtitles.antarchy.hercules_beetle_wing_quirk",
+    "sounds": [
+      {
+        "name": "antarchy:mob/hercules_beetle/beetle_wing_quirk"
       }
     ]
   },
@@ -3872,6 +3904,22 @@
         "name": "antarchy:item/ultimate_mace/wind_burst3",
         "attenuation_distance": 8,
         "pitch": 1.25
+      }
+    ]
+  },
+  "antzilla_theme_intro": {
+    "sounds": [
+      {
+        "name": "antarchy:music/boss/antzilla_theme_intro",
+        "stream": true
+      }
+    ]
+  },
+  "antzilla_theme_loop": {
+    "sounds": [
+      {
+        "name": "antarchy:music/boss/antzilla_theme_loop",
+        "stream": true
       }
     ]
   },

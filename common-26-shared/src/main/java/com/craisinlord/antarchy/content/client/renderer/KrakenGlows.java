@@ -4,7 +4,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
 
 final class KrakenGlows {
-    static final Identifier PLAIN = Identifier.withDefaultNamespace("textures/misc/white.png");
+    static final Identifier PLAIN = Identifier.withDefaultNamespace("textures/block/lightning_rod_on.png");
     private static final double PULSE_SPEED = 0.4D;
     private static final double DANGER_SPEED = 0.7D;
     private static final int PULSE_STEPS = 4;

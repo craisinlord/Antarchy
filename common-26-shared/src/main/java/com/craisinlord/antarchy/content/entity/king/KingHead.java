@@ -1,14 +1,13 @@
 package com.craisinlord.antarchy.content.entity.king;
 
+
 public enum KingHead {
-    FIRE("fire_snap", "fire_spit", "L_neck2", "L_neck", -1.0D, 22.4D, 8.3D, 11.1D, 10.9D, 13.5D, 5.1D),
-    CROWN("crown_bite", "crown_call", "neck3", "neck", 0.0D, 23.8D, 12.4D, 0.0D, 10.4D, 15.9D, 0.0D),
-    ICE("ice_bite", "ice_raise", "R_neck2", "R_neck", 1.0D, 22.4D, 8.3D, 11.1D, 10.9D, 13.5D, 5.1D);
+    FIRE("L_neck2", "L_neck", -1.0D, 22.4D, 8.3D, 11.1D, 10.9D, 13.5D, 5.1D),
+    CROWN("neck3", "neck", 0.0D, 23.8D, 12.4D, 0.0D, 10.4D, 15.9D, 0.0D),
+    ICE("R_neck2", "R_neck", 1.0D, 22.4D, 8.3D, 11.1D, 10.9D, 13.5D, 5.1D);
 
     private static final KingHead[] VALUES = values();
 
-    private final String bite;
-    private final String shoot;
     private final String piece;
     private final String stump;
     private final double side;
@@ -19,10 +18,8 @@ public enum KingHead {
     private final double neckUp;
     private final double neckOut;
 
-    KingHead(String bite, String shoot, String piece, String stump, double side,
+    KingHead(String piece, String stump, double side,
              double mouthAhead, double mouthUp, double mouthOut, double neckAhead, double neckUp, double neckOut) {
-        this.bite = bite;
-        this.shoot = shoot;
         this.piece = piece;
         this.stump = stump;
         this.side = side;
@@ -36,14 +33,6 @@ public enum KingHead {
 
     public static KingHead byId(int id) {
         return VALUES[Math.clamp(id, 0, VALUES.length - 1)];
-    }
-
-    public String biteClip() {
-        return this.bite;
-    }
-
-    public String shootClip() {
-        return this.shoot;
     }
 
     public String pieceBone() {

@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class AntimetalInversionMixin {
 
     private static final int ANTIMETAL_INVERTED_REFRESH_TICKS = 20;
+    private static final int ANTIMETAL_PLAYER_SCAN_INTERVAL_TICKS = 2;
+    private static final int ANTIMETAL_MOB_SCAN_INTERVAL_TICKS = 10;
 
     @Inject(method = "tick", at = @At("TAIL"))
     private void antarchy$tickOverheadInversion(CallbackInfo ci) {
@@ -35,7 +37,11 @@ public abstract class AntimetalInversionMixin {
             return;
         }
         MobEffectInstance existing = entity.getEffect(AntarchyObjects.INVERTED_EFFECT.get());
-        if (existing != null && existing.getDuration() > 5) {
+        if (existing != null) {
+            if (existing.getDuration() > 5) {
+                return;
+            }
+        } else if (!antarchy$isScanPhase(entity)) {
             return;
         }
         if (!antarchy$isDirectlyBelowAntimetal(entity)) {
@@ -44,6 +50,12 @@ public abstract class AntimetalInversionMixin {
 
         entity.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), ANTIMETAL_INVERTED_REFRESH_TICKS, 0, false, false, false));
         antarchy$spawnInversionParticles(entity);
+    }
+
+    private static boolean antarchy$isScanPhase(LivingEntity entity) {
+        int interval = entity instanceof Player ? ANTIMETAL_PLAYER_SCAN_INTERVAL_TICKS : ANTIMETAL_MOB_SCAN_INTERVAL_TICKS;
+        long phase = (long) entity.getUUID().hashCode() + entity.level().getGameTime();
+        return Math.floorMod(phase, interval) == 0;
     }
 
     private static boolean antarchy$isDirectlyBelowAntimetal(LivingEntity entity) {

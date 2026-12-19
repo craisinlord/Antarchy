@@ -72,7 +72,9 @@ final class AntzillaPose {
             case GRAB_CAUGHT -> "right_claw".equals(part) ? caughtClaw(time).subtract(RIGHT_CLAW_REST) : Vec3.ZERO;
             case LASER, LASER_SLOW, MISFIRE -> "head".equals(part) ? lowered(action, time) : Vec3.ZERO;
             case SWAT -> "abdomen".equals(part) ? toward(part, time, 0.4D, 1.6D, 3.2D, 3.8D, 1.0D, 0.5D, 3.5D) : Vec3.ZERO;
+            case SWAT_LEFT -> "abdomen".equals(part) ? toward(part, time, 0.4D, 1.6D, 3.2D, 3.8D, 1.0D, 0.5D, -3.5D) : Vec3.ZERO;
             case CHARGE_LOOKBACK -> "abdomen".equals(part) ? toward(part, time, 5.0D, 6.2D, 7.8D, 8.3D, 1.0D, 0.5D, 3.5D) : Vec3.ZERO;
+            case CHARGE_LOOKBACK_LEFT -> "abdomen".equals(part) ? toward(part, time, 5.0D, 6.2D, 7.8D, 8.3D, 1.0D, 0.5D, -3.5D) : Vec3.ZERO;
             default -> Vec3.ZERO;
         };
     }

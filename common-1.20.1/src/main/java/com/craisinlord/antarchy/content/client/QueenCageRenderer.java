@@ -17,9 +17,11 @@ import java.util.List;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
+import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
@@ -31,6 +33,7 @@ public final class QueenCageRenderer {
     private static final int SIDES = QueenCageLayout.SIDES;
     private static final int RINGS = QueenCageLayout.PROFILE.length;
     private static final double RENDER_RANGE = 320.0D;
+    private static final double OUTLINE_SPARE = 4.0D;
     private static final float TILE = 4.0F;
     private static final float EDGE_WIDTH = 0.25F;
     private static final float EDGE_UV = 0.06F;
@@ -81,9 +84,15 @@ public final class QueenCageRenderer {
             return;
         }
         Vec3 eye = camera.getPosition();
+        List<QueenCageLayout> cages = QueenCageClient.cages(minecraft.level);
+        if (cages.isEmpty()) {
+            return;
+        }
+        Frustum frustum = new Frustum(new Matrix4f(RenderSystem.getModelViewMatrix()).mul(pose), RenderSystem.getProjectionMatrix());
+        frustum.prepare(eye.x, eye.y, eye.z);
         List<QueenCageLayout> visible = new ArrayList<>();
-        for (QueenCageLayout cage : QueenCageClient.cages(minecraft.level)) {
-            if (Math.max(Math.abs(cage.centerX() - eye.x), Math.abs(cage.centerZ() - eye.z)) <= RENDER_RANGE) {
+        for (QueenCageLayout cage : cages) {
+            if (Math.max(Math.abs(cage.centerX() - eye.x), Math.abs(cage.centerZ() - eye.z)) <= RENDER_RANGE && frustum.isVisible(outline(cage))) {
                 visible.add(cage);
             }
         }
@@ -141,6 +150,12 @@ public final class QueenCageRenderer {
         RenderSystem.depthMask(true);
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableBlend();
+    }
+
+    private static AABB outline(QueenCageLayout cage) {
+        double wide = QueenCageLayout.CAGE_HALF + OUTLINE_SPARE;
+        double tall = QueenCageLayout.CAGE_HEIGHT + OUTLINE_SPARE;
+        return new AABB(cage.centerX() - wide, -tall, cage.centerZ() - wide, cage.centerX() + wide, tall, cage.centerZ() + wide);
     }
 
     private static float[][][] unitPoints() {

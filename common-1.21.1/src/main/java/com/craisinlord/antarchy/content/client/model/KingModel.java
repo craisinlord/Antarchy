@@ -13,6 +13,7 @@ public class KingModel extends GeoModel<KingEntity> {
     public static final ResourceLocation GEOMETRY = Antarchy.id("geo/king.geo.json");
     public static final ResourceLocation ANIMATIONS = Antarchy.id("animations/king.animation.json");
     public static final ResourceLocation TEXTURE = Antarchy.id("textures/entity/king/king.png");
+    public static final ResourceLocation EMISSIVE_TEXTURE = Antarchy.id("textures/entity/king/king_emissive.png");
     public static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("king");
     public static final ResourceLocation GLIMMER_EMISSIVE_TEXTURE = GlimmerEchoRendering.emissiveTexture("king");
     public static final float RENDER_SCALE = 2.0F;

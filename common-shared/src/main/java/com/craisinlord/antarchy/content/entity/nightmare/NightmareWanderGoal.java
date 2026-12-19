@@ -23,7 +23,7 @@ final class NightmareWanderGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        if (this.nightmare.getTarget() != null || this.nightmare.isDeadOrDying() || this.nightmare.isCombatLocked() || this.nightmare.portalAttackTicks > 0) {
+        if (this.nightmare.getTarget() != null || this.nightmare.isDeadOrDying() || this.nightmare.isCombatLocked()) {
             return false;
         }
         if (this.nightmare.getRandom().nextInt(40) != 0) {

@@ -112,7 +112,7 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
         entity.snapFacing();
         double time = BossClock.renderTime(partialTick);
         QueenCut cut = entity.cut();
-        this.broken = entity.brokenHeads();
+        this.broken = entity.goneHeads();
         this.cut = cut != null && cut.active(time) ? cut : null;
         this.camera = this.entityRenderDispatcher.camera.getPosition();
         Stumps stumps = this.stumps.computeIfAbsent(entity, ignored -> new Stumps(this.broken));

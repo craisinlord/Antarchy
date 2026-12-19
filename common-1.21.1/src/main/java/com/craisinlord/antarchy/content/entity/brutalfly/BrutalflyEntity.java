@@ -644,26 +644,20 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho, 
             this.disengageTicks = 0;
             return;
         }
-        if (++this.disengageTicks >= RESET_DELAY_TICKS && this.getHealth() < this.getMaxHealth()) {
-            this.resetEncounter();
+        if (++this.disengageTicks == RESET_DELAY_TICKS && this.getHealth() < this.getMaxHealth()) {
+            this.leaveEncounter();
         }
     }
 
-    private void resetEncounter() {
+    private void leaveEncounter() {
         if (this.fight == null) {
             return;
         }
         this.fight.cancel();
         this.fight.dropClutches();
         this.fight.dropBrood();
-        this.fight.chooser().reset();
-        this.disengageTicks = 0;
-        this.setStage(GROUND);
-        this.setLanded(false);
-        this.setMolted(false);
         this.lean(0.0D);
         this.showOverlay(BrutalflyOverlay.NONE, 0L);
-        this.setHealth(this.getMaxHealth());
         Vec3 back = this.home();
         this.teleportTo(back.x, back.y, back.z);
     }

@@ -1,0 +1,24 @@
+package com.craisinlord.antarchy.content.entity.royal;
+
+import com.craisinlord.antarchy.Antarchy;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.AttributeModifier;
+import org.jetbrains.annotations.Nullable;
+
+final class RoyalScaling {
+    private static final Identifier PLAYERS = Antarchy.id("royal_players");
+
+    private RoyalScaling() {
+    }
+
+    static void set(@Nullable AttributeInstance attribute, double amount) {
+        if (attribute == null) {
+            return;
+        }
+        attribute.removeModifier(PLAYERS);
+        if (amount > 0.0D) {
+            attribute.addPermanentModifier(new AttributeModifier(PLAYERS, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
+        }
+    }
+}

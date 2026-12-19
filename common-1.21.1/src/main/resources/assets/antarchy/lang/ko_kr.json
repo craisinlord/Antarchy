@@ -567,11 +567,11 @@
     "tooltip.antarchy.royal_guardian_sword.mode.fire":  "화염",
     "tooltip.antarchy.royal_guardian_sword.mode.frost":  "냉기",
     "tooltip.antarchy.royal_guardian_sword.mode.storm":  "폭풍",
-    "tooltip.antarchy.royal_guardian_sword.none":  "완충 공격 시 원소 방출 없이 검의 기본 피해를 입힙니다.",
-    "tooltip.antarchy.royal_guardian_sword.fire":  "완충 공격 시 로열 화염이 분출하여 대상과 주변 적을 불태웁니다.",
-    "tooltip.antarchy.royal_guardian_sword.frost":  "완충 공격 시 대상을 빙결시키고 부채꼴 모양의 로열 얼음 가시를 형성합니다.",
-    "tooltip.antarchy.royal_guardian_sword.storm":  "완충 공격 시 주변 적들 사이를 연쇄하는 로열 번개를 불러옵니다.",
-    "tooltip.antarchy.royal_guardian_sword.controls":  "웅크리고 사용하여 모드를 전환합니다. 완충 공격 시 선택한 원소를 방출합니다 (재사용 대기시간 %s초).",
+    "tooltip.antarchy.royal_guardian_sword.none":  "원소 없음",
+    "tooltip.antarchy.royal_guardian_sword.fire":  "완충 공격 시 화염이 폭발합니다",
+    "tooltip.antarchy.royal_guardian_sword.frost":  "완충 공격 시 얼음 가시가 솟아납니다",
+    "tooltip.antarchy.royal_guardian_sword.storm":  "완충 공격 시 번개가 연쇄합니다",
+    "tooltip.antarchy.royal_guardian_sword.controls":  "웅크리고 사용: 원소 변경",
     "message.antarchy.royal_guardian_sword.mode":  "로얄 가디언 모드: %s",
     "item.antarchy.royal_assailant_helmet":  "로얄 어설런트 투구",
     "item.antarchy.royal_assailant_chestplate":  "로얄 어설런트 흉갑",
@@ -580,8 +580,13 @@
     "item.antarchy.royal_assailant_battleaxe":  "로얄 어설런트 배틀액스",
     "item.antarchy.royal_assailant_staff":  "로얄 어설런트 지팡이",
     "tooltip.antarchy.royal_assailant_staff":  "30초 동안 아군 만티코어 4마리를 소환하는 균열쌍을 엽니다.",
-    "tooltip.antarchy.royal_assailant_battleaxe.black_hole":  "사용하여 블랙홀을 생성합니다.",
-    "tooltip.antarchy.royal_assailant_battleaxe.dilation":  "공격 시 시간 팽창을 부여합니다.",
+    "tooltip.antarchy.royal_assailant_battleaxe.black_hole":  "사용: 블랙홀 투척 또는 붕괴",
+    "tooltip.antarchy.royal_assailant_battleaxe.rift_step": "웅크리고 사용: 균열 이동",
+    "tooltip.antarchy.royal_assailant_battleaxe.echo": "공격 시 시간 팽창, 완충 공격 시 메아리",
+    "message.antarchy.royal_assailant_battleaxe.cooldown": "%s: %s초",
+    "message.antarchy.royal_assailant_battleaxe.black_hole": "블랙홀",
+    "message.antarchy.royal_assailant_battleaxe.rift_step": "균열 이동",
+    "message.antarchy.royal_assailant_battleaxe.no_room": "균열 이동할 공간이 없습니다",
     "tooltip.antarchy.royal_guardian_shield.command":  "웅크리고 사용하여 주변 몹에게 전투 명령을 내리며, 몹의 공격력, 이동 속도, 방어력을 강화합니다.",
     "tooltip.antarchy.royal_guardian_armor.no_damage":  "%s%% 확률로 공격의 피해를 받지 않습니다.",
     "tooltip.antarchy.royal_guardian_chestplate.kneel":  "무릎 꿇리기 키를 눌러 주변 몹을 무릎 꿇립니다.",
@@ -878,6 +883,8 @@
     "advancements.antarchy.stone_cold.description":  "바실리스크를 처치하세요.",
     "advancements.antarchy.moley_poley.title":  "몰리의 구멍",
     "advancements.antarchy.moley_poley.description":  "몰레보어를 처치하세요.",
+    "advancements.antarchy.can_you_dig_it.title": "파 줄 수 있어?",
+    "advancements.antarchy.can_you_dig_it.description": "얌전해진 몰레보어에게 굴을 파게 하세요.",
     "advancements.antarchy.lucid_dreams.title":  "루시드 드림",
     "advancements.antarchy.lucid_dreams.description":  "루시드를 처치하세요.",
     "advancements.antarchy.davy_jones_locker.title":  "데이브 존스의 보물상자",
@@ -1363,6 +1370,7 @@
     "subtitles.antarchy.skulking_fright_hurt":  "스컬킹 프라이트가 다침",
     "subtitles.antarchy.skulking_fright_bite":  "스컬킹 프라이트가 물음",
     "subtitles.antarchy.skulking_fright_fly_loop":  "스컬킹 프라이트가 날아다님",
+    "subtitles.antarchy.skulking_fright_hush": "스컬킹 프라이트의 날갯소리가 멎음",
     "subtitles.antarchy.stink_bug_fart":  "노린재가 방귀를 뀜",
     "subtitles.antarchy.cavaryn_heartbeat":  "카바린이 맥동함",
     "subtitles.antarchy.stink_bug_idle":  "노린재가 서성거림",
@@ -1376,6 +1384,10 @@
     "subtitles.antarchy.hercules_beetle_cry":  "헤라클레스 비틀이 포효함",
     "subtitles.antarchy.hercules_beetle_charge_start":  "헤라클레스 비틀이 돌진 충전을 시작함",
     "subtitles.antarchy.hercules_beetle_knocked_down":  "헤라클레스 비틀이 픽 쓰러짐",
+    "subtitles.antarchy.hercules_beetle_death":  "헤라클레스 비틀이 죽음",
+    "subtitles.antarchy.hercules_beetle_step":  "헤라클레스 비틀이 걸음",
+    "subtitles.antarchy.hercules_beetle_fly":  "헤라클레스 비틀 날개가 웅웅거림",
+    "subtitles.antarchy.hercules_beetle_wing_quirk":  "헤라클레스 비틀이 날개를 떪",
     "subtitles.antarchy.springbug_idle":  "스프링버그가 서성거림",
     "subtitles.antarchy.spit_bug_idle":  "침벌레가 서성거림",
     "subtitles.antarchy.springbug_hurt":  "스프링버그가 다침",
@@ -1423,6 +1435,8 @@
     "music.antarchy.whistling_void.credit": "docshrekbot",
     "music.antarchy.venenatus": "베네나투스",
     "music.antarchy.venenatus.credit": "hewo_",
+    "music.antarchy.radiant": "Radiant",
+    "music.antarchy.radiant.credit": "hewo_",
     "music.antarchy.wistful_wanderings": "아쉬운 방랑",
     "music.antarchy.wistful_wanderings.credit": "hewo_",
     "tooltip.antarchy.lucid_anchor.pyramid": "상단에 안티메탈 신호기 피라미드가 필요합니다",
@@ -1622,8 +1636,8 @@
     ,"guide.antarchy.entry.king.subtitle": "엘리시아 왕가 기록"
     ,"guide.antarchy.entry.king.description": "더 킹은 한때 자신의 반려와 함께 엘리시아를 통치했으나, 어느 날 그녀를 베어버리고 추방했습니다. 그날 이후 그는 아래 좌표에 위치한 그들의 왕가 나무 곁에 홀로 남아 있습니다."
     ,"guide.antarchy.entry.king.description2": "그에게 남은 것은 법과 질서뿐이며, 그는 그것에 집착하고 있습니다. 그는 무뎌지고 가혹해졌으며, 그에게 유일한 위안을 주는 것은 타인을 고통스럽게 하는 것뿐입니다. 그는 공격적이고, 이기적이며, 가학적이고, 강력합니다."
-    ,"guide.antarchy.entry.king.description3": "시야에 들어오는 즉시 공격해 오며 당신을 장난감처럼 다룰 것입니다. 전투 중에 칙령을 내립니다: 무릎을 꿇어라, 도망치지 마라, 더 이상 접근하지 마라, 자비를 베풀지 마라. 그의 말은 곧 법이며, 즉시 복종하기를 기대합니다."
-    ,"guide.antarchy.entry.king.description4": "더 킹은 한 번 경고합니다. 칙령을 다시 위반하면 심판을 받는 15초 동안 체력이 절반으로 감소합니다. 그는 뇌전, 빙결, 화염의 원소 힘을 다루어 심판을 집행합니다."
+    ,"guide.antarchy.entry.king.description3": "시야에 들어오는 즉시 공격해 오며 당신을 장난감처럼 다룰 것입니다. 전투 중에 그가 법을 선포하면 세상이 복종합니다. APPROACH에서는 불길이 그의 깃발을 향해 조여 옵니다. COME NO CLOSER에서는 얼음 고리가 깃발에서 퍼져 나옵니다. HOLD YOUR GROUND에서는 움직이면 번개가 당신에게 모여듭니다. KNEEL에서는 그가 낮게 휩쓸고 지나가니 웅크리십시오."
+    ,"guide.antarchy.entry.king.description4": "그는 법을 선포할 때마다 깃발을 던집니다. 깃발에 다가가 집어 들면 그 법에서 벗어납니다. 깃발을 그의 근처로 가져가 꽂으면 그 자신이 법에 복종해야 하며, 그때가 공격할 기회입니다. 서두르십시오. 공격을 맞으면 깃발을 놓치고, 깃발은 머지않아 불타 사라집니다."
     ,"guide.antarchy.entry.king.description5": "그는 자신의 반쪽만큼 강력하진 않지만, 제대로 준비하지 않는다면 당신을 갈갈이 찢어놓을 것입니다."
     ,"guide.antarchy.disk.queen.title": "더 퀸의 참화 흔적 야외 관찰 기록"
     ,"guide.antarchy.entry.queen.title": "더 퀸"
@@ -1631,9 +1645,9 @@
     ,"guide.antarchy.entry.queen.description": "더 이상 자신의 반쪽 곁에서 모습을 드러내지 않는 그녀는 가혹하고 분노에 찬 존재가 되었습니다. 엘리시아에서 쫓겨난 그녀는 차원을 넘나드는 여정을 거치며 차원 이동 능력을 얻은 것으로 보입니다."
     ,"guide.antarchy.entry.queen.description2": "그녀는 강력하고 공격적입니다. 확실한 준비가 되어 있지 않다면 접근하지 마십시오. 더 퀸은 인간에게 원한을 품고 있진 않지만, 자신의 길을 막아선다면 이 세상에서 당신을 흔적도 없이 지워버릴 것입니다."
     ,"guide.antarchy.entry.queen.description3": "더 퀸이 당신을 끝장내고 나면, 그녀의 충직한 만티코어들이 남은 잔해를 처리하도록 내버려둘 것입니다."
-    ,"guide.antarchy.entry.queen.description4": "소랙시스 밑바닥, 아래 좌표에서 그녀를 찾을 수 있습니다. 행운을 빕니다."
-    ,"guide.antarchy.entry.queen.description5": "그녀는 중력을 사용하여 전투합니다: 퍼져나가는 충격파를 동반한 지면 강타, 중앙으로 끌어당기는 블랙홀, 그리고 현재 중력 방향으로 당신을 짓눌러 고정시키는 압착 영역을 생성합니다."
-    ,"guide.antarchy.entry.queen.description6": "최종 페이즈에서는 자신만의 시간 팽창 영역을 펼쳐 그 안에 갇힌 모든 이를 느리게 만듭니다."
+    ,"guide.antarchy.entry.queen.description4": "그녀는 소랙시스 밑바닥, 아래 좌표의 우리 안에 갇혀 있습니다. 당신과 그녀 사이의 바닥은 뒤집히는 거대한 타일로 이루어져 있습니다. 회전하는 타일 위에 서면 그녀에게 내려갈 수 있습니다. 행운을 빕니다."
+    ,"guide.antarchy.entry.queen.description5": "그녀의 세 머리는 각각 공간, 시간, 중력의 힘을 다룹니다. 균열을 통해 광선을 꺾고, 되돌아와 다시 덮치는 화염구를 쏘고, 특이점으로 끌어당기며, 당신이 딛고 선 바닥마저 뒤집습니다."
+    ,"guide.antarchy.entry.queen.description6": "그녀는 당신이 내려오기를 기다릴 필요가 없습니다. 바닥의 틈을 통해 당신을 공격할 수 있으며, 약해질수록 더 빨라집니다."
     ,"guide.antarchy.entry.prince.title": "더 프린스"
     ,"guide.antarchy.entry.prince.subtitle": "왕가 탈것 기록"
     ,"guide.antarchy.entry.prince.description": "더 프린스 알은 작은 더 프린스로 부화하며, 황금 아이템을 먹이면 성장합니다."

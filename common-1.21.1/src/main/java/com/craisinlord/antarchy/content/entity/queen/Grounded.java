@@ -37,6 +37,10 @@ final class Grounded extends QueenHeadAttack {
         double land = grab + PULL_DOWN;
         double burst = land + BURST_AFTER;
         this.at(grab, () -> {
+            if (!this.targetHere()) {
+                this.drop();
+                return;
+            }
             LivingEntity flier = this.target;
             this.grabbed = flier.position();
             this.landing = this.ground(flier.position());
@@ -65,7 +69,7 @@ final class Grounded extends QueenHeadAttack {
     @Override
     protected void everyTick(long now) {
         LivingEntity flier = this.target;
-        if (this.grip == null || flier == null || now < this.grabAt || now > this.landAt
+        if (this.grip == null || !this.targetHere() || now < this.grabAt || now > this.landAt
                 || flier.isPassenger() || this.fight.upOf(flier) != this.up()) {
             return;
         }

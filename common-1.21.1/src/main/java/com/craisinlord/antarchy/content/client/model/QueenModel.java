@@ -72,7 +72,7 @@ public class QueenModel extends GeoModel<QueenEntity> {
         });
         for (QueenHead head : QueenHead.values()) {
             int slot = head.ordinal();
-            if (!queen.broken(head)) {
+            if (!queen.gone(head)) {
                 since[slot] = Double.NaN;
                 continue;
             }

@@ -2,6 +2,9 @@ package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.AntarchyObjects;
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.function.DoubleUnaryOperator;
 import net.minecraft.core.particles.BlockParticleOption;
@@ -40,31 +43,31 @@ import software.bernie.geckolib.util.GeckoLibUtil;
 
 public class KingBannerEntity extends KingProp implements GeoEntity {
     public static final float TALL = 7.0F;
-    public static final int WHOLE = 0;
-    public static final int TORN = 1;
-    public static final int RAGS = 2;
     private static final int SINK_TICKS = 18;
-    private static final double BURNS_TICKS = 220.0D;
+    private static final int BURNS_TICKS = 220;
+    private static final int FRAYS_EVERY = 73;
     private static final int STEADY_TICKS = 10;
     private static final int SPARK_EVERY = 3;
     private static final double AHEAD = 1.4D;
     private static final double TAKE_REACH = 6.0D;
+    private static final double HELD_WITHIN = 8.0D;
     private static final EntityDataAccessor<Integer> DECREE = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CARRIER = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> STATE = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Float> LEFT = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Vector3f> THROWN_FROM = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Long> THROWN = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> LANDS = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> CHANGED = SynchedEntityData.defineId(KingBannerEntity.class, EntityDataSerializers.LONG);
 
+    private static final List<WeakReference<KingBannerEntity>> CARRIED = new ArrayList<>();
     private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     @Nullable
     private KingFight fight;
     private boolean landed;
+    private int burnt;
 
     private enum State {
         STANDS, CARRIED, DROPPED, PLANTED, GONE;
@@ -90,10 +93,52 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
     }
 
     public static boolean plant(Player player, boolean onGround) {
-        for (KingBannerEntity banner : player.level().getEntitiesOfClass(KingBannerEntity.class, player.getBoundingBox().inflate(TAKE_REACH), banner -> banner.carrier() == player)) {
-            return banner.plantBy(player, onGround);
+        KingBannerEntity banner = heldBy(player);
+        return banner != null && banner.plantBy(player, onGround);
+    }
+
+    @Nullable
+    public static KingBannerEntity heldBy(Player player) {
+        if (player.level().isClientSide) {
+            return shownHeldBy(player);
         }
-        return false;
+        List<KingBannerEntity> held = player.level().getEntitiesOfClass(KingBannerEntity.class, player.getBoundingBox().inflate(HELD_WITHIN), banner -> banner.carrier() == player);
+        return held.isEmpty() ? null : held.getFirst();
+    }
+
+    @Nullable
+    private static KingBannerEntity shownHeldBy(Player player) {
+        for (WeakReference<KingBannerEntity> held : CARRIED) {
+            KingBannerEntity banner = held.get();
+            if (banner != null && !banner.isRemoved() && banner.carrier() == player && banner.getBoundingBox().intersects(player.getBoundingBox().inflate(HELD_WITHIN))) {
+                return banner;
+            }
+        }
+        return null;
+    }
+
+    private void noteCarried(boolean carried) {
+        CARRIED.removeIf(held -> {
+            KingBannerEntity banner = held.get();
+            return banner == null || banner == this || banner.isRemoved() || banner.level() != this.level();
+        });
+        if (carried) {
+            CARRIED.add(new WeakReference<>(this));
+        }
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (STATE.equals(key) && this.level().isClientSide) {
+            this.noteCarried(this.state() == State.CARRIED);
+        }
+    }
+
+    @Override
+    public void onClientRemoval() {
+        super.onClientRemoval();
+        this.noteCarried(false);
     }
 
     public KingDecree decree() {
@@ -102,11 +147,6 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
 
     public boolean glimmer() {
         return this.entityData.get(GLIMMER);
-    }
-
-    public int tear() {
-        float left = this.entityData.get(LEFT);
-        return left > 0.67F ? WHOLE : left > 0.34F ? TORN : RAGS;
     }
 
     public Vec3 thrownFrom() {
@@ -135,10 +175,6 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
         return this.state() == State.CARRIED && this.level().getEntity(this.entityData.get(CARRIER)) instanceof Player player ? player : null;
     }
 
-    public boolean lies() {
-        return this.state() == State.DROPPED;
-    }
-
     boolean standing() {
         return this.state() == State.STANDS && !this.isRemoved();
     }
@@ -160,6 +196,7 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
 
     void knock(Player player) {
         if (this.carrier() == player) {
+            this.setYRot(player.getYRot() + 180.0F);
             this.drop(player.position());
             this.sound(SoundEvents.SHIELD_BREAK, 2.0F, 0.7F);
         }
@@ -222,6 +259,10 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
     @Override
     public void tick() {
         super.tick();
+        Player holder = this.level().isClientSide ? this.carrier() : null;
+        if (holder != null) {
+            this.setPos(holder.position());
+        }
         if (this.isRemoved() || !(this.level() instanceof ServerLevel level) || this.fight == null) {
             return;
         }
@@ -233,14 +274,11 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
             return;
         }
         this.carried(level);
-        int tear = this.tear();
-        float left = this.entityData.get(LEFT) - (float) (1.0D / BURNS_TICKS);
-        this.entityData.set(LEFT, Math.max(0.0F, left));
-        if (left <= 0.0F) {
+        if (++this.burnt >= BURNS_TICKS) {
             this.tearCloth(level, 30);
             this.sound(SoundEvents.FIRE_EXTINGUISH, 2.0F, 0.7F);
             this.crumble();
-        } else if (this.tear() != tear) {
+        } else if (this.burnt % FRAYS_EVERY == 0) {
             this.tearCloth(level, 14);
             this.sound(SoundEvents.SHEEP_SHEAR, 1.6F, 0.6F);
         }
@@ -310,7 +348,6 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
         builder.define(DECREE, 0);
         builder.define(CARRIER, -1);
         builder.define(STATE, State.STANDS.ordinal());
-        builder.define(LEFT, 1.0F);
         builder.define(THROWN_FROM, new Vector3f());
         builder.define(THROWN, 0L);
         builder.define(LANDS, 0L);
@@ -321,7 +358,7 @@ public class KingBannerEntity extends KingProp implements GeoEntity {
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
         controllers.add(new AnimationController<>(this, "idle", 0, state -> state.setAndContinue(IDLE)));
-        controllers.add(new Clip(this, "landing", time -> this.planted() ? this.sinceChange(time) : this.standing() ? this.sinceLanding(time) : 0.0D));
+        controllers.add(new Clip(this, "landing", time -> this.planted() || this.state() == State.DROPPED ? this.sinceChange(time) : this.standing() ? this.sinceLanding(time) : 0.0D));
         controllers.add(new Clip(this, "sink", time -> this.state() == State.GONE ? this.sinceChange(time) : 0.0D));
     }
 

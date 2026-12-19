@@ -103,13 +103,8 @@ public class RoyalAssailantArmorItem extends ArmorItem {
     @Override
     public void inventoryTick(ItemStack stack, Level level, Entity entity, int slotId, boolean isSelected) {
         super.inventoryTick(stack, level, entity, slotId, isSelected);
-        RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
-
-        if (level.isClientSide || this.armorType != Type.CHESTPLATE || !(entity instanceof LivingEntity living)) {
-            return;
-        }
-        if (!isWearingChestplate(living)) {
-            clearToggledInversion(living);
+        if (entity.tickCount % RoyalGearHelper.CHECK_TICKS == 0) {
+            RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
         }
     }
 
@@ -145,6 +140,12 @@ public class RoyalAssailantArmorItem extends ArmorItem {
         } else {
             player.addTag(TOGGLED_INVERSION_TAG);
             player.addEffect(new MobEffectInstance(AntarchyObjects.INVERTED_EFFECT.get(), -1, 0, false, false, true));
+        }
+    }
+
+    public static void endInversionWithoutChestplate(ServerPlayer player) {
+        if (!isWearingChestplate(player)) {
+            clearToggledInversion(player);
         }
     }
 

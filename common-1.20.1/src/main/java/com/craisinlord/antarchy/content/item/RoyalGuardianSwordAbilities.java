@@ -1,18 +1,23 @@
 package com.craisinlord.antarchy.content.item;
 
+import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.effect.CommandedEntityAccess;
 import com.craisinlord.antarchy.content.entity.royal.RoyalIceSpikeEntity;
+import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
+import com.craisinlord.anthology.boss.ground.GroundSurface;
+import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.shake.CameraShakeSync;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -20,30 +25,30 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public final class RoyalGuardianSwordAbilities {
     private static final ThreadLocal<Integer> SECONDARY_DAMAGE_DEPTH = ThreadLocal.withInitial(() -> 0);
     private static final ThreadLocal<MeleeAttackContext> MELEE_ATTACK = new ThreadLocal<>();
-    private static final DustParticleOptions FIRE_GOLD = new DustParticleOptions(new Vector3f(1.0F, 0.55F, 0.08F), 1.6F);
     private static final float FIRE_SHAKE_INTENSITY = 0.3F;
     private static final int FIRE_SHAKE_DURATION = 7;
     private static final float FIRE_SHAKE_RADIUS = 14.0F;
-    private static final DustParticleOptions STORM_GOLD = new DustParticleOptions(new Vector3f(1.0F, 0.86F, 0.25F), 1.25F);
+    private static final float BURST_SCALE = 0.45F;
+    private static final float SKY_BOLT_SCALE = 0.7F;
+    private static final double SKY_BOLT_HEIGHT = 14.0D;
+    private static final int CHAIN_STEP_TICKS = 2;
 
     private RoyalGuardianSwordAbilities() {
     }
@@ -53,7 +58,8 @@ public final class RoyalGuardianSwordAbilities {
     }
 
     public static void beginMeleeAttack(Player player, Entity target) {
-        boolean charged = player.getMainHandItem().getItem() instanceof RoyalGuardianSwordItem
+        Item weapon = player.getMainHandItem().getItem();
+        boolean charged = (weapon instanceof RoyalGuardianSwordItem || weapon instanceof RoyalAssailantBattleAxeItem)
                 && player.getAttackStrengthScale(0.5F) >= 0.9F;
         MELEE_ATTACK.set(new MeleeAttackContext(player.getUUID(), target.getUUID(), charged));
     }
@@ -61,7 +67,19 @@ public final class RoyalGuardianSwordAbilities {
     public static boolean isChargedMeleeAttack(Player player, LivingEntity target) {
         MeleeAttackContext context = MELEE_ATTACK.get();
         return context != null && context.charged && context.playerId.equals(player.getUUID())
-                && context.targetId.equals(target.getUUID());
+                && (context.targetId.equals(target.getUUID()) || hasPart(target, context.targetId));
+    }
+
+    private static boolean hasPart(LivingEntity target, UUID id) {
+        if (!(target instanceof MultipartEntityOwner owner)) {
+            return false;
+        }
+        for (Entity part : owner.anthology$getMultipartParts()) {
+            if (part != null && part.getUUID().equals(id)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void endMeleeAttack(Player player) {
@@ -75,6 +93,7 @@ public final class RoyalGuardianSwordAbilities {
         }
         int depth = SECONDARY_DAMAGE_DEPTH.get();
         SECONDARY_DAMAGE_DEPTH.set(depth + 1);
+        target.invulnerableTime = 0;
         try {
             return target.hurt(owner.damageSources().playerAttack(owner), amount);
         } finally {
@@ -104,9 +123,13 @@ public final class RoyalGuardianSwordAbilities {
     }
 
     private static void fireImpact(ServerLevel level, Player owner, LivingEntity primary) {
-        Vec3 center = primary.position().add(0.0D, primary.getBbHeight() * 0.5D, 0.0D);
-        applySecondaryDamage(owner, primary, (float) AntarchySettings.royalGuardianSwordFirePrimaryDamage());
-        if (primary.isAlive()) primary.setRemainingFireTicks(Math.max(primary.getRemainingFireTicks(), 100));
+        Vec3 center = middle(primary);
+        RoyalStrikes.later(level, 1, () -> {
+            applySecondaryDamage(owner, primary, (float) AntarchySettings.royalGuardianSwordFirePrimaryDamage());
+            if (primary.isAlive()) {
+                primary.setRemainingFireTicks(Math.max(primary.getRemainingFireTicks(), 100));
+            }
+        });
         for (LivingEntity target : level.getEntitiesOfClass(LivingEntity.class, new AABB(center, center).inflate(4.0D),
                 candidate -> candidate != primary && canDamageTarget(owner, candidate, false))) {
             double distance = Math.sqrt(target.distanceToSqr(center));
@@ -114,12 +137,18 @@ public final class RoyalGuardianSwordAbilities {
             applySecondaryDamage(owner, target, (float) AntarchySettings.royalGuardianSwordFireSplashDamage() * falloff);
             target.setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 80));
         }
-        if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) placeBoundedFire(level, center, 6);
-        level.sendParticles(ParticleTypes.FLAME, center.x, center.y, center.z, 55, 1.4D, 1.0D, 1.4D, 0.1D);
-        level.sendParticles(FIRE_GOLD, center.x, center.y, center.z, 28, 1.1D, 0.8D, 1.1D, 0.04D);
-        level.sendParticles(ParticleTypes.EXPLOSION, center.x, center.y, center.z, 3, 0.8D, 0.6D, 0.8D, 0.0D);
+        if (level.getGameRules().getBoolean(GameRules.RULE_MOBGRIEFING)) {
+            placeBoundedFire(level, center, 6);
+        }
+        BossVfx.play(level, BossVfx.KING_BURST + "fire", center, BURST_SCALE);
+        RoyalStrikes.show(level, RoyalStrikes.Kind.FIRE, primary.position(), middle(primary));
         level.playSound(null, BlockPos.containing(center), SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS, 1.0F, 1.05F);
+        level.playSound(null, BlockPos.containing(center), SoundEvents.BLAZE_SHOOT, SoundSource.PLAYERS, 1.0F, 0.7F);
         CameraShakeSync.sendNearby(level, center, FIRE_SHAKE_INTENSITY, FIRE_SHAKE_DURATION, FIRE_SHAKE_RADIUS);
+    }
+
+    private static Vec3 middle(LivingEntity target) {
+        return target.getBoundingBox().getCenter();
     }
 
     private static void placeBoundedFire(ServerLevel level, Vec3 center, int cap) {
@@ -151,35 +180,51 @@ public final class RoyalGuardianSwordAbilities {
         if (forward.lengthSqr() < 1.0E-5D) forward = new Vec3(0.0D, 0.0D, 1.0D);
         forward = forward.normalize();
         Vec3 side = new Vec3(-forward.z, 0.0D, forward.x);
+        Set<UUID> struck = new HashSet<>();
+        boolean upsideDown = GravityApi.isGravityInverted(owner);
         for (int distanceStep = 1; distanceStep <= 5; distanceStep++) {
             double distance = distanceStep * 4.0D;
             for (int lane = -1; lane <= 1; lane++) {
                 Vec3 point = owner.position().add(forward.scale(distance))
                         .add(side.scale(lane * (distanceStep % 2 == 0 ? 2.0D : 0.0D)));
-                int groundY = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                        Mth.floor(point.x), Mth.floor(point.z));
-                Vec3 spawn = new Vec3(point.x, groundY + 0.1D, point.z);
-                RoyalIceSpikeEntity spike = RoyalIceSpikeEntity.create(level, spawn, owner,
-                        (float) AntarchySettings.royalGuardianSwordFrostSpikeDamage(), 2.2D, 100, 0, 0);
-                level.addFreshEntity(spike);
+                if (distanceStep % 2 != 0 && lane != 0) {
+                    continue;
+                }
+                double ground = GroundSurface.height(level, Mth.floor(point.x), Mth.floor(point.z), owner.getY(), upsideDown);
+                if (Double.isNaN(ground)) {
+                    continue;
+                }
+                Vec3 spawn = new Vec3(point.x, ground + (upsideDown ? -0.1D : 0.1D), point.z);
+                RoyalStrikes.later(level, distanceStep * 2, () -> {
+                    if (!level.hasChunkAt(BlockPos.containing(spawn))) {
+                        return;
+                    }
+                    RoyalIceSpikeEntity spike = RoyalIceSpikeEntity.create(level, spawn, owner,
+                            (float) AntarchySettings.royalGuardianSwordFrostSpikeDamage(), 2.2D, 100, 0, 0);
+                    spike.setUpsideDown(upsideDown);
+                    spike.shareHits(struck);
+                    level.addFreshEntity(spike);
+                });
             }
         }
-        Vec3 center = primary.position().add(0.0D, 0.8D, 0.0D);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, center.x, center.y, center.z, 70, 1.3D, 1.1D, 1.3D, 0.1D);
-        level.sendParticles(ParticleTypes.SNOWFLAKE, owner.getX(), owner.getY() + 1.0D, owner.getZ(), 18, 0.7D, 0.5D, 0.7D, 0.04D);
+        BossVfx.play(level, BossVfx.KING_BURST + "ice", middle(primary), BURST_SCALE);
+        RoyalStrikes.show(level, RoyalStrikes.Kind.FROST, primary.position(), middle(primary));
         level.playSound(null, primary.blockPosition(), AntarchySoundEvents.KING_ICE_SPIKES.get(), SoundSource.PLAYERS, 0.8F, 0.95F);
     }
 
     private static void chainLightning(ServerLevel level, Player owner, LivingEntity primary) {
         Set<UUID> struck = new HashSet<>();
         struck.add(primary.getUUID());
-        strikeVisual(level, primary.position().add(0.0D, primary.getBbHeight() * 0.5D, 0.0D));
-        applySecondaryDamage(owner, primary, (float) AntarchySettings.royalGuardianSwordStormPrimaryDamage());
+        Vec3 first = middle(primary);
+        Vec3 sky = skyAbove(level, primary, first);
+        List<Vec3> path = new ArrayList<>(List.of(sky, first));
+        RoyalStrikes.later(level, 1, () -> applySecondaryDamage(owner, primary,
+                (float) AntarchySettings.royalGuardianSwordStormPrimaryDamage()));
         LivingEntity previous = primary;
         float damage = (float) AntarchySettings.royalGuardianSwordStormJumpDamage();
         double jumpRange = Math.max(0.0D, AntarchySettings.royalGuardianSwordStormJumpRange());
         for (int jump = 0; jump < Math.max(0, AntarchySettings.royalGuardianSwordStormMaxJumps()); jump++) {
-            Vec3 origin = previous.position().add(0.0D, previous.getBbHeight() * 0.5D, 0.0D);
+            Vec3 origin = middle(previous);
             LivingEntity next = level.getEntitiesOfClass(LivingEntity.class, new AABB(origin, origin).inflate(jumpRange),
                             candidate -> !struck.contains(candidate.getUUID()) && canDamageTarget(owner, candidate, false)
                                     && candidate.distanceToSqr(origin) <= jumpRange * jumpRange)
@@ -189,53 +234,42 @@ public final class RoyalGuardianSwordAbilities {
                 break;
             }
             struck.add(next.getUUID());
-            Vec3 end = next.position().add(0.0D, next.getBbHeight() * 0.5D, 0.0D);
-            drawLightning(level, origin, end);
-            applySecondaryDamage(owner, next, damage);
-            next.setRemainingFireTicks(Math.max(next.getRemainingFireTicks(), 20));
+            Vec3 end = middle(next);
+            path.add(end);
+            float strength = damage;
+            RoyalStrikes.later(level, (jump + 1) * CHAIN_STEP_TICKS, () -> {
+                BossVfx.play(level, BossVfx.KING_BURST + "crown", end, BURST_SCALE * 0.6F);
+                level.playSound(null, BlockPos.containing(end), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 0.7F, 1.5F);
+                if (applySecondaryDamage(owner, next, strength)) {
+                    next.setRemainingFireTicks(Math.max(next.getRemainingFireTicks(), 20));
+                }
+            });
             previous = next;
             damage *= 0.76F;
         }
-        level.playSound(null, primary.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.45F);
-    }
-
-    private static void strikeVisual(ServerLevel level, Vec3 at) {
-        LightningBolt bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
-        bolt.moveTo(at.x, at.y, at.z);
-        bolt.setVisualOnly(true);
-        level.addFreshEntity(bolt);
-        level.sendParticles(STORM_GOLD, at.x, at.y, at.z, 20, 0.45D, 0.7D, 0.45D, 0.1D);
-    }
-
-    private static void drawLightning(ServerLevel level, Vec3 start, Vec3 end) {
-        LightningBolt bolt = new LightningBolt(EntityType.LIGHTNING_BOLT, level);
-        bolt.moveTo(end.x, end.y, end.z);
-        bolt.setVisualOnly(true);
-        level.addFreshEntity(bolt);
-        Vec3 direction = end.subtract(start);
-        double length = direction.length();
-        if (length > 0.001D) {
-            Vec3 step = direction.scale(1.0D / length);
-            for (double d = 0.0D; d < length; d += 0.35D) {
-                Vec3 point = start.add(step.scale(d));
-                level.sendParticles(ParticleTypes.ELECTRIC_SPARK, point.x, point.y, point.z, 1, 0.025D, 0.025D, 0.025D, 0.0D);
-                level.sendParticles(STORM_GOLD, point.x, point.y, point.z, 1, 0.025D, 0.025D, 0.025D, 0.0D);
-            }
+        RoyalStrikes.show(level, RoyalStrikes.Kind.CHAIN, path);
+        if (sky.y - first.y >= SKY_BOLT_HEIGHT - 0.5D) {
+            BossVfx.play(level, level.random.nextBoolean() ? BossVfx.KING_BOLT : BossVfx.KING_BOLT_ALT, primary.position(), SKY_BOLT_SCALE);
         }
-        level.sendParticles(ParticleTypes.ELECTRIC_SPARK, end.x, end.y, end.z, 18, 0.25D, 0.4D, 0.25D, 0.08D);
+        BossVfx.play(level, BossVfx.KING_BURST + "crown", first, BURST_SCALE);
+        level.playSound(null, primary.blockPosition(), SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS, 1.2F, 0.9F);
+        level.playSound(null, primary.blockPosition(), SoundEvents.LIGHTNING_BOLT_THUNDER, SoundSource.PLAYERS, 0.8F, 1.45F);
+        CameraShakeSync.sendNearby(level, first, FIRE_SHAKE_INTENSITY, FIRE_SHAKE_DURATION, FIRE_SHAKE_RADIUS);
+    }
+
+    private static Vec3 skyAbove(ServerLevel level, LivingEntity primary, Vec3 from) {
+        Vec3 sky = from.add(0.0D, SKY_BOLT_HEIGHT, 0.0D);
+        return level.clip(new ClipContext(from, sky, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, primary)).getLocation();
+    }
+
+    public static boolean isFriendly(Player owner, Entity target) {
+        return target == owner || target.isAlliedTo(owner) || owner.isAlliedTo(target)
+                || target instanceof OwnableEntity ownable && owner.getUUID().equals(ownable.getOwnerUUID())
+                || target instanceof CommandedEntityAccess access && owner.getUUID().equals(access.antarchy$getCommanderUuid());
     }
 
     public static boolean canDamageTarget(Player owner, LivingEntity target, boolean primary) {
-        if (target == null || target == owner || (!primary && !target.isAlive())) {
-            return false;
-        }
-        if (target.isAlliedTo(owner) || owner.isAlliedTo(target)) {
-            return false;
-        }
-        if (target instanceof OwnableEntity ownable && owner.getUUID().equals(ownable.getOwnerUUID())) {
-            return false;
-        }
-        if (target instanceof CommandedEntityAccess access && owner.getUUID().equals(access.antarchy$getCommanderUuid())) {
+        if (target == null || !primary && !target.isAlive() || isFriendly(owner, target)) {
             return false;
         }
         if (target instanceof Player other) {

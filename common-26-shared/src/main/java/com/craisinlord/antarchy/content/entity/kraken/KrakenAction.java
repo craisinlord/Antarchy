@@ -37,6 +37,7 @@ public enum KrakenAction {
             Cut.keys("attack", 0.0D, KrakenRise.CLIMB - 0.8D, 0.25D, KrakenRise.CLIMB - 0.1D, 0.4D, KrakenRise.TOP - 0.1D, 0.4D,
                     KrakenRise.TOP + 0.7D, 0.2D, KrakenRise.TOP + 1.5D, 0.0D),
             Cut.play(KrakenRise.ROAR, "cry"), Cut.idle(KrakenRise.ROAR + 3.0D)),
+    FALL(KrakenFall.LENGTH, Glow.NONE, 0.0D, 0.0D, Cut.idle(0.0D), Cut.play(KrakenFall.CRY, "cry"), Cut.idle(KrakenFall.CRY + 3.0D)),
     DEFEAT(KrakenDefeat.LENGTH, Glow.NONE, 0.0D, 0.0D,
             Cut.keys("death", 0.0D, 0.4D, 0.0D, 1.2D, 0.6D, 2.0D, 1.0D, 2.6D, 1.8D, 3.2D, 2.3D, 13.0D, 3.0D));
 

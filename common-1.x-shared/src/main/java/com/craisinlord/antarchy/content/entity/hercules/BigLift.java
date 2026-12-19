@@ -17,6 +17,7 @@ final class BigLift extends HerculesAttack {
     private static final int GIVES_UP = 178;
     private static final int DROP_TELL = 33;
     private static final int PLATE_FALL = 5;
+    private static final int THROW_FLIGHT = 10;
     private static final float NEEDED_DAMAGE = 0.08F;
     private static final double HELD_HEIGHT = 9.2D;
 
@@ -55,7 +56,7 @@ final class BigLift extends HerculesAttack {
         });
         this.at(HOLD, () -> this.healthAtHold = this.boss.getHealth());
         this.each(HOLD, GIVES_UP, tick -> {
-            if (tick % 5 == 0) {
+            if (tick % 5 == 0 && this.boss.heldRock() != null) {
                 this.fight.effects().crumbs(this.boss.position().add(0.0D, HELD_HEIGHT - 1.2D, 0.0D), this.plate.block(0), 3.0D);
             }
             if (!this.decided && (this.boss.isSpent() || this.healthAtHold - this.boss.getHealth() >= this.boss.getMaxHealth() * NEEDED_DAMAGE)) {
@@ -121,11 +122,11 @@ final class BigLift extends HerculesAttack {
             this.fight.effects().burst(target, 4.5D);
             this.fight.shake(target, 1.1F, 18);
         });
-        this.act(strike - 20, HerculesAction.THROW, 0);
-        this.at(strike - 14, () -> {
+        this.act(strike - DROP_TELL, HerculesAction.THROW, 0);
+        this.at(strike - THROW_FLIGHT, () -> {
             this.boss.hold(null);
-            this.plate.fly(MotionPath.from(this.time(strike - 14), this.heldAt())
-                    .arc(14, target.add(0.0D, 0.4D, 0.0D), MotionPath.Ease.LINEAR, 1.5D).build(), 0.0F);
+            this.plate.fly(MotionPath.from(this.time(strike - THROW_FLIGHT), this.heldAt())
+                    .arc(THROW_FLIGHT, target.add(0.0D, 0.4D, 0.0D), MotionPath.Ease.LINEAR, 1.5D).build(), 0.0F);
             this.boss.sound(AntarchySoundEvents.HERCULES_BEETLE_ATTACK.get(), 2.0F, 0.5F);
         });
         this.at(strike + 14, () -> this.endAt(strike + 14));

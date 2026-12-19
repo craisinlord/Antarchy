@@ -71,7 +71,6 @@ final class SmallMoves {
         private static final double SPEED = 5.0D;
         private static final double SHORTEST_TURN = 0.3D;
         private static final double TURN_PER_SECOND = Math.toRadians(120.0D);
-        private static final double STEP = 2.0D;
 
         @Nullable
         private final AntzillaAttack then;
@@ -105,16 +104,8 @@ final class SmallMoves {
             double arrive = this.turn + distance / SPEED;
             this.until(arrive + 0.1D);
             if (distance > 0.5D) {
-                long start = this.tick(this.turn);
-                MotionPath.Builder path = MotionPath.from(start, this.boss.position());
-                int steps = Math.max(1, (int) Math.ceil(distance / STEP));
-                for (int i = 1; i <= steps; i++) {
-                    double part = i / (double) steps;
-                    Vec3 flat = from.add(home.subtract(from).scale(part));
-                    Vec3 point = i == steps ? home : this.fight.onFloor(flat);
-                    path.to(Math.max(1L, Math.round(distance * part / SPEED * AntzillaFight.TICKS)), point, MotionPath.Ease.LINEAR);
-                }
-                this.at(this.turn, () -> this.boss.followPath(path.build()));
+                MotionPath path = this.walk(this.turn, from, home, SPEED);
+                this.at(this.turn, () -> this.boss.followPath(path));
             }
             if (this.then != null) {
                 AntzillaAttack next = this.then;

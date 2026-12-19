@@ -1,0 +1,29 @@
+{
+  "parent": "antarchy:anger_the_hive_mind",
+  "criteria": {
+    "impossible": {
+      "trigger": "minecraft:impossible"
+    }
+  },
+  "display": {
+    "announce_to_chat": true,
+    "description": {
+      "translate": "advancements.antarchy.can_you_dig_it.description"
+    },
+    "frame": "task",
+    "icon": {
+      "count": 1,
+      "id": "antarchy:elythian_truffle"
+    },
+    "show_toast": true,
+    "title": {
+      "translate": "advancements.antarchy.can_you_dig_it.title"
+    }
+  },
+  "requirements": [
+    [
+      "impossible"
+    ]
+  ],
+  "sends_telemetry_event": true
+}

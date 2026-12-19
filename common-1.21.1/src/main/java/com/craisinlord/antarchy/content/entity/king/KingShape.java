@@ -59,7 +59,7 @@ public abstract sealed class KingShape {
 
     public static final class Ring extends KingShape {
         private static final double LAW_FROM = 3.0D;
-        private static final double INNERMOST = 2.5D;
+        public static final double INNERMOST = 2.5D;
         private static final double THICK = 1.0D;
         private static final double TALL = 0.8D;
         private static final double LAW_TALL = 1.5D;
@@ -299,6 +299,7 @@ public abstract sealed class KingShape {
         public static final int ARMS = 3;
         public static final double WARM = 1.5D;
         static final double TURNS = 7.5D;
+        private static final double TALL = 0.85D;
         private static final double HUB = 2.6D;
         private static final double THICK = 1.05D;
         private final double angle;
@@ -321,6 +322,9 @@ public abstract sealed class KingShape {
             double out = Math.hypot(x, z);
             if (out < HUB) {
                 return true;
+            }
+            if (up >= TALL) {
+                return false;
             }
             for (int i = 0; i < ARMS; i++) {
                 double off = turn(Math.atan2(x, z), this.angle(age) + i * Math.PI * 2.0D / ARMS);

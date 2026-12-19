@@ -11,11 +11,13 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class KrakenWater {
-    public static final double STREAM_RADIUS = 1.6D;
+    public static final double STREAM_RADIUS = 2.2D;
     public static final double SPOUT_RADIUS = 1.9D;
     public static final int GROW_TICKS = 32;
     public static final int BURST_TICKS = 6;
     private static final double SWIMMABLE = 0.5D;
+    private static final double SPOUT_HOLD = 0.15D;
+    private static final double DRIFT = 0.1D;
     private static final double SPOUT_PULL_HEIGHT = 6.0D;
     static final long NEVER = Long.MAX_VALUE;
 
@@ -133,18 +135,48 @@ public final class KrakenWater {
         return depth;
     }
 
-    public Vec3 flow(Vec3 at, Vec3 moving, long now) {
+    public double depthInPool(double x, double y, double z, long now) {
+        double depth = 0.0D;
+        for (Pool pool : this.pools) {
+            if (pool.contains(x, y, z, now)) {
+                depth = Math.max(depth, pool.surfaceAbove(x, z) - y);
+            }
+        }
+        return depth;
+    }
+
+    public double depthOffSpout(double x, double y, double z, long now) {
+        double depth = this.depthInPool(x, y, z, now);
+        for (Stream stream : this.streams) {
+            if (depth < STREAM_RADIUS && this.streamContains(stream, x, y, z, now)) {
+                depth = STREAM_RADIUS;
+            }
+        }
+        return depth;
+    }
+
+    public boolean overSpout(double x, double z, long now) {
+        for (Spout spout : this.spouts) {
+            if (spout.growth.fill(now) > SWIMMABLE && Math.hypot(x - spout.x, z - spout.z) < SPOUT_RADIUS) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public Vec3 flow(Vec3 at, long now) {
         Vec3 push = Vec3.ZERO;
         for (Stream stream : this.streams) {
-            if (this.streamContains(stream, at.x, at.y, at.z, now)) {
-                Vec3 along = this.pools.get(stream.to).center.subtract(this.pools.get(stream.from).center).normalize();
-                double way = moving.dot(along) >= 0.0D ? 1.0D : -1.0D;
-                push = push.add(along.scale(way));
+            if (this.streamContains(stream, at.x, at.y, at.z, now) && this.depthInPool(at.x, at.y, at.z, now) <= 0.0D) {
+                Vec3 from = this.pools.get(stream.from).center;
+                Vec3 along = this.pools.get(stream.to).center.subtract(from).normalize();
+                Vec3 off = KrakenFight.flat(at.subtract(from));
+                push = push.add(along.scale(off.dot(along)).subtract(off).scale(SPOUT_HOLD));
             }
         }
         for (Spout spout : this.spouts) {
             if (spout.contains(at.x, at.y, at.z, now)) {
-                push = push.add(0.0D, 1.0D, 0.0D);
+                push = push.add((spout.x - at.x) * SPOUT_HOLD, 1.0D, (spout.z - at.z) * SPOUT_HOLD);
             }
         }
         return push;
@@ -471,7 +503,7 @@ public final class KrakenWater {
         }
 
         public Vec3 carry(Vec3 at, long from, long to) {
-            double angle = this.turned(from, to);
+            double angle = this.turned(from, to) * DRIFT;
             double cos = Math.cos(angle);
             double sin = Math.sin(angle);
             double dx = at.x - this.center.x;

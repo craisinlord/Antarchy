@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.client.model.ResourceBackedGeoItemModel;
 import com.craisinlord.antarchy.content.client.renderer.AnimatedHeldItemRenderer;
+import com.craisinlord.antarchy.content.client.renderer.RoyalBladeLayer;
 import com.geckolib.animatable.GeoItem;
 import com.geckolib.animatable.client.GeoRenderProvider;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
@@ -71,9 +72,6 @@ public class RoyalGuardianSwordItem extends Item implements GeoItem {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        if (!player.isShiftKeyDown()) {
-            return InteractionResult.PASS;
-        }
         return InteractionResult.PASS;
     }
 
@@ -102,14 +100,17 @@ public class RoyalGuardianSwordItem extends Item implements GeoItem {
         return slotChanged || !ItemStack.isSameItem(oldStack, newStack);
     }
 
+    public boolean allowComponentsUpdateAnimation(Player player, InteractionHand hand, ItemStack oldStack, ItemStack newStack) {
+        return false;
+    }
+
     @Override
     public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltipComponents, TooltipFlag tooltipFlag) {
         Mode mode = getMode(stack);
         tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_sword.mode",
                 Component.translatable(mode.translationKey)).withStyle(ChatFormatting.GOLD));
         tooltipComponents.accept(Component.translatable(mode.tooltipKey).withStyle(ChatFormatting.LIGHT_PURPLE));
-        tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_sword.controls",
-                AntarchySettings.royalGuardianSwordElementalCooldownTicks() / 20.0D).withStyle(ChatFormatting.DARK_GRAY));
+        tooltipComponents.accept(Component.translatable("tooltip.antarchy.royal_guardian_sword.controls").withStyle(ChatFormatting.DARK_GRAY));
         super.appendHoverText(stack, context, display, tooltipComponents, tooltipFlag);
     }
 
@@ -119,8 +120,11 @@ public class RoyalGuardianSwordItem extends Item implements GeoItem {
     }
 
     public static boolean isDischargeReady(ItemStack stack, long gameTime) {
-        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag()
-                .getLongOr(DISCHARGE_READY_AT_TAG, 0L) <= gameTime;
+        return dischargeReadyAt(stack) <= gameTime;
+    }
+
+    public static long dischargeReadyAt(ItemStack stack) {
+        return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().getLongOr(DISCHARGE_READY_AT_TAG, 0L);
     }
 
     public static void startDischargeCooldown(ItemStack stack, long gameTime) {
@@ -181,6 +185,7 @@ public class RoyalGuardianSwordItem extends Item implements GeoItem {
             public GeoItemRenderer<?> getGeoItemRenderer() {
                 if (this.renderer == null) {
                     this.renderer = new AnimatedHeldItemRenderer<>(new ResourceBackedGeoItemModel<>(MODEL_LOCATION, TEXTURE_LOCATION, ANIMATION_LOCATION));
+                    this.renderer.withRenderLayer(new RoyalBladeLayer(this.renderer));
                 }
 
                 return this.renderer;

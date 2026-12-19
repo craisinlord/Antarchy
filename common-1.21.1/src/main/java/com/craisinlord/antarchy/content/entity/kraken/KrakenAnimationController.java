@@ -40,7 +40,7 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
     }
 
     public static AnimationController<KrakenEntity> idle(KrakenEntity kraken) {
-        return new AnimationController<>(kraken, "idle", 0, state -> state.setAndContinue(IDLE));
+        return new Idle(kraken);
     }
 
     private static PlayState choose(AnimationState<KrakenEntity> state) {
@@ -147,7 +147,7 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
             this.blendOverLeft(smooth(this.handover), easing);
         }
         if (this.weight < 1.0D) {
-            this.blendOverIdle(smooth(this.weight), easing);
+            blendOver(this.getBoneAnimationQueues().values(), smooth(this.weight), easing);
         }
     }
 
@@ -162,8 +162,8 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
         }
     }
 
-    private void blendOverIdle(double share, @Nullable EasingType easing) {
-        for (BoneAnimationQueue queue : this.getBoneAnimationQueues().values()) {
+    static void blendOver(Iterable<BoneAnimationQueue> queues, double share, @Nullable EasingType easing) {
+        for (BoneAnimationQueue queue : queues) {
             GeoBone bone = queue.bone();
             BoneSnapshot rest = bone.getInitialSnapshot();
             boolean turned = bone.hasRotationChanged();
@@ -178,6 +178,31 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
             mix(queue.scaleXQueue(), scaled ? bone.getScaleX() : rest.getScaleX(), share, easing);
             mix(queue.scaleYQueue(), scaled ? bone.getScaleY() : rest.getScaleY(), share, easing);
             mix(queue.scaleZQueue(), scaled ? bone.getScaleZ() : rest.getScaleZ(), share, easing);
+        }
+    }
+
+    private static final class Idle extends AnimationController<KrakenEntity> {
+        private double ticks;
+
+        private Idle(KrakenEntity kraken) {
+            super(kraken, "idle", 0, state -> state.setAndContinue(IDLE));
+        }
+
+        @Override
+        public void process(GeoModel<KrakenEntity> model, AnimationState<KrakenEntity> state, Map<String, GeoBone> bones,
+                            Map<String, BoneSnapshot> snapshots, double seekTime, boolean crashWhenCantFindBone) {
+            this.ticks = BossClock.renderTime(state.getPartialTick());
+            super.process(model, state, bones, snapshots, seekTime, crashWhenCantFindBone);
+        }
+
+        @Override
+        protected double adjustTick(double tick) {
+            double played = super.adjustTick(tick);
+            if (this.getAnimationState() != State.RUNNING || this.currentAnimation == null) {
+                return played;
+            }
+            double length = this.currentAnimation.animation().length();
+            return Math.min(Mth.positiveModulo(this.ticks, length), length - LAST_FRAME_MARGIN);
         }
     }
 

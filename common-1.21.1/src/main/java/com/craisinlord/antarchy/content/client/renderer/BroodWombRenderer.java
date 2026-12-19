@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
+import com.craisinlord.antarchy.content.brood.BroodBirth;
 import com.craisinlord.antarchy.content.client.model.BroodWombModel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -28,6 +29,10 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
     private boolean fillPass;
     private float fillHeight;
     private Matrix4f blockInverse;
+    private final BroodWombUnborn unborn = new BroodWombUnborn();
+    private boolean hollow;
+    private boolean core;
+    private float eggSwell;
     private static final ResourceLocation RED_FILL = Antarchy.id("textures/block/brood_womb_ready.png");
     private static final ResourceLocation GREEN_FILL = Antarchy.id("textures/block/brood_womb_green_ready.png");
 
@@ -37,6 +42,9 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
 
     public AABB getRenderBoundingBox(BroodWombBlockEntity womb) {
         BlockPos pos = womb.getBlockPos();
+        if (womb.birth(0.0F) != null) {
+            return new AABB(pos).inflate(12.0D, 8.0D, 12.0D);
+        }
         return new AABB(pos.getX() - 0.25D, pos.getY(), pos.getZ() - 0.25D, pos.getX() + 1.25D, pos.getY() + 2.85D, pos.getZ() + 1.25D);
     }
 
@@ -48,9 +56,15 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
     @Override
     public void render(BroodWombBlockEntity womb, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         this.hostile = womb.hostile();
-        this.eggs = womb.eggs();
+        BroodBirth birth = womb.birth(partialTick);
+        this.hollow = birth != null && birth.insideSac();
+        this.eggs = womb.eggs() - (birth != null && birth.fromEgg() && birth.flying() ? 1 : 0);
+        this.eggSwell = birth == null ? 1.0F : birth.eggSwell();
         this.blockInverse = new Matrix4f(poseStack.last().pose()).invert();
         this.fillHeight = womb.renderedProgress(partialTick) * 22F / 16F;
+        if (birth != null) {
+            this.unborn.draw(womb, birth, partialTick, poseStack, bufferSource, packedLight);
+        }
         super.render(womb, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
     }
 
@@ -77,14 +91,30 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
     public void renderCubesOfBone(PoseStack poseStack, GeoBone bone,
             VertexConsumer buffer, int packedLight, int packedOverlay, int colour) {
         if (this.fillPass && !bone.getName().equals("inside")) { return; }
-        if (bone.getName().startsWith("egg_") && bone.getName().charAt(4) - '0' > this.eggs) { return; }
+        this.core = bone.getName().equals("inside") || bone.getName().equals("inner_mouth");
+        int egg = bone.getName().startsWith("egg_") ? bone.getName().charAt(4) - '0' : 0;
+        if (egg > this.eggs) { return; }
+        boolean swelling = egg > 0 && egg == this.eggs && this.eggSwell != 1.0F;
+        if (swelling) {
+            poseStack.pushPose();
+            poseStack.translate(bone.getPivotX() / 16.0F, bone.getPivotY() / 16.0F, bone.getPivotZ() / 16.0F);
+            poseStack.scale(this.eggSwell, this.eggSwell, this.eggSwell);
+            poseStack.translate(-bone.getPivotX() / 16.0F, -bone.getPivotY() / 16.0F, -bone.getPivotZ() / 16.0F);
+        }
         super.renderCubesOfBone(poseStack, bone, buffer, packedLight, packedOverlay, colour);
+        if (swelling) {
+            poseStack.popPose();
+        }
     }
 
     @Override
     public void createVerticesOfQuad(GeoQuad quad,
             Matrix4f pose, Vector3f normal, VertexConsumer buffer,
             int packedLight, int packedOverlay, int colour) {
+        if (this.hollow && this.core
+                && pose.transformPosition(new Vector3f(quad.vertices()[0].position())).dot(normal) < 0.0F) {
+            return;
+        }
         if (!this.fillPass) {
             super.createVerticesOfQuad(quad, pose, normal, buffer, packedLight, packedOverlay,
                     colour);

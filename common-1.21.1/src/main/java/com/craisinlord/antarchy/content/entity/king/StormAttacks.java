@@ -10,9 +10,9 @@ import net.minecraft.world.phys.Vec3;
 final class StormAttacks {
     private static final double LATE_SPIN = 0.34D;
     private static final double WALL_FIRST = 2.1D;
-    private static final double WALL_APART = 2.75D;
+    private static final double WALL_APART = 3.1D;
     private static final double WALL_WINDUP = 1.1D;
-    private static final double ICE_APART = 13.0D;
+    private static final double ICE_APART = 10.0D;
 
     private final KingFight fight;
 
@@ -79,7 +79,7 @@ final class StormAttacks {
         Vec3 origin = this.fight.boss().position();
         Vec3 aim = this.fight.aim();
         double ahead = Mth.clamp(KingFight.along(aim, origin, way) - 4.0D, 26.0D, 62.0D);
-        double across = Mth.clamp(KingFight.across(aim, origin, way), -14.0D, 14.0D);
+        double across = Mth.clamp(KingFight.across(aim, origin, way), -17.0D, 17.0D);
         double apart = WALL_APART / this.fight.pace();
         double[] starts = new double[waves];
         for (int i = 0; i < waves; i++) {

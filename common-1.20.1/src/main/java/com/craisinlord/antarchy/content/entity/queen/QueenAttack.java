@@ -31,6 +31,8 @@ abstract class QueenAttack {
     protected final QueenEntity boss;
     @Nullable
     protected final LivingEntity target;
+    @Nullable
+    private Vec3 lastAim;
     private final double side;
     private final double ticksPerSecond;
     private final double speed;
@@ -212,7 +214,14 @@ abstract class QueenAttack {
     }
 
     protected final Vec3 aim() {
-        return this.target == null ? this.ground(this.boss.position().add(this.boss.facing().scale(20.0D))) : this.ground(this.target.position());
+        if (this.targetHere()) {
+            this.lastAim = this.ground(this.target.position());
+        }
+        return this.lastAim != null ? this.lastAim : this.ground(this.boss.position().add(this.boss.facing().scale(20.0D)));
+    }
+
+    protected final boolean targetHere() {
+        return this.target != null && this.target.isAlive() && this.target.level() == this.fight.level();
     }
 
     protected final double up() {

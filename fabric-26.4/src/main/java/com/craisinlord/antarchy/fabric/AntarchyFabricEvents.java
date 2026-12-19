@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.fabric;
 
 import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.item.ScorpionWhipTetherManager;
+import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.network.BileDigestionRecipesPayload;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
@@ -12,8 +13,6 @@ import com.craisinlord.antarchy.content.command.DimensionalTearCommand;
 import com.craisinlord.antarchy.content.command.ElythiaCommand;
 import com.craisinlord.antarchy.content.command.PortalGunCommand;
 import com.craisinlord.antarchy.content.command.QueenCageCommand;
-import com.craisinlord.antarchy.content.command.RoyalCommand;
-import com.craisinlord.antarchy.content.command.MobGearCommand;
 import com.craisinlord.antarchy.content.command.ThoraxisCommand;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenSquidSummons;
@@ -45,11 +44,11 @@ import com.craisinlord.antarchy.content.rules.FallenKingCrownRules;
 import com.craisinlord.antarchy.content.rules.PlayerActionRules;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZoneTracker;
 import com.craisinlord.antarchy.content.transit.AntTransit;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.weather.ElythiaRainGrowth;
 import com.craisinlord.antarchy.content.weather.ThoraxisEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
-import com.craisinlord.antarchy.content.worldgen.thoraxis.QueenCagePlates;
 import com.craisinlord.antarchy.content.worldgen.thoraxis.ThoraxisUndersideManager;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
@@ -109,8 +108,6 @@ public final class AntarchyFabricEvents {
             CaterpillarCommand.register(dispatcher);
             DimensionalTearCommand.register(dispatcher);
             QueenCageCommand.register(dispatcher);
-            RoyalCommand.register(dispatcher);
-            MobGearCommand.register(dispatcher);
             PortalGunCommand.register(dispatcher);
         });
 
@@ -176,10 +173,14 @@ public final class AntarchyFabricEvents {
             if (player.getItemInHand(hand).getItem() instanceof PortalGunItem) {
                 return InteractionResult.FAIL;
             }
-            if (player instanceof ServerPlayer serverPlayer) {
-                QueenCagePlates.struck(serverPlayer, pos);
-            }
             return InteractionResult.PASS;
+        });
+        BlockBreakPermission.bind((level, player, pos, state) -> {
+            if (PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(level, player, pos, state, null)) {
+                return true;
+            }
+            PlayerBlockBreakEvents.CANCELED.invoker().onBlockBreakCanceled(level, player, pos, state, null);
+            return false;
         });
         PlayerBlockBreakEvents.AFTER.register((world, player, pos, state, blockEntity) -> {
             if (!world.isClientSide() && player instanceof ServerPlayer serverPlayer) {
@@ -214,6 +215,7 @@ public final class AntarchyFabricEvents {
                 tickIchorPlayers(level);
                 tickBloodglassRecharge(level);
                 AttitudeAdjusterSlamManager.tick(level);
+                RoyalStrikes.tick(level);
                 for (ServerPlayer player : level.players()) {
                     WormHookTetherManager.tick(player);
                     ScorpionWhipTetherManager.tick(player);

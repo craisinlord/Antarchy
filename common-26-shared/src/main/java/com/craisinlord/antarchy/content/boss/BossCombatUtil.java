@@ -2,11 +2,13 @@ package com.craisinlord.antarchy.content.boss;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import java.lang.ref.WeakReference;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
@@ -16,6 +18,8 @@ import net.minecraft.world.entity.Mob;
 public final class BossCombatUtil {
     private BossCombatUtil() {}
 
+    private static final long FORGET_TICKS = 24000L;
+    private static WeakReference<MinecraftServer> server = new WeakReference<>(null);
     private static final Map<UUID, MagicWindowState> MAGIC_WINDOWS = new HashMap<>();
     private static final Map<UUID, Long> MAGIC_WARD_EXPIRY_TICK = new HashMap<>();
     private static final Map<UUID, Integer> MAGIC_WARD_BREACH_COUNTS = new HashMap<>();
@@ -75,6 +79,7 @@ public final class BossCombatUtil {
 
     public static float trackMagicBurstWindow(LivingEntity boss, float amount, int windowTicks) {
         long now = boss.level().getGameTime();
+        forgetOld(boss, now);
         MagicWindowState state = MAGIC_WINDOWS.computeIfAbsent(boss.getUUID(), id -> new MagicWindowState());
         if (now - state.windowStartTick >= windowTicks) {
             state.windowStartTick = now;
@@ -82,6 +87,23 @@ public final class BossCombatUtil {
         }
         state.accumulated += amount;
         return state.accumulated;
+    }
+
+    private static void forgetOld(LivingEntity boss, long now) {
+        MinecraftServer current = boss.level().getServer();
+        if (current == null) {
+            return;
+        }
+        if (server.get() != current) {
+            server = new WeakReference<>(current);
+            MAGIC_WINDOWS.clear();
+            MAGIC_WARD_EXPIRY_TICK.clear();
+            MAGIC_WARD_BREACH_COUNTS.clear();
+            return;
+        }
+        MAGIC_WINDOWS.entrySet().removeIf(entry -> !entry.getKey().equals(boss.getUUID()) && now - entry.getValue().windowStartTick >= FORGET_TICKS);
+        MAGIC_WARD_EXPIRY_TICK.values().removeIf(expiry -> expiry <= now);
+        MAGIC_WARD_BREACH_COUNTS.keySet().removeIf(id -> !id.equals(boss.getUUID()) && !MAGIC_WINDOWS.containsKey(id));
     }
 
     public static float cappedMagicBurst(LivingEntity boss, DamageSource source, float amount) {

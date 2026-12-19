@@ -1,26 +1,25 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.content.boss.BossSyncTags;
+import com.craisinlord.antarchy.content.boss.FightRoll;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.entity.EntityMotionSync;
+import com.craisinlord.antarchy.content.entity.PendingSteps;
+import com.craisinlord.antarchy.content.entity.SteadfastMonster;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
-import com.craisinlord.antarchy.content.boss.BossSyncTags;
 import com.craisinlord.antarchy.content.boss.BossVfx;
-import com.craisinlord.antarchy.content.entity.EntityMotionSync;
-import com.craisinlord.antarchy.content.entity.SteadfastMonster;
 import com.craisinlord.anthology.boss.MotionPath;
-import com.craisinlord.anthology.boss.ground.GroundMark;
-import com.craisinlord.anthology.boss.ground.GroundMarkSource;
-import com.craisinlord.anthology.boss.ground.GroundMarks;
 import com.craisinlord.anthology.boss.ground.GroundSurface;
 import com.craisinlord.antarchy.content.entity.king.KingAnimationController;
-import com.craisinlord.antarchy.content.entity.king.KingDecree;
 import com.craisinlord.antarchy.content.entity.king.KingDefeat;
 import com.craisinlord.antarchy.content.entity.king.KingFight;
 import com.craisinlord.antarchy.content.entity.king.KingGaze;
 import com.craisinlord.antarchy.content.entity.king.KingHead;
 import com.craisinlord.antarchy.content.entity.king.KingHeads;
+import com.craisinlord.antarchy.content.entity.king.KingMouths;
 import com.craisinlord.antarchy.content.entity.king.KingMove;
 import com.craisinlord.antarchy.content.entity.king.KingMultipartLayout;
 import com.craisinlord.antarchy.content.entity.king.KingOpening;
@@ -33,11 +32,10 @@ import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import com.craisinlord.anthology.multipart.MultipartEntityOwner;
 import com.craisinlord.anthology.multipart.MultipartLayout;
 import com.craisinlord.anthology.multipart.PassableParts;
-import java.util.List;
-import java.util.Locale;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
@@ -58,10 +56,10 @@ import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityReference;
+import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
-import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -71,7 +69,10 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.LootTable;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
@@ -79,11 +80,8 @@ import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
-import net.minecraft.core.UUIDUtil;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 
-public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEcho, GroundMarkSource, MultipartEntityOwner, PassableParts {
+public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEcho, MultipartEntityOwner, PassableParts {
     private static final EntityDataAccessor<Integer> BODY_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> FIRE_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CROWN_MOVE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
@@ -97,7 +95,6 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     private static final EntityDataAccessor<Float> CROWN_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> ICE_SPEED = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<String> MOTION = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.STRING);
-    private static final EntityDataAccessor<String> MARKS = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<Float> FACING = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> STAGE = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> BROKEN = SynchedEntityData.defineId(KingEntity.class, EntityDataSerializers.INT);
@@ -113,14 +110,16 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     public static final int LAST_STAGE = 3;
     public static final float GAMEPLAY_WIDTH = 28.0F;
     public static final float GAMEPLAY_HEIGHT = 15.0F;
-    private static final float OPENING_DAMAGE_MULTIPLIER = 3.0F;
-    private static final float RECESS_SHARE = 0.6F;
-    private static final double HEAD_LOWERS = 1.4D;
-    private static final double HEAD_LOWER_RAMP = 0.4D;
+    private static final float OPENING_DAMAGE_MULTIPLIER = 2.5F;
+    private static final float[] ACT_ENDS = {0.7F, 0.35F};
+    private static final float LAST_LAW = 0.05F;
     private static final double KING_DAMAGE_MULTIPLIER = 1.5D;
+    private static final double KING_HEALTH_MULTIPLIER = 1.4D;
     private static final double KING_FOLLOW_RANGE = 96.0D;
-    private static final float CLIENT_TURN_STEP = 30.0F;
+    private static final float CLIENT_TURN_STEP = 12.0F;
     private static final int SETTLE_RECHECK_TICKS = 10;
+    private static final double CULL_OUT = 22.0D;
+    private static final double CULL_UP = 24.0D;
     private static final double STARS_BACK = 3.0D;
     private static final double STARS_UP = 4.0D;
     private static final int FEEDBACK_INTERVAL_TICKS = 10;
@@ -132,6 +131,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     private static final double RESET_PARTICIPANT_RADIUS = 96.0D;
     private static final double WAKE_RANGE = 64.0D;
     private static final int RESET_DELAY_TICKS = 240;
+    private static final int VISITOR_CHECK_TICKS = 20;
     private static final double GLIMMER_ABANDON_RANGE = 64.0D;
     private static final int GLIMMER_ABANDON_TICKS = 600;
     private static final int PLAYER_KILL_MEMORY_TICKS = 100;
@@ -143,6 +143,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     private static final double FOOTPRINT_RING = GAMEPLAY_WIDTH * 0.25D;
     private static final double LOOT_CREDIT_RANGE = 128.0D;
     private static final String HELD_LOOT_KEY = "HeldLoot";
+    private static final KingTrack[] ACTS = {KingTrack.CROWN, KingTrack.BODY};
     private static final int[] HEAD_PARTS = {-1, KingHead.FIRE.ordinal(), KingHead.CROWN.ordinal(), KingHead.ICE.ordinal(), -1, -1, -1, -1};
     private static final ResourceKey<LootTable> GLIMMER_LOOT_TABLE = ResourceKey.create(Registries.LOOT_TABLE, Antarchy.id("entities/king_glimmer"));
 
@@ -155,15 +156,18 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     private final KingFight fight;
     @Nullable
     private Entity[] multipartParts;
-    private List<GroundMark> marks = List.of();
     @Nullable
     private MotionPath path;
+    @Nullable
+    private Vec3 skippedPosition;
     @Nullable
     private KingHead struckHead;
     private int lastFeedbackTick = -FEEDBACK_INTERVAL_TICKS;
     @Nullable
     private BlockPos encounterHome;
     private boolean engaged;
+    private final FightRoll roll = new FightRoll();
+    private boolean finishing;
     private int disengageTicks;
     private int glimmerAbandonTicks;
     private int settleRetryAt;
@@ -184,7 +188,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
 
     public static AttributeSupplier.Builder createAttributes() {
         return Mob.createMobAttributes()
-                .add(Attributes.MAX_HEALTH, AntarchySettings.kingHealth())
+                .add(Attributes.MAX_HEALTH, AntarchySettings.kingHealth() * KING_HEALTH_MULTIPLIER)
                 .add(Attributes.ATTACK_DAMAGE, AntarchySettings.kingAttackDamage() * KING_DAMAGE_MULTIPLIER)
                 .add(Attributes.ARMOR, AntarchySettings.kingArmor())
                 .add(Attributes.FOLLOW_RANGE, KING_FOLLOW_RANGE)
@@ -210,7 +214,6 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         builder.define(CROWN_SPEED, 1.0F);
         builder.define(ICE_SPEED, 1.0F);
         builder.define(MOTION, "");
-        builder.define(MARKS, "");
         builder.define(FACING, 0.0F);
         builder.define(STAGE, 1);
         builder.define(BROKEN, 0);
@@ -230,11 +233,15 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         if (!this.level().isClientSide()) {
             return;
         }
-        if (MARKS.equals(key)) {
-            this.marks = GroundMarks.load(BossSyncTags.decode(this.entityData.get(MARKS)));
-        } else if (MOTION.equals(key)) {
+        if (MOTION.equals(key)) {
             this.path = MotionPath.load(BossSyncTags.decode(this.entityData.get(MOTION)));
             this.noPhysics = this.path != null;
+            this.skipSteps();
+            if (this.path == null && this.skippedPosition != null) {
+                this.setPos(this.skippedPosition);
+                this.setOldPosAndRot();
+                this.skippedPosition = null;
+            }
         }
     }
 
@@ -252,9 +259,11 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        for (KingTrack track : KingTrack.ALL) {
-            controllers.add(KingAnimationController.create(this, track));
-        }
+        controllers.add(KingAnimationController.create(this, null));
+        controllers.add(KingAnimationController.create(this, KingTrack.BODY));
+        controllers.add(KingAnimationController.create(this, KingTrack.CROWN));
+        controllers.add(KingAnimationController.create(this, KingTrack.FIRE));
+        controllers.add(KingAnimationController.create(this, KingTrack.ICE));
     }
 
     @Override
@@ -288,24 +297,29 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         double time = BossClock.now(this.level());
         for (int i = 0; i < parts.length && i < HEAD_PARTS.length; i++) {
             if (HEAD_PARTS[i] >= 0) {
-                double drop = this.lowered(KingHead.byId(HEAD_PARTS[i]), time) * HEAD_LOWERS;
-                if (drop > 0.0D) {
-                    parts[i].setPos(parts[i].getX(), parts[i].getY() - drop, parts[i].getZ());
-                }
+                KingHead head = KingHead.byId(HEAD_PARTS[i]);
+                Vec3 moved = this.mouth(head, time).subtract(KingMouths.resting(head));
+                Vec3 at = this.beside(parts[i].position(), moved.x, moved.y, moved.z);
+                parts[i].setPos(at.x, Math.max(at.y, Math.min(this.getY(), parts[i].getY())), at.z);
             }
         }
     }
 
-    private double lowered(KingHead head, double time) {
-        double most = 0.0D;
-        for (KingTrack track : KingTrack.ALL) {
+    public Vec3 mouth(KingHead head, double time) {
+        for (KingTrack track : ACTS) {
             KingMove move = this.move(track);
             double at = this.moveTime(track, time);
-            if (move.lowers(head, track.head()) && move.playing(at)) {
-                most = Math.max(most, Math.clamp(Math.min(at, move.length() - at) / HEAD_LOWER_RAMP, 0.0D, 1.0D));
+            Vec3 mouth = move.playing(at) ? KingMouths.at(move.clip(), head, move.frame(at)) : null;
+            if (mouth != null) {
+                return mouth;
             }
         }
-        return most;
+        return KingMouths.resting(head);
+    }
+
+    private Vec3 beside(Vec3 from, double ahead, double up, double out) {
+        Vec3 forward = this.facing();
+        return from.add(forward.x * ahead - forward.z * out, up, forward.z * ahead + forward.x * out);
     }
 
     @Override
@@ -332,6 +346,10 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
 
     public KingMove move(KingTrack track) {
         return KingMove.byId(this.entityData.get(moveKey(track)));
+    }
+
+    public long moveStart(KingTrack track) {
+        return this.entityData.get(startKey(track));
     }
 
     public double moveTime(KingTrack track, double time) {
@@ -407,12 +425,13 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         return this.heads;
     }
 
+    public AABB getBoundingBoxForCulling() {
+        return this.getBoundingBox().inflate(CULL_OUT, 0.0D, CULL_OUT).expandTowards(0.0D, CULL_UP, 0.0D);
+    }
+
     private Vec3 starsOver(KingHead head) {
-        double angle = -Math.toRadians(this.yBodyRot);
-        Vec3 forward = new Vec3(Math.sin(angle), 0.0D, Math.cos(angle));
-        Vec3 right = new Vec3(-forward.z, 0.0D, forward.x);
-        return this.position().add(forward.scale(head.mouthAhead() - STARS_BACK)).add(right.scale(head.mouthOut()))
-                .add(0.0D, head.mouthUp() + STARS_UP, 0.0D);
+        Vec3 mouth = this.mouth(head, BossClock.now(this.level()));
+        return this.beside(this.position(), mouth.x - STARS_BACK, mouth.y + STARS_UP, mouth.z);
     }
 
     public KingGaze gaze() {
@@ -451,15 +470,13 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         return this.entityData.get(STAGE);
     }
 
-    public void raiseStage() {
-        int stage = 1;
-        if (this.broken(KingHead.FIRE)) {
-            stage++;
-        }
-        if (this.broken(KingHead.ICE)) {
-            stage++;
-        }
-        this.entityData.set(STAGE, Math.clamp(stage, 1, LAST_STAGE));
+    public boolean atLastLaw() {
+        return this.stage() >= LAST_STAGE && this.broken(KingHead.FIRE) && this.broken(KingHead.ICE)
+                && this.heads.health(KingHead.CROWN) <= this.getMaxHealth() * LAST_LAW + 0.01F;
+    }
+
+    public void finish(boolean finishing) {
+        this.finishing = finishing;
     }
 
     public boolean engaged() {
@@ -472,6 +489,10 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
 
     public boolean hasPath() {
         return this.path != null && BossClock.now(this.level()) < this.path.endTime();
+    }
+
+    public Vec3 landing() {
+        return this.path == null ? this.position() : this.path.end();
     }
 
     public void followPath(MotionPath path) {
@@ -496,7 +517,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             this.stopPath();
             this.setPos(end);
         }
-        if (this.path != null || this.isDeadOrDying() || this.isFlying() || this.tickCount < this.settleRetryAt) {
+        if (this.path != null || this.isDeadOrDying() || this.isFlying() || this.tickCount < this.settleRetryAt || this.fight != null && this.fight.place().carries(this.position())) {
             return;
         }
         if (this.onGround() && this.position().equals(this.settledAt) && this.tickCount - this.settledTick < SETTLE_RECHECK_TICKS) {
@@ -577,16 +598,6 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         return true;
     }
 
-    public void showMarks(List<GroundMark> marks) {
-        this.marks = List.copyOf(marks);
-        this.entityData.set(MARKS, BossSyncTags.encode(GroundMarks.save(marks)));
-    }
-
-    @Override
-    public List<GroundMark> groundMarks() {
-        return this.marks;
-    }
-
     public void turnTo(double angle, float maxDegrees) {
         float desired = (float) -Math.toDegrees(angle);
         this.entityData.set(FACING, Mth.wrapDegrees(Mth.approachDegrees(this.entityData.get(FACING), desired, maxDegrees)));
@@ -645,6 +656,9 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     }
 
     public boolean withinLeash(Entity entity) {
+        if (this.fight != null && this.fight.place().active()) {
+            return this.fight.place().near(entity);
+        }
         if (this.fight != null && this.fight.tree().hasHome()) {
             return entity.distanceTo(this) < TREE_LEASH_RADIUS;
         }
@@ -659,15 +673,26 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             this.settle();
         }
         if (this.path != null) {
+            this.skipSteps();
             this.setPos(this.path.at(BossClock.now(this.level())));
             this.setDeltaMovement(Vec3.ZERO);
             this.setOnGround(!this.isFlying());
             this.resetFallDistance();
         }
+        if (this.fight != null && !this.isRemoved() && !this.isGlimmerEcho()) {
+            this.fight.tree().report();
+        }
         this.holdFacing();
         KingOpening opening = this.openingAt(this.level().getGameTime());
         KingHead stunned = opening == KingOpening.ALL ? KingHead.CROWN : opening.head();
         BossVfx.stunStars(this, stunned != null, stunned == null ? this.position() : this.starsOver(stunned));
+    }
+
+    private void skipSteps() {
+        Vec3 stepped = this.level().isClientSide() ? PendingSteps.take(this) : null;
+        if (stepped != null) {
+            this.skippedPosition = stepped;
+        }
     }
 
     private void holdFacing() {
@@ -693,7 +718,6 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             }
         }
         this.tickEncounter();
-        this.fight.tree().tickMelting();
         if (this.engaged) {
             this.fight.tick();
         } else if (this.fight.tree().hasHome()) {
@@ -710,18 +734,45 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         if (this.encounterHome == null) {
             this.encounterHome = this.blockPosition();
         }
+        this.roll.watch(this, player -> this.distanceToSqr(player) <= RESET_PARTICIPANT_RADIUS * RESET_PARTICIPANT_RADIUS);
+        if (this.roll.over()) {
+            this.roll.clear();
+            if (this.engaged) {
+                this.endEncounter();
+                return;
+            }
+        }
         LivingEntity target = this.getTarget();
         if (target != null && (!this.canTargetEntity(target) || !this.withinLeash(target))) {
+            this.setTarget(null);
+            target = null;
+        }
+        if (target == null && this.engaged && this.fight != null) {
+            target = this.fight.place().someone();
+            if (target != null) {
+                this.setTarget(target);
+            }
+        }
+        if (target == null && !this.engaged && this.fight != null && this.tickCount % VISITOR_CHECK_TICKS == 0) {
+            target = this.fight.place().visitor();
+            if (target != null) {
+                this.setTarget(target);
+            }
+        }
+        if (target != null && !(target instanceof Player) && !this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
             this.setTarget(null);
             target = null;
         }
         if (target != null) {
             if (!this.engaged) {
                 this.engaged = true;
+                RoyalTuning.join(this);
                 this.heads.fill(this.getHealth());
                 this.heads.show(true);
-                this.stopPath();
-                this.playSound(AntarchySoundEvents.KING_ROAR.get(), 5.0F, 1.0F);
+                if (this.fight == null || !this.fight.tree().hasHome()) {
+                    this.stopPath();
+                }
+                this.playSound(AntarchySoundEvents.KING_ROAR.get(), RoyalTuning.loud(5.0F), 1.0F);
             }
             this.disengageTicks = 0;
             return;
@@ -734,7 +785,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             return;
         }
         if (++this.disengageTicks >= RESET_DELAY_TICKS) {
-            this.resetEncounter();
+            this.endEncounter();
         }
     }
 
@@ -747,24 +798,41 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         return false;
     }
 
+    private void endEncounter() {
+        if (this.getHealth() >= this.getMaxHealth()) {
+            this.resetEncounter();
+        } else {
+            this.leaveEncounter();
+        }
+    }
+
     private void resetEncounter() {
         if (this.fight == null) {
             return;
         }
-        this.fight.cancel();
-        this.fight.chooser().reset();
-        this.fight.clearLeftovers();
-        for (KingTrack track : KingTrack.ALL) {
-            this.endMove(track);
-        }
+        this.roll.clear();
+        this.leaveEncounter();
+        this.fight.flow().reset();
         this.entityData.set(BROKEN, 0);
         this.entityData.set(STAGE, 1);
         this.heads.reset();
+        this.setHealth(this.getMaxHealth());
+    }
+
+    private void leaveEncounter() {
+        if (this.fight == null) {
+            return;
+        }
+        this.fight.flow().cutOff();
+        this.fight.clearLeftovers();
+        this.fight.clearHeads();
+        for (KingTrack track : KingTrack.ALL) {
+            this.endMove(track);
+        }
         this.heads.show(false);
         this.open(KingOpening.NONE, 0L);
         this.engaged = false;
         this.disengageTicks = 0;
-        this.setHealth(this.getMaxHealth());
         if (this.fight.tree().hasHome()) {
             this.setFlying(true);
             return;
@@ -801,6 +869,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         if (this.fight != null) {
             this.fight.cancel();
             this.fight.clearLeftovers();
+            this.fight.clearHeads();
         }
         GlimmerEchoes.fadeAway(this);
         return true;
@@ -892,30 +961,26 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         this.heads.fill(this.getHealth());
         KingHead head = this.struckHead;
         KingOpening opening = this.openingAt(this.level().getGameTime());
-        if (opening != KingOpening.NONE && this.fight != null && source.getEntity() instanceof Player breaker && this.fight.court().barred(breaker)) {
-            opening = KingOpening.NONE;
-        }
-        KingHead inPlay = this.heads.inPlay();
-        if (opening == KingOpening.CHEST) {
-            head = inPlay;
-            amount *= OPENING_DAMAGE_MULTIPLIER;
-        } else if (opening == KingOpening.ALL && (head == null || !this.broken(head))) {
-            head = head == null ? inPlay : head;
-            amount *= OPENING_DAMAGE_MULTIPLIER;
-        } else if (opening != KingOpening.NONE && opening.head() != null && !this.broken(opening.head())) {
+        if (opening.head() != null && !this.broken(opening.head())) {
             head = opening.head();
+        }
+        if (opening == KingOpening.ALL || opening.head() != null) {
             amount *= OPENING_DAMAGE_MULTIPLIER;
-        } else {
-            if (head == null) {
-                head = inPlay;
+        } else if (head == null) {
+            amount = this.heads.bodyShare(amount);
+        }
+        if (this.stage() >= LAST_STAGE) {
+            if (head != null && this.heads.shielded(head) && opening == KingOpening.NONE) {
+                this.glance();
                 amount = this.heads.bodyShare(amount);
             }
-            amount *= this.fight != null && source.getEntity() instanceof Player player && this.fight.court().steadfast(player, this.level().getGameTime())
-                    ? OPENING_DAMAGE_MULTIPLIER : RECESS_SHARE;
-        }
-        if (head == null || this.broken(head) || this.heads.shielded(head)) {
-            this.glance();
-            return false;
+            if (head == null || this.heads.shielded(head)) {
+                head = this.heads.inPlay();
+            }
+            if (head == null || this.heads.health(head) <= 0.0F || this.atLastLaw() && !this.finishing) {
+                this.glance();
+                return false;
+            }
         }
         KingHead struck = this.struckHead;
         this.struckHead = head;
@@ -938,24 +1003,55 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         if (this.fight == null) {
             return;
         }
+        float lost = before - this.getHealth();
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
-            KingHead inPlay = this.heads.inPlay();
-            if (inPlay != null) {
-                this.heads.wound(inPlay, before - this.getHealth());
+            if (this.stage() < LAST_STAGE) {
+                this.heads.pool(this.getHealth());
+            } else if (this.heads.inPlay() != null) {
+                this.heads.wound(this.heads.inPlay(), lost);
             }
             return;
         }
-        KingHead head = this.struckHead;
-        if (head == null) {
+        this.lose(this.struckHead, before, lost);
+        if (this.struckHead != null && lost > 0.0F && !this.isDeadOrDying()) {
+            this.fight.flinch(this.struckHead);
+        }
+    }
+
+    public void lawful(float share, @Nullable KingHead head) {
+        if (this.fight == null || this.isDeadOrDying()) {
             return;
         }
-        float lost = before - this.getHealth();
+        this.heads.fill(this.getHealth());
+        this.lose(head == null || this.broken(head) ? this.heads.inPlay() : head, this.getHealth(), this.getMaxHealth() * share);
+    }
+
+    private void lose(@Nullable KingHead head, float before, float lost) {
+        int stage = this.stage();
+        if (stage < LAST_STAGE) {
+            float end = this.getMaxHealth() * ACT_ENDS[stage - 1];
+            float left = Math.max(Math.min(before, end), before - lost);
+            this.setHealth(left);
+            this.heads.pool(left);
+            if (left <= end) {
+                this.entityData.set(STAGE, stage + 1);
+                this.fight.flow().nextAct();
+            }
+            return;
+        }
+        if (head == null) {
+            this.setHealth(before);
+            return;
+        }
+        if (head == KingHead.CROWN && !this.finishing) {
+            lost = Math.min(lost, Math.max(0.0F, this.heads.health(head) - this.getMaxHealth() * LAST_LAW));
+        }
         boolean gone = this.heads.wound(head, lost);
         this.setHealth(head == KingHead.CROWN && gone ? 0.0F : Math.max(1.0F, this.heads.total()));
-        if (gone) {
-            this.fight.breakHead(head);
-        } else if (lost > 0.0F) {
-            this.fight.flinch(head);
+        if (gone && head != KingHead.CROWN) {
+            this.fight.flow().cutOff();
+        } else if (this.atLastLaw() && !this.finishing) {
+            this.fight.flow().lastLaw();
         }
     }
 
@@ -1013,9 +1109,10 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     @Override
     public void die(DamageSource damageSource) {
         if (!this.dead && this.fight != null && !this.level().isClientSide()) {
+            boolean down = this.finishing;
             this.fight.cancel();
+            this.fight.defeat().begin(down);
             this.fight.clearLeftovers();
-            this.fight.defeat().begin();
         }
         super.die(damageSource);
     }
@@ -1069,6 +1166,9 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             this.fight.cancel();
             this.fight.clearLeftovers();
         }
+        if (this.fight != null && reason == RemovalReason.KILLED && !this.isRemoved() && !this.isGlimmerEcho()) {
+            this.fight.tree().fell();
+        }
         super.remove(reason);
         this.heads.removeAllPlayers();
     }
@@ -1091,7 +1191,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
 
     @Override
     protected float getSoundVolume() {
-        return 4.0F;
+        return RoyalTuning.loud(4.0F);
     }
 
     @Override
@@ -1127,7 +1227,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         this.heads.save(tag);
         if (this.fight != null) {
             this.fight.tree().save(tag);
-            this.fight.law().save(tag);
+            this.fight.place().save(tag);
         }
         if (this.holdingLoot) {
             CompoundTag loot = new CompoundTag();
@@ -1145,9 +1245,10 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         super.readAdditionalSaveData(input);
         CompoundTag tag = input.read("KingData", CompoundTag.CODEC).orElseGet(CompoundTag::new);
         this.glimmerHealthApplied = tag.getBooleanOr("GlimmerHealthApplied", false);
+        RoyalTuning.undoOldScaling(this, tag.getIntOr("RoyalScalingParticipants", 0));
         this.setGlimmerEcho(tag.getBooleanOr(GlimmerEchoes.SAVE_KEY, false));
         this.entityData.set(BROKEN, tag.getIntOr("BrokenHeads", 0));
-        this.entityData.set(STAGE, Math.clamp(tag.contains("Stage") ? tag.getIntOr("Stage", 0) : 1, 1, LAST_STAGE));
+        this.entityData.set(STAGE, Math.clamp(tag.getIntOr("Stage", 1), 1, LAST_STAGE));
         this.entityData.set(FACING, tag.contains("Facing") ? tag.getFloatOr("Facing", 0.0F) : this.getYRot());
         this.setFlying(tag.getBooleanOr("Flying", false));
         this.engaged = tag.getBooleanOr("Engaged", false);
@@ -1156,7 +1257,11 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         this.heads.show(this.engaged);
         if (this.fight != null) {
             this.fight.tree().load(tag);
-            this.fight.law().load(tag);
+            if (!this.fight.tree().hasHome() && input.getBooleanOr("TreePatrolBound", false)) {
+                this.setTreePatrolHome(new Vec3(input.getDoubleOr("TreePatrolCenterX", 0.0D), 0.0D, input.getDoubleOr("TreePatrolCenterZ", 0.0D)),
+                        input.getDoubleOr("TreePatrolMinimumY", 0.0D), input.getDoubleOr("TreePatrolMaximumY", 0.0D), input.getDoubleOr("TreePatrolAngle", 0.0D));
+            }
+            this.fight.place().load(tag);
         }
         if (tag.contains(HELD_LOOT_KEY)) {
             CompoundTag loot = tag.getCompoundOrEmpty(HELD_LOOT_KEY);
@@ -1164,20 +1269,5 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             this.killedByPlayer = loot.getBooleanOr("KilledByPlayer", false);
             this.killer = loot.read("Killer", UUIDUtil.CODEC).orElse(null);
         }
-    }
-
-    public boolean debugActivateDecree(String id, ServerPlayer target) {
-        if (this.fight == null) {
-            return false;
-        }
-        KingDecree decree;
-        try {
-            decree = KingDecree.valueOf(id.toUpperCase(Locale.ROOT));
-        } catch (IllegalArgumentException exception) {
-            return false;
-        }
-        this.setTarget(target);
-        this.tickEncounter();
-        return this.fight.chooser().speak(decree, target);
     }
 }

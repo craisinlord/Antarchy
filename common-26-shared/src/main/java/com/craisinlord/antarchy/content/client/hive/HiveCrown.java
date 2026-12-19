@@ -67,7 +67,7 @@ final class HiveCrown {
     }
 
     static void submit(PoseStack pose, SubmitNodeCollector collector, float grown, float lamp, float pulse) {
-        float glow = Math.clamp(0.16F + lamp * (0.5F + 0.34F * pulse), 0.0F, 1.0F);
+        float glow = Math.clamp(0.14F + lamp * (0.32F + 0.2F * pulse), 0.0F, 1.0F);
         int color = ARGB.colorFromFloat(1.0F, glow, glow * 0.94F, glow * 0.8F);
         pose.pushPose();
         pose.translate(0.0F, -BELOW, 0.0F);

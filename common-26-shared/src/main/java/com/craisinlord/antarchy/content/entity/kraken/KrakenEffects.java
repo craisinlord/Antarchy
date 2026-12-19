@@ -41,19 +41,16 @@ public final class KrakenEffects {
     }
 
     static void grip(ServerLevel level, Vec3 hand) {
-        if (wet(level, hand)) {
-            BossVfx.play(level, BossVfx.MEDIUM_WAVE, hand, 0.75F);
-        }
         BossVfx.play(level, BossVfx.WATER_EXPLOSION_LIGHT_AIR, hand, 0.55F);
         impact(level, hand, 1.1F);
     }
 
-    static void impact(ServerLevel level, Vec3 at, float scale) {
-        BossVfx.play(level, BossVfx.CANNON_IMPACT, at, scale);
+    static void wave(ServerLevel level, Vec3 at, float scale) {
+        BossVfx.play(level, BossVfx.MEDIUM_WAVE, at, scale);
     }
 
-    static void lashTrail(ServerLevel level, Vec3 hand) {
-        BossVfx.play(level, BossVfx.LASH_TRAIL, hand, 0.9F);
+    static void impact(ServerLevel level, Vec3 at, float scale) {
+        BossVfx.play(level, BossVfx.CANNON_IMPACT, at, scale);
     }
 
     static void poolBurst(ServerLevel level, Vec3 at, double width) {
@@ -112,6 +109,10 @@ public final class KrakenEffects {
         double width = around.getBbWidth() * 0.7D;
         level.sendParticles(ParticleTypes.ELECTRIC_SPARK, at.x, at.y + around.getBbHeight() * 0.5D, at.z, 4, width, around.getBbHeight() * 0.4D, width, 0.05D);
         level.sendParticles(CRACKLE, at.x, at.y + around.getBbHeight(), at.z, 2, width, 0.2D, width, 0.0D);
+    }
+
+    static boolean storming(ServerLevel level) {
+        return level.getServer().getWeatherData().isRaining() && level.getServer().getWeatherData().isThundering();
     }
 
     static void weather(ServerLevel level, int clear, int rain, boolean raining, boolean thundering) {

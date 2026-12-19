@@ -20,7 +20,6 @@ public final class BossVfx {
     public static final String WATER_EXPLOSION_AIR = "water_explosion_air";
     public static final String WATER_EXPLOSION_LIGHT = "water_explosion_light";
     public static final String WATER_EXPLOSION_LIGHT_AIR = "water_explosion_light_air";
-    public static final String LASH_TRAIL = "lash_trail";
     public static final String RAIN = "rain";
     public static final String GEYSER_FOAM = "geyser_foam";
     public static final String CANNON_JET = "cannon_jet";
@@ -51,7 +50,6 @@ public final class BossVfx {
     public static final String KING_BOLT = "king_bolt";
     public static final String KING_BOLT_ALT = "king_bolt_alt";
     public static final String KING_CRACKLE = "king_crackle";
-    public static final String KING_JUDGMENT = "king_judgment";
     public static final String KING_ROAR = "king_roar";
     public static final String KING_GUST = "king_gust";
     public static final String KING_CLOUDBURST = "king_cloudburst";

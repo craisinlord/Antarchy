@@ -22,14 +22,9 @@ final class BrutalflyClearing {
 
     private final BrutalflyEntity boss;
     private int embedded;
-    private int broken;
 
     BrutalflyClearing(BrutalflyEntity boss) {
         this.boss = boss;
-    }
-
-    int broken() {
-        return this.broken;
     }
 
     void tick(ServerLevel level, Vec3 ahead, boolean onPath) {
@@ -80,7 +75,6 @@ final class BrutalflyClearing {
             }
             if (level.destroyBlock(pos, !soft, this.boss)) {
                 count++;
-                this.broken++;
             }
         }
     }

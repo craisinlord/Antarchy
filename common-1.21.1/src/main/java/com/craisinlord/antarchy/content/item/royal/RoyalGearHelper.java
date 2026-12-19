@@ -15,6 +15,8 @@ import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 public final class RoyalGearHelper {
+    public static final int CHECK_TICKS = 20;
+
     private RoyalGearHelper() {
     }
 

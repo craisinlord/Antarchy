@@ -9,13 +9,16 @@ final class SwatAttack extends AntzillaAttack {
     private static final double RADIUS = 13.5D;
     private static final double HALF_ANGLE = 1.25D;
 
+    private final boolean left;
+
     SwatAttack(AntzillaFight fight) {
         super(fight);
+        this.left = fight.random().nextBoolean();
     }
 
     @Override
     protected AntzillaAction action() {
-        return AntzillaAction.SWAT;
+        return this.left ? AntzillaAction.SWAT_LEFT : AntzillaAction.SWAT;
     }
 
     @Override

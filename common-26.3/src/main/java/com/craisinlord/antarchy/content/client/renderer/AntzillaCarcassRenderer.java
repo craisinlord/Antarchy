@@ -141,7 +141,7 @@ public class AntzillaCarcassRenderer extends GeoEntityRenderer<AntzillaCarcassEn
             if (!pass.willRender()) {
                 return;
             }
-            RenderType type = RenderTypes.eyes(AntzillaCarcassModel.EMISSIVE);
+            RenderType type = QueenBeamRenderer.swirl(AntzillaCarcassModel.EMISSIVE);
             PoseStack poseStack = pass.poseStack();
             collector.order(1).submitCustomGeometry(poseStack, type, (pose, buffer) -> {
                 poseStack.pushPose();

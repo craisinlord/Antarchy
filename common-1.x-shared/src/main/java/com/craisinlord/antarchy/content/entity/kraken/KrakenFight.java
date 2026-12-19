@@ -29,10 +29,8 @@ public final class KrakenFight {
     static final double FIGHT_RANGE = 72.0D;
     private static final double[] SPEEDS = {1.1D, 1.18D, 1.25D};
     private static final int SKIPPED_TICKS_LIMIT = 10;
-    private static final int LEAVE_TICKS = 600;
     private static final int GROUNDED_TICKS = 200;
     private static final double FALL_PROTECTION_RANGE = 96.0D;
-    private static final double SINK_ON_LEAVE = 30.0D;
     private static final double FASTEST_MOTION = 4.0D;
 
     private final KrakenEntity boss;
@@ -53,7 +51,6 @@ public final class KrakenFight {
     @Nullable
     private KrakenAttack side;
     private long lastTick;
-    private int alone;
 
     KrakenFight(KrakenEntity boss, ServerLevel level) {
         this.boss = boss;
@@ -107,13 +104,17 @@ public final class KrakenFight {
     double speed() {
         return switch (this.stage()) {
             case SKY -> SPEEDS[1];
-            case LAST -> SPEEDS[2];
+            case LAST, LAST_SEA -> SPEEDS[2];
             default -> SPEEDS[0];
         };
     }
 
     boolean busy() {
         return this.attack != null;
+    }
+
+    boolean sideBusy() {
+        return this.side != null;
     }
 
     boolean running(Class<? extends KrakenAttack> kind) {
@@ -129,9 +130,6 @@ public final class KrakenFight {
         this.props.removeIf(Entity::isRemoved);
         this.trackMotion();
         this.protectFallers(now);
-        if (this.tickLeaving()) {
-            return;
-        }
         this.sky.tick(now);
         KrakenAttack main = this.attack;
         if (main != null && main.advance(now) && this.attack == main) {
@@ -160,22 +158,6 @@ public final class KrakenFight {
             this.motion.idle(now);
         }
         this.motion.sounds(now);
-    }
-
-    private boolean tickLeaving() {
-        if (this.alone >= LEAVE_TICKS) {
-            return true;
-        }
-        if (!this.stage().fighting() || !this.players().isEmpty()) {
-            this.alone = 0;
-            return false;
-        }
-        if (++this.alone < LEAVE_TICKS) {
-            return false;
-        }
-        this.cancel();
-        this.boss.sinkAway(SINK_ON_LEAVE);
-        return true;
     }
 
     void start(KrakenAttack next) {
@@ -214,6 +196,12 @@ public final class KrakenFight {
             ended.stop();
         }
         this.chooser.sideDone();
+    }
+
+    void flinch() {
+        if (this.attack instanceof SquidVolleyAttack volley) {
+            volley.flinch();
+        }
     }
 
     void cancel() {

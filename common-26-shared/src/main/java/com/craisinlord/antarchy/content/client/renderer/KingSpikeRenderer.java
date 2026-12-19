@@ -24,7 +24,6 @@ import net.minecraft.world.phys.AABB;
 public class KingSpikeRenderer extends GeoEntityRenderer<KingSpikeEntity, KingSpikeRenderer.SpikeRenderState> {
     private static final Identifier ID = Antarchy.id("ice_spike");
     private static final Identifier TEXTURE = Antarchy.id("textures/entity/king/ice_spike.png");
-    private static final Identifier POST_TEXTURE = Antarchy.id("textures/entity/king/decree_post.png");
     private static final Identifier GLIMMER_TEXTURE = GlimmerEchoRendering.texture("king_ice_spike");
     private static final Set<String> DRAWN = Set.of("bb_main", "group", "ice_spike");
     private static final float HEIGHT = 80.0F / 16.0F;
@@ -118,7 +117,7 @@ public class KingSpikeRenderer extends GeoEntityRenderer<KingSpikeEntity, KingSp
         public void addAdditionalStateData(KingSpikeEntity animatable, Object relatedObject, GeoRenderState state) {
             super.addAdditionalStateData(animatable, relatedObject, state);
             if (state instanceof SpikeRenderState spike) {
-                spike.texture = animatable.glimmer() ? GLIMMER_TEXTURE : animatable.post() ? POST_TEXTURE : TEXTURE;
+                spike.texture = animatable.glimmer() ? GLIMMER_TEXTURE : TEXTURE;
             }
         }
 

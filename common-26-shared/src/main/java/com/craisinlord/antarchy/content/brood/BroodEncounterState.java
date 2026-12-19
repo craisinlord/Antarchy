@@ -106,9 +106,8 @@ public final class BroodEncounterState {
         return slot != null && defeated.add(slot);
     }
 
-    public void forgetMissing(UUID entity) {
+    public void release(UUID entity) {
         required.remove(entity);
-        bonus.remove(entity);
     }
 
     public void trackBonus(UUID entity) { bonus.add(entity); }

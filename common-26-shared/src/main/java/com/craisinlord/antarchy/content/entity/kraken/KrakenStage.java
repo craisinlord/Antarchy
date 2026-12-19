@@ -6,7 +6,10 @@ public enum KrakenStage {
     RISING,
     SKY,
     LAST,
-    DEFEATED;
+    DEFEATED,
+    FALLING,
+    LAST_SEA,
+    CONDUITS;
 
     private static final KrakenStage[] VALUES = values();
 
@@ -15,15 +18,15 @@ public enum KrakenStage {
     }
 
     public boolean fighting() {
-        return this == SEA || this == SKY || this == LAST;
+        return this == SEA || this == SKY || this == LAST || this == LAST_SEA;
     }
 
     public boolean aloft() {
-        return this == SKY || this == LAST;
+        return this == SKY || this == LAST || this == CONDUITS;
     }
 
     public boolean protectsFalls() {
-        return this == RISING || this == SKY || this == LAST || this == DEFEATED;
+        return this != SUMMONING && this != SEA;
     }
 
     public boolean hidden() {

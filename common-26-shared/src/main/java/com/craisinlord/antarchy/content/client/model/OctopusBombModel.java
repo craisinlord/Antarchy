@@ -11,7 +11,6 @@ public class OctopusBombModel extends GeoModel<OctopusBombEntity> {
     public static final DataTicket<Boolean> GLIMMER_ECHO = DataTicket.create("antarchy_octopus_bomb_glimmer_echo", Boolean.class);
     public static final Identifier GLIMMER_TEXTURE = Antarchy.id("textures/entity/glimmer/octopus_bomb_glimmer.png");
     public static final Identifier GLIMMER_EMISSIVE_TEXTURE = Antarchy.id("textures/entity/glimmer/octopus_bomb_glimmer_emissive.png");
-    public static final Identifier EMISSIVE_TEXTURE = Antarchy.id("textures/entity/octopus_bomb_emissive.png");
 
     @Override
     public void addAdditionalStateData(OctopusBombEntity animatable, Object relatedObject, GeoRenderState renderState) {

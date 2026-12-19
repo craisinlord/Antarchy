@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "antarchy:glimmering_reed",
+            "state": {
+              "half": "lower"
+            }
+          },
+          "name": "antarchy:glimmering_reed"
+        }
+      ],
+      "rolls": 1
+    }
+  ],
+  "random_sequence": "antarchy:blocks/glimmering_reed"
+}

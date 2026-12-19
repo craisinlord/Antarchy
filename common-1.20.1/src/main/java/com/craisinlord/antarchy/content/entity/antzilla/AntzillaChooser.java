@@ -27,6 +27,10 @@ final class AntzillaChooser {
     private static final double BEHIND_RANGE = 15.0D;
     private static final double BEHIND_ANGLE = Math.toRadians(115.0D);
     private static final int BEHIND_TICKS = 60;
+    private static final int UNDER_TICKS = 70;
+    private static final int LATE_UNDER_TICKS = 50;
+    private static final int UNDER_FORGOTTEN_PER_TICK = 2;
+    private static final float STEP_AWAY_CHANCE = 0.6F;
     private static final double LASER_DISTANCE = 18.0D;
     private static final int LASER_COOLDOWN_TICKS = 25 * 20;
     private static final float LOOKBACK_CHANCE = 0.4F;
@@ -38,6 +42,7 @@ final class AntzillaChooser {
     private final AntzillaFight fight;
     private final AntzillaEntity boss;
     private final Map<UUID, Integer> behind = new HashMap<>();
+    private final Map<UUID, Integer> under = new HashMap<>();
     private final Map<Move, Long> ready = new EnumMap<>(Move.class);
     @Nullable
     private Move last;
@@ -47,6 +52,7 @@ final class AntzillaChooser {
     private long lastLaser = Long.MIN_VALUE / 2;
     private long lastRoar;
     private boolean justTurned;
+    private boolean justSat;
     private int lasers;
     @Nullable
     private LaserAttack.Pattern lastPattern;
@@ -54,18 +60,6 @@ final class AntzillaChooser {
     AntzillaChooser(AntzillaFight fight) {
         this.fight = fight;
         this.boss = fight.boss();
-    }
-
-    void reset() {
-        this.behind.clear();
-        this.ready.clear();
-        this.last = null;
-        this.lesson = 0;
-        this.waited = 0;
-        this.restUntil = 0L;
-        this.lastLaser = Long.MIN_VALUE / 2;
-        this.lasers = 0;
-        this.lastPattern = null;
     }
 
     void rest() {
@@ -77,7 +71,10 @@ final class AntzillaChooser {
 
     void watch() {
         List<Player> players = this.fight.players();
+        AntzillaAction action = this.boss.action();
+        boolean patient = this.boss.openingNow() != AntzillaAction.Opening.NONE || action == AntzillaAction.SIT || action == AntzillaAction.CRAWL;
         for (Player player : players) {
+            this.watchUnder(player, patient);
             double toPlayer = AntzillaFight.angleTo(this.boss.position(), player.position());
             boolean isBehind = player.distanceTo(this.boss) < BEHIND_RANGE
                     && Math.abs(AntzillaFight.turnBetween(this.boss.facingAngle(), toPlayer)) > BEHIND_ANGLE;
@@ -88,6 +85,40 @@ final class AntzillaChooser {
             }
         }
         this.behind.keySet().removeIf(id -> players.stream().noneMatch(player -> player.getUUID().equals(id)));
+        this.under.keySet().removeIf(id -> players.stream().noneMatch(player -> player.getUUID().equals(id)));
+    }
+
+    private void watchUnder(Player player, boolean patient) {
+        int ticks = this.under.getOrDefault(player.getUUID(), 0);
+        if (!BellyMoves.isUnder(this.boss, player)) {
+            this.under.put(player.getUUID(), Math.max(0, ticks - UNDER_FORGOTTEN_PER_TICK));
+        } else if (!patient) {
+            this.under.put(player.getUUID(), Math.min(UNDER_TICKS, ticks + 1));
+        }
+    }
+
+    private boolean someoneUnder() {
+        int patience = this.boss.stage() == AntzillaEntity.CLOSE_QUARTERS ? LATE_UNDER_TICKS : UNDER_TICKS;
+        for (Player player : this.fight.players()) {
+            if (this.under.getOrDefault(player.getUUID(), 0) >= patience && BellyMoves.isUnder(this.boss, player)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private AntzillaAttack shakeOff(boolean eating) {
+        this.under.clear();
+        this.behind.clear();
+        if (this.justSat && !eating && this.fight.random().nextFloat() < STEP_AWAY_CHANCE) {
+            AntzillaAttack away = new BellyMoves.StepAway(this.fight);
+            if (away.fits()) {
+                this.justSat = false;
+                return away;
+            }
+        }
+        this.justSat = true;
+        return new BellyMoves.Sit(this.fight);
     }
 
     private boolean someoneBehind() {
@@ -110,7 +141,13 @@ final class AntzillaChooser {
             return this.fromMiddle(this.boss.shower(this.fight));
         }
         LivingEntity target = this.fight.target();
-        if (target == null || this.fight.now() < this.restUntil) {
+        if (target == null) {
+            return null;
+        }
+        if (this.someoneUnder()) {
+            return this.shakeOff(eating);
+        }
+        if (this.fight.now() < this.restUntil) {
             return null;
         }
         if (this.boss.takeStuck() || this.fromHome() > WANDER) {

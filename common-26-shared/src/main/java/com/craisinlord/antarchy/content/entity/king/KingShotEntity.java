@@ -12,6 +12,9 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
@@ -21,8 +24,6 @@ import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
 import com.geckolib.animation.RawAnimation;
 import com.geckolib.util.GeckoLibUtil;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import org.joml.Vector3fc;
 
 public class KingShotEntity extends Entity implements GeoEntity {
@@ -30,7 +31,7 @@ public class KingShotEntity extends Entity implements GeoEntity {
     private static final EntityDataAccessor<Vector3fc> TO = SynchedEntityData.defineId(KingShotEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(KingShotEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> ARRIVE = SynchedEntityData.defineId(KingShotEntity.class, EntityDataSerializers.LONG);
-    private static final EntityDataAccessor<Boolean> ICE = SynchedEntityData.defineId(KingShotEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> HEAD = SynchedEntityData.defineId(KingShotEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> GLIMMER = SynchedEntityData.defineId(KingShotEntity.class, EntityDataSerializers.BOOLEAN);
     private static final RawAnimation FIRE_SPIN = RawAnimation.begin().thenLoop("idle");
     private static final RawAnimation ICE_SPIN = RawAnimation.begin().thenLoop("animation");
@@ -43,25 +44,29 @@ public class KingShotEntity extends Entity implements GeoEntity {
         this.setNoGravity(true);
     }
 
-    public static KingShotEntity fire(ServerLevel level, Vec3 from, Vec3 to, long start, long arrive, boolean ice, boolean glimmer) {
+    public static KingShotEntity fire(ServerLevel level, Vec3 from, Vec3 to, long start, long arrive, KingHead head, boolean glimmer) {
         KingShotEntity shot = new KingShotEntity(AntarchyObjects.KING_SHOT.get(), level);
         shot.entityData.set(FROM, from.toVector3f());
         shot.entityData.set(TO, to.toVector3f());
         shot.entityData.set(START, start);
         shot.entityData.set(ARRIVE, Math.max(start + 1L, arrive));
-        shot.entityData.set(ICE, ice);
+        shot.entityData.set(HEAD, head.ordinal());
         shot.entityData.set(GLIMMER, glimmer);
         shot.setPos(from.x, from.y, from.z);
         level.addFreshEntity(shot);
         return shot;
     }
 
-    public boolean ice() {
-        return this.entityData.get(ICE);
+    public KingHead head() {
+        return KingHead.byId(this.entityData.get(HEAD));
     }
 
     public boolean glimmer() {
         return this.entityData.get(GLIMMER);
+    }
+
+    public Vec3 way() {
+        return new Vec3(this.entityData.get(TO)).subtract(new Vec3(this.entityData.get(FROM))).normalize();
     }
 
     public Vec3 at(double time) {
@@ -83,8 +88,12 @@ public class KingShotEntity extends Entity implements GeoEntity {
         }
     }
 
+    public AABB getBoundingBoxForCulling() {
+        return new AABB(new Vec3(this.entityData.get(FROM)), new Vec3(this.entityData.get(TO))).inflate(2.0D);
+    }
+
     @Override
-    public boolean hurtServer(ServerLevel serverLevel, DamageSource source, float amount) {
+    public boolean hurtServer(ServerLevel level, DamageSource source, float amount) {
         return false;
     }
 
@@ -129,7 +138,7 @@ public class KingShotEntity extends Entity implements GeoEntity {
         builder.define(TO, new Vector3f());
         builder.define(START, 0L);
         builder.define(ARRIVE, 1L);
-        builder.define(ICE, false);
+        builder.define(HEAD, 0);
         builder.define(GLIMMER, false);
     }
 
@@ -143,7 +152,7 @@ public class KingShotEntity extends Entity implements GeoEntity {
 
     @Override
     public void registerControllers(AnimatableManager.ControllerRegistrar controllers) {
-        controllers.add(new AnimationController<KingShotEntity>("spin", 0, state -> state.setAndContinue(this.ice() ? ICE_SPIN : FIRE_SPIN)));
+        controllers.add(new AnimationController<KingShotEntity>("spin", 0, state -> state.setAndContinue(this.head() == KingHead.ICE ? ICE_SPIN : FIRE_SPIN)));
     }
 
     @Override

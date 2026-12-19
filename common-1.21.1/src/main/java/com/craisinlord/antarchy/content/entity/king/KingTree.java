@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeGridFeature;
+import com.craisinlord.antarchy.content.worldgen.elythia.KingsTreeWatch;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -52,6 +53,18 @@ public final class KingTree {
         return this.center != null;
     }
 
+    public void report() {
+        if (this.center != null) {
+            KingsTreeWatch.seen(this.fight.level(), this.center, this.fight.boss().position(), this.fight.boss().landing());
+        }
+    }
+
+    public void fell() {
+        if (this.center != null) {
+            KingsTreeWatch.fell(this.fight.level(), this.center);
+        }
+    }
+
     boolean here() {
         if (this.center == null) {
             return false;
@@ -66,6 +79,7 @@ public final class KingTree {
         if (this.center == null) {
             return;
         }
+        this.fight.place().keepPatrolling(now);
         Vec3 pace = this.fight.velocity();
         if (pace.horizontalDistance() > 0.1D) {
             boss.turnTo(Math.atan2(pace.x, pace.z), PATROL_TURN);

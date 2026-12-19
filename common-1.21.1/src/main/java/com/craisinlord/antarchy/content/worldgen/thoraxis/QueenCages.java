@@ -13,17 +13,24 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.level.saveddata.SavedData;
 
 public final class QueenCages extends SavedData {
     private static final String ID = "antarchy_queen_cages";
+    private static final int CELL_BITS = 7;
     private final List<QueenCageLayout> known = new ArrayList<>();
     private final List<QueenCageLayout> knownView = Collections.unmodifiableList(this.known);
+    private final Map<Long, List<QueenCageLayout>> cells = new HashMap<>();
+    private final Map<Long, List<LivingEntity>> guests = new HashMap<>();
     private final Map<Long, QueenCagePlates> plateManagers = new HashMap<>();
     private final Map<ServerPlayer, List<Integer>> sent = new HashMap<>();
     private final Map<Long, Set<Integer>> broken = new HashMap<>();
     private final Map<Long, Integer> entranceTiles = new HashMap<>();
     private final Set<Long> opened = new HashSet<>();
+    private final Set<Long> unsealed = new HashSet<>();
+    private final Set<Long> fighting = new HashSet<>();
 
     public static QueenCages get(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(new SavedData.Factory<>(QueenCages::new, QueenCages::load, null), ID);
@@ -31,6 +38,29 @@ public final class QueenCages extends SavedData {
 
     public List<QueenCageLayout> known() {
         return this.knownView;
+    }
+
+    List<QueenCageLayout> around(double x, double z) {
+        return this.cells.getOrDefault(cell(Mth.floor(x) >> CELL_BITS, Mth.floor(z) >> CELL_BITS), List.of());
+    }
+
+    private static long cell(int x, int z) {
+        return (long) x << 32 | z & 0xFFFFFFFFL;
+    }
+
+    private void index(QueenCageLayout cage) {
+        this.known.add(cage);
+        int toX = Mth.floor(cage.centerX() + QueenCageLayout.CAGE_HALF) >> CELL_BITS;
+        int toZ = Mth.floor(cage.centerZ() + QueenCageLayout.CAGE_HALF) >> CELL_BITS;
+        for (int x = Mth.floor(cage.centerX() - QueenCageLayout.CAGE_HALF) >> CELL_BITS; x <= toX; x++) {
+            for (int z = Mth.floor(cage.centerZ() - QueenCageLayout.CAGE_HALF) >> CELL_BITS; z <= toZ; z++) {
+                this.cells.computeIfAbsent(cell(x, z), ignored -> new ArrayList<>(1)).add(cage);
+            }
+        }
+    }
+
+    Map<Long, List<LivingEntity>> guests() {
+        return this.guests;
     }
 
     Map<Long, QueenCagePlates> plateManagers() {
@@ -47,7 +77,7 @@ public final class QueenCages extends SavedData {
                 return;
             }
         }
-        this.known.add(cage);
+        this.index(cage);
         this.setDirty();
     }
 
@@ -74,6 +104,28 @@ public final class QueenCages extends SavedData {
     public void setOpened(long id, boolean open) {
         if (open ? this.opened.add(id) : this.opened.remove(id)) {
             this.setDirty();
+        }
+    }
+
+    boolean isUnsealed(long id) {
+        return this.unsealed.contains(id);
+    }
+
+    void setUnsealed(long id, boolean open) {
+        if (open ? this.unsealed.add(id) : this.unsealed.remove(id)) {
+            this.setDirty();
+        }
+    }
+
+    boolean isActive(long id) {
+        return !this.opened.contains(id) || this.fighting.contains(id);
+    }
+
+    void setFighting(long id, boolean busy) {
+        if (busy) {
+            this.fighting.add(id);
+        } else {
+            this.fighting.remove(id);
         }
     }
 
@@ -108,7 +160,7 @@ public final class QueenCages extends SavedData {
         QueenCages cages = new QueenCages();
         for (Tag entry : tag.getList("Known", Tag.TAG_COMPOUND)) {
             CompoundTag cage = (CompoundTag) entry;
-            cages.known.add(new QueenCageLayout(cage.getLong("Id"), cage.getInt("X"), cage.getInt("Z")));
+            cages.index(new QueenCageLayout(cage.getLong("Id"), cage.getInt("X"), cage.getInt("Z")));
         }
         for (Tag entry : tag.getList("Broken", Tag.TAG_COMPOUND)) {
             CompoundTag cage = (CompoundTag) entry;
@@ -124,6 +176,9 @@ public final class QueenCages extends SavedData {
         }
         for (long id : tag.getLongArray("Opened")) {
             cages.opened.add(id);
+        }
+        for (long id : tag.getLongArray("Unsealed")) {
+            cages.unsealed.add(id);
         }
         return cages;
     }
@@ -156,6 +211,7 @@ public final class QueenCages extends SavedData {
         });
         tag.put("Entrances", entrances);
         tag.putLongArray("Opened", this.opened.stream().mapToLong(Long::longValue).toArray());
+        tag.putLongArray("Unsealed", this.unsealed.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }
 }

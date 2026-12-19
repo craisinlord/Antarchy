@@ -2,15 +2,17 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.SpringbugModel;
 import com.craisinlord.antarchy.content.entity.SpringbugEntity;
+import com.craisinlord.antarchy.content.entity.bug.BugTurn;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
+import org.joml.Vector3f;
 import software.bernie.geckolib.cache.object.BakedGeoModel;
 import software.bernie.geckolib.renderer.GeoEntityRenderer;
 import software.bernie.geckolib.renderer.layer.GeoRenderLayer;
@@ -39,10 +41,14 @@ public class SpringbugRenderer extends GeoEntityRenderer<SpringbugEntity> {
         super.preRender(poseStack, animatable, model, bufferSource, buffer, isReRender, partialTick, packedLight, packedOverlay, colour);
         this.shadowRadius = animatable.isCamouflaged() ? 1.0F : 6.0F;
 
-        if (animatable.isClingingToCeiling()) {
-            poseStack.translate(0.0F, animatable.getBbHeight() + 0.05F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+        if (isReRender) {
+            return;
         }
+        BugTurn turn = animatable.turn();
+        Vector3f shift = turn.shift(partialTick);
+        poseStack.translate(shift.x, BugTurn.MIDDLE, shift.z);
+        poseStack.mulPose(turn.at(partialTick, Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot)));
+        poseStack.translate(0.0F, -BugTurn.MIDDLE, 0.0F);
     }
 
     private static final class SpringbugEmissiveLayer extends GeoRenderLayer<SpringbugEntity> {

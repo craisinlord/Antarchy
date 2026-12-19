@@ -3,7 +3,9 @@ package com.craisinlord.antarchy.content.entity.swarm;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageTypes;
 import com.craisinlord.antarchy.content.entity.EntityMotionSync;
+import com.craisinlord.antarchy.content.util.BlockBreakPermission;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -40,8 +42,10 @@ final class AntWave {
     private static final int MOST_FLUNG = 4;
     private static final int MOST_CRACKS = 3;
     private static final int TRAMPLE_AGAIN_TICKS = 10;
+    private static final int ASK_AGAIN_TICKS = 100;
 
     private final Int2IntOpenHashMap trampled = new Int2IntOpenHashMap();
+    private final LongOpenHashSet refused = new LongOpenHashSet();
     @Nullable
     private Vec3 last;
     private int ticks;
@@ -55,6 +59,9 @@ final class AntWave {
     void roll(ServerPlayer rider, boolean smashes) {
         ServerLevel level = ((ServerLevel) rider.level());
         this.ticks++;
+        if (this.ticks % ASK_AGAIN_TICKS == 0) {
+            this.refused.clear();
+        }
         Vec3 now = rider.position();
         Vec3 moved = this.last == null ? Vec3.ZERO : now.subtract(this.last).multiply(1.0D, 0.0D, 1.0D);
         this.last = now;
@@ -81,7 +88,14 @@ final class AntWave {
                 break;
             }
             BlockState state = level.getBlockState(pos);
-            if (!AntWaveGround.smashable(level, pos, state) || !level.mayInteract(rider, pos)) {
+            if (!AntWaveGround.smashable(level, pos, state) || this.refused.contains(pos.asLong()) || !level.mayInteract(rider, pos)) {
+                continue;
+            }
+            if (!BlockBreakPermission.ask(level, rider, pos, state)) {
+                this.refused.add(pos.asLong());
+                continue;
+            }
+            if (level.getBlockState(pos) != state) {
                 continue;
             }
             Block.getDrops(state, level, pos, null, rider, ItemStack.EMPTY).forEach(stack -> merge(loot, stack));

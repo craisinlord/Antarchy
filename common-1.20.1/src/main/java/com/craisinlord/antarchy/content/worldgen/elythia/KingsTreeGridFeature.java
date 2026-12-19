@@ -21,6 +21,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.WorldGenLevel;
@@ -62,7 +63,7 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
     private static final int TREE_MAX_X = 192;
     private static final int TREE_MIN_Z = -227;
     private static final int TREE_MAX_Z = 227;
-    private static final int TREE_BOTTOM_Y = -22;
+    public static final int TREE_BOTTOM_Y = -22;
     private static final int TREE_TOP_Y = 335;
 
     public KingsTreeGridFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -125,6 +126,7 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
                 centralTilePlaced |= tileX == 0 && tileZ == 0 && tilePlaced;
             }
         }
+        KingsCourtStructure.generate(level, treeBottomOrigin.offset(centerX, 0, centerZ), chunkBounds, random);
         if (centralTilePlaced) {
             queueTreeKing(level.getLevel(), centerX, centerZ, baseY);
         }
@@ -231,12 +233,19 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
         }
     }
 
+    static void queueLostKing(ServerLevel level, KingsTreeSavedData saved, long treeKey) {
+        saved.kingLost(treeKey);
+        PENDING_KING_SPAWNS.add(new PendingKingSpawn(new WeakReference<>(level), KingsTreeSavedData.centerX(treeKey),
+                KingsTreeSavedData.centerZ(treeKey), saved.treeBaseHeights().get(treeKey), 0L));
+    }
+
     public static void tickPendingSpawns(ServerLevel level) {
         if (!level.dimension().equals(KingsTreeGrid.ELYTHIA)) {
             return;
         }
         KingsTreeSavedData saved = KingsTreeSavedData.get(level);
         restoreSavedTrees(level, saved);
+        saved.watch().tick(level);
         int pendingCount = PENDING_KING_SPAWNS.size();
         for (int index = 0; index < pendingCount; index++) {
             PendingKingSpawn pending = PENDING_KING_SPAWNS.poll();
@@ -266,6 +275,9 @@ public final class KingsTreeGridFeature extends Feature<NoneFeatureConfiguration
     }
 
     private static boolean spawnTreeKing(ServerLevel serverLevel, PendingKingSpawn pending) {
+        if (serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
         int centerX = pending.centerX();
         int centerZ = pending.centerZ();
         int baseY = pending.baseY();

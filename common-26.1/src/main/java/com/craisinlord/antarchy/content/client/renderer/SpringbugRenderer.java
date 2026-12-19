@@ -2,13 +2,13 @@ package com.craisinlord.antarchy.content.client.renderer;
 
 import com.craisinlord.antarchy.content.client.model.SpringbugModel;
 import com.craisinlord.antarchy.content.entity.SpringbugEntity;
+import com.craisinlord.antarchy.content.entity.bug.BugTurn;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoEntityRenderer;
 import com.geckolib.renderer.base.GeoRenderer;
 import com.geckolib.renderer.base.RenderPassInfo;
 import com.geckolib.renderer.layer.GeoRenderLayer;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
@@ -17,11 +17,14 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.ARGB;
+import net.minecraft.util.Mth;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
 
 public class SpringbugRenderer extends GeoEntityRenderer<SpringbugEntity, LivingEntityRenderState> {
     public static final DataTicket<Boolean> CAMOUFLAGED = DataTicket.create("antarchy_springbug_camouflaged", Boolean.class);
-    public static final DataTicket<Boolean> CLINGING = DataTicket.create("antarchy_springbug_clinging", Boolean.class);
-    public static final DataTicket<Float> BB_HEIGHT = DataTicket.create("antarchy_springbug_bb_height", Float.class);
+    public static final DataTicket<Quaternionf> TURN = DataTicket.create("antarchy_springbug_turn", Quaternionf.class);
+    public static final DataTicket<Vector3f> SHIFT = DataTicket.create("antarchy_springbug_shift", Vector3f.class);
     public static final DataTicket<Integer> VISUAL_ALPHA = DataTicket.create("antarchy_springbug_visual_alpha", Integer.class);
 
     public SpringbugRenderer(EntityRendererProvider.Context context) {
@@ -40,8 +43,8 @@ public class SpringbugRenderer extends GeoEntityRenderer<SpringbugEntity, Living
     public void addRenderData(SpringbugEntity animatable, Void relatedObject, LivingEntityRenderState renderState, float partialTick) {
         super.addRenderData(animatable, relatedObject, renderState, partialTick);
         renderState.addGeckolibData(CAMOUFLAGED, animatable.isCamouflaged());
-        renderState.addGeckolibData(CLINGING, animatable.isClingingToCeiling());
-        renderState.addGeckolibData(BB_HEIGHT, animatable.getBbHeight());
+        renderState.addGeckolibData(TURN, animatable.turn().at(partialTick, Mth.rotLerp(partialTick, animatable.yBodyRotO, animatable.yBodyRot)));
+        renderState.addGeckolibData(SHIFT, animatable.turn().shift(partialTick));
         renderState.addGeckolibData(VISUAL_ALPHA, visualAlpha(animatable, partialTick));
     }
 
@@ -59,10 +62,13 @@ public class SpringbugRenderer extends GeoEntityRenderer<SpringbugEntity, Living
     public void preRenderPass(RenderPassInfo<LivingEntityRenderState> renderPassInfo, SubmitNodeCollector renderTasks) {
         super.preRenderPass(renderPassInfo, renderTasks);
 
-        if (renderPassInfo.getOrDefaultGeckolibData(CLINGING, false)) {
+        Quaternionf turn = renderPassInfo.getOrDefaultGeckolibData(TURN, null);
+        Vector3f shift = renderPassInfo.getOrDefaultGeckolibData(SHIFT, null);
+        if (turn != null && shift != null) {
             PoseStack poseStack = renderPassInfo.poseStack();
-            poseStack.translate(0.0F, renderPassInfo.getOrDefaultGeckolibData(BB_HEIGHT, 0.0F) + 0.05F, 0.0F);
-            poseStack.mulPose(Axis.ZP.rotationDegrees(180.0F));
+            poseStack.translate(shift.x, BugTurn.MIDDLE, shift.z);
+            poseStack.mulPose(turn);
+            poseStack.translate(0.0F, -BugTurn.MIDDLE, 0.0F);
         }
     }
 

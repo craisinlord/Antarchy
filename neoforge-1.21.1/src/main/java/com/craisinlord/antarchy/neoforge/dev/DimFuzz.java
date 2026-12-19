@@ -76,7 +76,6 @@ public final class DimFuzz {
     private static final Deque<Long> queue = new ArrayDeque<>();
     private static volatile Run current;
     private static volatile long tickStart;
-    /** End of the last finished tick; a freeze between ticks (task queue, chunk waits) counts from here. */
     private static volatile long lastTickEnd;
     private static int idleTicks;
     private static boolean finished;
@@ -220,8 +219,7 @@ public final class DimFuzz {
     private static void onTickPost(ServerTickEvent.Post event) {
         long end = System.nanoTime();
         long start = tickStart;
-        // Keep tickStart set while our own handler runs, so a freeze inside requestWarp (dimension creation)
-        // is still sampled and dumped.
+        // keep tickStart set so freezes in requestWarp still get dumped
         try {
             afterTick(start, end);
         } finally {
@@ -305,8 +303,7 @@ public final class DimFuzz {
         }
 
         run.activeTicks++;
-        // The bot only moves into a chunk once it has loaded asynchronously, like a walking player sees it.
-        // Teleporting straight into an ungenerated chunk forced a synchronous load and showed up as fake lag.
+        // wait for the chunk, teleporting in early forces a sync load
         int cx = Mth.floor(run.x) >> 4;
         int cz = Mth.floor(run.z) >> 4;
         boolean loaded = level.getChunkSource().getChunkNow(cx, cz) != null;
@@ -396,7 +393,7 @@ public final class DimFuzz {
                 }
                 total++;
             }
-            // Thousands of dropped items usually mean a terrain block that can't survive and pops off.
+            // usually a terrain block that cant survive and pops off
             JsonObject topItems = new JsonObject();
             items.entrySet().stream().sorted((a, b) -> b.getValue() - a.getValue()).limit(8)
                     .forEach(e -> topItems.addProperty(e.getKey(), e.getValue()));
@@ -468,7 +465,7 @@ public final class DimFuzz {
                     continue;
                 }
                 long elapsed = System.nanoTime() - start;
-                // Between ticks the server idles up to 50 ms, so anything past 100 ms is a late or stuck thread.
+                // server idles up to 50ms between ticks
                 if (elapsed < 100_000_000L) {
                     continue;
                 }

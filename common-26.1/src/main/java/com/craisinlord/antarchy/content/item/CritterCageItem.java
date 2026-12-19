@@ -191,7 +191,7 @@ public class CritterCageItem extends Item {
         if (entity == null || !entity.isAlive()) {
             return false;
         }
-        if (!(entity instanceof Mob) || entity instanceof Container) {
+        if (!(entity instanceof Mob) || entity instanceof Container || !entity.shouldBeSaved()) {
             return false;
         }
         if (entity instanceof Player) {

@@ -13,6 +13,8 @@ public abstract class LivingEntityRenderStateMixin implements AntarchyLivingRend
     private boolean antarchy$glimmering;
     @Unique
     private boolean antarchy$tigerEyeCamouflaged;
+    @Unique
+    private boolean antarchy$holdingKingBanner;
 
     @Override
     public boolean antarchy$isOnHoverboard() {
@@ -42,5 +44,15 @@ public abstract class LivingEntityRenderStateMixin implements AntarchyLivingRend
     @Override
     public void antarchy$setTigerEyeCamouflaged(boolean camouflaged) {
         this.antarchy$tigerEyeCamouflaged = camouflaged;
+    }
+
+    @Override
+    public boolean antarchy$isHoldingKingBanner() {
+        return this.antarchy$holdingKingBanner;
+    }
+
+    @Override
+    public void antarchy$setHoldingKingBanner(boolean holding) {
+        this.antarchy$holdingKingBanner = holding;
     }
 }

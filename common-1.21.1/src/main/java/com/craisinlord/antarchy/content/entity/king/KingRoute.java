@@ -29,6 +29,7 @@ final class KingRoute {
     private final ServerLevel level;
     private final Size size;
     private final Long2ByteOpenHashMap known = new Long2ByteOpenHashMap();
+    private final Long2ByteOpenHashMap blocks = new Long2ByteOpenHashMap();
     private final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
     @Nullable
     private LevelChunk chunk;
@@ -179,6 +180,16 @@ final class KingRoute {
 
     boolean solid(double x, double y, double z) {
         this.pos.set(x, y, z);
+        long key = this.pos.asLong();
+        byte seen = this.blocks.get(key);
+        if (seen == 0) {
+            seen = (byte) (this.solidNow() ? 1 : -1);
+            this.blocks.put(key, seen);
+        }
+        return seen > 0;
+    }
+
+    private boolean solidNow() {
         int chunkX = this.pos.getX() >> 4;
         int chunkZ = this.pos.getZ() >> 4;
         if (this.chunk == null || this.chunk.getPos().x != chunkX || this.chunk.getPos().z != chunkZ) {

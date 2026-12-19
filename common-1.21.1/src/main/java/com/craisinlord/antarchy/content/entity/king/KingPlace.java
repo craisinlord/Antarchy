@@ -30,6 +30,8 @@ public final class KingPlace {
     private static final Set<KingPlace> COURTS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final int TICKET_CHUNKS = 7;
     private static final int TICKET_EVERY = 40;
+    private static final int PATROL_TICKET_CHUNKS = 5;
+    private static final double PATROL_WATCHED = 300.0D;
     private static final double RAILING = 4.0D;
     private static final double STANDS = 64.0D;
     private static final double GUARDED = 68.0D;
@@ -42,6 +44,7 @@ public final class KingPlace {
     private static final double CATCH_BELOW = 12.0D;
     private static final double CATCH_FLAT = 90.0D;
     private static final double STRAY = 10.0D;
+    private static final double TREE_NEAR_FLAT = KingCourt.HALF + CATCH_FLAT + 3.0D * STRAY;
     private static final double STRAY_UP = 12.0D;
     private static final int STRAY_TICKS = 120;
     private static final double WANDERED = 22.0D;
@@ -157,7 +160,7 @@ public final class KingPlace {
         }
         Vec3 middle = this.court.centre();
         double up = entity.getY() - middle.y;
-        return KingFight.apart(entity.position(), middle) < NEAR_FLAT && up < NEAR_UP && up > (this.onTree() ? -TREE_TALL : -NEAR_UP) || KingCloudEntity.carries(entity);
+        return KingFight.apart(entity.position(), middle) < (this.onTree() ? TREE_NEAR_FLAT : NEAR_FLAT) && up < NEAR_UP && up > (this.onTree() ? -TREE_TALL : -NEAR_UP) || KingCloudEntity.carries(entity);
     }
 
     @Nullable
@@ -169,7 +172,38 @@ public final class KingPlace {
 
     boolean someoneArrived() {
         return this.court == null || this.court.wild() && !this.fight.foes().isEmpty()
-                || this.fight.foes().stream().anyMatch(foe -> this.court.out(foe.position()) < KingCourt.HALF + RAILING && Math.abs(foe.getY() - this.court.centre().y) < STRAY_UP);
+                || this.fight.foes().stream().anyMatch(foe -> standsOn(this.court, foe));
+    }
+
+    private static boolean standsOn(KingCourt court, Entity entity) {
+        double up = entity.getY() - court.centre().y;
+        return court.out(entity.position()) < KingCourt.HALF + RAILING && up > -STRAY_UP && up < GUARDED_UP;
+    }
+
+    private KingCourt treeCourt() {
+        return new KingCourt(this.fight.tree().place(Vec3.atLowerCornerOf(KingsCourtStructure.CENTRE)), false);
+    }
+
+    @Nullable
+    public Player visitor() {
+        if (!this.fight.tree().here()) {
+            return null;
+        }
+        KingEntity boss = this.fight.boss();
+        KingCourt floor = this.treeCourt();
+        return this.fight.level().players().stream().filter(player -> boss.canTargetEntity(player) && standsOn(floor, player))
+                .min(Comparator.comparingDouble(player -> player.distanceToSqr(boss))).map(Player.class::cast).orElse(null);
+    }
+
+    void keepPatrolling(long now) {
+        if (now % TICKET_EVERY != 0L) {
+            return;
+        }
+        Vec3 middle = this.treeCourt().centre();
+        if (this.fight.level().players().stream().anyMatch(player -> !player.isSpectator() && KingFight.apart(player.position(), middle) < PATROL_WATCHED)) {
+            ChunkPos chunk = this.fight.boss().chunkPosition();
+            this.fight.level().getChunkSource().addRegionTicket(TICKET, chunk, PATROL_TICKET_CHUNKS, chunk);
+        }
     }
 
     boolean leftBehind() {
@@ -178,7 +212,7 @@ public final class KingPlace {
 
     void take(Vec3 target) {
         boolean tree = this.fight.tree().here();
-        this.court = tree ? new KingCourt(this.fight.tree().place(Vec3.atLowerCornerOf(KingsCourtStructure.CENTRE)), false) : new KingCourt(this.fight.boss().groundAt(target), true);
+        this.court = tree ? this.treeCourt() : new KingCourt(this.fight.boss().groundAt(target), true);
         this.astray.clear();
         this.keepLoaded();
         this.hold();
@@ -258,6 +292,7 @@ public final class KingPlace {
 
     private void mindPlayers() {
         double height = this.court.centre().y;
+        int index = 0;
         for (Player player : this.riders()) {
             Vec3 at = player.position();
             double off = this.court.out(at) - KingCourt.HALF;
@@ -267,7 +302,7 @@ public final class KingPlace {
             }
             boolean falling = !player.onGround() && !player.isPassenger() && !player.isInWater() && !player.onClimbable();
             if (falling && at.y < height - CATCH_BELOW && off < CATCH_FLAT || this.near(player) && this.astray.merge(player.getUUID(), 1, Integer::sum) > STRAY_TICKS) {
-                this.carry(player, 0);
+                this.carry(player, index++);
             }
         }
     }
@@ -288,6 +323,9 @@ public final class KingPlace {
         if (tag.contains("X")) {
             this.court = new KingCourt(new Vec3(tag.getDouble("X"), tag.getDouble("Y"), tag.getDouble("Z")), tag.getBoolean("Wild"));
             this.hold();
+            if (this.onTree() && KingsCourtStructure.missing(this.fight.level(), this.fight.tree().bottom())) {
+                this.pieces = 0;
+            }
         }
     }
 

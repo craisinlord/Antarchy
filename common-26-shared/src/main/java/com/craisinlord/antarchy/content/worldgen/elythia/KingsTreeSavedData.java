@@ -10,12 +10,16 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.saveddata.SavedData;
 import net.minecraft.world.level.saveddata.SavedDataType;
+import org.jetbrains.annotations.Nullable;
 
 final class KingsTreeSavedData extends SavedData {
     private static final String ID = "antarchy_kings_trees";
     private static final String TREES_KEY = "Trees";
     private static final String BASE_HEIGHTS_KEY = "BaseHeights";
     private static final String PENDING_KEY = "Pending";
+    private static final String KING_TREES_KEY = "KingTrees";
+    private static final String KING_CHUNKS_KEY = "KingChunks";
+    private static final String FALLEN_KEY = "Fallen";
     private static final Codec<KingsTreeSavedData> CODEC =
             CompoundTag.CODEC.xmap(KingsTreeSavedData::load, data -> data.save(new CompoundTag()));
     private static final SavedDataType<KingsTreeSavedData> TYPE = new SavedDataType<>(
@@ -23,6 +27,9 @@ final class KingsTreeSavedData extends SavedData {
 
     private final Map<Long, Integer> treeBaseHeights = new HashMap<>();
     private final Set<Long> pendingTrees = new LinkedHashSet<>();
+    private final Map<Long, long[]> kingChunks = new HashMap<>();
+    private final Set<Long> fallenKings = new LinkedHashSet<>();
+    private final KingsTreeWatch watch = new KingsTreeWatch(this);
     private boolean restored;
 
     static KingsTreeSavedData get(ServerLevel level) {
@@ -53,6 +60,14 @@ final class KingsTreeSavedData extends SavedData {
                 data.pendingTrees.add(tree);
             }
         }
+        long[] kingTrees = tag.getLongArray(KING_TREES_KEY).orElse(new long[0]);
+        long[] chunks = tag.getLongArray(KING_CHUNKS_KEY).orElse(new long[0]);
+        for (int index = 0; index < Math.min(kingTrees.length, chunks.length / 2); index++) {
+            data.kingChunks.put(kingTrees[index], new long[]{chunks[index * 2], chunks[index * 2 + 1]});
+        }
+        for (long tree : tag.getLongArray(FALLEN_KEY).orElse(new long[0])) {
+            data.fallenKings.add(tree);
+        }
         return data;
     }
 
@@ -67,6 +82,18 @@ final class KingsTreeSavedData extends SavedData {
         tag.putLongArray(TREES_KEY, trees);
         tag.putIntArray(BASE_HEIGHTS_KEY, baseHeights);
         tag.putLongArray(PENDING_KEY, this.pendingTrees.stream().mapToLong(Long::longValue).toArray());
+        long[] kingTrees = new long[this.kingChunks.size()];
+        long[] chunks = new long[kingTrees.length * 2];
+        int king = 0;
+        for (Map.Entry<Long, long[]> entry : this.kingChunks.entrySet()) {
+            kingTrees[king] = entry.getKey();
+            chunks[king * 2] = entry.getValue()[0];
+            chunks[king * 2 + 1] = entry.getValue()[1];
+            king++;
+        }
+        tag.putLongArray(KING_TREES_KEY, kingTrees);
+        tag.putLongArray(KING_CHUNKS_KEY, chunks);
+        tag.putLongArray(FALLEN_KEY, this.fallenKings.stream().mapToLong(Long::longValue).toArray());
         return tag;
     }
 
@@ -82,6 +109,39 @@ final class KingsTreeSavedData extends SavedData {
 
     Set<Long> pendingTrees() {
         return this.pendingTrees;
+    }
+
+    KingsTreeWatch watch() {
+        return this.watch;
+    }
+
+    boolean mayHaveKing(long treeKey) {
+        return this.treeBaseHeights.containsKey(treeKey) && !this.pendingTrees.contains(treeKey) && !this.fallenKings.contains(treeKey);
+    }
+
+    @Nullable
+    long[] kingChunks(long treeKey) {
+        return this.kingChunks.get(treeKey);
+    }
+
+    void kingAt(long treeKey, long chunk, long bound) {
+        long[] last = this.kingChunks.get(treeKey);
+        if (last == null || last[0] != chunk || last[1] != bound) {
+            this.kingChunks.put(treeKey, new long[]{chunk, bound});
+            this.setDirty();
+        }
+    }
+
+    void kingFell(long treeKey) {
+        this.kingChunks.remove(treeKey);
+        this.fallenKings.add(treeKey);
+        this.setDirty();
+    }
+
+    void kingLost(long treeKey) {
+        this.kingChunks.remove(treeKey);
+        this.pendingTrees.add(treeKey);
+        this.setDirty();
     }
 
     boolean claim(long treeKey, int baseY) {

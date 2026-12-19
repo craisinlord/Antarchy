@@ -145,7 +145,7 @@ public class AntzillaArmorItem extends Item {
     @Override
     public void inventoryTick(ItemStack stack, ServerLevel level, Entity entity, @Nullable EquipmentSlot slot) {
         super.inventoryTick(stack, level, entity, slot);
-        if (missingEnchantments(stack, level.registryAccess())) {
+        if (entity.tickCount % RoyalGearHelper.CHECK_TICKS == 0 && missingEnchantments(stack, level.registryAccess())) {
             RoyalGearHelper.ensureRoyalArmorEnchantments(stack, level.registryAccess());
         }
         if (entity instanceof ServerPlayer wearer && wearer.getItemBySlot(this.type.getSlot()) == stack) {

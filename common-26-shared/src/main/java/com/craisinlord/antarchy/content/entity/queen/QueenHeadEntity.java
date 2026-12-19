@@ -1,13 +1,17 @@
 package com.craisinlord.antarchy.content.entity.queen;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
+import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.entity.royal.QueenEntity;
+import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
+import com.craisinlord.anthology.shake.CameraShakeSync;
 import com.craisinlord.antarchy.content.util.BlockSounds;
 import com.craisinlord.anthology.boss.BossClock;
 import com.geckolib.animatable.GeoEntity;
 import com.geckolib.animatable.instance.AnimatableInstanceCache;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.util.GeckoLibUtil;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -21,30 +25,43 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
 
 public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
     private static final EntityDataAccessor<Integer> HEAD = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Vector3fc> FROM = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
+    private static final EntityDataAccessor<Vector3fc> TOP = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Vector3fc> REST = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Float> YAW = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Float> SCALE = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Boolean> UPSIDE_DOWN = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> START = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> RISE_TICKS = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> HANG_TICKS = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Boolean> LIMP = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> FALL_TICKS = SynchedEntityData.defineId(QueenHeadEntity.class, EntityDataSerializers.FLOAT);
-    private static final double GRAVITY = 30.0D / (20.0D * 20.0D);
+    private static final double GRAVITY = 44.0D / (20.0D * 20.0D);
+    private static final double RISE_TURN = 130.0D;
+    private static final double HANG_TURN = 25.0D;
+    private static final double BOUNCE = 0.7D;
+    private static final double BOUNCE_TICKS = 8.0D;
+    private static final double TOSS_HEIGHT = 5.0D;
+    private static final int TOSS_RISE_TICKS = 8;
+    private static final double LONG_DEAD_TICKS = 1000.0D;
+    private static final float SHAKE_RADIUS = 64.0F;
     private static final float MIN_FALL_TICKS = 4.0F;
-    private static final int QUEEN_CHECK_TICKS = 20;
-    private static final int QUEEN_MISSING_LIMIT_TICKS = 600;
-    private static final double QUEEN_SEARCH = 128.0D;
+    private static final int QUEEN_MISSING_LIMIT_TICKS = 100;
     private static final double CRASH_SPREAD = 3.0D;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private boolean landed;
     private int queenMissingTicks;
+    private boolean queenDying;
+    @Nullable
+    private UUID queenId;
 
     public QueenHeadEntity(EntityType<? extends QueenHeadEntity> type, Level level) {
         super(type, level);
@@ -52,21 +69,49 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         this.setNoGravity(true);
     }
 
-    public static QueenHeadEntity fall(ServerLevel level, QueenHead head, Vec3 from, Vec3 rest, float yaw, float scale, boolean upsideDown, boolean glimmer) {
+    public static QueenHeadEntity fall(ServerLevel level, QueenEntity queen, QueenHead head, Vec3 from, Vec3 top, Vec3 rest, float yaw, int rise, int hang, int wait) {
         QueenHeadEntity piece = new QueenHeadEntity(AntarchyObjects.QUEEN_HEAD.get(), level);
-        double height = Math.abs(from.y - rest.y);
+        piece.queenId = queen.getUUID();
         piece.entityData.set(HEAD, head.ordinal());
-        piece.entityData.set(FROM, from.toVector3f());
-        piece.entityData.set(REST, rest.toVector3f());
         piece.entityData.set(YAW, yaw);
-        piece.entityData.set(SCALE, scale);
-        piece.entityData.set(UPSIDE_DOWN, upsideDown);
-        piece.setGlimmerEcho(glimmer);
-        piece.entityData.set(START, level.getGameTime());
-        piece.entityData.set(FALL_TICKS, Math.max(MIN_FALL_TICKS, (float) Math.sqrt(2.0D * height / GRAVITY)));
+        piece.entityData.set(SCALE, queen.cageScale());
+        piece.entityData.set(UPSIDE_DOWN, queen.upsideDown());
+        piece.setGlimmerEcho(queen.isGlimmerEcho());
+        piece.fly(level.getGameTime() + wait, from, top, rest, rise, hang);
         piece.setPos(from.x, from.y, from.z);
         level.addFreshEntity(piece);
         return piece;
+    }
+
+    private void fly(long start, Vec3 from, Vec3 top, Vec3 rest, int rise, int hang) {
+        double height = Math.abs(top.y - rest.y);
+        this.landed = false;
+        this.entityData.set(FROM, from.toVector3f());
+        this.entityData.set(TOP, top.toVector3f());
+        this.entityData.set(REST, rest.toVector3f());
+        this.entityData.set(START, start);
+        this.entityData.set(RISE_TICKS, rise);
+        this.entityData.set(HANG_TICKS, hang);
+        this.entityData.set(FALL_TICKS, Math.max(MIN_FALL_TICKS, (float) Math.sqrt(2.0D * height / GRAVITY)));
+    }
+
+    private void toss(ServerLevel level, Vec3 from) {
+        boolean under = this.upsideDown();
+        Vec3 rest = HeadRest.near(level, from, under);
+        Vec3 top = from.lerp(rest, 0.5D).add(0.0D, under ? -TOSS_HEIGHT : TOSS_HEIGHT, 0.0D);
+        this.entityData.set(LIMP, true);
+        this.fly(level.getGameTime(), from, top, rest, TOSS_RISE_TICKS, 0);
+    }
+
+    public void vanish() {
+        if (this.isRemoved()) {
+            return;
+        }
+        if (this.level() instanceof ServerLevel level) {
+            level.sendParticles(GlimmerEchoes.particle(this, ParticleTypes.POOF), this.getX(), this.getY() + (this.upsideDown() ? -1.0D : 1.0D), this.getZ(),
+                    40, 3.0D, 0.8D, 3.0D, 0.04D);
+        }
+        this.discard();
     }
 
     public QueenHead head() {
@@ -89,19 +134,59 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         return this.isGlimmerEcho();
     }
 
+    private double fallsAt() {
+        return this.entityData.get(START) + this.entityData.get(RISE_TICKS) + this.entityData.get(HANG_TICKS);
+    }
+
+    private double landsAt() {
+        return this.fallsAt() + this.entityData.get(FALL_TICKS);
+    }
+
+    private double dropped(double time) {
+        return Math.clamp((time - this.fallsAt()) / this.entityData.get(FALL_TICKS), 0.0D, 1.0D);
+    }
+
+    public boolean waiting(double time) {
+        return time < this.entityData.get(START);
+    }
+
     public float fallen(double time) {
-        return Math.clamp((float) ((time - this.entityData.get(START)) / this.entityData.get(FALL_TICKS)), 0.0F, 1.0F);
+        if (this.entityData.get(LIMP)) {
+            return 1.0F;
+        }
+        double start = this.entityData.get(START);
+        return Math.clamp((float) ((time - start) / (this.landsAt() - start)), 0.0F, 1.0F);
     }
 
     public double landedFor(double time) {
-        return Math.max(0.0D, time - this.entityData.get(START) - this.entityData.get(FALL_TICKS));
+        return this.entityData.get(LIMP) ? LONG_DEAD_TICKS : Math.max(0.0D, time - this.landsAt());
+    }
+
+    public float tumble(double time) {
+        int rise = this.entityData.get(RISE_TICKS);
+        int hang = this.entityData.get(HANG_TICKS);
+        double since = time - this.entityData.get(START);
+        double left = rise <= 0 ? 1.0D : 1.0D - Math.clamp(since / rise, 0.0D, 1.0D);
+        double hung = hang <= 0 ? 0.0D : Math.clamp((since - rise) / hang, 0.0D, 1.0D);
+        double before = RISE_TURN * (1.0D - left * left) + HANG_TURN * hung;
+        return (float) (before + (360.0D - before) * this.dropped(time));
     }
 
     public Vec3 placeAt(double time) {
         Vec3 from = new Vec3(this.entityData.get(FROM));
+        Vec3 top = new Vec3(this.entityData.get(TOP));
         Vec3 rest = new Vec3(this.entityData.get(REST));
-        double fraction = this.fallen(time);
-        return new Vec3(Mth.lerp(fraction, from.x, rest.x), Mth.lerp(fraction * fraction, from.y, rest.y), Mth.lerp(fraction, from.z, rest.z));
+        int rise = this.entityData.get(RISE_TICKS);
+        double since = time - this.entityData.get(START);
+        if (since < rise) {
+            double left = 1.0D - Math.max(0.0D, since / rise);
+            return from.lerp(top, 1.0D - left * left);
+        }
+        double dropped = this.dropped(time);
+        double landed = time - this.landsAt();
+        double bounce = landed <= 0.0D || landed >= BOUNCE_TICKS ? 0.0D : BOUNCE * Math.sin(Math.PI * landed / BOUNCE_TICKS);
+        return new Vec3(Mth.lerp(dropped, top.x, rest.x), Mth.lerp(dropped * dropped, top.y, rest.y) + (this.upsideDown() ? -bounce : bounce),
+                Mth.lerp(dropped, top.z, rest.z));
     }
 
     @Override
@@ -112,16 +197,27 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         if (!(this.level() instanceof ServerLevel level)) {
             return;
         }
-        if (!this.landed && this.fallen(now) >= 1.0F) {
+        if (!this.landed && now >= this.landsAt()) {
             this.landed = true;
             this.crash(level, place);
         }
-        if (this.tickCount % QUEEN_CHECK_TICKS == 0) {
-            boolean queenNear = !level.getEntitiesOfClass(QueenEntity.class, new AABB(place, place).inflate(QUEEN_SEARCH)).isEmpty();
-            this.queenMissingTicks = queenNear ? 0 : this.queenMissingTicks + QUEEN_CHECK_TICKS;
-            if (this.queenMissingTicks >= QUEEN_MISSING_LIMIT_TICKS) {
-                this.discard();
+        if (this.landed && now >= this.landsAt() + BOUNCE_TICKS && HeadRest.lost(level, place, this.upsideDown())) {
+            this.toss(level, place);
+        }
+        this.lookForQueen(level);
+    }
+
+    private void lookForQueen(ServerLevel level) {
+        if (this.queenId != null && level.getEntity(this.queenId) instanceof QueenEntity queen) {
+            this.queenMissingTicks = 0;
+            this.queenDying = queen.isDeadOrDying();
+            if (!queen.broken(this.head())) {
+                this.vanish();
             }
+            return;
+        }
+        if (this.queenDying || ++this.queenMissingTicks >= QUEEN_MISSING_LIMIT_TICKS) {
+            this.vanish();
         }
     }
 
@@ -129,14 +225,16 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         BlockState floor = level.getBlockState(BlockPos.containing(at.add(0.0D, this.upsideDown() ? 0.5D : -0.5D, 0.0D)));
         double up = this.upsideDown() ? -1.0D : 1.0D;
         if (!floor.isAir()) {
-            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), at.x, at.y + up * 0.3D, at.z, 160,
+            level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, floor), at.x, at.y + up * 0.3D, at.z, 220,
                     CRASH_SPREAD, 0.4D, CRASH_SPREAD, 0.2D);
         }
         level.sendParticles(ParticleTypes.EXPLOSION, at.x, at.y + up, at.z, 6, CRASH_SPREAD, 0.6D, CRASH_SPREAD, 0.0D);
         level.sendParticles(ParticleTypes.LARGE_SMOKE, at.x, at.y + up, at.z, 40, CRASH_SPREAD, 0.8D, CRASH_SPREAD, 0.04D);
         level.sendParticles(ParticleTypes.CRIT, at.x, at.y + up, at.z, 30, CRASH_SPREAD * 0.6D, 0.6D, CRASH_SPREAD * 0.6D, 0.5D);
-        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 2.5F, 0.55F);
+        level.playSound(null, at.x, at.y, at.z, SoundEvents.GENERIC_EXPLODE.value(), SoundSource.HOSTILE, 4.0F, 0.5F);
         level.playSound(null, at.x, at.y, at.z, BlockSounds.vanilla("block.deepslate.break"), SoundSource.HOSTILE, 3.0F, 0.5F);
+        BossVfx.play(level, BossVfx.QUEEN_STOMP_DUST, at, this.scale(), this.upsideDown());
+        CameraShakeSync.sendNearby(level, at, 1.1F, 16, SHAKE_RADIUS);
     }
 
     @Override
@@ -144,7 +242,11 @@ public class QueenHeadEntity extends QueenPropEntity implements GeoEntity {
         super.defineSynchedData(builder);
         builder.define(HEAD, 0);
         builder.define(FROM, new Vector3f());
+        builder.define(TOP, new Vector3f());
         builder.define(REST, new Vector3f());
+        builder.define(RISE_TICKS, 0);
+        builder.define(HANG_TICKS, 0);
+        builder.define(LIMP, false);
         builder.define(YAW, 0.0F);
         builder.define(SCALE, 1.0F);
         builder.define(UPSIDE_DOWN, false);

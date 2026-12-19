@@ -134,6 +134,11 @@ public final class ThoraxisUndersideManager {
             }
 
             if (QueenCageLayout.isInCage(entity)) {
+                if (QueenCagePlates.settleItem((ItemEntity) entity)) {
+                    tracking.forcedItems.add(entity);
+                } else {
+                    tracking.forcedItems.remove(entity);
+                }
                 continue;
             }
 

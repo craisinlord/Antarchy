@@ -69,10 +69,6 @@ public class KingSpikeEntity extends Entity implements GeoEntity {
         return up * (1.0F - down);
     }
 
-    void sink() {
-        this.entityData.set(UNTIL, Math.min(this.entityData.get(UNTIL), this.level().getGameTime()));
-    }
-
     public void shatter() {
         if (!(this.level() instanceof ServerLevel level) || this.isRemoved()) {
             return;

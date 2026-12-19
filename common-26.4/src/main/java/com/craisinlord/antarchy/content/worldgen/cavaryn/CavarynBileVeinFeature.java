@@ -54,6 +54,7 @@ public record CavarynBileVeinFeature() implements Feature {
 
             return growVeinNetwork(level, start, bileVeinBlock, bileBlock, random);
         } catch (RuntimeException exception) {
+            Antarchy.LOGGER.error("Failed to place bile vein at {}", origin, exception);
             return false;
         }
     }

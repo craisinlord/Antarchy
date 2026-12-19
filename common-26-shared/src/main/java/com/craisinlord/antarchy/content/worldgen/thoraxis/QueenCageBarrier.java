@@ -8,6 +8,7 @@ import com.craisinlord.anthology.gravity.GravityApi;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -17,8 +18,8 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.level.ChunkPos;
@@ -32,6 +33,8 @@ public final class QueenCageBarrier {
     private static final int SYNC_INTERVAL_TICKS = 20;
     private static final double SYNC_RANGE = 288.0D;
     private static final double ACTIVE_RANGE = 128.0D;
+    private static final int GUEST_INTERVAL_TICKS = 4;
+    private static final double GUEST_MARGIN = 12.0D;
     private static final int SCAN_CHUNKS = 12;
     private static final int SCAN_STEP = 4;
 
@@ -44,6 +47,7 @@ public final class QueenCageBarrier {
         sent.keySet().removeIf(player -> player.isRemoved() || player.level() != level);
         if (level.players().isEmpty()) {
             sent.clear();
+            cages.guests().clear();
             if (!cages.plateManagers().isEmpty()) {
                 QueenCagePlates.tick(level, Set.of());
             }
@@ -55,6 +59,7 @@ public final class QueenCageBarrier {
         if (sync) {
             structure = level.registryAccess().lookupOrThrow(Registries.STRUCTURE).get(QueenCageStructure.KEY).map(holder -> holder.value()).orElse(null);
         }
+        Map<Long, Integer> stages = new HashMap<>();
         for (ServerPlayer player : level.players()) {
             if (sync) {
                 discover(level, player, structure);
@@ -68,7 +73,7 @@ public final class QueenCageBarrier {
             if (sync) {
                 List<Integer> flat = new ArrayList<>(near.size() * 3);
                 for (QueenCageLayout cage : near) {
-                    int fighting = fighting(level, cage);
+                    int fighting = stages.computeIfAbsent(cage.id(), ignored -> fighting(level, cage));
                     if (fighting == 0 && cages.isOpened(cage.id())) {
                         continue;
                     }
@@ -83,8 +88,13 @@ public final class QueenCageBarrier {
             }
         }
         QueenCagePlates.tick(level, active);
+        cages.guests().keySet().removeIf(id -> !cages.isActive(id) || active.stream().noneMatch(cage -> cage.id() == id));
         for (QueenCageLayout cage : active) {
-            if (!cages.isOpened(cage.id())) {
+            if (sync) {
+                cages.setFighting(cage.id(), stages.computeIfAbsent(cage.id(), ignored -> fighting(level, cage)) > 0);
+                QueenCageSeal.update(level, cage, !cages.isActive(cage.id()));
+            }
+            if (cages.isActive(cage.id())) {
                 hold(level, cage);
             }
         }
@@ -148,18 +158,30 @@ public final class QueenCageBarrier {
     }
 
     private static void hold(ServerLevel level, QueenCageLayout cage) {
-        for (Entity entity : level.getEntities((Entity) null, reach(cage), entity -> !(entity instanceof Player) && entity.isAlive()
-                && cage.inBand(entity.getX(), entity.getY(), entity.getZ()))) {
-            if (entity instanceof Projectile projectile && projectile.getOwner() instanceof QueenEntity) {
-                level.sendParticles(ParticleTypes.END_ROD, entity.getX(), entity.getY(), entity.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.04D);
-                level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), BlockSounds.vanilla("block.amethyst_block.hit"), SoundSource.HOSTILE, 1.0F, 0.6F);
-                entity.discard();
+        Map<Long, List<LivingEntity>> watched = QueenCages.get(level).guests();
+        List<LivingEntity> guests = watched.get(cage.id());
+        if (guests == null || Math.floorMod(level.getGameTime() + cage.id(), GUEST_INTERVAL_TICKS) == 0) {
+            guests = level.getEntitiesOfClass(LivingEntity.class, reach(cage).inflate(GUEST_MARGIN), entity -> !(entity instanceof Player));
+            watched.put(cage.id(), guests);
+        }
+        for (LivingEntity living : guests) {
+            boolean inside = cage.inCage(living.getX(), living.getY(), living.getZ());
+            if (!living.isAlive() || !inside && !cage.inBand(living.getX(), living.getY(), living.getZ())) {
                 continue;
             }
-            if (entity instanceof LivingEntity living) {
+            if (QueenCageGuests.unwelcome(living)) {
+                QueenCageGuests.turnAway(level, cage, (Mob) living);
+            } else if (!inside) {
                 GravityApi.setWorldVelocity(living, QueenCageLayout.pulled(GravityApi.getWorldVelocity(living),
                         cage.inward(living.getX(), living.getZ()), living.onGround()));
             }
+        }
+        for (Projectile shot : level.getEntitiesOfClass(Projectile.class, reach(cage), shot -> shot.isAlive()
+                && cage.inBand(shot.getX(), shot.getY(), shot.getZ()) && !cage.inCage(shot.getX(), shot.getY(), shot.getZ())
+                && shot.getOwner() instanceof QueenEntity)) {
+            level.sendParticles(ParticleTypes.END_ROD, shot.getX(), shot.getY(), shot.getZ(), 8, 0.2D, 0.2D, 0.2D, 0.04D);
+            level.playSound(null, shot.getX(), shot.getY(), shot.getZ(), BlockSounds.vanilla("block.amethyst_block.hit"), SoundSource.HOSTILE, 1.0F, 0.6F);
+            shot.discard();
         }
     }
 }

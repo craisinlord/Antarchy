@@ -19,4 +19,18 @@ public final class PendingSteps {
         steps.cancel();
         return target;
     }
+
+    public static void finish(Entity entity) {
+        InterpolationHandler steps = entity.getInterpolation();
+        if (steps == null || !steps.hasActiveInterpolation()) {
+            return;
+        }
+        Vec3 position = steps.position();
+        float yRot = steps.yRot();
+        float xRot = steps.xRot();
+        steps.cancel();
+        entity.setPos(position);
+        entity.setYRot(yRot % 360.0F);
+        entity.setXRot(xRot % 360.0F);
+    }
 }

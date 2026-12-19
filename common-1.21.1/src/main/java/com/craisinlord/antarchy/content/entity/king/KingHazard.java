@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.entity.king;
 
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -10,6 +11,7 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 abstract class KingHazard {
     protected final KingFight fight;
@@ -166,19 +168,22 @@ abstract class KingHazard {
         private static final double STAYS = 0.12D;
         private static final double WIDE = 2.4D;
         private static final double TALL = 3.0D;
+        private static final double MIDDLE = 1.0D;
         private final KingHead head;
         private final Vec3 to;
         private final double flies;
         private final boolean patch;
+        private final boolean high;
         private final KingShotEntity shown;
         private boolean landed;
 
-        private Shot(KingFight fight, KingHead head, Vec3 mouth, Vec3 to, double flies, boolean patch) {
+        private Shot(KingFight fight, KingHead head, Vec3 mouth, Vec3 to, double flies, boolean patch, boolean high) {
             super(fight, KingHit.SHOT, flies + STAYS);
             this.head = head;
             this.to = to;
             this.flies = flies;
-            this.patch = patch && head != KingHead.CROWN;
+            this.patch = patch && !high && head != KingHead.CROWN;
+            this.high = high;
             this.shown = KingShotEntity.fire(fight.level(), mouth, to.add(0.0D, 0.5D, 0.0D), fight.now(), fight.tick(flies), head, fight.boss().isGlimmerEcho());
             fight.effects().burst(head, mouth, 0.5D);
             fight.effects().sound(head == KingHead.CROWN ? AntarchySoundEvents.KING_BEAM_SHOOT.get() : AntarchySoundEvents.KING_FIREBALL_SHOOT.get(), mouth, 3.0F,
@@ -187,9 +192,10 @@ abstract class KingHazard {
 
         static Shot at(KingFight fight, KingHead head, LivingEntity foe, double lead, boolean patch) {
             Vec3 mouth = fight.mouth(head);
-            double flies = Math.max(SLOWEST, KingFight.apart(mouth, foe.position()) / SPEED);
+            boolean high = fight.place().up(foe) > TALL;
+            double flies = Math.max(SLOWEST, (high ? mouth.distanceTo(foe.position()) : KingFight.apart(mouth, foe.position())) / SPEED);
             Vec3 to = fight.read().lead(foe, flies * lead * KingFight.TICKS, 10.0D);
-            return new Shot(fight, head, mouth, fight.place().inside(to, 2.0D), flies, patch);
+            return new Shot(fight, head, mouth, high ? to.add(0.0D, MIDDLE, 0.0D) : fight.place().inside(to, 2.0D), flies, patch, high);
         }
 
         @Override
@@ -211,7 +217,7 @@ abstract class KingHazard {
 
         @Override
         boolean touches(LivingEntity foe, Vec3 at, double up, double age) {
-            return this.landed && up < TALL && KingFight.apart(at, this.to) < WIDE;
+            return this.landed && (this.high ? Math.abs(at.y + MIDDLE - this.to.y) < TALL : up < TALL) && KingFight.apart(at, this.to) < WIDE;
         }
 
         @Override
@@ -265,7 +271,7 @@ abstract class KingHazard {
         @Override
         boolean touches(LivingEntity foe, Vec3 at, double up, double age) {
             double along = KingFight.along(at, this.fight.boss().position(), this.way);
-            return along > BEHIND && along < AHEAD && Math.abs(KingFight.across(at, this.fight.boss().position(), this.way)) < HALF
+            return at.y < this.fight.boss().getY() + KingEntity.GAMEPLAY_HEIGHT && along > BEHIND && along < AHEAD && Math.abs(KingFight.across(at, this.fight.boss().position(), this.way)) < HALF
                     && this.fight.now() - this.crouched.getOrDefault(foe.getUUID(), Long.MIN_VALUE / 2L) > RISING_TICKS;
         }
     }
@@ -292,6 +298,7 @@ abstract class KingHazard {
             private final Vec3 at;
             private final List<KingSpikeEntity> spikes = new ArrayList<>();
             private double breaks = Double.MAX_VALUE;
+            private int wavesPassed;
             private boolean gone;
 
             Ice(KingFight fight, Vec3 at, Vec3 way) {
@@ -336,8 +343,12 @@ abstract class KingHazard {
                     this.fight.effects().shake(0.6F, 24);
                 }
                 for (Ice piece : this.ice) {
-                    if (!piece.gone && piece.breaks > age + CRACKS && edge > this.lane.along(piece.at.x - this.centre.x, piece.at.z - this.centre.z) + PASSED && this.sheltered(piece)) {
-                        piece.breaks = age + CRACKS;
+                    if (piece.wavesPassed > i || edge <= this.lane.along(piece.at.x - this.centre.x, piece.at.z - this.centre.z) + PASSED) {
+                        continue;
+                    }
+                    piece.wavesPassed = i + 1;
+                    if (!piece.gone && this.sheltered(piece) && !this.spared(piece)) {
+                        piece.breaks = Math.min(piece.breaks, age + CRACKS);
                     }
                 }
             }
@@ -354,12 +365,25 @@ abstract class KingHazard {
         }
 
         private boolean sheltered(Ice piece) {
-            for (LivingEntity foe : this.fight.foes()) {
-                if (KingFight.apart(piece.at.add(KingFight.heading(this.angle).scale(3.0D)), foe.position()) < NEAR) {
-                    return true;
+            return this.fight.foes().stream().anyMatch(foe -> this.coverOf(foe) == piece);
+        }
+
+        private boolean spared(Ice piece) {
+            return piece == this.ice.get(this.ice.size() / 2) && this.ice.stream().anyMatch(other -> other != piece && this.sheltered(other));
+        }
+
+        @Nullable
+        private Ice coverOf(LivingEntity foe) {
+            Ice nearest = null;
+            double least = NEAR;
+            for (Ice piece : this.ice) {
+                double away = KingFight.apart(piece.at.add(KingFight.heading(this.angle).scale(3.0D)), foe.position());
+                if (!piece.gone && away < least) {
+                    least = away;
+                    nearest = piece;
                 }
             }
-            return false;
+            return nearest;
         }
 
         @Override

@@ -10,19 +10,21 @@ import net.minecraft.world.phys.Vec3;
 final class KrakenMotion {
     static final double SWAY_FORWARD = 0.7D;
     static final double SWAY_UP = 0.5D;
-    private static final double SEA_DISTANCE = 15.0D;
+    private static final double SEA_NEAREST = 8.0D;
+    private static final double SEA_DISTANCE = 12.0D;
     private static final double SEA_SPEED = 2.6D;
-    private static final double SKY_BOB = 1.5D;
+    private static final double SKY_BOB = 0.75D;
     private static final double TOWARDS_FURTHEST = 0.35D;
     private static final int LEG_TICKS = 50;
     private static final float IDLE_TURN = 3.0F;
     private static final int FLYING_LOOP_TICKS = 70;
-    private static final double ORBIT = KrakenSky.RING * 2.0D;
+    private static final double ORBIT = KrakenSky.RING + 12.0D;
     private static final double ORBIT_SPEED = 10.0D;
     private static final double JOIN_TICKS = 30.0D;
-    private static final int ORBIT_LEG_TICKS = 10;
-    private static final int ORBIT_AHEAD_TICKS = 40;
-    private static final int ORBIT_KEY_TICKS = 5;
+    private static final double JOIN_TICKS_A_BLOCK = 1.4D;
+    private static final int ORBIT_LEG_TICKS = 15;
+    private static final int ORBIT_AHEAD_TICKS = 30;
+    private static final int ORBIT_KEY_TICKS = 3;
     private static final float ORBIT_TURN = 4.0F;
     private static final long NEVER = Long.MIN_VALUE / 2L;
 
@@ -34,6 +36,7 @@ final class KrakenMotion {
     private double orbitAngle;
     private double orbitDirection = 1.0D;
     private Vec3 orbitStart = Vec3.ZERO;
+    private double joinTicks = JOIN_TICKS;
 
     KrakenMotion(KrakenFight fight) {
         this.fight = fight;
@@ -75,6 +78,8 @@ final class KrakenMotion {
                 double toward = Math.atan2(target.getX() - middle.x, target.getZ() - middle.z);
                 this.orbitDirection = Mth.wrapDegrees(Math.toDegrees(toward - this.orbitAngle)) >= 0.0D ? 1.0D : -1.0D;
             }
+            this.joinTicks = 1.0D;
+            this.joinTicks = Math.max(JOIN_TICKS, from.distanceTo(this.orbitAt(now + 1L, middle)) * JOIN_TICKS_A_BLOCK);
             this.nextLeg = now;
         }
         boss.turnTo(KrakenFight.yawTo(boss.base(), middle), ORBIT_TURN);
@@ -91,9 +96,9 @@ final class KrakenMotion {
 
     private Vec3 orbitAt(long tick, Vec3 middle) {
         double angle = this.orbitAngle + this.orbitDirection * ORBIT_SPEED / ORBIT * (tick - this.orbitFrom) / KrakenFight.TICKS;
-        double bob = Mth.sin((float) (tick * 0.01D)) * SKY_BOB;
+        double bob = (1.0D + Mth.sin((float) (tick * 0.01D))) * SKY_BOB;
         Vec3 on = new Vec3(middle.x + Math.sin(angle) * ORBIT, this.fight.site().skyFeet() + bob, middle.z + Math.cos(angle) * ORBIT);
-        double join = Mth.clamp((tick - this.orbitFrom) / JOIN_TICKS, 0.0D, 1.0D);
+        double join = Mth.clamp((tick - this.orbitFrom) / this.joinTicks, 0.0D, 1.0D);
         return this.orbitStart.lerp(on, join * join * (3.0D - 2.0D * join));
     }
 
@@ -113,8 +118,9 @@ final class KrakenMotion {
             aim = aim.lerp(furthest.position(), TOWARDS_FURTHEST);
         }
         Vec3 away = KrakenFight.flat(from.subtract(aim));
+        double distance = Mth.clamp(away.length(), SEA_NEAREST, SEA_DISTANCE);
         away = away.lengthSqr() < 1.0E-4D ? new Vec3(0.0D, 0.0D, 1.0D) : away.normalize();
-        Vec3 spot = aim.add(away.scale(SEA_DISTANCE));
+        Vec3 spot = aim.add(away.scale(distance));
         Vec3 origin = site.origin();
         Vec3 leash = KrakenFight.flat(spot.subtract(origin));
         if (leash.length() > KrakenSky.RING * 4.0D) {

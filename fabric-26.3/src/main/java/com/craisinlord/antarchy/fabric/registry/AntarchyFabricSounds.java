@@ -362,12 +362,17 @@ public final class AntarchyFabricSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> SKULKING_FRIGHT_BITE = registerSoundEvent("skulking_fright_bite");
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SKULKING_FRIGHT_FLY_LOOP = registerSoundEvent("skulking_fright_fly_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> SKULKING_FRIGHT_HUSH = registerSoundEvent("skulking_fright_hush");
     public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_IDLE = registerSoundEvent("hercules_beetle_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_HURT = registerSoundEvent("hercules_beetle_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_ATTACK = registerSoundEvent("hercules_beetle_attack");
     public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_CRY = registerSoundEvent("hercules_beetle_cry");
     public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_CHARGE_START = registerSoundEvent("hercules_beetle_charge_start");
     public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_KNOCKED_DOWN = registerSoundEvent("hercules_beetle_knocked_down");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_DEATH = registerSoundEvent("hercules_beetle_death");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_STEP = registerSoundEvent("hercules_beetle_step");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_FLY = registerSoundEvent("hercules_beetle_fly");
+    public static final DeferredHolder<SoundEvent, SoundEvent> HERCULES_BEETLE_WING_QUIRK = registerSoundEvent("hercules_beetle_wing_quirk");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPRINGBUG_IDLE = registerSoundEvent("springbug_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPIT_BUG_IDLE = registerSoundEvent("spit_bug_idle");
     public static final DeferredHolder<SoundEvent, SoundEvent> SPRINGBUG_HURT = registerSoundEvent("springbug_hurt");
@@ -378,6 +383,8 @@ public final class AntarchyFabricSounds {
     public static final DeferredHolder<SoundEvent, SoundEvent> BRUTALFLY_SCREECH = registerSoundEvent("brutalfly_screech");
     public static final DeferredHolder<SoundEvent, SoundEvent> BRUTALFLY_THEME_INTRO = registerSoundEvent("brutalfly_theme_intro");
     public static final DeferredHolder<SoundEvent, SoundEvent> BRUTALFLY_THEME_LOOP = registerSoundEvent("brutalfly_theme_loop");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANTZILLA_THEME_INTRO = registerSoundEvent("antzilla_theme_intro");
+    public static final DeferredHolder<SoundEvent, SoundEvent> ANTZILLA_THEME_LOOP = registerSoundEvent("antzilla_theme_loop");
     public static final DeferredHolder<SoundEvent, SoundEvent> BRUTALFLY_HURT = registerSoundEvent("brutalfly_hurt");
     public static final DeferredHolder<SoundEvent, SoundEvent> BRUTALFLY_CHARGE = registerSoundEvent("brutalfly_charge");
     public static final DeferredHolder<SoundEvent, SoundEvent> BRUTALFLY_SPLAT = registerSoundEvent("brutalfly_splat");

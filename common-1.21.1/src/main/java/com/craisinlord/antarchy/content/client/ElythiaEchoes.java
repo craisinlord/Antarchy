@@ -19,7 +19,6 @@ import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.PlayerSkin;
 import net.minecraft.core.BlockPos;
-import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.Vec3;
@@ -44,12 +43,6 @@ public final class ElythiaEchoes {
     private static final float BASE_ALPHA = 0.3F;
     private static final int TINT = 0xE6DCFF;
     private static final float PLAYER_SCALE = 0.9375F;
-
-    private static final int REASONS = 4;
-    private static final int REASON_CHECKED = 0;
-    private static final int REASON_DISTANCE = 1;
-    private static final int REASON_STILL = 2;
-    private static final int REASON_INVALID = 3;
 
     private static final List<Sample> SAMPLES = new ArrayList<>();
     private static final RandomSource RANDOM = RandomSource.create();
@@ -85,49 +78,9 @@ public final class ElythiaEchoes {
         if (replay != null) {
             tickReplay(player);
         } else if (--cooldown <= 0) {
-            replay = pick(player, new int[REASONS]);
+            replay = pick(player);
             cooldown = replay == null ? RETRY_TICKS : MIN_COOLDOWN_TICKS + RANDOM.nextInt(MAX_COOLDOWN_TICKS - MIN_COOLDOWN_TICKS);
         }
-    }
-
-    public static void handleTest(boolean immediate) {
-        LocalPlayer player = Minecraft.getInstance().player;
-        if (player != null) {
-            player.displayClientMessage(Component.literal(test(immediate)), false);
-        }
-    }
-
-    public static String test(boolean immediate) {
-        Minecraft minecraft = Minecraft.getInstance();
-        LocalPlayer player = minecraft.player;
-        if (player == null || minecraft.level == null || !minecraft.level.dimension().equals(ThrowbackZones.ELYTHIA)) {
-            return "Echoes only appear in Elythia.";
-        }
-        if (!AntarchySettings.elythiaEchoes()) {
-            return "Echoes are turned off in the config.";
-        }
-        float seconds = SAMPLES.size() * SAMPLE_INTERVAL / 20.0F;
-        if (!immediate) {
-            int[] reasons = new int[REASONS];
-            replay = pick(player, reasons);
-            cooldown = replay == null ? RETRY_TICKS : MIN_COOLDOWN_TICKS + RANDOM.nextInt(MAX_COOLDOWN_TICKS - MIN_COOLDOWN_TICKS);
-            if (replay != null) {
-                return "An echo is replaying now.";
-            }
-            float needed = (MIN_LAG_SAMPLES + REPLAY_SAMPLES) * SAMPLE_INTERVAL / 20.0F;
-            if (seconds < needed) {
-                return String.format("No echo yet: %.0fs of path recorded, %.0fs needed. Keep moving around Elythia.", seconds, needed);
-            }
-            return String.format("No echo: of %d stretches from 2 to 4 minutes ago, %d were too close or too far (needs %.0f to %.0f blocks away), %d had too little walking, %d were while riding or sleeping.",
-                    reasons[REASON_CHECKED], reasons[REASON_DISTANCE], MIN_DISTANCE, MAX_DISTANCE, reasons[REASON_STILL], reasons[REASON_INVALID]);
-        }
-        for (int start = SAMPLES.size() - 1 - REPLAY_SAMPLES; start >= 0; start--) {
-            if (suitable(player, start, false, null)) {
-                replay = new Replay(start, true);
-                return "Replaying your most recent walk as an echo.";
-            }
-        }
-        return String.format("Walk around for at least 15 seconds first (%.0fs recorded).", seconds);
     }
 
     public static void render(PoseStack poseStack, MultiBufferSource.BufferSource buffers, Camera camera, float partialTick) {
@@ -202,55 +155,43 @@ public final class ElythiaEchoes {
         }
     }
 
-    private static Replay pick(LocalPlayer player, int[] reasons) {
+    private static Replay pick(LocalPlayer player) {
         int earliest = Math.max(0, SAMPLES.size() - 1 - MAX_LAG_SAMPLES);
         int latest = SAMPLES.size() - 1 - MIN_LAG_SAMPLES;
         List<Integer> candidates = new ArrayList<>();
         for (int start = earliest; start <= latest && start + REPLAY_SAMPLES < SAMPLES.size(); start += PICK_STRIDE) {
-            reasons[REASON_CHECKED]++;
-            if (suitable(player, start, true, reasons)) {
+            if (suitable(player, start)) {
                 candidates.add(start);
             }
         }
-        return candidates.isEmpty() ? null : new Replay(candidates.get(RANDOM.nextInt(candidates.size())), false);
+        return candidates.isEmpty() ? null : new Replay(candidates.get(RANDOM.nextInt(candidates.size())));
     }
 
-    private static boolean suitable(LocalPlayer player, int start, boolean checkDistance, int[] reasons) {
+    private static boolean suitable(LocalPlayer player, int start) {
         boolean moved = false;
         Sample first = SAMPLES.get(start);
         for (int i = start; i <= start + REPLAY_SAMPLES; i++) {
             Sample sample = SAMPLES.get(i);
             if (!sample.valid) {
-                count(reasons, REASON_INVALID);
                 return false;
             }
             double dx = sample.x - player.getX();
             double dz = sample.z - player.getZ();
             double distance = Math.sqrt(dx * dx + dz * dz);
-            if (checkDistance && (distance < MIN_DISTANCE || distance > MAX_DISTANCE || Math.abs(sample.y - player.getY()) > MAX_HEIGHT_DIFFERENCE)) {
-                count(reasons, REASON_DISTANCE);
+            if (distance < MIN_DISTANCE || distance > MAX_DISTANCE || Math.abs(sample.y - player.getY()) > MAX_HEIGHT_DIFFERENCE) {
                 return false;
             }
             if (!moved && Mth.square(sample.x - first.x) + Mth.square(sample.z - first.z) > 16.0D) {
                 moved = true;
             }
         }
-        if (!moved) {
-            count(reasons, REASON_STILL);
-        }
         return moved;
-    }
-
-    private static void count(int[] reasons, int reason) {
-        if (reasons != null) {
-            reasons[reason]++;
-        }
     }
 
     private static void tickReplay(LocalPlayer player) {
         Replay current = replay;
         current.age++;
-        if (!current.test && current.vanishAt < 0) {
+        if (current.vanishAt < 0) {
             float progress = Math.min((float) current.age / SAMPLE_INTERVAL, REPLAY_SAMPLES - 1.0F);
             Sample sample = SAMPLES.get(current.start + (int) progress);
             if (player.distanceToSqr(sample.x, sample.y, sample.z) < VANISH_DISTANCE * VANISH_DISTANCE) {
@@ -302,11 +243,9 @@ public final class ElythiaEchoes {
         private int start;
         private int age;
         private int vanishAt = -1;
-        private final boolean test;
 
-        private Replay(int start, boolean test) {
+        private Replay(int start) {
             this.start = start;
-            this.test = test;
         }
     }
 }

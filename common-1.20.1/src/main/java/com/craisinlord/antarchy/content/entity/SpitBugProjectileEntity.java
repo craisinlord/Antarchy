@@ -2,12 +2,18 @@ package com.craisinlord.antarchy.content.entity;
 
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
 import com.craisinlord.antarchy.content.effect.GoopedEffectHooks;
+import com.craisinlord.antarchy.content.entity.bug.Goo;
+import com.craisinlord.antarchy.content.util.BlockSounds;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -16,23 +22,31 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 public class SpitBugProjectileEntity extends ThrowableItemProjectile {
+    public static final float DEFAULT_DIRECT_HIT_DAMAGE = 8.0F;
     private static final EntityDataAccessor<Boolean> LINGERING =
             SynchedEntityData.defineId(SpitBugProjectileEntity.class, EntityDataSerializers.BOOLEAN);
-    private static final int MAX_FLIGHT_TICKS = 100;
-    private static final int LINGER_DURATION_TICKS = 300;
-    public static final float DEFAULT_DIRECT_HIT_DAMAGE = 8.0F;
-    private static final float LINGER_RADIUS = 1.65F;
+    private static final EntityDataAccessor<Boolean> DRYING =
+            SynchedEntityData.defineId(SpitBugProjectileEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final String PUDDLE_KEY = "Puddle";
+    private static final float GRAVITY = 0.03F;
+    private static final int MAX_FLIGHT_TICKS = 160;
+    private static final double SPLASH = 1.4D;
+    private static final int GOOPED_TICKS = 30;
 
-    private boolean lingering;
     private int lingeringTicks;
-    private float directHitDamage = DEFAULT_DIRECT_HIT_DAMAGE;
+    private int dryingTicks;
+    @Nullable
+    private float[] lie;
 
     public SpitBugProjectileEntity(EntityType<? extends SpitBugProjectileEntity> entityType, Level level) {
         super(entityType, level);
@@ -42,10 +56,44 @@ public class SpitBugProjectileEntity extends ThrowableItemProjectile {
         super(entityType, owner, level);
     }
 
+    public static Vec3 throwTo(Vec3 from, Vec3 to, int ticks) {
+        return Goo.throwTo(from, to, ticks, GRAVITY, false);
+    }
+
+    public static boolean isGooped(LivingEntity entity) {
+        Holder<MobEffect> gooped = GoopedEffectHooks.holder();
+        return gooped != null && entity.hasEffect(gooped.value());
+    }
+
+    public static void applyGooped(LivingEntity target, int durationTicks) {
+        Holder<MobEffect> gooped = GoopedEffectHooks.holder();
+        if (gooped != null) {
+            target.addEffect(new MobEffectInstance(gooped.value(), durationTicks, 0, false, true, true));
+        }
+    }
+
     @Override
     protected void defineSynchedData() {
         super.defineSynchedData();
         this.entityData.define(LINGERING, false);
+        this.entityData.define(DRYING, false);
+    }
+
+    @Override
+    public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        if (this.isLingering()) {
+            tag.putInt(PUDDLE_KEY, this.lingeringTicks);
+        }
+    }
+
+    @Override
+    public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.contains(PUDDLE_KEY)) {
+            this.entityData.set(LINGERING, true);
+            this.lingeringTicks = tag.getInt(PUDDLE_KEY);
+        }
     }
 
     @Override
@@ -55,7 +103,7 @@ public class SpitBugProjectileEntity extends ThrowableItemProjectile {
 
     @Override
     protected float getGravity() {
-        return (float) (0.03D);
+        return GRAVITY;
     }
 
     @Override
@@ -68,128 +116,155 @@ public class SpitBugProjectileEntity extends ThrowableItemProjectile {
         return false;
     }
 
-    private boolean isOwnersMinion(Entity entity) {
-        Entity owner = this.getOwner();
-        return owner != null && entity instanceof ScorpionEntity scorpion && scorpion.isSummonedFor(owner.getUUID());
+    @Override
+    public AABB getBoundingBoxForCulling() {
+        return this.isLingering() ? this.getBoundingBox().inflate(Goo.CELLS / 2.0D, 1.0D, Goo.CELLS / 2.0D) : super.getBoundingBoxForCulling();
     }
 
     @Override
     protected boolean canHitEntity(Entity target) {
-        return !this.isOwnersMinion(target) && super.canHitEntity(target);
+        return !(target instanceof SpitBugEntity) && !(target instanceof SpringbugEntity) && super.canHitEntity(target);
     }
 
     public boolean isLingering() {
         return this.entityData.get(LINGERING);
     }
 
-    public float getRenderScale(float partialTick) {
-        if (!this.isLingering()) {
-            return 0.65F;
-        }
-        float progress = Math.min(1.0F, (this.lingeringTicks + partialTick) / 8.0F);
-        return 0.6F + progress * 0.5F;
+    public boolean isDrying() {
+        return this.entityData.get(DRYING);
+    }
+
+    public float spread(float partialTick) {
+        float grown = Math.min(1.0F, (this.lingeringTicks + partialTick) / 5.0F);
+        return this.isDrying() ? grown * Math.max(0.0F, 1.0F - (this.dryingTicks + partialTick) / Goo.DRIES) : grown;
+    }
+
+    @Nullable
+    public float[] lie() {
+        return this.lie;
+    }
+
+    public void launch(Vec3 from, Vec3 velocity) {
+        this.setPos(from.x, from.y, from.z);
+        this.setDeltaMovement(velocity);
+        this.hasImpulse = true;
+    }
+
+    public void splat(Vec3 floor) {
+        this.entityData.set(LINGERING, true);
+        this.lingeringTicks = 0;
+        this.noPhysics = true;
+        this.setPos(Math.round(floor.x), floor.y, Math.round(floor.z));
+        this.setDeltaMovement(Vec3.ZERO);
+        this.hasImpulse = true;
+        this.playSound(BlockSounds.vanilla("block.slime_block.place"), 1.0F, 0.7F);
+    }
+
+    public void dryUp() {
+        this.lingeringTicks = Math.max(this.lingeringTicks, Goo.LASTS - Goo.DRIES);
     }
 
     @Override
     public void tick() {
         if (this.isLingering()) {
-            this.tickLingering();
+            this.tickPuddle();
             return;
         }
-
         super.tick();
-        if (this.tickCount > MAX_FLIGHT_TICKS) {
-            this.discard();
-            return;
-        }
-
         if (this.level().isClientSide) {
             this.level().addParticle(ParticleTypes.ITEM_SLIME, this.getX(), this.getY(), this.getZ(), 0.0D, 0.0D, 0.0D);
-        }
-    }
-
-    private void tickLingering() {
-        this.lingeringTicks++;
-        this.setDeltaMovement(Vec3.ZERO);
-
-        if (this.level().isClientSide) {
-            double radius = 0.4D + this.random.nextDouble() * 0.45D;
-            this.level().addParticle(
-                    ParticleTypes.ITEM_SLIME,
-                    this.getX() + (this.random.nextDouble() - 0.5D) * radius,
-                    this.getY() + 0.04D,
-                    this.getZ() + (this.random.nextDouble() - 0.5D) * radius,
-                    0.0D,
-                    0.0D,
-                    0.0D
-            );
-            return;
-        }
-
-        if (this.lingeringTicks % 4 == 0) {
-            this.applyLingeringSpit();
-        }
-
-        if (this.lingeringTicks >= LINGER_DURATION_TICKS) {
+        } else if (this.tickCount > MAX_FLIGHT_TICKS) {
             this.discard();
         }
     }
 
-    private void applyLingeringSpit() {
-        for (LivingEntity target : this.level().getEntitiesOfClass(
-                LivingEntity.class,
-                this.getBoundingBox().inflate(LINGER_RADIUS, 0.6D, LINGER_RADIUS),
-                entity -> entity.isAlive() && entity != this.getOwner() && !this.isOwnersMinion(entity)
-        )) {
-            applyGooped(target, 30);
-            target.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), new Vec3(0.2D, 0.0D, 0.2D));
+    private void tickPuddle() {
+        this.lingeringTicks++;
+        this.setDeltaMovement(Vec3.ZERO);
+        if (this.level().isClientSide) {
+            this.dryingTicks = this.isDrying() ? this.dryingTicks + 1 : 0;
+            if (this.lie == null || this.lingeringTicks % 10 == 2) {
+                this.lie = Goo.lie(this.level(), this.position());
+            }
+            return;
         }
+        if (this.lingeringTicks >= Goo.LASTS - Goo.DRIES) {
+            this.entityData.set(DRYING, true);
+        }
+        if (this.lingeringTicks % 4 == 0) {
+            BlockPos here = BlockPos.containing(this.getX(), this.getY() + 0.1D, this.getZ());
+            if (this.washedAway(here)) {
+                this.playSound(BlockSounds.vanilla("block.slime_block.break"), 0.8F, 1.3F);
+                this.discard();
+                return;
+            }
+            for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, this.getBoundingBox().inflate(Goo.RADIUS + 1.0D, 0.6D, Goo.RADIUS + 1.0D),
+                    entity -> entity.isAlive() && !entity.isSpectator() && !(entity instanceof SpitBugEntity) && Goo.covers(this, entity))) {
+                applyGooped(target, GOOPED_TICKS);
+            }
+        }
+        if (this.lingeringTicks >= Goo.LASTS) {
+            this.discard();
+        }
+    }
 
-        if (this.level() instanceof ServerLevel serverLevel) {
-            serverLevel.sendParticles(ParticleTypes.ITEM_SLIME, this.getX(), this.getY() + 0.05D, this.getZ(), 3, 0.45D, 0.02D, 0.45D, 0.0D);
+    private boolean washedAway(BlockPos here) {
+        for (BlockPos near : BlockPos.betweenClosed(here.offset(-1, 0, -1), here)) {
+            if (this.level().getFluidState(near).is(FluidTags.WATER)) {
+                return true;
+            }
         }
+        return false;
     }
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
-        if (!this.level().isClientSide && result.getEntity() instanceof LivingEntity livingTarget) {
-            Entity owner = this.getOwner();
-            if (owner instanceof SpitBugEntity && this.level() instanceof ServerLevel serverLevel) {
-                livingTarget.hurt(AntarchyDamageSources.spitBugDisrespect(serverLevel, this, owner), this.directHitDamage);
-            } else if (owner instanceof LivingEntity livingOwner) {
-                livingTarget.hurt(this.damageSources().mobProjectile(this, livingOwner), this.directHitDamage);
-            } else {
-                livingTarget.hurt(this.damageSources().magic(), this.directHitDamage);
-            }
-            applyGooped(livingTarget, GoopedEffectHooks.PROJECTILE_DURATION_TICKS);
-            livingTarget.makeStuckInBlock(Blocks.HONEY_BLOCK.defaultBlockState(), new Vec3(0.25D, 0.0D, 0.25D));
+        if (this.level().isClientSide) {
+            return;
         }
-
-        this.beginLingering(result.getLocation());
+        Vec3 at = this.position();
+        this.splash(result.getEntity(), at);
+        BlockHitResult floor = this.level().clip(new ClipContext(at, at.add(0.0D, -5.0D, 0.0D),
+                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, this));
+        if (floor.getType() == HitResult.Type.MISS) {
+            this.discard();
+        } else {
+            this.splat(floor.getLocation());
+        }
     }
 
     @Override
     protected void onHitBlock(BlockHitResult result) {
-        this.beginLingering(result.getLocation());
-    }
-
-    private void beginLingering(Vec3 location) {
-        if (this.isLingering()) {
+        Vec3 at = result.getLocation();
+        if (result.getDirection() == Direction.UP) {
+            if (!this.level().isClientSide) {
+                this.splash(null, at);
+                this.splat(at);
+            }
             return;
         }
-
-        this.lingering = true;
-        this.entityData.set(LINGERING, true);
-        this.lingeringTicks = 0;
-        this.noPhysics = true;
-        this.setPos(location.x, location.y + 0.05D, location.z);
-        this.setDeltaMovement(Vec3.ZERO);
+        Vec3 off = new Vec3(result.getDirection().getStepX(), result.getDirection().getStepY(), result.getDirection().getStepZ()).scale(0.35D);
+        this.setPos(at.x + off.x, at.y + off.y, at.z + off.z);
+        this.setDeltaMovement(0.0D, Math.min(0.0D, this.getDeltaMovement().y) * 0.3D, 0.0D);
     }
 
-    private static void applyGooped(LivingEntity target, int durationTicks) {
-        Holder<MobEffect> gooped = GoopedEffectHooks.holder();
-        if (gooped != null) {
-            target.addEffect(new MobEffectInstance(gooped.value(), durationTicks, 0, false, true, true));
+    private void splash(@Nullable Entity direct, Vec3 at) {
+        if (!(this.level() instanceof ServerLevel serverLevel)) {
+            return;
+        }
+        serverLevel.sendParticles(ParticleTypes.ITEM_SLIME, at.x, at.y + 0.2D, at.z, 30, 0.8D, 0.2D, 0.8D, 0.1D);
+        Entity owner = this.getOwner();
+        for (LivingEntity target : this.level().getEntitiesOfClass(LivingEntity.class, new AABB(at, at).inflate(SPLASH + 1.0D, 1.5D, SPLASH + 1.0D), Entity::isAlive)) {
+            double x = target.getX() - at.x;
+            double z = target.getZ() - at.z;
+            double reach = SPLASH + target.getBbWidth() * 0.5D;
+            if (target != direct && (x * x + z * z > reach * reach || !this.canHitEntity(target))) {
+                continue;
+            }
+            target.hurt(owner instanceof SpitBugEntity
+                    ? AntarchyDamageSources.spitBugDisrespect(serverLevel, this, owner)
+                    : this.damageSources().magic(), DEFAULT_DIRECT_HIT_DAMAGE);
+            applyGooped(target, target == direct ? GoopedEffectHooks.PROJECTILE_DURATION_TICKS : GOOPED_TICKS * 2);
         }
     }
 }

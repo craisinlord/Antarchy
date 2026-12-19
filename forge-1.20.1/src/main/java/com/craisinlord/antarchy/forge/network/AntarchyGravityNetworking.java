@@ -108,7 +108,7 @@ public final class AntarchyGravityNetworking {
                 return;
             }
 
-            if (!(serverPlayer.getMainHandItem().getItem() instanceof GravityGunItem)) {
+            if (!Double.isFinite(payload.distanceDelta()) || !(serverPlayer.getMainHandItem().getItem() instanceof GravityGunItem)) {
                 return;
             }
 
@@ -145,7 +145,7 @@ public final class AntarchyGravityNetworking {
     private static void handleTemporalTunerScroll(TemporalTunerScrollPayload payload, AntarchyPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer serverPlayer
-                    && TemporalTunerItem.isAvailable(serverPlayer)) {
+                    && Double.isFinite(payload.delta()) && TemporalTunerItem.isAvailable(serverPlayer)) {
                 TemporalTunerItem.adjust(serverPlayer, payload.delta());
             }
         });

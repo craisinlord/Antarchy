@@ -4,88 +4,120 @@ import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public enum KingMove {
-    NONE(null, 0.0D, false),
-    BITE("bite", 1.0D, false),
-    SHOOT("shoot", 1.25D, false),
-    ROAR("minion_spawn", 2.9167D, false),
-    GUST("wing_gust", 2.75D, false),
-    STOMP("stomp", 1.25D, false),
-    FLY("fly", 2.0D, false),
-    WALK("walk", 2.0D, false),
-    STRUCK("death", 1.25D, true),
-    DEFEAT("death", 1.25D, true),
-    WRITE("ice_write", 1.25D, false),
-    DECREE("crown_decree", 2.0D, false),
-    BREATH("fire_breath", 2.6D, false),
-    FLINCH("flinch", 0.6D, false),
-    COURT_BOW("court_bow", 3.6D, false),
-    AUDIENCE("audience", 3.6D, false),
-    SUMMON_FIRE("summon_l", 1.8D, false),
-    SUMMON_ICE("summon_r", 1.8D, false),
-    SUMMON_SIDES("summon_lr", 1.8D, false),
-    SUMMON_RISE("summon_c", 1.8D, false),
-    SUMMON_LOW("summon_down", 1.8D, false),
-    HALT("halt", 3.6D, false);
+    NONE(null, 0.0D, Ends.OVER),
+    BITE_FIRE("snap_l", 1.25D, Ends.OVER, KingHead.FIRE),
+    BITE_CROWN("snap_c", 1.25D, Ends.OVER, KingHead.CROWN),
+    BITE_ICE("snap_r", 1.25D, Ends.OVER, KingHead.ICE),
+    SHOOT_FIRE("spit_l", 1.25D, Ends.OVER, KingHead.FIRE),
+    SHOOT_CROWN("spit_c", 1.25D, Ends.OVER, KingHead.CROWN),
+    SHOOT_ICE("spit_r", 1.25D, Ends.OVER, KingHead.ICE),
+    FLINCH_FIRE("flinch_l", 0.6D, Ends.OVER, KingHead.FIRE),
+    FLINCH_CROWN("flinch_c", 0.6D, Ends.OVER, KingHead.CROWN),
+    FLINCH_ICE("flinch_r", 0.6D, Ends.OVER, KingHead.ICE),
+    GUST("wing_gust", 2.75D, Ends.OVER),
+    FLY("fly", 2.0D, Ends.LOOPS),
+    WALK("walk", 2.0D, Ends.LOOPS),
+    SWOOP("swoop", 1.2D, Ends.LOOPS),
+    CONDUCT("conduct", 2.4D, Ends.LOOPS),
+    MARCH_RIGHT("march_r", 2.7D, Ends.OVER),
+    MARCH_LEFT("march_l", 2.7D, Ends.OVER),
+    GATE("gate", 4.75D, Ends.OVER),
+    CROSS("cross", 2.95D, Ends.OVER),
+    SWEEP_RIGHT("sweep_r", 2.55D, Ends.STAYS),
+    SWEEP_LEFT("sweep_l", 2.55D, Ends.STAYS),
+    ICE_WALL("ice_wall", 1.7D, Ends.OVER),
+    FIRE_WALL("fire_wall", 2.45D, Ends.OVER),
+    STORM_THROW("storm_throw", 1.4D, Ends.OVER),
+    REAR_SLAM("rear_slam", 2.1D, Ends.OVER),
+    TAKEOFF("takeoff", 0.9D, Ends.STAYS),
+    HANG("hang", 1.1D, Ends.STAYS),
+    DIVE("dive", 0.4D, Ends.STAYS),
+    LAND("land", 1.3D, Ends.OVER),
+    ALIGHT("alight", 0.9D, Ends.OVER),
+    STAMP_RIGHT("stamp_r", 1.15D, Ends.OVER),
+    STAMP_LEFT("stamp_l", 1.15D, Ends.OVER),
+    SPEAK("speak_law", 2.0D, Ends.OVER),
+    KNEEL("kneel", 3.2D, Ends.HELD),
+    DRAGGED("dragged", 3.2D, Ends.HELD),
+    STUCK_FIRE("stuck_l", 3.2D, Ends.HELD),
+    STUCK_CROWN("stuck_c", 3.2D, Ends.HELD),
+    STUCK_ICE("stuck_r", 3.2D, Ends.HELD),
+    CUT_RIGHT("cut_r", 2.1D, Ends.OVER),
+    CUT_LEFT("cut_l", 2.1D, Ends.OVER),
+    ENRAGE("enrage", 2.4D, Ends.OVER),
+    DEFEAT("death", 1.25D, Ends.STAYS);
 
-    public static final double BREATH_OPENS = 0.4D;
-    public static final double HALT_LENGTH = 3.6D;
-
-    public static final double SNAP = 0.625D;
     public static final double WHIP = 0.62D;
-    public static final double GUST_DOWN = 0.96D;
-    public static final double SLAM = 0.29D;
-
+    public static final double SNAP = 0.625D;
+    private static final double HELD_FROM = 0.8D;
     private static final KingMove[] VALUES = values();
+    public static final int COUNT = VALUES.length;
 
     @Nullable
     private final String clip;
     private final double length;
-    private final boolean rests;
+    private final Ends ends;
+    @Nullable
+    private final KingHead only;
 
-    KingMove(@Nullable String clip, double length, boolean rests) {
+    private enum Ends {
+        OVER,
+        STAYS,
+        LOOPS,
+        HELD
+    }
+
+    KingMove(@Nullable String clip, double length, Ends ends) {
+        this(clip, length, ends, null);
+    }
+
+    KingMove(@Nullable String clip, double length, Ends ends, @Nullable KingHead only) {
         this.clip = clip;
         this.length = length;
-        this.rests = rests;
+        this.ends = ends;
+        this.only = only;
     }
 
     public static KingMove byId(int id) {
         return VALUES[Mth.clamp(id, 0, VALUES.length - 1)];
     }
 
-    @Nullable
-    public String clip(@Nullable KingHead head) {
-        if (this == BITE && head != null) {
-            return head.biteClip();
-        }
-        if (this == SHOOT && head != null) {
-            return head.shootClip();
-        }
-        if (this == FLINCH || this == AUDIENCE) {
-            return head == null ? null : this.clip + switch (head) {
-                case FIRE -> "_l";
-                case CROWN -> "_c";
-                case ICE -> "_r";
-            };
-        }
-        return this.clip;
+    public static KingMove bite(KingHead head) {
+        return pick(head, BITE_FIRE, BITE_CROWN, BITE_ICE);
     }
 
-    public boolean drives(KingHead head, @Nullable KingHead own) {
-        return switch (this) {
-            case NONE, WALK, FLY -> false;
-            case BITE, SHOOT, WRITE, BREATH, FLINCH, AUDIENCE -> head == own;
-            case SUMMON_FIRE -> head == KingHead.FIRE || head == KingHead.CROWN;
-            case SUMMON_ICE -> head == KingHead.ICE || head == KingHead.CROWN;
-            case SUMMON_RISE, SUMMON_LOW -> head == KingHead.CROWN;
-            case ROAR, GUST, STOMP, STRUCK, DEFEAT, DECREE, COURT_BOW, SUMMON_SIDES, HALT -> true;
+    public static KingMove shoot(KingHead head) {
+        return pick(head, SHOOT_FIRE, SHOOT_CROWN, SHOOT_ICE);
+    }
+
+    public static KingMove flinch(KingHead head) {
+        return pick(head, FLINCH_FIRE, FLINCH_CROWN, FLINCH_ICE);
+    }
+
+    public static KingMove stuck(KingHead head) {
+        return pick(head, STUCK_FIRE, STUCK_CROWN, STUCK_ICE);
+    }
+
+    private static KingMove pick(KingHead head, KingMove fire, KingMove crown, KingMove ice) {
+        return switch (head) {
+            case FIRE -> fire;
+            case CROWN -> crown;
+            case ICE -> ice;
         };
     }
 
-    public boolean lowers(KingHead head, @Nullable KingHead own) {
+    @Nullable
+    public String clip() {
+        return this.clip;
+    }
+
+    public boolean drives(KingHead head) {
+        return this != NONE && !this.isStance() && (this.only == null || this.only == head);
+    }
+
+    public boolean floors() {
         return switch (this) {
-            case COURT_BOW, HALT -> true;
-            case AUDIENCE -> head == own;
-            case DECREE -> head != KingHead.CROWN;
+            case KNEEL, DRAGGED, STUCK_FIRE, STUCK_CROWN, STUCK_ICE, DEFEAT -> true;
             default -> false;
         };
     }
@@ -94,11 +126,19 @@ public enum KingMove {
         return this.length;
     }
 
-    public boolean loops() {
+    public boolean isStance() {
         return this == FLY || this == WALK;
     }
 
     public boolean playing(double time) {
-        return this != NONE && time >= 0.0D && (this.rests || this.loops() || time < this.length);
+        return this != NONE && time >= 0.0D && (this.ends != Ends.OVER || time < this.length);
+    }
+
+    public double frame(double time) {
+        return switch (this.ends) {
+            case OVER, STAYS -> Mth.clamp(time, 0.0D, this.length);
+            case LOOPS -> Mth.positiveModulo(time, this.length);
+            case HELD -> time < this.length ? Math.max(0.0D, time) : HELD_FROM + (time - HELD_FROM) % (this.length - HELD_FROM);
+        };
     }
 }

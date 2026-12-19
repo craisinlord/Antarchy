@@ -576,16 +576,40 @@ public class AntSwarmEntity extends Entity {
         return Math.min(1.0D, this.ants() / (double) AntSwarms.mostAnts());
     }
 
+    boolean isStranded() {
+        return (!this.carried.isEmpty() || this.carriedXp > 0)
+                && this.level() instanceof ServerLevel level && !level.isPositionEntityTicking(this.blockPosition());
+    }
+
+    void settle(@Nullable ServerPlayer wearer) {
+        if (wearer != null && wearer.isAlive()) {
+            this.handOver(wearer);
+            return;
+        }
+        ServerLevel level = (ServerLevel) this.level();
+        List<ItemStack> stacks = List.copyOf(this.carried);
+        int xp = this.carriedXp;
+        this.carried.clear();
+        this.carriedXp = 0;
+        stacks.forEach(stack -> this.spawnAtLocation(stack));
+        if (xp > 0) {
+            ExperienceOrb.award(level, this.position(), xp);
+        }
+    }
+
     private void handOver(Player wearer) {
-        for (ItemStack stack : this.carried) {
-            if (!wearer.getInventory().add(stack)) {
+        List<ItemStack> stacks = List.copyOf(this.carried);
+        int xp = this.carriedXp;
+        this.carried.clear();
+        this.carriedXp = 0;
+        for (ItemStack stack : stacks) {
+            wearer.getInventory().add(stack);
+            if (!stack.isEmpty()) {
                 wearer.drop(stack, false);
             }
         }
-        this.carried.clear();
-        if (this.carriedXp > 0) {
-            wearer.giveExperiencePoints(this.carriedXp);
-            this.carriedXp = 0;
+        if (xp > 0) {
+            wearer.giveExperiencePoints(xp);
         }
     }
 
@@ -594,21 +618,12 @@ public class AntSwarmEntity extends Entity {
         if (!this.level().isClientSide) {
             this.letGo();
             this.colony.dismissAll();
-            ServerPlayer wearer = this.wearer();
+            ServerPlayer wearer = this.ownerId == null ? null : this.level().getServer().getPlayerList().getPlayer(this.ownerId);
             if (wearer != null) {
                 stopRiding(wearer);
                 AntSwarms.guard(wearer, List.of());
             }
-            if (wearer != null && wearer.isAlive()) {
-                this.handOver(wearer);
-            } else {
-                this.carried.forEach(stack -> this.spawnAtLocation(stack));
-                this.carried.clear();
-                if (this.carriedXp > 0 && this.level() instanceof ServerLevel level) {
-                    ExperienceOrb.award(level, this.position(), this.carriedXp);
-                    this.carriedXp = 0;
-                }
-            }
+            this.settle(wearer);
             AntSwarms.forget(this);
         }
         super.remove(reason);

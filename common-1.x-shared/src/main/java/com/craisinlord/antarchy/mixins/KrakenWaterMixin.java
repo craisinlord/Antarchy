@@ -1,16 +1,18 @@
 package com.craisinlord.antarchy.mixins;
 
 import com.craisinlord.antarchy.content.entity.kraken.KrakenWaters;
-import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import net.minecraft.tags.FluidTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.material.Fluid;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Entity.class)
 public abstract class KrakenWaterMixin {
@@ -18,8 +20,14 @@ public abstract class KrakenWaterMixin {
     protected boolean wasTouchingWater;
     @Shadow
     protected boolean wasEyeInWater;
-    @Shadow
-    protected Object2DoubleMap<TagKey<Fluid>> fluidHeight;
+
+    @Unique
+    private double antarchy$krakenDepth;
+
+    @Inject(method = "updateInWaterStateAndDoFluidPushing", at = @At("HEAD"))
+    private void antarchy$leaveKrakenWater(CallbackInfoReturnable<Boolean> cir) {
+        this.antarchy$krakenDepth = 0.0D;
+    }
 
     @Inject(method = "updateSwimming", at = @At("HEAD"), cancellable = true)
     private void antarchy$swimInKrakenWater(CallbackInfo ci) {
@@ -30,10 +38,15 @@ public abstract class KrakenWaterMixin {
         }
         this.wasTouchingWater = true;
         this.wasEyeInWater = immersion.eye();
-        this.fluidHeight.put(FluidTags.WATER, Math.max(this.fluidHeight.getDouble(FluidTags.WATER), Math.max(0.05D, immersion.depth())));
+        this.antarchy$krakenDepth = Math.max(0.05D, immersion.depth());
         self.resetFallDistance();
         self.clearFire();
         self.setSwimming(self.isSprinting() && !self.isPassenger());
         ci.cancel();
+    }
+
+    @ModifyReturnValue(method = "getFluidHeight(Lnet/minecraft/tags/TagKey;)D", at = @At("RETURN"))
+    private double antarchy$krakenWaterHeight(double height, TagKey<Fluid> fluid) {
+        return this.antarchy$krakenDepth > height && fluid == FluidTags.WATER ? this.antarchy$krakenDepth : height;
     }
 }

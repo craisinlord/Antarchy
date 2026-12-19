@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.config;
 
+import com.craisinlord.antarchy.Antarchy;
 import static com.craisinlord.antarchy.config.AntarchyOptions.*;
 
 import com.craisinlord.antarchy.config.ConfigOption.StringOption;
@@ -63,8 +64,17 @@ public final class AntarchySettings {
         return ResourceKey.create(Registries.DIMENSION, new ResourceLocation(id));
     }
 
+    private static String dimensionId(StringOption option, String id) {
+        ResourceLocation location = ResourceLocation.tryParse(id);
+        if (location != null) {
+            return location.toString();
+        }
+        Antarchy.LOGGER.warn("{} is not a valid dimension id for {}, using {}", id, option.name(), option.defaultValue());
+        return option.defaultValue();
+    }
+
     private static void trackDimension(StringOption option, Consumer<ResourceKey<Level>> target) {
-        option.normalize(id -> dimensionKey(id).location().toString());
+        option.normalize(id -> dimensionId(option, id));
         option.onChange(id -> target.accept(dimensionKey(id)));
     }
 
@@ -817,6 +827,15 @@ public final class AntarchySettings {
 
     public static double royalAssailantBattleAxeAttackSpeed() { return ROYAL_ASSAILANT_BATTLE_AXE_ATTACK_SPEED.get(); }
 
+    public static double royalAssailantBattleAxeEchoDamageShare() { return ROYAL_ASSAILANT_BATTLE_AXE_ECHO_DAMAGE_SHARE.get(); }
+    public static int royalAssailantBattleAxeEchoCooldownTicks() { return ROYAL_ASSAILANT_BATTLE_AXE_ECHO_COOLDOWN_TICKS.get(); }
+    public static double royalAssailantBattleAxeRiftRange() { return ROYAL_ASSAILANT_BATTLE_AXE_RIFT_RANGE.get(); }
+    public static double royalAssailantBattleAxeRiftDamageShare() { return ROYAL_ASSAILANT_BATTLE_AXE_RIFT_DAMAGE_SHARE.get(); }
+    public static int royalAssailantBattleAxeRiftCooldownTicks() { return ROYAL_ASSAILANT_BATTLE_AXE_RIFT_COOLDOWN_TICKS.get(); }
+    public static int royalAssailantBattleAxeBlackHoleCooldownTicks() { return ROYAL_ASSAILANT_BATTLE_AXE_BLACK_HOLE_COOLDOWN_TICKS.get(); }
+    public static double royalAssailantBattleAxeCollapseDamagePerEnemy() { return ROYAL_ASSAILANT_BATTLE_AXE_COLLAPSE_DAMAGE_PER_ENEMY.get(); }
+    public static double royalAssailantBattleAxeCollapseMaxDamage() { return ROYAL_ASSAILANT_BATTLE_AXE_COLLAPSE_MAX_DAMAGE.get(); }
+
     public static double royalWeaponAttackReachBonus() { return ROYAL_WEAPON_ATTACK_REACH_BONUS.get(); }
 
     public static double royalWeaponAttackKnockbackBonus() { return ROYAL_WEAPON_ATTACK_KNOCKBACK_BONUS.get(); }
@@ -875,15 +894,7 @@ public final class AntarchySettings {
     public static int axeBlackHoleActiveTicks() { return AXE_BLACK_HOLE_ACTIVE_TICKS.get(); }
     public static double axeBlackHolePullStrength() { return AXE_BLACK_HOLE_PULL_STRENGTH.get(); }
     public static int axeBlackHoleBlockSuctionCap() { return AXE_BLACK_HOLE_BLOCK_SUCTION_CAP.get(); }
-    public static double kingFireballDamage() { return KING_FIREBALL_DAMAGE.get(); }
-    public static double kingFireballRadius() { return KING_FIREBALL_RADIUS.get(); }
-    public static int kingFireballCooldownTicks() { return KING_FIREBALL_COOLDOWN_TICKS.get(); }
-    public static double kingIceballDamage() { return KING_ICEBALL_DAMAGE.get(); }
-    public static double kingIceballRadius() { return KING_ICEBALL_RADIUS.get(); }
-    public static int kingIceballCooldownTicks() { return KING_ICEBALL_COOLDOWN_TICKS.get(); }
     public static double kingIceSpikeDamage() { return KING_ICE_SPIKE_DAMAGE.get(); }
-    public static int kingIceSpikeCooldownTicks() { return KING_ICE_SPIKE_COOLDOWN_TICKS.get(); }
-    public static int kingElementalTerrainCap() { return KING_ELEMENTAL_TERRAIN_CAP.get(); }
 
     public static double royalBossArmor() { return ROYAL_BOSS_ARMOR.get(); }
     public static double kingArmor() { return KING_ARMOR.get(); }
@@ -896,22 +907,10 @@ public final class AntarchySettings {
 
     public static double royalBossStepHeight() { return ROYAL_BOSS_STEP_HEIGHT.get(); }
 
-    public static double royalBossMaxSingleHitDamage() { return ROYAL_BOSS_MAX_SINGLE_HIT_DAMAGE.get(); }
-
-    public static double royalBossHitOverflowRate() { return ROYAL_BOSS_HIT_OVERFLOW_RATE.get(); }
-
-    public static double royalBossBiteReach() { return ROYAL_BOSS_BITE_REACH.get(); }
-
-    public static double royalBossBiteDamageMultiplier() { return ROYAL_BOSS_BITE_DAMAGE_MULTIPLIER.get(); }
-
-    public static int royalBossBiteCooldownTicks() { return ROYAL_BOSS_BITE_COOLDOWN_TICKS.get(); }
     public static boolean royalBossMultiplayerScalingEnabled() { return ROYAL_BOSS_MULTIPLAYER_SCALING_ENABLED.get(); }
     public static int royalBossScalingMaxPlayers() { return ROYAL_BOSS_SCALING_MAX_PLAYERS.get(); }
     public static double royalBossHealthPerAdditionalPlayer() { return ROYAL_BOSS_HEALTH_PER_ADDITIONAL_PLAYER.get(); }
     public static double royalBossDamagePerAdditionalPlayer() { return ROYAL_BOSS_DAMAGE_PER_ADDITIONAL_PLAYER.get(); }
-    public static double royalBoundaryRadius() { return ROYAL_BOUNDARY_RADIUS.get(); }
-    public static double royalBoundaryWarningRadius() { return ROYAL_BOUNDARY_WARNING_RADIUS.get(); }
-    public static int royalBoundaryGraceTicks() { return ROYAL_BOUNDARY_GRACE_TICKS.get(); }
 
     public static double nightmareSwordBaseDamage() { return NIGHTMARE_SWORD_BASE_DAMAGE.get(); }
 
@@ -1409,7 +1408,6 @@ public final class AntarchySettings {
     public static double glimmerKrakenCooldownMultiplier() { return GLIMMER_KRAKEN_COOLDOWN_MULTIPLIER.get(); }
     public static double glimmerKingHealthMultiplier() { return GLIMMER_KING_HEALTH_MULTIPLIER.get(); }
     public static double glimmerKingDamageMultiplier() { return GLIMMER_KING_DAMAGE_MULTIPLIER.get(); }
-    public static double glimmerKingCooldownMultiplier() { return GLIMMER_KING_COOLDOWN_MULTIPLIER.get(); }
     public static double glimmerQueenHealthMultiplier() { return GLIMMER_QUEEN_HEALTH_MULTIPLIER.get(); }
     public static double glimmerQueenDamageMultiplier() { return GLIMMER_QUEEN_DAMAGE_MULTIPLIER.get(); }
     public static double glimmerQueenCooldownMultiplier() { return GLIMMER_QUEEN_COOLDOWN_MULTIPLIER.get(); }
@@ -1454,32 +1452,6 @@ public final class AntarchySettings {
     public static double manticoreAttackDamage() { return MANTICORE_ATTACK_DAMAGE.get(); }
     public static int manticoreStingPoisonTicks() { return MANTICORE_STING_POISON_TICKS.get(); }
     public static int queenManticoreCap() { return QUEEN_MANTICORE_CAP.get(); }
-    public static double kingBeamDamage() { return KING_BEAM_DAMAGE.get(); }
-    public static double kingBeamRange() { return KING_BEAM_RANGE.get(); }
-    public static double kingBeamMinimumRange() { return KING_BEAM_MINIMUM_RANGE.get(); }
-    public static int kingBeamDurationTicks() { return KING_BEAM_DURATION_TICKS.get(); }
-    public static int kingBeamWindupTicks() { return KING_BEAM_WINDUP_TICKS.get(); }
-    public static int kingBeamTravelTicks() { return KING_BEAM_TRAVEL_TICKS.get(); }
-    public static int kingBeamCooldownTicks() { return KING_BEAM_COOLDOWN_TICKS.get(); }
-    public static double kingBeamTracking() { return KING_BEAM_TRACKING.get(); }
-    public static double kingBeamTerrainRadius() { return KING_BEAM_TERRAIN_RADIUS.get(); }
-    public static int kingBeamTerrainCap() { return KING_BEAM_TERRAIN_CAP.get(); }
-    public static int royalDecreeCooldownTicks() { return ROYAL_DECREE_COOLDOWN_TICKS.get(); }
-    public static int royalDecreeViolationPenaltyTicks() { return ROYAL_DECREE_VIOLATION_PENALTY_TICKS.get(); }
-    public static double royalDecreeWarningDamage() { return ROYAL_DECREE_WARNING_DAMAGE.get(); }
-    public static int royalFavorTicks() { return ROYAL_FAVOR_TICKS.get(); }
-    public static double royalFavorDamageMultiplier() { return ROYAL_FAVOR_DAMAGE_MULTIPLIER.get(); }
-    public static int kingStompWindupTicks() { return KING_STOMP_WINDUP_TICKS.get(); }
-    public static double kingStompRadius() { return KING_STOMP_RADIUS.get(); }
-    public static double royalDecreeDurationMultiplier() { return ROYAL_DECREE_DURATION_MULTIPLIER.get(); }
-    public static double royalCloseQuartersRadius() { return ROYAL_CLOSE_QUARTERS_RADIUS.get(); }
-    public static double royalComeNoCloserRadius() { return ROYAL_COME_NO_CLOSER_RADIUS.get(); }
-    public static double royalStandYourGroundDrift() { return ROYAL_STAND_YOUR_GROUND_DRIFT.get(); }
-    public static int kingRoyalMusterCooldownTicks() { return KING_ROYAL_MUSTER_COOLDOWN_TICKS.get(); }
-    public static int kingRoyalMusterWindupTicks() { return KING_ROYAL_MUSTER_WINDUP_TICKS.get(); }
-    public static int kingRoyalMusterDurationTicks() { return KING_ROYAL_MUSTER_DURATION_TICKS.get(); }
-    public static double kingRoyalMusterRadius() { return KING_ROYAL_MUSTER_RADIUS.get(); }
-    public static int kingRoyalMusterCap() { return KING_ROYAL_MUSTER_CAP.get(); }
     public static double jerryInfantHealth() { return JERRY_INFANT_HEALTH.get(); }
     public static double jerryInfantAttackDamage() { return JERRY_INFANT_ATTACK_DAMAGE.get(); }
     public static double jerryMatureHealth() { return JERRY_MATURE_HEALTH.get(); }

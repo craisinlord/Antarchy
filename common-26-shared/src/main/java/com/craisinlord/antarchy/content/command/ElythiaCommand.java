@@ -1,8 +1,6 @@
 package com.craisinlord.antarchy.content.command;
 
 import com.craisinlord.antarchy.Antarchy;
-import com.craisinlord.antarchy.content.network.AntarchyNetwork;
-import com.craisinlord.antarchy.content.network.ElythiaEchoTestPayload;
 import com.craisinlord.antarchy.content.weather.ElythiaEvent;
 import com.craisinlord.antarchy.content.weather.ElythiaEvents;
 import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaGenProfiler;
@@ -50,9 +48,6 @@ public final class ElythiaCommand {
         dispatcher.register(
                 Commands.literal("elythia")
                         .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
-                        .then(Commands.literal("echo")
-                                .then(Commands.literal("play").executes(context -> echo(context, true)))
-                                .then(Commands.literal("trigger").executes(context -> echo(context, false))))
                         .then(Commands.literal("event")
                                 .executes(ElythiaCommand::eventStatus)
                                 .then(Commands.literal("stop").executes(ElythiaCommand::eventStop))
@@ -101,11 +96,6 @@ public final class ElythiaCommand {
             Antarchy.LOGGER.info("[Antarchy] {}", line);
             context.getSource().sendSuccess(() -> Component.literal(line), false);
         }
-        return 1;
-    }
-
-    private static int echo(CommandContext<CommandSourceStack> context, boolean immediate) throws CommandSyntaxException {
-        AntarchyNetwork.sendToPlayer(context.getSource().getPlayerOrException(), new ElythiaEchoTestPayload(immediate));
         return 1;
     }
 

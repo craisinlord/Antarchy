@@ -8,7 +8,6 @@ import java.util.Map;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
@@ -144,6 +143,7 @@ public final class BroodEncounterController {
         if (participants.isEmpty()) {
             if (state.abandonedSince() < 0) {
                 state.abandonedSince(now);
+                state.clearBirth();
                 changed();
             } else if (now - state.abandonedSince() >= 1200) {
                 reset(level);
@@ -160,9 +160,7 @@ public final class BroodEncounterController {
             }
         }
         if (state.queuedPosition() != null) {
-            var at = state.queuedPosition();
-            level.sendParticles(DustParticleOptions.REDSTONE,
-                    at.getX() + 0.5, at.getY() + 0.3, at.getZ() + 0.5, 5, 0.35, 0.15, 0.35, 0);
+            labour(level, now - (state.nextBirth() - BroodBirth.TOTAL_TICKS));
         }
         if (now < state.nextBirth()) {
             return;
@@ -265,8 +263,34 @@ public final class BroodEncounterController {
         }
     }
 
+    private void labour(ServerLevel level, long age) {
+        boolean fromEgg = state.queuedSlot() < 0;
+        if (age == BroodBirth.MOUTH_OPENS && !fromEgg) {
+            womb.animateReward();
+        }
+        if (age != BroodBirth.GROW_TICKS) {
+            return;
+        }
+        Vec3 exit = BroodBirth.mouth(womb.getBlockPos());
+        if (fromEgg) {
+            womb.flinch();
+            exit = Vec3.atLowerCornerOf(womb.getBlockPos())
+                    .add(BroodBirth.eggAt(state.visibleEggs(), womb.getBlockState().getValue(BroodWombBlock.FACING)));
+        }
+        BroodVfx.hatch(level, exit);
+        level.playSound(null, womb.getBlockPos(), AntarchySoundEvents.BROOD_WOMB_RUPTURE.get(), SoundSource.BLOCKS, 0.8F, 1.15F);
+    }
+
     private boolean canSee(ServerLevel level, Entity viewer, Vec3 mouth) {
-        var sight = level.clip(new ClipContext(viewer.getEyePosition(), mouth,
+        return clearToMouth(level, viewer, viewer.getEyePosition(), mouth);
+    }
+
+    private boolean canLand(ServerLevel level, Entity bug, BlockPos at) {
+        return clearToMouth(level, bug, Vec3.atCenterOf(at), Vec3.atCenterOf(womb.getBlockPos()).add(0, 0.5, 0));
+    }
+
+    private boolean clearToMouth(ServerLevel level, Entity viewer, Vec3 from, Vec3 mouth) {
+        var sight = level.clip(new ClipContext(from, mouth,
                 ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, viewer));
         return sight.getType() == HitResult.Type.MISS
                 || sight.getBlockPos().equals(womb.getBlockPos()) || sight.getBlockPos().equals(womb.getBlockPos().above());
@@ -319,7 +343,7 @@ public final class BroodEncounterController {
     private void reconcileLoadedEntities(ServerLevel level) {
         BroodEncounterManager manager = BroodEncounterManager.get(level);
         for (UUID extra : state.bonus()) {
-            if (manager.confirmedDead(extra, state.id())) {
+            if (gone(level, manager, extra) || manager.confirmedDead(extra, state.id())) {
                 state.recordDeath(extra);
                 manager.forget(extra);
                 changed();
@@ -331,8 +355,21 @@ public final class BroodEncounterController {
                     || entity instanceof LivingEntity living && living.isDeadOrDying()) {
                 death(entry.getKey());
                 manager.forget(entry.getKey());
+            } else if (gone(level, manager, entry.getKey())) {
+                state.release(entry.getKey());
+                manager.forget(entry.getKey());
+                changed();
             }
         }
+    }
+
+    private static boolean gone(ServerLevel level, BroodEncounterManager manager, UUID id) {
+        Entity entity = level.getEntity(id);
+        if (entity != null) {
+            manager.seen(id, entity.blockPosition());
+            return false;
+        }
+        return manager.vanished(level, id);
     }
 
     private boolean spawnRequired(ServerLevel level, ResourceLocation type, int slot, ServerPlayer target) {
@@ -351,23 +388,26 @@ public final class BroodEncounterController {
                 var facing = womb.getBlockState().getValue(BroodWombBlock.FACING);
                 candidate = origin.relative(facing, 1 + attempt / 3).relative(facing.getClockWise(), attempt % 3 - 1);
             }
-            if (state.queuedPosition() != null && state.queuedSlot() == slot && type.equals(state.queuedType())) {
+            boolean due = state.queuedPosition() != null && state.queuedSlot() == slot && type.equals(state.queuedType());
+            if (due) {
                 candidate = state.queuedPosition();
             }
             if (!level.hasChunkAt(candidate)) {
                 continue;
             }
             mob.moveTo(candidate.getX() + 0.5, candidate.getY(), candidate.getZ() + 0.5,
-                    level.random.nextFloat() * 360, 0);
-            if (!level.noCollision(mob) || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP)) {
+                    BroodBirth.yawTo(candidate.getX() - origin.getX(), candidate.getZ() - origin.getZ()), 0);
+            if (!level.noCollision(mob) || !due && !canLand(level, mob, candidate) || !level.getBlockState(candidate.below()).isFaceSturdy(level, candidate.below(), Direction.UP)) {
                 state.clearBirth();
                 continue;
             }
-            if (state.queuedPosition() == null || state.queuedSlot() != slot || !type.equals(state.queuedType())) {
+            if (!due) {
                 announceBirth(level, type, slot, candidate);
                 return false;
             }
             mob.finalizeSpawn(level, level.getCurrentDifficultyAt(candidate), MobSpawnType.TRIGGERED, null);
+            mob.setYBodyRot(mob.getYRot());
+            mob.setYHeadRot(mob.getYRot());
             mob.setPersistenceRequired();
             mob.setTarget(target);
             if (level.addFreshEntity(mob)) {
@@ -394,15 +434,15 @@ public final class BroodEncounterController {
     }
 
     private void announceBirth(ServerLevel level, ResourceLocation type, int slot, BlockPos at) {
-        state.queueBirth(type, slot, at, level.getGameTime() + 40);
-        level.playSound(null, at, AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get(),
+        state.queueBirth(type, slot, at, level.getGameTime() + BroodBirth.TOTAL_TICKS);
+        womb.flinch();
+        level.playSound(null, womb.getBlockPos(), AntarchySoundEvents.BROOD_WOMB_THRESHOLD.get(),
                 SoundSource.BLOCKS, 0.55F, 1.0F);
         changed();
     }
 
     private BlockPos openFloor(ServerLevel level, Mob mob) {
         BlockPos origin = womb.getBlockPos();
-        Vec3 mouth = Vec3.atCenterOf(origin).add(0, 0.5, 0);
         BlockPos hidden = null;
         for (BlockPos at : BlockPos.withinManhattan(origin, FALLBACK_REACH, FALLBACK_HEIGHT, FALLBACK_REACH)) {
             Vec3 feet = Vec3.atBottomCenterOf(at);
@@ -415,7 +455,7 @@ public final class BroodEncounterController {
             if (!level.noCollision(mob)) {
                 continue;
             }
-            if (canSee(level, mob, mouth)) {
+            if (canLand(level, mob, at)) {
                 return at.immutable();
             }
             if (hidden == null) {

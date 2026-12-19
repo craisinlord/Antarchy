@@ -3,7 +3,6 @@ package com.craisinlord.antarchy.content.entity.kraken;
 import com.craisinlord.anthology.boss.BossClock;
 import com.geckolib.animatable.manager.AnimatableManager;
 import com.geckolib.animation.AnimationController;
-import com.geckolib.animation.RawAnimation;
 import com.geckolib.animation.object.LoopType;
 import com.geckolib.animation.object.PlayState;
 import com.geckolib.animation.state.AnimationPoint;
@@ -16,6 +15,7 @@ import com.geckolib.model.GeoModel;
 import com.geckolib.renderer.base.GeoRenderState;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleMap;
 import it.unimi.dsi.fastutil.objects.Reference2DoubleOpenHashMap;
+import net.minecraft.util.Mth;
 import org.jetbrains.annotations.Nullable;
 
 public final class KrakenAnimationController extends AnimationController<KrakenEntity> {
@@ -23,7 +23,8 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
     public static final DataTicket<ControllerState> LEFT = DataTicket.create("antarchy_kraken_action_left", ControllerState.class);
     public static final DataTicket<Float> HANDOVER = DataTicket.create("antarchy_kraken_action_handover", Float.class);
     static final int FADE_TICKS = 7;
-    private static final RawAnimation IDLE = RawAnimation.begin().thenLoop("idle");
+    private static final KrakenAction.Cut IDLE = KrakenAction.Cut.play(0.0D, "idle");
+    private static final double IDLE_SECONDS = 4.0D;
     private static final double FADE_SECONDS = FADE_TICKS / KrakenFight.TICKS;
     private static final double HANDOVER_SECONDS = 0.15D;
     private static final double LONGEST_STEP = 0.25D;
@@ -47,7 +48,7 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
     }
 
     public static AnimationController<KrakenEntity> idle() {
-        return new AnimationController<KrakenEntity>("idle", 0, state -> state.setAndContinue(IDLE));
+        return new Idle();
     }
 
     @Override
@@ -78,7 +79,13 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
     @Nullable
     private static ControllerState held(@Nullable KrakenAction.Cut cut, double time, KrakenEntity animatable, GeoRenderState renderState,
                                         MolangQueries.Actor<KrakenEntity> actor, GeoModel<KrakenEntity> geoModel) {
-        Animation clip = cut == null || cut.clip() == null ? null : geoModel.getBakedAnimation(animatable, cut.clip());
+        return cut == null || cut.clip() == null ? null : held(cut.clip(), time, animatable, renderState, actor, geoModel);
+    }
+
+    @Nullable
+    static ControllerState held(String name, double time, KrakenEntity animatable, GeoRenderState renderState,
+                                MolangQueries.Actor<KrakenEntity> actor, GeoModel<KrakenEntity> geoModel) {
+        Animation clip = geoModel.getBakedAnimation(animatable, name);
         if (clip == null) {
             return null;
         }
@@ -86,6 +93,20 @@ public final class KrakenAnimationController extends AnimationController<KrakenE
         Reference2DoubleMap<Variable> values = new Reference2DoubleOpenHashMap<>();
         MolangQueries.buildActorVariables(actor, clip.usedVariables(), values);
         return KrakenVersion.held(AnimationPoint.createFor(clip, null, LoopType.HOLD_ON_LAST_FRAME, at), renderState, values);
+    }
+
+    private static final class Idle extends AnimationController<KrakenEntity> {
+        private Idle() {
+            super("idle", 0, state -> PlayState.STOP);
+        }
+
+        @Override
+        @Nullable
+        public ControllerState extractControllerState(KrakenEntity animatable, GeoRenderState renderState, AnimatableManager<KrakenEntity> manager,
+                                                      MolangQueries.Actor<KrakenEntity> actor, GeoModel<KrakenEntity> geoModel) {
+            double seconds = BossClock.renderTime(renderState.getPartialTick()) / KrakenFight.TICKS;
+            return held(IDLE, Mth.positiveModulo(seconds, IDLE_SECONDS), animatable, renderState, actor, geoModel);
+        }
     }
 
     private static float smooth(double f) {
