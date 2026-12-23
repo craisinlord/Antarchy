@@ -49,6 +49,8 @@ public class AntzillaHiveEntity extends Entity {
     private static final EntityDataAccessor<Boolean> CROWN = SynchedEntityData.defineId(AntzillaHiveEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> LEFT_FIRST = SynchedEntityData.defineId(AntzillaHiveEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Long> LEFT_REST = SynchedEntityData.defineId(AntzillaHiveEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> HEAVED_AT = SynchedEntityData.defineId(AntzillaHiveEntity.class, EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Integer> HEAVER = SynchedEntityData.defineId(AntzillaHiveEntity.class, EntityDataSerializers.INT);
 
     private static final int[] BEATS = {12, 10, 8};
     private static final double CROWD_RADIUS = 52.0D;
@@ -150,6 +152,8 @@ public class AntzillaHiveEntity extends Entity {
         builder.define(CROWN, false);
         builder.define(LEFT_FIRST, 0L);
         builder.define(LEFT_REST, 0L);
+        builder.define(HEAVED_AT, 0L);
+        builder.define(HEAVER, -1);
     }
 
     public HiveMood mood() {
@@ -575,7 +579,7 @@ public class AntzillaHiveEntity extends Entity {
             int ramps = HiveShape.MOUTHS / 2;
             int first = Mth.floor((boss.facingAngle() + Math.PI * 0.75D) / (Math.PI * 2.0D) * ramps);
             int ramp = Math.floorMod(first + this.sent * ramps / this.wanted, ramps);
-            level.addFreshEntity(HiveOfferingEntity.carry(level, this, HiveShape.mouthAngle(ramp * 2)));
+            level.addFreshEntity(HiveOfferingEntity.carry(level, this, boss, HiveOfferingEntity.Meal.SHOWER, HiveShape.mouthAngle(ramp * 2)));
             this.sent++;
         }
         boolean carried = this.sent < this.wanted || !level.getEntitiesOfClass(HiveOfferingEntity.class, this.pit(), HiveOfferingEntity::carrying).isEmpty();
@@ -600,6 +604,28 @@ public class AntzillaHiveEntity extends Entity {
             boss.fedByHive();
         }
         this.cheerUntil = level.getGameTime() + CHEER_TICKS;
+    }
+
+    void cheers() {
+        this.cheerUntil = this.level().getGameTime() + CHEER_TICKS;
+    }
+
+    int callBeetle(double toward) {
+        int first = (int) Math.round(toward / (Math.PI * 2.0D) * HiveShape.LEDGES);
+        for (int i = 0; i < HiveShape.LEDGES; i++) {
+            int ledge = Math.floorMod(first + (i % 2 == 0 ? 1 : -1) * ((i + 1) / 2), HiveShape.LEDGES);
+            int seat = HiveSeats.ALL.size() - HiveShape.LEDGES + ledge;
+            if (!this.empty(seat) && !this.ducked(HiveSeats.ALL.get(seat))) {
+                this.entityData.set(HEAVED_AT, this.level().getGameTime());
+                this.entityData.set(HEAVER, seat);
+                return ledge;
+            }
+        }
+        return -1;
+    }
+
+    public int sinceHeave(int seat) {
+        return this.entityData.get(HEAVER) == seat ? (int) (this.level().getGameTime() - this.entityData.get(HEAVED_AT)) : -1;
     }
 
     void spilled() {

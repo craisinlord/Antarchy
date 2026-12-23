@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.anthology.boss.ground.GroundMark;
@@ -23,6 +24,7 @@ final class AntzillaFight {
     static final double TICKS = 20.0D;
     private static final int SKIPPED_TICKS_LIMIT = 10;
     static final float HIT_SCALE = 1.4F;
+    private static final float RIVAL_SHARE = 0.043F;
     private static final double FOE_RANGE = 56.0D;
 
     private final AntzillaEntity boss;
@@ -31,6 +33,7 @@ final class AntzillaFight {
     private final AntzillaEffects effects;
     private final AntzillaChooser chooser;
     private final StrayMeteors strays;
+    private final HiveFeeding feeding;
     private final List<AntzillaStrike> strikes = new ArrayList<>();
     private final List<Entity> props = new ArrayList<>();
 
@@ -48,6 +51,7 @@ final class AntzillaFight {
         this.effects = new AntzillaEffects(level);
         this.chooser = new AntzillaChooser(this);
         this.strays = new StrayMeteors(this);
+        this.feeding = new HiveFeeding(this);
     }
 
     AntzillaEntity boss() {
@@ -68,6 +72,14 @@ final class AntzillaFight {
 
     AntzillaChooser chooser() {
         return this.chooser;
+    }
+
+    StrayMeteors strays() {
+        return this.strays;
+    }
+
+    HiveFeeding feeding() {
+        return this.feeding;
     }
 
     RandomSource random() {
@@ -109,6 +121,7 @@ final class AntzillaFight {
         if (this.boss.stage() == AntzillaEntity.CLOSE_QUARTERS && this.boss.awake()) {
             this.strays.tick();
         }
+        this.feeding.tick();
         this.runStrikes(now);
         this.props.removeIf(Entity::isRemoved);
         this.sendMarks();
@@ -118,17 +131,6 @@ final class AntzillaFight {
         this.boss.getNavigation().stop();
         this.attack = next;
         next.begin(this.now());
-    }
-
-    void flinch() {
-        if (!this.boss.awake() || this.queued != null) {
-            return;
-        }
-        if (this.attack == null) {
-            this.start(new SmallMoves.Flinch(this));
-        } else {
-            this.queued = new SmallMoves.Flinch(this);
-        }
     }
 
     void startNext(AntzillaAttack next) {
@@ -147,7 +149,9 @@ final class AntzillaFight {
             this.start(next);
         } else {
             this.boss.endAction();
-            this.chooser.rest();
+            if (ended == null || ended.restsAfter()) {
+                this.chooser.rest();
+            }
         }
     }
 
@@ -195,11 +199,15 @@ final class AntzillaFight {
         }
         DamageSource source = AntarchyDamageTypes.source(this.level, kind.type, this.boss);
         float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * kind.damage * HIT_SCALE;
+        boolean rival = victim instanceof KingEntity;
+        if (rival) {
+            damage = victim.getMaxHealth() * RIVAL_SHARE * kind.damage;
+        }
         boolean hurt = victim.hurtServer(this.level, source, BossArmor.soften(this.level, victim, source, damage));
-        if (kind.irradiates > 0) {
+        if (kind.irradiates > 0 && !rival) {
             victim.addEffect(new MobEffectInstance(AntarchyObjects.IRRADIATED_EFFECT.get(), kind.irradiates, kind.irradiateLevel), this.boss);
         }
-        if (hurt && kind.knockback > 0.0D) {
+        if (hurt && kind.knockback > 0.0D && !rival) {
             Vec3 away = new Vec3(victim.getX() - from.x, 0.0D, victim.getZ() - from.z);
             away = away.lengthSqr() < 1.0E-4D ? this.boss.facing() : away.normalize();
             victim.push(away.x * kind.knockback, kind.lift, away.z * kind.knockback);
@@ -281,7 +289,7 @@ final class AntzillaFight {
     }
 
     @Nullable
-    Player farthest(double atLeast) {
+    LivingEntity farthest(double atLeast) {
         Player farthest = null;
         double most = atLeast * atLeast;
         for (Player player : this.players()) {
@@ -291,7 +299,8 @@ final class AntzillaFight {
                 farthest = player;
             }
         }
-        return farthest;
+        LivingEntity target = this.target();
+        return farthest == null && target instanceof KingEntity && target.distanceTo(this.boss) > atLeast ? target : farthest;
     }
 
     Vec3 onFloor(Vec3 at) {

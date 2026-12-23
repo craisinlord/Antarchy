@@ -16,6 +16,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -57,6 +58,10 @@ public final class HiveCrowd {
     private static final float ARENA_LIGHT = 0.45F;
     private static final float BEAT_LIGHT = 0.1F;
     private static final int SHARDS = 90;
+    private static final Identifier BEETLE_MOVES = Antarchy.id("hercules_beetle_fight");
+    private static final String HEAVE = "attack.heave_rock";
+    private static final int HEAVE_TICKS = 32;
+    private static final double HEAVE_LAST = 1.85D;
 
     private final Seat[] seats = new Seat[HiveSeats.ALL.size()];
     private final RandomSource random = RandomSource.create();
@@ -307,6 +312,7 @@ public final class HiveCrowd {
         private String clip = "idle";
         private String before = "idle";
         private int changedAt = -BLEND_TICKS;
+        private int heavedAt;
 
         private Seat(HiveSeats.Seat place) {
             this.place = place;
@@ -370,10 +376,19 @@ public final class HiveCrowd {
 
         HiveDancer.Pose pose(HiveDancer dancer, double beat, double ticks) {
             float blend = (float) Math.clamp((ticks - this.changedAt) / BLEND_TICKS, 0.0D, 1.0D);
-            return new HiveDancer.Pose(dancer.clip(this.clip), dancer.clip(this.before), blend, this.beat(this.clip, beat), this.beat(this.before, beat));
+            return new HiveDancer.Pose(this.moves(dancer, this.clip), this.moves(dancer, this.before), blend,
+                    this.beat(this.clip, beat, ticks), this.beat(this.before, beat, ticks));
         }
 
-        private double beat(String clip, double beat) {
+        private HiveDancer.Clip moves(HiveDancer dancer, String clip) {
+            HiveDancer fighter = clip.equals(HEAVE) ? HiveDancer.of(this.place.kind().model(), BEETLE_MOVES) : dancer;
+            return fighter == null ? dancer.clip("still") : fighter.clip(clip);
+        }
+
+        private double beat(String clip, double beat, double ticks) {
+            if (clip.equals(HEAVE)) {
+                return Math.min(HEAVE_LAST, (ticks - this.heavedAt) / 20.0D);
+            }
             boolean loose = clip.equals("cheer") || clip.equals("idle") || clip.equals("scuttle");
             return beat - this.place.chance() * (loose ? 1.0D : 0.06D);
         }
@@ -422,7 +437,12 @@ public final class HiveCrowd {
                 toward = (float) Math.toDegrees(Math.atan2(climber.getX() - hive.getX() - x, climber.getZ() - hive.getZ() - z));
             }
             this.yaw = Mth.rotLerp(TURN, this.yaw, toward);
-            this.perform(this.ducking ? "cower" : walking ? "scuttle" : angry ? "rear" : this.act(mood, beats), ticks);
+            int heave = hive.sinceHeave(index);
+            boolean heaving = heave >= 0 && heave < HEAVE_TICKS && !walking && !this.ducking;
+            if (heaving) {
+                this.heavedAt = ticks - heave;
+            }
+            this.perform(heaving ? HEAVE : this.ducking ? "cower" : walking ? "scuttle" : angry ? "rear" : this.act(mood, beats), ticks);
         }
 
         private void surface() {

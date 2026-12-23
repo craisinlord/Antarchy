@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.entity.antzilla;
 import com.craisinlord.anthology.boss.MotionPath;
 import com.craisinlord.anthology.boss.ground.GroundMark;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 final class ChargeAttack extends AntzillaAttack {
     private static final double WINDUP = 1.0D;
@@ -17,18 +18,30 @@ final class ChargeAttack extends AntzillaAttack {
     private static final double LONGEST = 46.0D;
     private static final double BEHIND = 4.0D;
     private static final double HOLD = 1.2D;
-    private static final double TURN_ROUND = 6.0D;
+    private static final double TURN_ROUND = 5.6D;
+    private static final double EATS = 7.0D;
 
     private final boolean lookback;
     private final boolean left;
     private final double startAt;
     private double runAngle = Double.NaN;
+    @Nullable
+    private final HiveOfferingEntity bait;
 
     ChargeAttack(AntzillaFight fight, boolean lookback, double startAt) {
         super(fight);
         this.lookback = lookback;
         this.left = fight.random().nextBoolean();
         this.startAt = startAt;
+        this.bait = fight.feeding().bait();
+    }
+
+    private boolean baited() {
+        return this.bait != null && this.bait.lyingFor(0);
+    }
+
+    private double heading(Vec3 here) {
+        return this.bait != null && this.baited() ? AntzillaFight.angleTo(here, this.bait.position()) : this.aim(here);
     }
 
     @Override
@@ -47,12 +60,16 @@ final class ChargeAttack extends AntzillaAttack {
     @Override
     boolean fits() {
         Vec3 here = this.ground();
-        return this.fight.ground().reach(here, this.aim(here), 16.0D, this.boss.home(), this.boss.courtRadius()) >= 12.0D;
+        return this.fight.ground().reach(here, this.heading(here), 16.0D, this.boss.home(), this.boss.courtRadius()) >= 12.0D;
     }
 
     @Override
     protected void script() {
-        this.track();
+        if (this.baited()) {
+            this.face(this.heading(this.ground()));
+        } else {
+            this.track();
+        }
         for (double patter = WINDUP; patter < PATTER_ENDS; patter += 0.15D) {
             this.at(patter, () -> this.sound(AntzillaSounds.PATTER.get(), 1.8F, 0.95F + this.fight.random().nextFloat() * 0.1F));
         }
@@ -67,7 +84,7 @@ final class ChargeAttack extends AntzillaAttack {
 
     private void lockLane() {
         Vec3 here = this.ground();
-        double angle = this.aim(here);
+        double angle = this.heading(here);
         this.face(angle);
         double run = this.fight.ground().reach(here, angle, LONGEST, this.boss.home(), this.boss.courtRadius());
         Vec3 start = AntzillaFight.off(here, angle, -BEHIND);
@@ -104,6 +121,7 @@ final class ChargeAttack extends AntzillaAttack {
         double time = this.time();
         if (!Double.isNaN(this.runAngle) && time >= RUN_STARTS && time < RUN_ENDS) {
             this.boss.clearWay(this.runAngle, RUN_BREAKS);
+            this.fight.feeding().swallowNear(this.boss.position(), EATS);
         }
     }
 }

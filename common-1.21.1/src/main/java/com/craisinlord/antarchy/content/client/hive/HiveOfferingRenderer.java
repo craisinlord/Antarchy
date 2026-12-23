@@ -25,6 +25,10 @@ public class HiveOfferingRenderer extends EntityRenderer<HiveOfferingEntity> {
     private static final float CARRIED_AT = 1.15F;
     private static final float BLOCK = 1.5F;
     private static final float SINKS_FROM = 22.0F;
+    private static final float LUMP = 3.0F;
+    private static final double GRAVITY = 0.04D;
+    private static final float TUMBLE = 14.0F;
+    private static final float DEEP = 2.8F;
 
     private final BlockRenderDispatcher blocks;
 
@@ -40,29 +44,43 @@ public class HiveOfferingRenderer extends EntityRenderer<HiveOfferingEntity> {
         double time = BossClock.renderTime(partialTick);
         float fled = offering.sinceHit(partialTick);
         float facing = 180.0F - Mth.rotLerp(partialTick, offering.yRotO, offering.getYRot());
-        if (dancer != null) {
+        if (dancer != null && offering.team()) {
             VertexConsumer out = buffers.getBuffer(RenderType.entityCutoutNoCull(CARRIER.texture()));
             for (int i = 0; i < 4; i++) {
                 float side = i % 2 == 0 ? 1.0F : -1.0F;
                 float ahead = i < 2 ? 1.0F : -1.0F;
                 float spread = APART + fled * RUNS;
                 float turn = offering.carrying() ? 0.0F : (float) Math.atan2(-side, -ahead);
-                float sunk = Math.max(0.0F, fled - SINKS_FROM) * 0.16F;
+                float sunk = Math.max(0.0F, fled - SINKS_FROM) * 0.16F + offering.buried(partialTick) * DEEP;
                 Matrix4f at = new Matrix4f(pose.last().pose()).rotateY(facing * Mth.DEG_TO_RAD)
                         .translate(side * spread, -sunk, ahead * spread).rotateY(turn).scale(CARRIER.scale());
                 dancer.draw(out, at, new HiveDancer.Pose(dancer.clip("scuttle"), null, 1.0F, time * STEPS_PER_TICK + i * 0.5D), false, light);
             }
         }
-        if (offering.carrying()) {
+        if (offering.carrying() || !offering.team()) {
+            float size = offering.lump() ? LUMP : BLOCK;
             pose.pushPose();
-            pose.translate(0.0D, CARRIED_AT + Math.abs(Math.sin(time * STEPS_PER_TICK * Math.PI * 2.0D)) * 0.08D, 0.0D);
+            pose.translate(0.0D, lift(offering, time, partialTick), 0.0D);
             pose.mulPose(Axis.YP.rotationDegrees(facing));
-            pose.scale(BLOCK, BLOCK, BLOCK);
+            pose.scale(size, size, size);
+            if (offering.form() == HiveOfferingEntity.Form.FLYING) {
+                pose.translate(0.0D, 0.5D, 0.0D);
+                pose.mulPose(Axis.XP.rotationDegrees((float) (time * TUMBLE % 360.0D)));
+                pose.translate(0.0D, -0.5D, 0.0D);
+            }
             pose.translate(-0.5D, 0.0D, -0.5D);
             this.blocks.renderSingleBlock(HiveOfferingEntity.uranium(), pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             pose.popPose();
         }
         super.render(offering, yaw, partialTick, pose, buffers, light);
+    }
+
+    private static double lift(HiveOfferingEntity offering, double time, float partialTick) {
+        if (offering.carrying()) {
+            return CARRIED_AT + Math.abs(Math.sin(time * STEPS_PER_TICK * Math.PI * 2.0D)) * 0.08D - offering.buried(partialTick) * DEEP;
+        }
+        float fallen = offering.sinceHit(partialTick);
+        return offering.lump() || offering.form() == HiveOfferingEntity.Form.FLYING ? 0.0D : Math.max(0.0D, CARRIED_AT - GRAVITY * fallen * fallen);
     }
 
     @Override

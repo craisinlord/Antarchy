@@ -138,6 +138,10 @@ final class AntzillaEffects {
         this.show(options("antzilla_death/acid_pool", 1.0F, 0, VfxOptions.SPAWN, 0.0F), at);
     }
 
+    void acidSplash(Vec3 at) {
+        this.show(options("antzilla_death/acid_splash", 1.0F, 0, VfxOptions.SPAWN, 0.0F), at);
+    }
+
     void deathPool(Vec3 at) {
         this.show(options("antzilla_death/death_pool", DEATH_SCALE, 0, VfxOptions.SPAWN, 0.0F), at);
     }

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
@@ -96,6 +97,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     private static final EntityDataAccessor<Vector3fc> BEAM = SynchedEntityData.defineId(AntzillaEntity.class, EntityDataSerializers.VECTOR3);
     private static final EntityDataAccessor<Integer> HELD = SynchedEntityData.defineId(AntzillaEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> AIMED = SynchedEntityData.defineId(AntzillaEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> CHARGED = SynchedEntityData.defineId(AntzillaEntity.class, EntityDataSerializers.INT);
 
     public static final int CLAWS = 1;
     public static final int METEORS = 2;
@@ -118,6 +120,8 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     private static final double LIMP = 0.2D;
     private static final Identifier LIMP_ID = Antarchy.id("antzilla_limp");
     private static final int FEEDBACK_INTERVAL_TICKS = 10;
+    private static final double RIVAL_RANGE = 72.0D;
+    private static final double RIVAL_LEASH = 160.0D;
     private static final double LEASH_RADIUS = 72.0D;
     private static final double LEGS_KEEP_UP = 0.35D;
     private static final float LEG_BLEND = 0.25F;
@@ -317,6 +321,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         builder.define(BEAM, new Vector3f());
         builder.define(HELD, -1);
         builder.define(AIMED, -1);
+        builder.define(CHARGED, 0);
     }
 
     @Override
@@ -339,6 +344,11 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new Approach(this));
+        this.targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(this, KingEntity.class, 10, false, false, (entity, level) -> this.seeksRival(entity)) {
+            {
+                this.targetConditions.ignoreLineOfSight();
+            }
+        });
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
     }
@@ -484,6 +494,14 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         return this.isAlive() && this.action() != AntzillaAction.BURIED;
     }
 
+    public boolean duels() {
+        return this.awake() && !this.inHive;
+    }
+
+    private boolean seeksRival(LivingEntity entity) {
+        return entity instanceof KingEntity king && king.duels() && this.duels() && this.distanceTo(entity) < RIVAL_RANGE;
+    }
+
     boolean awake() {
         return this.emerged && this.isAlive() && !this.meltdownStarted;
     }
@@ -545,7 +563,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     }
 
     boolean awaitsFood() {
-        return this.hive != null && !this.hive.isRemoved() && this.hive.offering();
+        return this.hive != null && !this.hive.isRemoved() && this.hive.offering() || this.fight != null && this.fight.feeding().feasting();
     }
 
     AntzillaAttack shower(AntzillaFight fight) {
@@ -557,6 +575,39 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         if (this.fight != null) {
             this.fight.effects().fed(this.position().add(this.facing().scale(6.0D)), 4.0D);
         }
+    }
+
+    @Nullable
+    HiveFeeding feeding() {
+        return this.fight == null ? null : this.fight.feeding();
+    }
+
+    @Nullable
+    AntzillaHiveEntity watchedHive() {
+        return this.hive != null && !this.hive.isRemoved() && this.hive.fighting() ? this.hive : null;
+    }
+
+    void showCharges(int charges) {
+        this.entityData.set(CHARGED, charges);
+    }
+
+    public boolean charged(AntzillaCharge charge) {
+        return charge.in(this.entityData.get(CHARGED));
+    }
+
+    void struckByUranium(@Nullable Player thrower, float share) {
+        if (!this.emerged || !this.isAlive() || this.fight == null) {
+            return;
+        }
+        if (thrower != null) {
+            this.participants.add(thrower.getUUID());
+        }
+        this.fight.feeding().knockOff(share);
+        this.loseShare(share);
+        this.fight.effects().broken(this.position().add(this.facing().scale(3.0D)).add(0.0D, 6.0D, 0.0D));
+        this.shake(0.4F, 8);
+        this.sound(AntzillaSounds.CRACK.get(), 3.0F, 0.9F);
+        this.sound(AntzillaSounds.HURT_OPEN.get(), 3.0F, 1.0F);
     }
 
     void showerOver() {
@@ -621,7 +672,6 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
             if (attack != null) {
                 attack.partBroken(part);
             }
-            this.fight.flinch();
         }
     }
 
@@ -909,7 +959,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         if (this.stage() == MELTDOWN && !this.meltdownStarted) {
             this.meltdownStarted = true;
             this.fight.cancel();
-            this.fight.start(new MeltdownAttack(this.fight));
+            this.fight.start(new FeedingMoves.Overfeed(this.fight));
         }
         if (this.emerged) {
             this.tickEncounter();
@@ -954,7 +1004,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
 
     private void tickEncounter() {
         LivingEntity target = this.getTarget();
-        if (target != null && (!this.canTargetEntity(target) || target.position().distanceTo(this.home()) > LEASH_RADIUS)) {
+        if (target != null && (!this.canTargetEntity(target) || target.position().distanceTo(this.home()) > (target instanceof KingEntity ? RIVAL_LEASH : LEASH_RADIUS))) {
             this.setTarget(null);
         }
         if (this.arrival == Arrival.HORDE && this.level().getGameTime() >= this.hordeLeavesAt && !this.fight.busy()) {
@@ -1000,7 +1050,8 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
             return false;
         }
         double fullRange = AntarchySettings.antzillaDamageRange();
-        float falloff = BossCombatUtil.damageRangeMultiplier(this, source, fullRange, fullRange * RANGE_FALLOFF_MAX_RATIO);
+        boolean rival = source.getEntity() instanceof KingEntity;
+        float falloff = rival ? 1.0F : BossCombatUtil.damageRangeMultiplier(this, source, fullRange, fullRange * RANGE_FALLOFF_MAX_RATIO);
         if (falloff <= 0.0F) {
             this.clink();
             return false;
@@ -1009,7 +1060,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         String part = this.hitPart;
         boolean exposed = this.openingNow().exposes(part);
         this.hitOpen = exposed;
-        if (!exposed) {
+        if (!exposed && !rival) {
             amount *= this.action() == AntzillaAction.SCREAM ? SCREAMING : CLOSED_PLATES;
             this.clink();
         }
@@ -1052,7 +1103,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
 
     private float floor() {
         if (!this.showerOver) {
-            return this.getMaxHealth() * METEOR_FLOOR;
+            return this.getMaxHealth() * (METEOR_FLOOR - (this.fight == null ? 0.0F : this.fight.feeding().knocked()));
         }
         return this.meltdownOver ? 0.0F : this.getMaxHealth() * MELTDOWN_FLOOR;
     }
@@ -1260,6 +1311,10 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
             CompoundTag chooser = new CompoundTag();
             this.fight.chooser().save(chooser);
             output.store("Chooser", CompoundTag.CODEC, chooser);
+            HiveFeeding feeding = this.fight.feeding();
+            output.putInt("KeptCharges", feeding.kept());
+            output.putBoolean("Feasted", feeding.feasted());
+            output.putFloat("KnockedOff", feeding.knocked());
         }
     }
 
@@ -1289,6 +1344,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         this.syncParts();
         if (this.fight != null) {
             input.read("Chooser", CompoundTag.CODEC).ifPresent(this.fight.chooser()::load);
+            this.fight.feeding().load(input.getIntOr("KeptCharges", 0), input.getBooleanOr("Feasted", false), input.getFloatOr("KnockedOff", 0.0F));
         }
         this.bossEvent.setVisible(this.emerged);
     }
@@ -1313,6 +1369,8 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         private static final int IDLE_REPATH_TICKS = 5;
         private static final double REPATH_DISTANCE = 2.0D;
         private static final double ROAM = 22.0D;
+        private static final double RIVAL_CLOSE_ENOUGH = 15.0D;
+        private static final double RIVAL_ROAM = 34.0D;
         private static final int STUCK_TICKS = 40;
         private static final double STUCK_DISTANCE = 1.0D;
 
@@ -1322,6 +1380,10 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         private Vec3 sample = Vec3.ZERO;
         private int sampleIn;
 
+        private static double closeEnough(LivingEntity target) {
+            return target instanceof KingEntity ? RIVAL_CLOSE_ENOUGH : CLOSE_ENOUGH;
+        }
+
         Approach(AntzillaEntity boss) {
             this.boss = boss;
             this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
@@ -1330,7 +1392,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
         @Override
         public boolean canUse() {
             LivingEntity target = this.boss.getTarget();
-            return this.boss.awake() && !this.boss.isActing() && target != null && this.boss.distanceTo(target) > CLOSE_ENOUGH;
+            return this.boss.awake() && !this.boss.isActing() && target != null && this.boss.distanceTo(target) > closeEnough(target);
         }
 
         @Override
@@ -1342,12 +1404,13 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
             this.boss.getLookControl().setLookAt(target, 10.0F, 10.0F);
             Vec3 toward = target.position();
             Vec3 home = this.boss.home();
-            if (toward.distanceTo(home) > ROAM) {
-                toward = home.add(toward.subtract(home).normalize().scale(ROAM));
+            double roam = target instanceof KingEntity ? RIVAL_ROAM : ROAM;
+            if (toward.distanceTo(home) > roam) {
+                toward = home.add(toward.subtract(home).normalize().scale(roam));
             }
             if (--this.sampleIn <= 0) {
                 Vec3 here = this.boss.position();
-                if (here.distanceTo(this.sample) < STUCK_DISTANCE && here.distanceTo(toward) > CLOSE_ENOUGH) {
+                if (here.distanceTo(this.sample) < STUCK_DISTANCE && here.distanceTo(toward) > closeEnough(target)) {
                     this.boss.markStuck();
                 }
                 this.sample = here;

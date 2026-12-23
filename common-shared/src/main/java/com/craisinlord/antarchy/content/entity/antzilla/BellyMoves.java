@@ -63,6 +63,11 @@ final class BellyMoves {
         }
 
         @Override
+        boolean restsAfter() {
+            return false;
+        }
+
+        @Override
         protected AntzillaAction action() {
             return AntzillaAction.CRAWL;
         }

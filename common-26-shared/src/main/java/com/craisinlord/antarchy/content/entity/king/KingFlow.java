@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class KingFlow {
-    private static final double[] RESTS = {2.8D, 2.5D, 2.2D};
+    private static final double[] RESTS = {2.0D, 1.7D, 1.4D};
     private static final double STROLL = 3.6D;
     private static final double STROLL_PACE = 0.3D;
     private static final double STROLLS_FROM = 43.0D;
@@ -118,6 +118,8 @@ public final class KingFlow {
         if (this.newAct) {
             this.newAct = false;
             script.then(() -> this.enrage(script));
+        } else if (this.fight.duel()) {
+            this.duel(script);
         } else if (this.boss().atLastLaw()) {
             script.then(() -> this.fight.laws().speak(script, KingDecree.KNEEL, true)).hold(0.3D);
         } else {
@@ -139,7 +141,19 @@ public final class KingFlow {
         if (two) {
             script.then(() -> this.body.flyTo(script, this.fight.place().nextPerch(), 1.8D)).then(() -> this.pattern(script)).then(() -> this.rest(script));
         }
-        script.then(() -> this.fight.laws().speak(script, this.nextLaw(), false)).then(() -> this.rest(script));
+        script.then(() -> this.fight.laws().speak(script, this.nextLaw(), false)).then(() -> {
+            if (!this.fight.laws().ignored()) {
+                this.rest(script);
+            }
+        });
+    }
+
+    private void duel(KingScript script) {
+        script.then(() -> this.pattern(script)).then(() -> this.rest(script))
+                .then(() -> this.body.flyTo(script, this.fight.place().nextPerch(), 1.8D))
+                .then(() -> this.pattern(script)).then(() -> this.rest(script))
+                .then(() -> this.body.flyTo(script, this.fight.place().nextPerch(), 1.8D))
+                .then(() -> this.body.pass(script)).then(() -> this.rest(script));
     }
 
     private void pattern(KingScript script) {
@@ -197,14 +211,25 @@ public final class KingFlow {
         double rests = RESTS[Math.clamp(this.boss().stage(), 1, RESTS.length) - 1];
         double walks = Math.min(2.0D, rests * 0.7D);
         Vec3 at = this.boss().position();
-        if (KingFight.apart(at, this.fight.place().middle()) < STROLLS_FROM) {
-            script.hold(rests);
+        boolean rival = this.fight.rival();
+        if (rival) {
+            this.fight.turn(KingFight.angleTo(at, this.fight.place().faces()), 0.5D);
+        }
+        if (rival || KingFight.apart(at, this.fight.place().middle()) < STROLLS_FROM) {
+            script.hold(rests * 0.5D).then(() -> this.snap(script)).hold(rests * 0.5D);
             return;
         }
         Vec3 to = at.add(KingFight.flat(at, this.fight.place().middle()).scale(STROLL * walks));
         this.boss().startMove(KingTrack.BODY, KingMove.WALK, this.fight.now(), (float) STROLL_PACE);
         this.fight.glide(this.fight.place().onTree() ? to : this.boss().footing(to), walks, 0.0D, MotionPath.Ease.LINEAR);
-        script.hold(walks).then(this.fight::stand).hold(rests - walks);
+        script.hold(walks).then(this.fight::stand).then(() -> this.snap(script)).hold(rests - walks);
+    }
+
+    private void snap(KingScript script) {
+        KingHead near = this.fight.mouthNear(BITES_AT);
+        if (near != null) {
+            this.body.bite(script, near);
+        }
     }
 
     private void comeDown(KingScript script) {
@@ -216,7 +241,7 @@ public final class KingFlow {
         Vec3 perch = this.fight.place().perchBy(at);
         this.boss().setFlying(true);
         double takes = Math.clamp(at.distanceTo(perch) / FLIES_IN, 0.6D, 2.0D);
-        this.fight.turn(KingFight.angleTo(perch, this.fight.place().middle()), takes);
+        this.fight.turn(KingFight.angleTo(perch, this.fight.place().faces()), takes);
         this.fight.glide(perch, takes, 2.0D, MotionPath.Ease.SMOOTH);
         script.hold(takes + 0.05D).then(this.body::alight);
     }
@@ -242,13 +267,13 @@ public final class KingFlow {
             Vec3 pace = this.fight.velocity();
             boolean there = share > 0.75D;
             if (there || pace.horizontalDistance() > 0.15D) {
-                this.boss().turnTo(there ? KingFight.angleTo(this.boss().position(), place.middle()) : Math.atan2(pace.x, pace.z), 8.0F);
+                this.boss().turnTo(there ? KingFight.angleTo(this.boss().position(), place.faces()) : Math.atan2(pace.x, pace.z), 8.0F);
             }
         }).then(() -> {
             this.boss().setFlying(false);
             this.fight.play(KingMove.LAND);
             this.body.boom(this.boss().position(), 10.0D, 0.8F);
-            this.fight.turn(KingFight.angleTo(this.boss().position(), place.middle()), 0.4D);
+            this.fight.turn(KingFight.angleTo(this.boss().position(), place.faces()), 0.4D);
         }).until(place::someoneArrived).hold(0.8D).then(() -> this.roar(1.0F)).hold(2.4D);
     }
 

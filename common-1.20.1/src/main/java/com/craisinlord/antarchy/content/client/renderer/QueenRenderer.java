@@ -273,10 +273,14 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity> {
         @Override
         public void render(PoseStack poseStack, QueenEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            if (RoyalEffectHooks.contractedHolder() == null || !animatable.hasEffect(RoyalEffectHooks.contractedHolder())) {
+            boolean contracted = RoyalEffectHooks.contractedHolder() != null && animatable.hasEffect(RoyalEffectHooks.contractedHolder());
+            if (!contracted && !animatable.hasted()) {
                 return;
             }
-            Vec3 movement = animatable.getDeltaMovement();
+            Vec3 movement = new Vec3(animatable.getX() - animatable.xo, animatable.getY() - animatable.yo, animatable.getZ() - animatable.zo);
+            if (movement.lengthSqr() < 1.0E-5D) {
+                movement = animatable.getDeltaMovement();
+            }
             if (movement.lengthSqr() < 1.0E-5D) {
                 return;
             }

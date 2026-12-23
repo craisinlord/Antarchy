@@ -10,6 +10,12 @@ import com.craisinlord.antarchy.config.ConfigOption.FloatOption;
 import com.craisinlord.antarchy.config.ConfigOption.IntOption;
 import com.craisinlord.antarchy.config.ConfigOption.StringOption;
 import com.craisinlord.antarchy.config.ConfigResetGuard;
+import com.craisinlord.antarchy.config.EarlyConfigRead;
+import com.craisinlord.antarchy.Antarchy;
+import com.electronwill.nightconfig.core.CommentedConfig;
+import com.electronwill.nightconfig.toml.TomlParser;
+import java.io.Reader;
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.IdentityHashMap;
@@ -40,10 +46,24 @@ public final class AntarchyConfigModuleNeoforge {
                 configDir.resolve("antarchy_tools.toml"),
                 configDir.resolve("antarchy_misc.toml")
         );
+        readEarly(configDir.resolve("antarchy_mobs.toml"), Section.MOBS);
+        readEarly(configDir.resolve("antarchy_tools.toml"), Section.TOOLS);
+        readEarly(configDir.resolve("antarchy_misc.toml"), Section.MISC);
         modContainer.registerConfig(ModConfig.Type.COMMON, AntarchyMobsConfig.SPEC,  "antarchy/antarchy_mobs.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, AntarchyToolsConfig.SPEC, "antarchy/antarchy_tools.toml");
         modContainer.registerConfig(ModConfig.Type.COMMON, AntarchyMiscConfig.SPEC,  "antarchy/antarchy_misc.toml");
         modEventBus.addListener(AntarchyConfigModuleNeoforge::onConfigChange);
+    }
+    private static void readEarly(Path file, Section section) {
+        if (!Files.isRegularFile(file)) {
+            return;
+        }
+        try (Reader reader = Files.newBufferedReader(file)) {
+            CommentedConfig toml = new TomlParser().parse(reader);
+            EarlyConfigRead.apply(section, toml::get);
+        } catch (Exception e) {
+            Antarchy.LOGGER.warn("Could not read {} before registration; mob stats use built-in defaults", file, e);
+        }
     }
 
     static ModConfigSpec buildSpec(Section section) {

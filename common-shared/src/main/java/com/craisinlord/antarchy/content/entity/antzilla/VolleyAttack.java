@@ -15,10 +15,14 @@ final class VolleyAttack extends AntzillaAttack {
     private static final int PACE_TICKS = 5;
     private static final double MOST_LEAD = 4.0D;
     private static final double SHOT_RADIUS = 2.0D;
+    private static final double ACID_RADIUS = 2.5D;
+    private static final double ACID_SECONDS = 3.0D;
     private static final int FIRST_LEADING_SHOT = 3;
     private static final double BIG_RADIUS = 6.0D;
     private static final double BIG_SHOW = 4.5D;
     private static final double BIG_LANDS = 6.4D;
+    private static final double SMALL_ENDS = 4.8D;
+    private static final double STOPPED_ENDS = 0.6D;
     private static final double TURN_TO_CHARGE = 3.9D;
     private static final double STRAFE = 6.0D;
     private static final float STOP_SHARE = 0.03F;
@@ -29,6 +33,7 @@ final class VolleyAttack extends AntzillaAttack {
     private static final double BIG_UP = 12.7D;
 
     private final boolean endsInCharge;
+    private final boolean acid;
     @Nullable
     private AntzillaStrike bigShot;
     private float chestDamage;
@@ -39,6 +44,7 @@ final class VolleyAttack extends AntzillaAttack {
     VolleyAttack(AntzillaFight fight, boolean endsInCharge) {
         super(fight);
         this.endsInCharge = endsInCharge;
+        this.acid = fight.feeding().keeps(AntzillaCharge.CLAWS);
     }
 
     @Override
@@ -63,9 +69,11 @@ final class VolleyAttack extends AntzillaAttack {
                 this.fight.startNext(new ChargeAttack(this.fight, false, 1.0D));
                 this.finishNow();
             });
-        } else if (this.boss.hasClaw(AntzillaPart.LEFT_CLAW) && this.boss.hasClaw(AntzillaPart.RIGHT_CLAW)) {
+        } else if (!this.fight.feeding().feasting() && this.boss.hasClaw(AntzillaPart.LEFT_CLAW) && this.boss.hasClaw(AntzillaPart.RIGHT_CLAW)) {
             this.at(BIG_SHOW, this::markBigShot);
             this.at(BIG_SHOT, this::fireBigShot);
+        } else {
+            this.until(SMALL_ENDS);
         }
     }
 
@@ -121,8 +129,15 @@ final class VolleyAttack extends AntzillaAttack {
         this.sound(AntzillaSounds.POP.get(), 2.0F, pitch);
         this.fight.effects().star(tip, 1.8D);
         this.fight.addProp(AntzillaMissileEntity.shot(this.fight.level(), AntzillaMissileEntity.Kind.SHOT, tip, landing, this.span(flight)));
-        GroundMark mark = this.circle(landing, SHOT_RADIUS, fired, fired + flight, 0.0D);
-        this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.SHOT, () -> this.fight.effects().blast(landing, SHOT_RADIUS)).unmarked());
+        double radius = this.acid ? ACID_RADIUS : SHOT_RADIUS;
+        GroundMark mark = this.circle(landing, radius, fired, fired + flight, 0.0D);
+        this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.SHOT, () -> {
+            this.fight.effects().blast(landing, radius);
+            if (this.acid) {
+                this.fight.effects().acidSplash(landing);
+                this.fight.strays().pool(landing, radius, this.tick(fired + flight), ACID_SECONDS);
+            }
+        }).unmarked());
     }
 
     private void markBigShot() {
@@ -160,6 +175,7 @@ final class VolleyAttack extends AntzillaAttack {
         this.chestDamage += amount;
         if (this.chestDamage >= this.boss.getMaxHealth() * STOP_SHARE) {
             this.stopped = true;
+            this.until(this.time() + STOPPED_ENDS);
             AntzillaStrike shot = this.bigShot;
             this.fight.withdraw(strike -> strike == shot);
             this.sound(AntzillaSounds.FIZZ.get(), 2.5F, 0.9F);

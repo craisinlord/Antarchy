@@ -21,4 +21,9 @@ final class RoyalScaling {
             attribute.addPermanentModifier(new AttributeModifier(PLAYERS, amount, AttributeModifier.Operation.ADD_MULTIPLIED_BASE));
         }
     }
+
+    static double amount(AttributeInstance attribute) {
+        AttributeModifier modifier = attribute.getModifier(PLAYERS);
+        return modifier == null ? 0.0D : modifier.amount();
+    }
 }

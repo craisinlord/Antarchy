@@ -20,7 +20,19 @@ final class KingLaws {
     private static final int[] PASSES = {4, 5, 5};
     private static final int LAST_PASSES = 99;
     private static final float DRAGGED = 8.0F / 150.0F;
-    private static final float STRUCK = 5.0F / 150.0F;
+    private static final float STRUCK = 3.0F / 150.0F;
+    private static final double FLARES_FROM = 1.0D;
+    private static final double[] BANNER_AWAY = {17.0D, 21.0D, 24.0D};
+    private static final double BANNER_SPREAD = 5.0D;
+    private static final double[] FLARES_APART = {2.7D, 2.3D, 2.0D};
+    private static final double[] FIRE_SHOTS_APART = {2.3D, 2.0D, 1.6D};
+    private static final double[] FROST_APART = {2.5D, 2.2D, 1.9D};
+    private static final double[] HOLD_SHOTS_APART = {3.3D, 2.8D, 2.3D};
+    private static final double[] PASSES_APART = {1.85D, 1.6D, 1.35D};
+    private static final double LAST_PASSES_APART = 1.3D;
+    private static final double FLARE_SPEED = 10.0D;
+    private static final double FLARE_CLEAR = 7.0D;
+    private static final double FLARE_REACH = 31.0D;
     private static final double GUST_REACH = 34.0D;
     private static final double GUST = 1.3D;
 
@@ -30,6 +42,7 @@ final class KingLaws {
     @Nullable
     private KingHazard law;
     private boolean last;
+    private boolean ignored;
 
     KingLaws(KingFight fight) {
         this.fight = fight;
@@ -41,6 +54,10 @@ final class KingLaws {
 
     boolean last() {
         return this.last;
+    }
+
+    boolean ignored() {
+        return this.ignored;
     }
 
     private boolean standing() {
@@ -85,6 +102,7 @@ final class KingLaws {
 
     void speak(KingScript script, KingDecree decree, boolean last) {
         this.last = last;
+        this.ignored = false;
         this.fight.flow().body().flyTo(script, decree == KingDecree.KNEEL ? this.fight.place().perchBy(this.boss().position()) : this.fight.place().nextPerch(), 1.5D);
         script.then(() -> {
             this.fight.play(KingMove.SPEAK, 1.1D);
@@ -112,7 +130,7 @@ final class KingLaws {
         RandomSource random = this.fight.random();
         Vec3 from = this.fight.aim();
         for (int i = 0; i < TRIES; i++) {
-            double away = decree == KingDecree.APPROACH ? 17.0D + random.nextDouble() * 8.0D : 18.0D + random.nextDouble() * 6.0D;
+            double away = this.byAct(BANNER_AWAY) + random.nextDouble() * BANNER_SPREAD;
             Vec3 at = from.add(KingFight.heading(random.nextDouble() * Math.PI * 2.0D).scale(away));
             if (this.fight.place().courtOr(from).out(at) < KingCourt.HALF - 10.0D
                     && this.fight.heads().stream().allMatch(head -> KingFight.apart(this.fight.mouth(head), at) > CLEAR_OF_HEADS)) {
@@ -127,16 +145,20 @@ final class KingLaws {
             return;
         }
         Vec3 at = this.banner.position();
-        double pace = this.fight.pace();
         switch (decree) {
             case APPROACH -> {
                 this.law = this.fight.hazard(new KingHazard.Shaped(this.fight, KingHit.FIRE, at, new KingShape.Fire()));
-                this.whileStanding(script, 15.0D, every(2.4D, 2.6D / pace, () -> this.shot(0.0D, 1.0D)));
+                DoubleConsumer flares = every(FLARES_FROM, this.byAct(FLARES_APART), () -> this.flare(at));
+                DoubleConsumer shots = every(1.8D, this.byAct(FIRE_SHOTS_APART), () -> this.shot(0.0D, 1.0D));
+                this.whileStanding(script, 15.0D, age -> {
+                    flares.accept(age);
+                    shots.accept(age);
+                });
             }
             case COME_NO_CLOSER -> {
                 double[] lane = {KingFight.angleTo(at, this.fight.aim())};
                 double turn = this.fight.random().nextBoolean() ? 0.24D : -0.24D;
-                this.whileStanding(script, 17.0D, every(0.0D, 2.3D / pace, () -> {
+                this.whileStanding(script, 17.0D, every(0.0D, this.byAct(FROST_APART), () -> {
                     double third = Math.PI * 2.0D / 3.0D;
                     this.fight.hazard(new KingHazard.Shaped(this.fight, KingHit.FROST, at, new KingShape.Ring(KingHead.ICE, 0.0D, 7.0D, 31.0D, true, lane[0], lane[0] + third, lane[0] + 2.0D * third)));
                     this.fight.effects().sound(AntarchySoundEvents.KING_ICE_SPIKES.get(), at, 3.0F, 0.9F + this.fight.random().nextFloat() * 0.2F);
@@ -145,11 +167,14 @@ final class KingLaws {
             }
             case HOLD_YOUR_GROUND -> {
                 this.law = this.fight.hazard(new KingHazard.Charge(this.fight));
-                this.whileStanding(script, 17.0D, age -> {
-                });
+                this.whileStanding(script, 17.0D, every(2.4D, this.byAct(HOLD_SHOTS_APART), () -> this.shot(0.0D, 1.0D)));
             }
             case KNEEL -> this.passes(script, this.last ? LAST_PASSES : PASSES[Math.clamp(this.boss().stage(), 1, PASSES.length) - 1]);
         }
+    }
+
+    private double byAct(double[] values) {
+        return values[Math.clamp(this.boss().stage(), 1, values.length) - 1];
     }
 
     private void passes(KingScript script, int left) {
@@ -158,7 +183,7 @@ final class KingLaws {
         }
         this.fight.pickTarget();
         this.fight.flow().body().pass(script);
-        script.hold((this.last ? 1.5D : 1.7D) / this.fight.pace()).then(() -> this.passes(script, left - 1));
+        script.hold(this.last ? LAST_PASSES_APART : this.byAct(PASSES_APART)).then(() -> this.passes(script, left - 1));
     }
 
     private void whileStanding(KingScript script, double most, DoubleConsumer everyTick) {
@@ -183,6 +208,14 @@ final class KingLaws {
         };
     }
 
+    private void flare(Vec3 at) {
+        if (this.fight.players().stream().anyMatch(player -> KingFight.apart(player.position(), at) < FLARE_CLEAR)) {
+            return;
+        }
+        this.fight.flow().beams().ring(KingHead.FIRE, at, 0.0D, FLARE_SPEED, FLARE_REACH, KingHit.RING);
+        this.fight.effects().burst(KingHead.FIRE, at.add(0.0D, 0.5D, 0.0D), 1.2D);
+    }
+
     private void shot(double lead, double pace) {
         KingHead head = this.fight.anyHead();
         this.fight.play(KingMove.shoot(head), pace);
@@ -199,6 +232,7 @@ final class KingLaws {
             this.law = null;
         }
         if (this.banner == null || this.standing()) {
+            this.ignored = this.standing();
             this.over(script);
             return;
         }
@@ -290,7 +324,7 @@ final class KingLaws {
                 script.until(() -> false);
                 return;
             }
-            this.open(script, KingOpening.ALL, 6.5D);
+            this.open(script, KingOpening.ALL, 5.0D);
             script.then(() -> this.getUp(script)).then(() -> this.boss().lawful(DRAGGED, null));
         });
     }
@@ -307,7 +341,7 @@ final class KingLaws {
         script.hold(0.85D).then(() -> {
             this.fight.flow().body().boom(down, 12.0D, 1.0F);
             this.fight.flow().body().boom(at, 6.0D, 0.5F);
-            this.open(script, KingOpening.ALL, 6.5D);
+            this.open(script, KingOpening.ALL, 5.0D);
             script.then(() -> this.getUp(script)).then(() -> this.boss().lawful(DRAGGED, null));
         });
     }
@@ -330,7 +364,7 @@ final class KingLaws {
             this.fight.effects().sound(BlockSounds.vanilla("block.glass.break"), at, 5.0F, 0.7F);
             this.fight.effects().burst(KingHead.ICE, at.add(0.0D, 2.0D, 0.0D), 2.0D);
             this.fight.effects().shake(0.6F, 10);
-            this.open(script, KingOpening.of(head), 6.8D);
+            this.open(script, KingOpening.of(head), 5.2D);
             script.then(() -> {
                 this.fight.effects().burst(KingHead.ICE, at.add(0.0D, 2.0D, 0.0D), 2.0D);
                 this.getUp(script);
@@ -354,7 +388,7 @@ final class KingLaws {
                 this.fight.effects().sound(AntarchySoundEvents.KING_HURT.get(), boss, 5.0F, 0.9F);
                 this.fight.play(KingMove.KNEEL, 1.3D);
                 script.hold(0.3D);
-                this.open(script, KingOpening.ALL, third ? 3.2D : 2.3D);
+                this.open(script, KingOpening.ALL, third ? 2.4D : 1.8D);
                 script.then(() -> this.boss().lawful(STRUCK, null));
                 if (!third) {
                     script.hold(0.25D);

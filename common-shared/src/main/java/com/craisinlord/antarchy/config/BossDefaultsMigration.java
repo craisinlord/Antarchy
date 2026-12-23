@@ -18,14 +18,22 @@ final class BossDefaultsMigration {
     private static final Pattern TOML_TABLE = Pattern.compile("^\\s*\\[([^\\[\\]]+)]\\s*(?:#.*)?$");
     private static final Pattern TOML_NUMBER = Pattern.compile("^(\\s*\"?([A-Za-z0-9_-]+)\"?\\s*=\\s*)([-+0-9.eE_]+)(\\s*(?:#.*)?\\r?)$");
 
-    private static final Map<String, Double> OLD_SHARED_DEFAULTS = Map.of(
-            "alphaMantisHealth", 250.0D,
-            "krakenAttackDamage", 10.0D,
-            "herculesBeetleArmorPierce", 0.5D,
-            "herculesBeetleMostHealthPerHit", 0.6D,
-            "alphaMantisDamageRange", 25.0D,
-            "attitudeAdjusterBaseDamage", 47.0D,
-            "krakensGraspAttackDamage", 16.0D);
+    private static final Map<String, Double> OLD_SHARED_DEFAULTS = Map.ofEntries(
+            Map.entry("alphaMantisHealth", 250.0D),
+            Map.entry("krakenAttackDamage", 10.0D),
+            Map.entry("herculesBeetleArmorPierce", 0.5D),
+            Map.entry("herculesBeetleMostHealthPerHit", 0.6D),
+            Map.entry("alphaMantisDamageRange", 25.0D),
+            Map.entry("attitudeAdjusterBaseDamage", 47.0D),
+            Map.entry("krakensGraspAttackDamage", 16.0D),
+            Map.entry("royalAssailantHelmetDoubleDamageChance", 0.06D),
+            Map.entry("royalAssailantChestplateDoubleDamageChance", 0.08D),
+            Map.entry("royalAssailantLeggingsDoubleDamageChance", 0.07D),
+            Map.entry("royalAssailantBootsDoubleDamageChance", 0.05D),
+            Map.entry("royalGuardianHelmetNoDamageChance", 0.06D),
+            Map.entry("royalGuardianChestplateNoDamageChance", 0.08D),
+            Map.entry("royalGuardianLeggingsNoDamageChance", 0.07D),
+            Map.entry("royalGuardianBootsNoDamageChance", 0.05D));
     private static final Map<String, Double> OLD_TOML_ONLY_DEFAULTS = Map.of("krakensGraspThrownDamage", 16.0D);
 
     private static final Map<String, Double> OLD_FABRIC_ONLY_DEFAULTS = Map.ofEntries(

@@ -20,6 +20,7 @@ final class StompWaltzAttack extends AntzillaAttack {
     private static final double STOMP_RING = 26.0D;
     private static final double BELLY_RING = 34.0D;
     private static final double OPENS = 5.6D;
+    private static final double SECOND_RING = 0.8D;
 
     private final List<AntzillaStrike> throwers = new ArrayList<>();
 
@@ -64,10 +65,16 @@ final class StompWaltzAttack extends AntzillaAttack {
         this.sound(AntzillaSounds.HEAVE.get(), 2.5F, 1.0F);
         Vec3 center = this.ground();
         GroundMark mark = this.circle(center, BELLY_RADIUS, BELLY - BELLY_TELL, BELLY, 0.0D);
-        AntzillaStrike slam = new AntzillaStrike(mark, AntzillaStrike.Kind.BELLY, () -> this.landed(center, 1.0F));
+        AntzillaStrike slam = new AntzillaStrike(mark, AntzillaStrike.Kind.BELLY, () -> {
+            this.landed(center, 1.0F);
+            this.fight.feeding().spend(AntzillaCharge.FEET);
+        });
         this.throwers.add(slam);
         this.fight.strike(slam);
         this.shockwave(center, BELLY, BELLY_RING);
+        if (this.fight.feeding().charged(AntzillaCharge.FEET)) {
+            this.shockwave(center, BELLY + SECOND_RING, BELLY_RING);
+        }
     }
 
     private void shockwave(Vec3 center, double start, double reach) {

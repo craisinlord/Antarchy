@@ -15,6 +15,9 @@ final class ScissorSweepAttack extends AntzillaAttack {
     private static final double SLAM_HALF = 4.5D;
     private static final double SLAM_LENGTH = 18.0D;
     private static final double SWIPE_LEAD = 0.38D;
+    private static final double RING_AHEAD = 14.0D;
+    private static final double RING_REACH = 32.0D;
+    private static final double RING_SPEED = 11.0D;
 
     ScissorSweepAttack(AntzillaFight fight) {
         super(fight);
@@ -73,6 +76,11 @@ final class ScissorSweepAttack extends AntzillaAttack {
             this.boss.shake(0.6F, 12);
             this.sound(AntzillaSounds.THUMP.get(), 3.0F, 0.85F);
             this.fight.effects().slamAlong(AntzillaFight.off(from, angle, 4.0D), angle, SLAM_LENGTH - 4.0D);
+            this.fight.feeding().spend(AntzillaCharge.CLAWS);
         }).unmarked());
+        if (this.fight.feeding().charged(AntzillaCharge.CLAWS)) {
+            Vec3 center = this.fight.onFloor(AntzillaFight.off(from, angle, RING_AHEAD));
+            this.fight.strike(new AntzillaStrike(this.ring(center, RING_REACH, SLAM, RING_SPEED), AntzillaStrike.Kind.RING, null));
+        }
     }
 }

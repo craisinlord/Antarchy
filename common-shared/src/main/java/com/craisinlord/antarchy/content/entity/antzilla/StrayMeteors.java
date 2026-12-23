@@ -29,10 +29,10 @@ final class StrayMeteors {
         this.pools.removeIf(pool -> now > pool.until());
         if (now % POOL_PUFF_TICKS == 0) {
             for (Pool pool : this.pools) {
-                this.fight.effects().acid(pool.at(), RADIUS, POOL_PUFF);
+                this.fight.effects().acid(pool.at(), pool.radius(), POOL_PUFF);
             }
         }
-        if (now < this.next) {
+        if (now < this.next || this.fight.feeding().feasting()) {
             return;
         }
         this.next = now + SHORTEST_GAP + this.fight.random().nextInt(GAP_SPREAD);
@@ -58,13 +58,17 @@ final class StrayMeteors {
     private void landed(Vec3 spot, long lands) {
         this.fight.effects().blast(spot, RADIUS);
         this.fight.boss().sound(AntzillaSounds.LAND.get(), 2.0F, 1.0F);
-        int hold = (int) Math.round(ACID_SECONDS * AntzillaFight.TICKS);
-        GroundMark acid = new GroundMark(GroundMark.Shape.CIRCLE, spot.x, spot.y, spot.z, (float) RADIUS, 0.0F, 0.0F, lands, lands, hold, 0.0F, -1);
-        this.fight.strike(new AntzillaStrike(acid, AntzillaStrike.Kind.ACID, null).unmarked());
         this.fight.effects().acidPool(spot);
-        this.pools.add(new Pool(spot, lands + hold));
+        this.pool(spot, RADIUS, lands, ACID_SECONDS);
     }
 
-    private record Pool(Vec3 at, long until) {
+    void pool(Vec3 spot, double radius, long lands, double seconds) {
+        int hold = (int) Math.round(seconds * AntzillaFight.TICKS);
+        GroundMark acid = new GroundMark(GroundMark.Shape.CIRCLE, spot.x, spot.y, spot.z, (float) radius, 0.0F, 0.0F, lands, lands, hold, 0.0F, -1);
+        this.fight.strike(new AntzillaStrike(acid, AntzillaStrike.Kind.ACID, null).unmarked());
+        this.pools.add(new Pool(spot, radius, lands + hold));
+    }
+
+    private record Pool(Vec3 at, double radius, long until) {
     }
 }

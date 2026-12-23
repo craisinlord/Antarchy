@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.royal;
 
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.boss.BossSyncTags;
 import com.craisinlord.antarchy.content.boss.FightRoll;
 import com.craisinlord.antarchy.Antarchy;
@@ -129,6 +130,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     private static final double TREE_LEASH_RADIUS = 300.0D;
     private static final double HOME_REACHED = 4.0D;
     private static final double RESET_PARTICIPANT_RADIUS = 96.0D;
+    private static final double RIVAL_RANGE = 72.0D;
     private static final double WAKE_RANGE = 64.0D;
     private static final int RESET_DELAY_TICKS = 240;
     private static final int VISITOR_CHECK_TICKS = 20;
@@ -168,6 +170,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
     private boolean engaged;
     private final FightRoll roll = new FightRoll();
     private boolean finishing;
+    private boolean struckByRival;
     private int disengageTicks;
     private int glimmerAbandonTicks;
     private int settleRetryAt;
@@ -184,6 +187,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         this.xpReward = BASE_XP_REWARD;
         this.fight = level instanceof ServerLevel serverLevel ? new KingFight(this, serverLevel) : null;
         this.setPersistenceRequired();
+        this.applyConfiguredStats();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -247,6 +251,11 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
 
     @Override
     protected void registerGoals() {
+        this.targetSelector.addGoal(0, new NearestAttackableTargetGoal<>(this, AntzillaEntity.class, 10, false, false, (entity, level) -> this.seeksRival(entity)) {
+            {
+                this.targetConditions.ignoreLineOfSight();
+            }
+        });
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, false, false,
                 (entity, level) -> this.distanceToSqr(entity) <= WAKE_RANGE * WAKE_RANGE && this.canTargetEntity(entity)) {
@@ -655,6 +664,14 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         return this.canTargetEntity(target) && this.withinLeash(target) && super.canAttack(target);
     }
 
+    private boolean seeksRival(LivingEntity entity) {
+        return entity instanceof AntzillaEntity antzilla && antzilla.duels() && this.duels() && this.distanceTo(entity) < RIVAL_RANGE;
+    }
+
+    public boolean duels() {
+        return this.isAlive() && !this.isGlimmerEcho() && this.fight != null && !this.fight.tree().hasHome();
+    }
+
     public boolean withinLeash(Entity entity) {
         if (this.fight != null && this.fight.place().active()) {
             return this.fight.place().near(entity);
@@ -759,7 +776,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
                 this.setTarget(target);
             }
         }
-        if (target != null && !(target instanceof Player) && !this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
+        if (target != null && !(target instanceof Player) && !(target instanceof AntzillaEntity) && !this.hasParticipantWithin(RESET_PARTICIPANT_RADIUS)) {
             this.setTarget(null);
             target = null;
         }
@@ -773,6 +790,11 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
                     this.stopPath();
                 }
                 this.playSound(AntarchySoundEvents.KING_ROAR.get(), RoyalTuning.loud(5.0F), 1.0F);
+            } else if (this.tickCount % VISITOR_CHECK_TICKS == 0) {
+                float before = this.getMaxHealth();
+                if (RoyalTuning.grow(this)) {
+                    this.heads.scale(this.getMaxHealth() / before);
+                }
             }
             this.disengageTicks = 0;
             return;
@@ -914,6 +936,16 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         return data;
     }
 
+    private void applyConfiguredStats() {
+        float before = this.getMaxHealth();
+        double glimmer = this.glimmerHealthApplied ? Math.max(0.1D, AntarchySettings.glimmerKingHealthMultiplier()) : 1.0D;
+        RoyalTuning.configure(this, AntarchySettings.kingHealth() * KING_HEALTH_MULTIPLIER * glimmer,
+                AntarchySettings.kingAttackDamage() * KING_DAMAGE_MULTIPLIER, AntarchySettings.kingArmor());
+        if (before > 0.0F) {
+            this.heads.scale(this.getMaxHealth() / before);
+        }
+    }
+
     private void applyGlimmerHealth() {
         if (!this.isGlimmerEcho() || this.glimmerHealthApplied) {
             return;
@@ -958,6 +990,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             this.setTarget(attacker);
             this.tickEncounter();
         }
+        boolean rival = source.getEntity() instanceof AntzillaEntity;
         this.heads.fill(this.getHealth());
         KingHead head = this.struckHead;
         KingOpening opening = this.openingAt(this.level().getGameTime());
@@ -966,7 +999,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         }
         if (opening == KingOpening.ALL || opening.head() != null) {
             amount *= OPENING_DAMAGE_MULTIPLIER;
-        } else if (head == null) {
+        } else if (head == null && !rival) {
             amount = this.heads.bodyShare(amount);
         }
         if (this.stage() >= LAST_STAGE) {
@@ -977,17 +1010,19 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             if (head == null || this.heads.shielded(head)) {
                 head = this.heads.inPlay();
             }
-            if (head == null || this.heads.health(head) <= 0.0F || this.atLastLaw() && !this.finishing) {
+            if (head == null || this.heads.health(head) <= 0.0F || this.atLastLaw() && !this.finishing && !rival) {
                 this.glance();
                 return false;
             }
         }
         KingHead struck = this.struckHead;
         this.struckHead = head;
+        this.struckByRival = rival;
         boolean hurt;
         try {
             hurt = super.hurtServer(serverLevel, source, amount);
         } finally {
+            this.struckByRival = false;
             this.struckHead = struck;
         }
         if (hurt && source.getEntity() instanceof LivingEntity attacker && this.getTarget() == null && this.canTargetEntity(attacker)) {
@@ -1043,7 +1078,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
             this.setHealth(before);
             return;
         }
-        if (head == KingHead.CROWN && !this.finishing) {
+        if (head == KingHead.CROWN && !this.finishing && !this.struckByRival) {
             lost = Math.min(lost, Math.max(0.0F, this.heads.health(head) - this.getMaxHealth() * LAST_LAW));
         }
         boolean gone = this.heads.wound(head, lost);
@@ -1255,6 +1290,7 @@ public class KingEntity extends SteadfastMonster implements GeoEntity, GlimmerEc
         this.encounterHome = tag.contains("EncounterHome") ? BlockPos.of(tag.getLongOr("EncounterHome", 0L)) : null;
         this.heads.load(tag);
         this.heads.show(this.engaged);
+        this.applyConfiguredStats();
         if (this.fight != null) {
             this.fight.tree().load(tag);
             if (!this.fight.tree().hasHome() && input.getBooleanOr("TreePatrolBound", false)) {

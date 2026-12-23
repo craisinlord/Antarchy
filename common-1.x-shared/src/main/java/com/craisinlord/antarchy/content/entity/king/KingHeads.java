@@ -43,6 +43,12 @@ public final class KingHeads {
         this.fill(total);
     }
 
+    public void scale(float factor) {
+        for (int i = 0; i < this.health.length; i++) {
+            this.health[i] *= factor;
+        }
+    }
+
     public void reset() {
         this.filled = false;
         this.decree = null;

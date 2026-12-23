@@ -20,4 +20,9 @@ final class RoyalScaling {
             attribute.addPermanentModifier(new AttributeModifier(PLAYERS, "antarchy:royal_players", amount, AttributeModifier.Operation.MULTIPLY_BASE));
         }
     }
+
+    static double amount(AttributeInstance attribute) {
+        AttributeModifier modifier = attribute.getModifier(PLAYERS);
+        return modifier == null ? 0.0D : modifier.getAmount();
+    }
 }

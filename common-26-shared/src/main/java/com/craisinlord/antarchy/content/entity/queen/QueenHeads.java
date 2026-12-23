@@ -35,6 +35,12 @@ public final class QueenHeads {
         Arrays.fill(this.health, 0.0F);
     }
 
+    public void scale(float factor) {
+        for (int i = 0; i < this.health.length; i++) {
+            this.health[i] *= factor;
+        }
+    }
+
     public float total() {
         float total = 0.0F;
         for (float left : this.health) {

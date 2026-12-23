@@ -4,11 +4,13 @@ import com.craisinlord.anthology.boss.ground.GroundSurface;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 final class AntzillaGround {
     static final double STEP_UP = 3.0D;
     private static final double LONGEST_DROP = 5.0D;
     private static final double STEP = 0.5D;
+    private static final int HIGHEST_HILL = 12;
 
     private final Level level;
 
@@ -27,6 +29,19 @@ final class AntzillaGround {
 
     Vec3 onGround(Vec3 at) {
         return this.onGround(at.x, at.z, at.y);
+    }
+
+    @Nullable
+    Vec3 hillside(Vec3 at) {
+        for (int climb = 0; climb <= HIGHEST_HILL; climb += GroundSurface.REACH_UP) {
+            for (int way = 1; way >= -1; way -= 2) {
+                double height = GroundSurface.height(this.level, Mth.floor(at.x), Mth.floor(at.z), at.y + climb * way);
+                if (!Double.isNaN(height)) {
+                    return new Vec3(at.x, height, at.z);
+                }
+            }
+        }
+        return null;
     }
 
     double reach(Vec3 from, double angle, double limit, Vec3 home, double court) {

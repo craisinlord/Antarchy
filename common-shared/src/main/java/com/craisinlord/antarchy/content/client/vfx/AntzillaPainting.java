@@ -17,10 +17,12 @@ import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaAction;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCarcassEntity;
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaCharge;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaMissileEntity;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaPart;
 import com.craisinlord.antarchy.content.entity.antzilla.AntzillaStorm;
+import com.craisinlord.antarchy.content.entity.antzilla.HiveOfferingEntity;
 import java.util.List;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -41,6 +43,9 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
         }
         if (entity instanceof AntzillaMissileEntity missile) {
             return new Missile(missile);
+        }
+        if (entity instanceof HiveOfferingEntity food) {
+            return new Food(food);
         }
         return entity instanceof AntzillaCarcassEntity carcass ? new Carcass(carcass) : null;
     }
@@ -113,6 +118,7 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
             this.rushing(pen, clock);
             this.rings(pen, now, clock);
             this.opening(pen, boss.openingAt(now), clock);
+            this.charges(pen, clock);
             switch (action) {
                 case EMERGE -> this.roar(pen, time - 8.0D, 1.6D, false);
                 case ROAR -> this.roar(pen, time - 0.4D, 1.2D, false);
@@ -210,6 +216,30 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
                 }
                 pen.at("pulse", c).size(2.2D).frame(wrap(clock * 1.27D)).draw();
             }
+        }
+
+        private void charges(VfxPen pen, double clock) {
+            if (this.entity.charged(AntzillaCharge.CLAWS)) {
+                this.crackle(pen, this.partPoint(AntzillaPart.RIGHT_CLAW), clock, 11.0D);
+                this.crackle(pen, this.partPoint(AntzillaPart.LEFT_CLAW), clock, 31.0D);
+            }
+            if (this.entity.charged(AntzillaCharge.FEET)) {
+                this.crackle(pen, this.partPoint(AntzillaPart.RIGHT_LEG), clock, 53.0D);
+                this.crackle(pen, this.partPoint(AntzillaPart.LEFT_LEG), clock, 71.0D);
+            }
+            if (this.entity.charged(AntzillaCharge.JAWS)) {
+                this.crackle(pen, this.mouth(), clock, 97.0D);
+            }
+        }
+
+        private Vec3 partPoint(AntzillaPart part) {
+            return this.entity.partPosition(part).subtract(this.entity.position()).add(this.pos).add(0.0D, 1.3D, 0.0D);
+        }
+
+        private void crackle(VfxPen pen, Vec3 at, double clock, double seed) {
+            pen.at("glow", at).size(2.4D + Math.sin(clock * 5.0D + seed) * 0.3D).alpha(0.45D).draw();
+            bolts(pen, at, 0.8D, 1.6D, 3, clock, seed, false, 1.0D);
+            arcs(pen, at, 1.9D, clock, seed);
         }
 
         private void roar(VfxPen pen, double s, double length, boolean upward) {
@@ -485,6 +515,31 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
                 pen.at("ember", at.add(back.scale(RADIUS * (2.0D + u * 8.0D)))
                                 .add((rnd(i + seed) - 0.5D) * RADIUS * 2.4D, 0.0D, (rnd(i * 5 + seed) - 0.5D) * RADIUS * 2.4D))
                         .size(0.25D, 0.5D).alpha(1.0D - u).draw();
+            }
+        }
+    }
+
+    private static final class Food extends AntzillaPainting<HiveOfferingEntity> {
+        private static final double UP = 0.8D;
+
+        private Food(HiveOfferingEntity food) {
+            super(food);
+        }
+
+        @Override
+        public void paint(VfxPen pen, float partialTick) {
+            HiveOfferingEntity food = this.entity;
+            if (food.team()) {
+                return;
+            }
+            double clock = this.clock(partialTick);
+            double size = food.lump() ? 2.0D : 1.0D;
+            Vec3 at = food.getPosition(partialTick).add(0.0D, UP * size, 0.0D);
+            bolts(pen, at, 1.0D * size, 0.9D * size, 2, clock, food.getId() % 97, false, 1.0D);
+            if (food.form() == HiveOfferingEntity.Form.LOOSE) {
+                pen.at("pulse", at).size(2.4D * size).frame(wrap(clock * 1.1D)).draw();
+            } else {
+                pen.at("glow", at).size(2.0D * size).alpha(0.5D).draw();
             }
         }
     }

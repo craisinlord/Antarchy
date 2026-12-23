@@ -16,6 +16,7 @@ final class BodyAttacks {
     private static final double FLIES_UP = 13.0D;
     private static final double PASS_SPEED = 34.0D;
     private static final double PASS_LENGTH = 100.0D;
+    private static final double RIVAL_PASS = 60.0D;
     private static final double PASS_UNDER = 6.0D;
 
     private final KingFight fight;
@@ -45,7 +46,7 @@ final class BodyAttacks {
         }
         this.fight.boss().setFlying(true);
         this.fight.boss().followPath(path.build());
-        this.fight.turn(KingFight.angleTo(perch, middle), seconds);
+        this.fight.turn(KingFight.angleTo(perch, this.fight.place().faces()), seconds);
         this.flaps(seconds);
         script.hold(ticks / KingFight.TICKS + 0.05D).then(this::alight);
     }
@@ -90,7 +91,7 @@ final class BodyAttacks {
             this.fight.effects().shake(0.4F, 10);
             this.fight.glide(this.over(0.45D / pace), 0.5D / pace, 0.0D, MotionPath.Ease.IN);
         }).hold(0.5D / pace).then(() -> this.fight.glide(this.over(0.0D), 0.5D / pace, 0.0D, MotionPath.Ease.SMOOTH)).hold(0.5D / pace).then(() -> {
-            double hangs = 1.1D / pace;
+            double hangs = 1.1D / Math.min(1.0D, pace);
             Vec3 over = this.fight.boss().position();
             Vec3 down = this.fight.ground(over);
             this.fight.play(KingMove.HANG, pace);
@@ -145,7 +146,8 @@ final class BodyAttacks {
     void pass(KingScript script) {
         Vec3 from = this.fight.boss().position();
         Vec3 way = KingFight.flat(from, this.fight.aim());
-        double takes = PASS_LENGTH / PASS_SPEED;
+        double length = this.fight.rival() ? RIVAL_PASS : PASS_LENGTH;
+        double takes = length / PASS_SPEED;
         this.fight.boss().setFlying(true);
         this.fight.base(KingMove.SWOOP);
         this.fight.effects().sound(AntarchySoundEvents.KING_ROAR.get(), from, 4.0F, 1.2F);
@@ -156,7 +158,7 @@ final class BodyAttacks {
             for (int tick = 2; tick <= ticks; tick += 2) {
                 double share = (double) tick / ticks;
                 double dips = PASS_UNDER * Math.min(KingFight.smooth(share * 5.0D), KingFight.smooth((1.0D - share) * 6.0D));
-                path.to(tick, from.add(way.scale(PASS_LENGTH * share)).add(0.0D, -dips, 0.0D), MotionPath.Ease.LINEAR);
+                path.to(tick, from.add(way.scale(length * share)).add(0.0D, -dips, 0.0D), MotionPath.Ease.LINEAR);
             }
             this.fight.boss().followPath(path.build());
             this.fight.hazard(new KingHazard.Pass(this.fight, way, takes));
@@ -164,7 +166,7 @@ final class BodyAttacks {
         }).hold(takes + 0.05D).then(() -> {
             Vec3 perch = this.fight.place().perchBy(this.fight.boss().position());
             this.fight.stand();
-            this.fight.turn(KingFight.angleTo(perch, this.fight.place().middle()), 0.7D);
+            this.fight.turn(KingFight.angleTo(perch, this.fight.place().faces()), 0.7D);
             this.fight.glide(perch, 0.7D, 0.0D, MotionPath.Ease.SMOOTH);
         }).hold(0.75D).then(this::alight);
     }

@@ -118,6 +118,9 @@ final class MeteorShowerAttack extends AntzillaAttack {
             Vec3 spot = this.fight.onFloor(player.position());
             return MeteorGaps.fair(this.fight, spot, radius, lands, FALL) ? spot : null;
         }
+        if (aimed && this.fight.target() != null) {
+            return this.fight.onFloor(this.fight.target().position());
+        }
         Vec3 home = this.boss.home();
         for (int i = 0; i < PLACE_TRIES; i++) {
             double angle = this.fight.random().nextDouble() * Math.PI * 2.0D;

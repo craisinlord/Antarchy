@@ -71,6 +71,9 @@ final class LaserAttack extends AntzillaAttack {
     protected void script() {
         this.boss.mendHead();
         LivingEntity far = this.fight.farthest(LASER_DISTANCE);
+        if (far == null && this.fight.feeding().charged(AntzillaCharge.JAWS)) {
+            far = this.fight.target();
+        }
         Vec3 here = this.ground();
         double aim = far == null ? this.boss.facingAngle() : AntzillaFight.angleTo(here, far.position());
         this.aimedAt = far;
@@ -261,6 +264,7 @@ final class LaserAttack extends AntzillaAttack {
     protected void stop() {
         this.boss.aimAt(null);
         this.stopBeam();
+        this.fight.feeding().spend(AntzillaCharge.JAWS);
     }
 
     static final class MisfireAttack extends AntzillaAttack {

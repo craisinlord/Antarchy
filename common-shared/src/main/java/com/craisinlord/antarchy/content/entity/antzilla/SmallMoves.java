@@ -19,6 +19,11 @@ final class SmallMoves {
         }
 
         @Override
+        boolean restsAfter() {
+            return false;
+        }
+
+        @Override
         protected AntzillaAction action() {
             return this.left ? AntzillaAction.TURN_LEFT : AntzillaAction.TURN_RIGHT;
         }
@@ -30,26 +35,14 @@ final class SmallMoves {
         }
     }
 
-    static final class Flinch extends AntzillaAttack {
-        Flinch(AntzillaFight fight) {
-            super(fight);
-        }
-
-        @Override
-        protected AntzillaAction action() {
-            return AntzillaAction.FLINCH;
-        }
-
-        @Override
-        protected void script() {
-            this.hold();
-            this.sound(AntzillaSounds.HURT_OPEN.get(), 3.0F, 0.9F);
-        }
-    }
-
     static final class Roar extends AntzillaAttack {
         Roar(AntzillaFight fight) {
             super(fight);
+        }
+
+        @Override
+        boolean restsAfter() {
+            return false;
         }
 
         @Override
@@ -68,7 +61,8 @@ final class SmallMoves {
     }
 
     static final class Crawl extends AntzillaAttack {
-        private static final double SPEED = 5.0D;
+        private static final double SPEED = 6.5D;
+        private static final double NEAR_HOME = 12.0D;
         private static final double SHORTEST_TURN = 0.3D;
         private static final double TURN_PER_SECOND = Math.toRadians(120.0D);
 
@@ -80,6 +74,11 @@ final class SmallMoves {
         Crawl(AntzillaFight fight, @Nullable AntzillaAttack then) {
             super(fight);
             this.then = then;
+        }
+
+        @Override
+        boolean restsAfter() {
+            return false;
         }
 
         @Override
@@ -97,6 +96,10 @@ final class SmallMoves {
             Vec3 from = this.ground();
             Vec3 home = this.fight.onCourtFloor(this.boss.home());
             double distance = from.subtract(home).horizontalDistance();
+            if (this.then == null && distance > NEAR_HOME) {
+                home = this.fight.onCourtFloor(home.add(from.subtract(home).scale(NEAR_HOME / distance)));
+                distance = from.subtract(home).horizontalDistance();
+            }
             this.angle = AntzillaFight.angleTo(from, home);
             this.face(this.angle);
             this.sound(AntzillaSounds.SHIFT.get(), 1.5F, 0.9F + this.fight.random().nextFloat() * 0.1F);

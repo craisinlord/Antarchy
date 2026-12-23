@@ -95,7 +95,12 @@ public class QueenRenderer extends GeoEntityRenderer<QueenEntity, QueenRenderer.
         QueenPose.Lean lean = entity.lean();
         state.lean = lean == null ? 0.0F : (float) -lean.pitch(state.clockTime);
         boolean contracted = RoyalEffectHooks.contractedHolder() != null && entity.hasEffect(RoyalEffectHooks.contractedHolder());
-        state.trail = contracted ? entity.getDeltaMovement() : Vec3.ZERO;
+        if (contracted || entity.hasted()) {
+            Vec3 moved = new Vec3(entity.getX() - entity.xo, entity.getY() - entity.yo, entity.getZ() - entity.zo);
+            state.trail = moved.lengthSqr() < 1.0E-5D ? entity.getDeltaMovement() : moved;
+        } else {
+            state.trail = Vec3.ZERO;
+        }
         state.stumps = this.stumps.computeIfAbsent(entity, ignored -> new Stumps(state.broken));
         state.stumps.watch(state.broken, state.clockTime);
         state.stumps.smoke(entity, state.clockTime);

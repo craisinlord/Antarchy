@@ -45,6 +45,10 @@ abstract class AntzillaAttack {
         return true;
     }
 
+    boolean restsAfter() {
+        return true;
+    }
+
     protected void everyTick(long now) {
     }
 

@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.king;
 
+import com.craisinlord.antarchy.content.entity.antzilla.AntzillaEntity;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.entity.royal.KingEntity;
 import com.craisinlord.anthology.boss.BossArmor;
@@ -21,9 +22,10 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class KingFight {
+    private static final float RIVAL_SHARE = 0.021F;
     public static final double TICKS = 20.0D;
     static final int LAST_ACT = 3;
-    private static final double[] PACES = {0.85D, 0.93D, 1.0D};
+    private static final double[] PACES = {0.92D, 1.0D, 1.08D};
     private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 96.0D;
     private static final double FASTEST = 3.0D;
@@ -368,7 +370,18 @@ public final class KingFight {
         return target == null ? this.place.middle() : target.position();
     }
 
+    boolean rival() {
+        return this.watched() instanceof AntzillaEntity && !this.place.onTree();
+    }
+
+    boolean duel() {
+        return this.rival() && this.players().isEmpty();
+    }
+
     void pickTarget() {
+        if (this.rival()) {
+            return;
+        }
         List<Player> players = this.players();
         if (players.size() > 1) {
             this.boss.setTarget(players.get(this.random().nextInt(players.size())));
@@ -436,6 +449,9 @@ public final class KingFight {
     boolean hurt(LivingEntity victim, KingHit hit, Vec3 away) {
         DamageSource source = hit.magic ? this.level.damageSources().indirectMagic(this.boss, this.boss) : this.level.damageSources().mobAttack(this.boss);
         float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * hit.damage * this.boss.glimmerEchoDamageMultiplier();
+        if (victim instanceof AntzillaEntity) {
+            damage = victim.getMaxHealth() * RIVAL_SHARE * hit.damage;
+        }
         if (!victim.hurtServer(this.level, source, BossArmor.soften(this.level, victim, source, damage))) {
             return false;
         }

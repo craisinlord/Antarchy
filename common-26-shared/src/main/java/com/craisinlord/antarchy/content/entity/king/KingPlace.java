@@ -52,6 +52,8 @@ public final class KingPlace {
     private static final int LONGEST_RIDE = 260;
     private static final int SHORTEST_RIDE = 50;
     private static final int SET_DOWN_TICKS = 20;
+    private static final int RIVAL_SIDES = 8;
+    private static final double RIVAL_APART = 21.0D;
     private static final double OVER = 6.0D;
     private static final double APART = 4.0D;
 
@@ -126,10 +128,26 @@ public final class KingPlace {
         return this.onTree() && this.court.out(at) < STANDS && Math.abs(at.y - this.court.centre().y) < 1.0D;
     }
 
+    Vec3 faces() {
+        return this.fight.rival() ? this.fight.aim() : this.middle();
+    }
+
     List<Vec3> perches() {
         List<Vec3> perches = new ArrayList<>();
         if (this.court == null) {
             return perches;
+        }
+        if (this.fight.rival()) {
+            Vec3 rival = this.fight.aim();
+            for (int i = 0; i < RIVAL_SIDES; i++) {
+                Vec3 perch = rival.add(KingFight.heading(Math.PI * 2.0D * i / RIVAL_SIDES).scale(RIVAL_APART));
+                if (this.court.out(perch) < KingCourt.HALF) {
+                    perches.add(this.fight.boss().footing(perch));
+                }
+            }
+            if (!perches.isEmpty()) {
+                return perches;
+            }
         }
         for (Vec3 perch : this.court.perches()) {
             perches.add(this.court.wild() ? this.fight.boss().footing(perch) : perch);

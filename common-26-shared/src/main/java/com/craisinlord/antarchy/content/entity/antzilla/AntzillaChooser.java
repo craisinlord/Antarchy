@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.content.entity.antzilla;
 
+import com.craisinlord.antarchy.content.entity.royal.KingEntity;
+import com.craisinlord.anthology.boss.ground.GroundMark;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.HashMap;
@@ -15,12 +17,13 @@ import org.jetbrains.annotations.Nullable;
 final class AntzillaChooser {
     private static final Move[] LESSONS = {Move.SCISSORS, Move.VOLLEY, Move.CHARGE};
     private static final int LESSON_PATIENCE_TICKS = 120;
-    private static final int REST_TICKS = 14;
-    private static final int REST_SPREAD = 10;
-    private static final int LATE_REST_TICKS = 10;
-    private static final int LATE_REST_SPREAD = 7;
+    private static final int REST_TICKS = 6;
+    private static final int REST_SPREAD = 6;
+    private static final int LATE_REST_TICKS = 4;
+    private static final int LATE_REST_SPREAD = 5;
     private static final float LATE_BRANCH_CHANCE = 0.5F;
     private static final double WANDER = 24.0D;
+    private static final double WANDER_FIGHTING = 36.0D;
     private static final double CENTRED = 8.0D;
     private static final int FIRST_REST_TICKS = 30;
     private static final double BEHIND_RANGE = 15.0D;
@@ -34,9 +37,13 @@ final class AntzillaChooser {
     private static final int LASER_COOLDOWN_TICKS = 25 * 20;
     private static final float LOOKBACK_CHANCE = 0.4F;
     private static final float VOLLEY_CHARGE_CHANCE = 0.4F;
+    private static final int TURN_AGAIN_TICKS = 70;
     private static final double TURN_ANGLE = Math.toRadians(70.0D);
+    private static final double ROAR_ROOM = 18.0D;
     private static final float ROAR_CHANCE = 0.12F;
     private static final int ROAR_COOLDOWN_TICKS = 40 * 20;
+    private static final double CHARGED_WEIGHT = 3.0D;
+    private static final double BAIT_WEIGHT = 6.0D;
 
     private final AntzillaFight fight;
     private final AntzillaEntity boss;
@@ -50,8 +57,9 @@ final class AntzillaChooser {
     private long restUntil;
     private long lastLaser = Long.MIN_VALUE / 2;
     private long lastRoar;
-    private boolean justTurned;
+    private long turnsAgain;
     private boolean justSat;
+    private boolean justLeft;
     private int lasers;
     @Nullable
     private LaserAttack.Pattern lastPattern;
@@ -143,14 +151,30 @@ final class AntzillaChooser {
         if (target == null) {
             return null;
         }
+        HiveFeeding feeding = this.fight.feeding();
+        if (feeding.feastDue()) {
+            return this.fromMiddle(new FeedingMoves.CallFeast(this.fight));
+        }
+        if (feeding.takeSavour()) {
+            return new SmallMoves.Roar(this.fight);
+        }
         if (this.someoneUnder()) {
             return this.shakeOff(eating);
         }
         if (this.fight.now() < this.restUntil) {
             return null;
         }
-        if (this.boss.takeStuck() || this.fromHome() > WANDER) {
-            this.justTurned = false;
+        if (!eating) {
+            HiveOfferingEntity lump = feeding.lumpToFetch();
+            if (lump != null) {
+                return new FeedingMoves.Fetch(this.fight, lump);
+            }
+            if (feeding.takeBeetle()) {
+                return new FeedingMoves.CallBeetle(this.fight);
+            }
+        }
+        if (this.boss.takeStuck() || this.fromHome() > (this.leadsHome(target) ? WANDER_FIGHTING : WANDER)) {
+            this.turnsAgain = 0L;
             return new SmallMoves.Crawl(this.fight, null);
         }
         if (this.someoneBehind() && this.fight.now() >= this.ready.getOrDefault(Move.SWAT, 0L)) {
@@ -159,39 +183,80 @@ final class AntzillaChooser {
         }
         double toTarget = AntzillaFight.angleTo(this.boss.position(), target.position());
         double turn = AntzillaFight.turnBetween(this.boss.facingAngle(), toTarget);
-        if (!this.justTurned && Math.abs(turn) > TURN_ANGLE) {
-            this.justTurned = true;
+        if (this.fight.now() >= this.turnsAgain && Math.abs(turn) > TURN_ANGLE) {
+            this.turnsAgain = this.fight.now() + TURN_AGAIN_TICKS;
             return new SmallMoves.Turn(this.fight, toTarget, turn > 0.0D);
         }
-        this.justTurned = false;
-        if (this.lesson >= LESSONS.length && this.fight.now() - this.lastRoar >= ROAR_COOLDOWN_TICKS
+        if (this.lesson >= LESSONS.length && this.fight.now() - this.lastRoar >= ROAR_COOLDOWN_TICKS && this.roomToRoar()
                 && this.fight.random().nextFloat() < ROAR_CHANCE) {
             this.lastRoar = this.fight.now();
             return new SmallMoves.Roar(this.fight);
         }
-        double distance = target.distanceTo(this.boss);
+        double distance = target.distanceTo(this.boss) - Math.max(0.0D, target.getBbWidth() * 0.5D - GroundMark.PLAYER_PADDING);
         if (this.boss.stage() == AntzillaEntity.CLAWS && this.lesson < LESSONS.length) {
-            return this.teach(distance);
+            AntzillaAttack taught = this.teach(distance);
+            return taught != null ? taught : this.betweenLessons(distance);
         }
         List<Choice> choices = new ArrayList<>();
         if (eating) {
             this.offer(choices, Move.SCISSORS, 1.0D, distance);
             this.offer(choices, Move.VOLLEY, 3.0D, distance);
-            return this.draw(choices);
+            return this.drawOr(choices, distance);
         }
         boolean late = this.boss.stage() == AntzillaEntity.CLOSE_QUARTERS;
-        this.offer(choices, Move.SCISSORS, late ? 2.5D : 3.0D, distance);
+        this.offer(choices, Move.SCISSORS, (late ? 2.5D : 3.0D) + (feeding.charged(AntzillaCharge.CLAWS) ? CHARGED_WEIGHT : 0.0D), distance);
         this.offer(choices, Move.GRAB, 2.5D, distance);
-        this.offer(choices, Move.CHARGE, late ? 1.5D : 2.0D, distance);
+        if (feeding.bait() != null) {
+            this.offer(choices, Move.CHARGE, BAIT_WEIGHT, Move.CHARGE.closest);
+        } else {
+            this.offer(choices, Move.CHARGE, late ? 1.5D : 2.0D, distance);
+        }
         if (late) {
-            this.offer(choices, Move.STOMPS, 3.5D, distance);
-            if (this.fight.now() - this.lastLaser >= LASER_COOLDOWN_TICKS && this.fight.farthest(LASER_DISTANCE) != null) {
+            this.offer(choices, Move.STOMPS, 3.5D + (feeding.charged(AntzillaCharge.FEET) ? CHARGED_WEIGHT : 0.0D), distance);
+            if (feeding.keeps(AntzillaCharge.CLAWS)) {
+                this.offer(choices, Move.VOLLEY, distance > 14.0D ? 4.0D : 2.0D, distance);
+            }
+            boolean jaws = feeding.charged(AntzillaCharge.JAWS);
+            boolean rested = this.fight.now() - this.lastLaser >= LASER_COOLDOWN_TICKS || jaws && !feeding.keeps(AntzillaCharge.JAWS);
+            if (rested && (jaws || this.fight.farthest(LASER_DISTANCE) != null)) {
                 this.offer(choices, Move.LASER, 6.0D, distance);
             }
         } else {
             this.offer(choices, Move.VOLLEY, distance > 14.0D ? 4.0D : 2.0D, distance);
         }
-        return this.draw(choices);
+        return this.drawOr(choices, distance);
+    }
+
+    private boolean roomToRoar() {
+        return this.fight.players().stream().noneMatch(player -> player.distanceTo(this.boss) < ROAR_ROOM);
+    }
+
+    @Nullable
+    private AntzillaAttack betweenLessons(double distance) {
+        List<Choice> choices = new ArrayList<>();
+        this.offer(choices, Move.SCISSORS, 3.0D, distance);
+        this.offer(choices, Move.GRAB, 2.5D, distance);
+        if (distance > Move.SCISSORS.reach) {
+            this.offer(choices, Move.VOLLEY, 3.0D, distance);
+            this.offer(choices, Move.CHARGE, 2.0D, distance);
+        }
+        return this.drawOr(choices, distance);
+    }
+
+    @Nullable
+    private AntzillaAttack drawOr(List<Choice> choices, double distance) {
+        AntzillaAttack drawn = this.draw(choices);
+        if (drawn != null || !this.usable(Move.SCISSORS, distance)) {
+            return drawn;
+        }
+        if (!this.justLeft && !this.boss.awaitsFood() && this.fight.random().nextFloat() < STEP_AWAY_CHANCE) {
+            AntzillaAttack away = new BellyMoves.StepAway(this.fight);
+            if (away.fits()) {
+                this.justLeft = true;
+                return away;
+            }
+        }
+        return this.take(Move.SCISSORS, new ScissorSweepAttack(this.fight));
     }
 
     @Nullable
@@ -216,7 +281,7 @@ final class AntzillaChooser {
         }
         return switch (move) {
             case VOLLEY -> this.boss.hasClaw(AntzillaPart.LEFT_CLAW) || this.boss.hasClaw(AntzillaPart.RIGHT_CLAW);
-            case GRAB -> this.boss.hasClaw(AntzillaPart.RIGHT_CLAW);
+            case GRAB -> this.boss.hasClaw(AntzillaPart.RIGHT_CLAW) && GrabAttack.canLift(this.fight.target());
             default -> true;
         };
     }
@@ -253,6 +318,11 @@ final class AntzillaChooser {
         return null;
     }
 
+    private boolean leadsHome(LivingEntity target) {
+        return target instanceof KingEntity || target.distanceTo(this.boss) <= Move.SCISSORS.reach
+                || target.position().subtract(this.boss.home()).horizontalDistance() < this.fromHome();
+    }
+
     private double fromHome() {
         Vec3 home = this.boss.home();
         return this.boss.position().subtract(home).horizontalDistance();
@@ -277,6 +347,7 @@ final class AntzillaChooser {
 
     private AntzillaAttack take(Move move, AntzillaAttack attack) {
         this.last = move;
+        this.justLeft = false;
         this.ready.put(move, this.fight.now() + move.restTicks);
         if (move == Move.LASER) {
             this.lastLaser = this.fight.now();

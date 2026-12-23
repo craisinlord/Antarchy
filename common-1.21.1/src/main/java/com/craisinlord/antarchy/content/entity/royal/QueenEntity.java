@@ -136,6 +136,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
     private static final EntityDataAccessor<Integer> GAZE = SynchedEntityData.defineId(QueenEntity.class, EntityDataSerializers.INT);
 
     public static final int LAST_STAGE = 3;
+    private static final int SCALING_CHECK_TICKS = 20;
     private static final float CAGE_SCALE = 0.7F;
     private static final float CAGE_WIDTH = 10.0F;
     private static final float CAGE_HEIGHT = 9.5F;
@@ -244,6 +245,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         this.bossEvent.setDarkenScreen(false);
         this.bossEvent.setVisible(false);
         this.setPersistenceRequired();
+        this.applyConfiguredStats();
     }
 
     public static AttributeSupplier.Builder createAttributes() {
@@ -650,6 +652,10 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
 
     public int stage() {
         return this.entityData.get(STAGE);
+    }
+
+    public boolean hasted() {
+        return this.stage() == LAST_STAGE && !this.broken(QueenHead.RIGHT) && !this.isDeadOrDying();
     }
 
     public boolean engaged() {
@@ -1176,6 +1182,11 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
                 RoyalTuning.join(this);
                 this.bossEvent.setVisible(true);
                 this.playSound(AntarchySoundEvents.QUEEN_ROAR.get(), RoyalTuning.loud(4.0F), 1.0F);
+            } else if (this.tickCount % SCALING_CHECK_TICKS == 0) {
+                float before = this.getMaxHealth();
+                if (RoyalTuning.grow(this)) {
+                    this.heads.scale(this.getMaxHealth() / before);
+                }
             }
             this.disengageTicks = 0;
             return;
@@ -1348,6 +1359,16 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         this.entityData.set(FACING, this.getYRot());
         this.applyGlimmerHealth();
         return data;
+    }
+
+    private void applyConfiguredStats() {
+        float before = this.getMaxHealth();
+        double glimmer = this.glimmerHealthApplied ? Math.max(0.1D, AntarchySettings.glimmerQueenHealthMultiplier()) : 1.0D;
+        RoyalTuning.configure(this, AntarchySettings.queenHealth() * glimmer,
+                AntarchySettings.queenAttackDamage(), AntarchySettings.royalBossArmor());
+        if (before > 0.0F) {
+            this.heads.scale(this.getMaxHealth() / before);
+        }
     }
 
     private void applyGlimmerHealth() {
@@ -1762,6 +1783,7 @@ public class QueenEntity extends Monster implements GeoEntity, GlimmerEcho, Grou
         }
         this.entityData.set(CAGE_SIZE, tag.getBoolean("CageSize") || this.naturalTrailSiteId != Long.MIN_VALUE);
         this.heads.load(tag);
+        this.applyConfiguredStats();
         if (this.stage() == LAST_STAGE && !this.heads.split()) {
             this.heads.split(this.getHealth());
         }

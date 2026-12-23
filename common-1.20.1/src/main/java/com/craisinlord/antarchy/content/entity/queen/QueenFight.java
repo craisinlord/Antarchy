@@ -46,6 +46,7 @@ public final class QueenFight implements QueenCagePlates.Listener {
     private static final int STOMP_GRACE_TICKS = 30;
     private static final double[] SPEEDS = {1.1D, 1.18D, 1.28D};
     private static final double SLOWED_PACE = 0.45D;
+    private static final double HASTED_PACE = 1.5D;
     private static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FOE_RANGE = 64.0D;
     private static final double RESCAN_DISTANCE = 18.0D;
@@ -163,6 +164,9 @@ public final class QueenFight implements QueenCagePlates.Listener {
 
     public double speed() {
         double base = SPEEDS[Mth.clamp(this.boss.stage(), 1, SPEEDS.length) - 1];
+        if (this.boss.hasted()) {
+            base *= HASTED_PACE;
+        }
         return this.slowed() ? base * SLOWED_PACE : base;
     }
 

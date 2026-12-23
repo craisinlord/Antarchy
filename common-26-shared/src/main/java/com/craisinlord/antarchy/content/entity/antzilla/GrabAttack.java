@@ -17,6 +17,7 @@ final class GrabAttack extends AntzillaAttack {
     private static final double HELD_BELOW = 0.9D;
     private static final double PLAYER_SLACK = 3.0D;
     private static final float FREE_SHARE = 0.025F;
+    private static final float TOO_WIDE = 4.0F;
     private static final int GROWL_TICKS = 18;
 
     @Nullable
@@ -42,13 +43,17 @@ final class GrabAttack extends AntzillaAttack {
         this.at(HIT + 0.05D, this::caughtOrMissed);
     }
 
+    static boolean canLift(@Nullable LivingEntity victim) {
+        return victim != null && victim.getBbWidth() < TOO_WIDE;
+    }
+
     private void lunge() {
         Vec3 from = this.local(0.0D, 3.0D);
         double angle = this.aim(from);
         this.face(angle);
         GroundMark mark = this.lane(from, angle, HALF, LENGTH, LOCK, HIT, 0.0D);
         this.fight.strike(new AntzillaStrike(mark, AntzillaStrike.Kind.GRAB, null).unmarked().onHit(victim -> {
-            if (this.held == null) {
+            if (this.held == null && canLift(victim)) {
                 this.held = victim;
                 this.boss.hold(victim);
             }
