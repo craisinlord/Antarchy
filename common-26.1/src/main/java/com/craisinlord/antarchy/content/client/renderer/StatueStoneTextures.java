@@ -97,6 +97,16 @@ public final class StatueStoneTextures {
         return Math.clamp(Math.round(channel * shade), 0, 255);
     }
 
+    public static void forget() {
+        CACHE.clear();
+        StatueStoneCollector.forget();
+        if (stoneImage != null) {
+            stoneImage.close();
+            stoneImage = null;
+        }
+        stoneMissing = false;
+    }
+
     @Nullable
     private static NativeImage stone() {
         if (stoneImage == null && !stoneMissing) {

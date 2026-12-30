@@ -25,12 +25,8 @@ public class ToreterrorRenderer extends GeoEntityRenderer<ToreterrorEntity, Livi
     static final DataTicket<Double> ACTION_TICK = DataTicket.create("antarchy_toreterror_action_tick", Double.class);
     static final DataTicket<Boolean> OPENING = DataTicket.create("antarchy_toreterror_opening", Boolean.class);
     private static final DataTicket<Double> SPIN = DataTicket.create("antarchy_toreterror_spin", Double.class);
-    private static final DataTicket<Integer> CRACKS = DataTicket.create("antarchy_toreterror_cracks", Integer.class);
-    private static final Identifier[] CRACKED_TEXTURES = {
-            Antarchy.id("textures/entity/toreterror/toreterror_cracked_1.png"),
-            Antarchy.id("textures/entity/toreterror/toreterror_cracked_2.png"),
-            Antarchy.id("textures/entity/toreterror/toreterror_cracked_3.png")
-    };
+    private static final DataTicket<Boolean> DAMAGED = DataTicket.create("antarchy_toreterror_damaged", Boolean.class);
+    private static final Identifier DAMAGED_TEXTURE = Antarchy.id("textures/entity/toreterror/toreterror_damaged_shell.png");
 
     public ToreterrorRenderer(EntityRendererProvider.Context context) {
         super(context, new ToreterrorModel());
@@ -46,7 +42,7 @@ public class ToreterrorRenderer extends GeoEntityRenderer<ToreterrorEntity, Livi
         renderState.addGeckolibData(ACTION_TICK, tick);
         renderState.addGeckolibData(SPIN, animatable.action().spinDegrees(tick));
         renderState.addGeckolibData(OPENING, animatable.action().openingAt(tick) != ToreterrorAction.Opening.NONE);
-        renderState.addGeckolibData(CRACKS, animatable.isDeadOrDying() ? CRACKED_TEXTURES.length : animatable.stage() - 1);
+        renderState.addGeckolibData(DAMAGED, animatable.isDeadOrDying() || animatable.stage() > 1);
     }
 
     @Override
@@ -65,11 +61,10 @@ public class ToreterrorRenderer extends GeoEntityRenderer<ToreterrorEntity, Livi
 
     @Override
     public Identifier getTextureLocation(LivingEntityRenderState renderState) {
-        int cracks = renderState.getOrDefaultGeckolibData(CRACKS, 0);
-        if (cracks <= 0 || renderState.getOrDefaultGeckolibData(ToreterrorModel.GLIMMER_ECHO, false)) {
+        if (!renderState.getOrDefaultGeckolibData(DAMAGED, false) || renderState.getOrDefaultGeckolibData(ToreterrorModel.GLIMMER_ECHO, false)) {
             return super.getTextureLocation(renderState);
         }
-        return CRACKED_TEXTURES[cracks - 1];
+        return DAMAGED_TEXTURE;
     }
 
     @Override

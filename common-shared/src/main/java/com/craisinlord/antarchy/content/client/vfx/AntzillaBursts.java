@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.client.vfx;
 import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.arcs;
 import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.bolts;
 import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.chunks;
+import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.clamp;
 import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.cloud;
 import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.embers;
 import static com.craisinlord.antarchy.content.client.vfx.AntzillaStrokes.floorWave;
@@ -17,6 +18,7 @@ final class AntzillaBursts implements VfxPainting {
     private static final double BIG = 2.5D;
     private static final double DIG_SECONDS = 2.0D;
     private static final double FALLS = 12.0D;
+    private static final double PULSE_GROWS = 0.25D;
 
     private final Kind kind;
     private final Vec3 at;
@@ -79,6 +81,7 @@ final class AntzillaBursts implements VfxPainting {
             }
             case SPARK -> embers(pen, p, p.y - FALLS, 4, 7.0D * this.size, s, 0.4D, this.seed, 0.18D);
             case STAR -> star(pen, p, this.size, s, 0.3D);
+            case PULSE -> this.pulse(pen, s);
             case FEED -> {
                 star(pen, p.add(0.0D, 0.6D, 0.0D), 1.4D * this.size, s, 0.45D);
                 embers(pen, p.add(0.0D, 0.6D, 0.0D), p.y, 6, 4.0D, s, 0.7D, this.seed, 0.14D);
@@ -93,6 +96,25 @@ final class AntzillaBursts implements VfxPainting {
                 pen.at("glow", p.add(0.0D, 0.4D, 0.0D)).size(14.0D * grown).flat().alpha(grown).draw();
             }
         }
+    }
+
+    private void pulse(VfxPen pen, double s) {
+        Vec3 p = this.at.add(0.0D, 0.3D, 0.0D);
+        double grown = clamp(s / PULSE_GROWS);
+        double front = this.size * (1.0D - (1.0D - grown) * (1.0D - grown));
+        double fade = clamp((this.kind.seconds - s) / (this.kind.seconds - PULSE_GROWS));
+        if (front < 0.5D) {
+            return;
+        }
+        pen.at("glow", p).size(front).alpha(0.35D * fade).draw();
+        pen.at("wave_128", p).size(front * 1.07D).alpha(fade).draw();
+        pen.at("wave_128", p).size(front * 1.07D).flat().alpha(fade).draw();
+        for (int i = 0; i < 3; i++) {
+            double turn = i * Math.PI / 3.0D;
+            pen.at("ring_128", p).size(front).facing(new Vec3(Math.cos(turn), 0.0D, Math.sin(turn))).alpha(0.6D * fade).draw();
+        }
+        bolts(pen, p, front - 2.0D, 2.0D + this.size * 0.08D, pen.count(18), s, this.seed, true, fade);
+        gusts(pen, this.at, 14, this.size * 4.0D, s, 0.9D, this.seed + 30.0D);
     }
 
     private void impact(VfxPen pen, double s, boolean hot) {
@@ -120,6 +142,7 @@ final class AntzillaBursts implements VfxPainting {
         CRACK("antzilla_crack", 0.7D),
         SPARK("antzilla_spark", 0.5D),
         STAR("antzilla_star", 0.35D),
+        PULSE("antzilla_pulse", 1.1D),
         FEED("antzilla_feed", 0.8D),
         HEART("antzilla_heart", DIG_SECONDS);
 

@@ -9,6 +9,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -24,6 +25,7 @@ import net.minecraft.world.level.storage.ValueOutput;
 public class WaspNestBlockEntity extends BlockEntity {
     private static final String STORED_WASPS = "StoredWasps";
     private static final String PANDA_VARIANT = "PandaVariant";
+    private static final String CUSTOM_NAME = "CustomName";
     private static final int PANDA_VARIANT_CHANCE = 20;
     private final List<StoredWasp> storedWasps = new ArrayList<>();
     private int releaseCooldown = 100;
@@ -88,12 +90,17 @@ public class WaspNestBlockEntity extends BlockEntity {
     }
 
     public void releaseAll(ServerLevel level) {
-        while (!this.storedWasps.isEmpty()) {
-            this.releaseOne(level);
+        int remaining = this.storedWasps.size();
+        while (remaining-- > 0 && !this.storedWasps.isEmpty()) {
+            this.releaseOne(level, true);
         }
     }
 
     private void releaseOne(ServerLevel level) {
+        this.releaseOne(level, false);
+    }
+
+    private void releaseOne(ServerLevel level, boolean forceRelease) {
         if (this.storedWasps.isEmpty()) {
             return;
         }
@@ -107,9 +114,10 @@ public class WaspNestBlockEntity extends BlockEntity {
 
         BlockPos spawnPos = this.findReleasePos(level);
         if (spawnPos == null) {
-            this.storedWasps.remove(0);
-            this.setChanged();
-            return;
+            if (!forceRelease) {
+                return;
+            }
+            spawnPos = this.getBlockPos();
         }
 
         waspEntity.snapTo(
@@ -120,9 +128,7 @@ public class WaspNestBlockEntity extends BlockEntity {
                 0.0F
         );
         waspEntity.setHivePos(this.getBlockPos());
-        if (!level.noCollision(waspEntity)) {
-            this.storedWasps.remove(0);
-            this.setChanged();
+        if (!forceRelease && !level.noCollision(waspEntity)) {
             return;
         }
 
@@ -167,6 +173,7 @@ public class WaspNestBlockEntity extends BlockEntity {
     private static CompoundTag saveWaspData(WaspEntity waspEntity) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, waspEntity.registryAccess());
         waspEntity.addAdditionalSaveData(output);
+        output.storeNullable(CUSTOM_NAME, ComponentSerialization.CODEC, waspEntity.getCustomName());
         return output.buildResult();
     }
 
@@ -211,7 +218,9 @@ public class WaspNestBlockEntity extends BlockEntity {
                 return null;
             }
 
-            waspEntity.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), this.data.copy()));
+            ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), this.data.copy());
+            waspEntity.readAdditionalSaveData(input);
+            input.read(CUSTOM_NAME, ComponentSerialization.CODEC).ifPresent(waspEntity::setCustomName);
             return waspEntity;
         }
     }

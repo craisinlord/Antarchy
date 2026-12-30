@@ -26,6 +26,8 @@ public class BlightHuntGoal<T extends Mob & PackBug> extends Goal {
     private static final int BOWLED_TICKS = 26;
     private static final int EGG_RUN_TICKS = 200;
     private static final float RUNS_FOR_EGGS = 0.5F;
+    private static final int EGG_SEARCH_TICKS = 10;
+    private static final int LONGEST_EGG_WAIT = 60;
     private static final int RING_WAIT_TICKS = 20;
     private static final double RING = 5.0D;
     private static final double RING_TURN = 0.04D;
@@ -49,6 +51,8 @@ public class BlightHuntGoal<T extends Mob & PackBug> extends Goal {
     private Vec3 push = Vec3.ZERO;
     private boolean hit;
     private boolean triedEggs;
+    private int eggWait = EGG_SEARCH_TICKS;
+    private int searchEggsAt;
     private BlockPos eggs;
     private int runTicks;
     private int stamps;
@@ -260,12 +264,18 @@ public class BlightHuntGoal<T extends Mob & PackBug> extends Goal {
     }
 
     private boolean wantsEggs(long now) {
-        if (this.triedEggs || this.bug.servesPlayer() || this.bug.tickCount % 10 != 0
+        if (this.triedEggs || this.bug.servesPlayer() || this.bug.tickCount % EGG_SEARCH_TICKS != 0 || this.bug.tickCount < this.searchEggsAt
                 || this.bug.getHealth() > this.bug.getMaxHealth() * RUNS_FOR_EGGS || this.pack.eggRunOn(now)) {
             return false;
         }
         BlockPos found = CavarynEggs.nearest(this.bug.level(), this.bug.blockPosition());
-        if (found == null || !this.pack.claimEggRun(this.bug, now, EGG_RUN_TICKS)) {
+        if (found == null) {
+            this.eggWait = Math.min(LONGEST_EGG_WAIT, this.eggWait * 2);
+            this.searchEggsAt = this.bug.tickCount + this.eggWait;
+            return false;
+        }
+        this.eggWait = EGG_SEARCH_TICKS;
+        if (!this.pack.claimEggRun(this.bug, now, EGG_RUN_TICKS)) {
             return false;
         }
         this.eggs = found;

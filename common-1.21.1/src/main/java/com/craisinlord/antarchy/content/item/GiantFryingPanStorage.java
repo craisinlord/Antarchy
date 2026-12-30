@@ -85,7 +85,8 @@ public final class GiantFryingPanStorage implements Container {
         if (level.isClientSide || !(pan.getItem() instanceof GiantFryingPanItem)) {
             return;
         }
-        if (!pan.has(DataComponents.CUSTOM_DATA)) {
+        CustomData data = pan.get(DataComponents.CUSTOM_DATA);
+        if (data == null || !anythingDue(data.getUnsafe().getList(SLOTS, Tag.TAG_COMPOUND), level.getGameTime())) {
             return;
         }
         GiantFryingPanStorage storage = new GiantFryingPanStorage(pan, player);
@@ -116,6 +117,15 @@ public final class GiantFryingPanStorage implements Container {
             }
         }
         if (changed) storage.setChanged();
+    }
+
+    private static boolean anythingDue(ListTag list, long now) {
+        for (int i = 0; i < list.size(); i++) {
+            if (now - list.getCompound(i).getLong(START) >= cookTime()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static boolean isCampfireInput(Player player, ItemStack stack) {

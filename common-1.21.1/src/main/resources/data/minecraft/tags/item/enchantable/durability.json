@@ -44,6 +44,10 @@
     "antarchy:royal_assailant_chestplate",
     "antarchy:royal_assailant_leggings",
     "antarchy:royal_assailant_boots",
+    "antarchy:antzilla_helmet",
+    "antarchy:antzilla_chestplate",
+    "antarchy:antzilla_leggings",
+    "antarchy:antzilla_boots",
     "antarchy:tigers_eye_helmet",
     "antarchy:tigers_eye_chestplate",
     "antarchy:tigers_eye_leggings",
@@ -61,6 +65,14 @@
     "antarchy:rpo_launcher",
     "antarchy:anvil_cannon",
     "antarchy:ultimate_mace",
-    "antarchy:big_antonia"
+    "antarchy:big_antonia",
+    "antarchy:worm_hook",
+    "antarchy:scorpion_whip",
+    "antarchy:shrink_ray",
+    "antarchy:growth_ray",
+    "antarchy:gravity_gun",
+    "antarchy:eye_of_the_storm",
+    "antarchy:attitude_adjuster",
+    "antarchy:bug_spray"
   ]
 }

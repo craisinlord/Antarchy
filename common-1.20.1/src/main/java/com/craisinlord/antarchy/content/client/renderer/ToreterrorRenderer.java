@@ -16,11 +16,7 @@ import software.bernie.geckolib.renderer.GeoEntityRenderer;
 
 public class ToreterrorRenderer extends GeoEntityRenderer<ToreterrorEntity> {
     private static final ResourceLocation GLIMMER_TEXTURE = GlimmerEchoRendering.texture("toreterror");
-    private static final ResourceLocation[] CRACKED_TEXTURES = {
-            Antarchy.id("textures/entity/toreterror/toreterror_cracked_1.png"),
-            Antarchy.id("textures/entity/toreterror/toreterror_cracked_2.png"),
-            Antarchy.id("textures/entity/toreterror/toreterror_cracked_3.png")
-    };
+    private static final ResourceLocation DAMAGED_TEXTURE = Antarchy.id("textures/entity/toreterror/toreterror_damaged_shell.png");
 
     public ToreterrorRenderer(EntityRendererProvider.Context context) {
         super(context, new ToreterrorModel());
@@ -54,8 +50,7 @@ public class ToreterrorRenderer extends GeoEntityRenderer<ToreterrorEntity> {
     }
 
     private static ResourceLocation shellTexture(ToreterrorEntity animatable, ResourceLocation whole) {
-        int cracks = animatable.isDeadOrDying() ? CRACKED_TEXTURES.length : animatable.stage() - 1;
-        return cracks <= 0 ? whole : CRACKED_TEXTURES[cracks - 1];
+        return animatable.isDeadOrDying() || animatable.stage() > 1 ? DAMAGED_TEXTURE : whole;
     }
 
     @Override

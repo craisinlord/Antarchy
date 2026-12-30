@@ -124,7 +124,7 @@ public final class ElythiaCloudRenderer {
         }
         Vec3 cloudColor = new Vec3((packedCloudColor >> 16 & 255) / 255.0D, (packedCloudColor >> 8 & 255) / 255.0D,
                 (packedCloudColor & 255) / 255.0D);
-        double[] wind = ElythiaWind.displacement(gameTime + partialTick);
+        double[] wind = ElythiaWind.displacement(gameTime + (double) partialTick);
         FogData fog = ElythiaSkyRenderer.currentFog();
         float terrainFogEnd = fog != null ? fog.environmentalEnd : cloudRangeChunks * 16.0F;
         float cloudRange = Math.max(terrainFogEnd, MIN_CLOUD_RANGE);

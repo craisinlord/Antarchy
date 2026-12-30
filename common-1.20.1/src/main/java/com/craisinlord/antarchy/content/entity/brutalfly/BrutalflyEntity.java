@@ -919,6 +919,10 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho, 
         return this.isGlimmerEcho() ? GLIMMER_LOOT_TABLE : super.getDefaultLootTable();
     }
 
+    boolean watched() {
+        return !this.bossEvent.getPlayers().isEmpty();
+    }
+
     private boolean tickGlimmerAbandonment() {
         if (this.tickCount % 20 != 0) {
             return false;

@@ -30,9 +30,11 @@ public final class DiamondMinecartClientHandler {
             return;
         }
         if (mc.player == null || mc.level == null) {
+            lastFlags = 0;
             return;
         }
         if (!(mc.player.getVehicle() instanceof DiamondMinecartEntity)) {
+            lastFlags = 0;
             return;
         }
         if (mc.screen != null) {
@@ -49,7 +51,7 @@ public final class DiamondMinecartClientHandler {
         if (mc.options.keyLeft.isDown())  flags |= DiamondMinecartInputPayload.FLAG_LEFT;
         if (mc.options.keyRight.isDown()) flags |= DiamondMinecartInputPayload.FLAG_RIGHT;
 
-        if (flags != lastFlags) {
+        if (flags != lastFlags || (flags != 0 && mc.player.tickCount % 2 == 0)) {
             AntarchyForgeNetworkCore.sendToServer(new DiamondMinecartInputPayload(flags));
             lastFlags = flags;
         }

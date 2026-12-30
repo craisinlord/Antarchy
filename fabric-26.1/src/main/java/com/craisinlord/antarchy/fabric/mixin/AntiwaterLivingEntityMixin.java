@@ -19,7 +19,7 @@ public abstract class AntiwaterLivingEntityMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void antarchy$moveInAntiwater(Vec3 travelVector, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
-        if (!CustomFluidPhysicsChecks.isTouchingAntiwater(entity)) {
+        if (entity instanceof Player player && player.getAbilities().flying || !CustomFluidPhysicsChecks.isTouchingAntiwater(entity)) {
             return;
         }
 
@@ -49,10 +49,7 @@ public abstract class AntiwaterLivingEntityMixin {
         if (antiwaterFlow.lengthSqr() > 1.0E-6D) {
             worldMotion = worldMotion.add(antiwaterFlow.normalize().scale(0.02D));
         }
-        boolean flying = entity instanceof Player player && player.getAbilities().flying;
-        if (!flying) {
-            worldMotion = worldMotion.add(0.0D, 0.005D + verticalInput * 0.04D, 0.0D);
-        }
+        worldMotion = worldMotion.add(0.0D, 0.005D + verticalInput * 0.04D, 0.0D);
 
         entity.setDeltaMovement(
                 gravityDirection.isInverted()

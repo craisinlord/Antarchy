@@ -37,9 +37,9 @@ final class AntzillaStormCloud {
         int alpha = Mth.clamp((int) (storm * OPACITY * 255.0F), 0, 255);
         poseStack.pushPose();
         poseStack.translate(0.0D, AntzillaStorm.CLOUD_LIFT + (1.0F - storm) * DESCENT, 0.0D);
-        poseStack.mulPose(Axis.YP.rotation((float) (time * TURN_PER_TICK)));
+        poseStack.mulPose(Axis.YP.rotation((float) (time * TURN_PER_TICK % Mth.TWO_PI)));
         for (Puff puff : SHAPE) {
-            float lift = puff.lift + Mth.sin((float) (time * BOB_RATE) + puff.phase) * BOB;
+            float lift = puff.lift + Mth.sin((float) (time * BOB_RATE % Mth.TWO_PI) + puff.phase) * BOB;
             int color = FastColor.ARGB32.color(alpha, puff.shade);
             box(consumer, poseStack.last(), puff.x - puff.w, lift, puff.z - puff.d, puff.x + puff.w, lift + puff.h, puff.z + puff.d, color);
         }

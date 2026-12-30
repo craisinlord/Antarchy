@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.content.block.entity.BroodWombBlockEntity;
 import com.craisinlord.antarchy.content.brood.BroodBirth;
 import com.craisinlord.antarchy.content.client.model.BroodWombModel;
+import com.craisinlord.antarchy.content.util.DisplayEntities;
 import com.geckolib.constant.dataticket.DataTicket;
 import com.geckolib.renderer.GeoBlockRenderer;
 import com.geckolib.renderer.base.GeoRenderer;
@@ -106,7 +107,7 @@ public final class BroodWombRenderer extends GeoBlockRenderer<BroodWombBlockEnti
         }
         if (this.bug == null || this.bug.level() != level || !wanted.equals(this.bugType)) {
             this.bugType = wanted;
-            this.bug = BuiltInRegistries.ENTITY_TYPE.getOptional(wanted).map(found -> found.create(level, EntitySpawnReason.LOAD))
+            this.bug = BuiltInRegistries.ENTITY_TYPE.getOptional(wanted).map(found -> DisplayEntities.withId(found.create(level, EntitySpawnReason.LOAD)))
                     .filter(LivingEntity.class::isInstance).map(LivingEntity.class::cast).orElse(null);
         }
         return this.bug;

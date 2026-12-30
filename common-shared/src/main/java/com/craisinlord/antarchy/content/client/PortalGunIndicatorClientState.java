@@ -31,7 +31,7 @@ public final class PortalGunIndicatorClientState {
             lastRequestTick = Long.MIN_VALUE;
         }
         long currentTick = minecraft.player.tickCount;
-        if (!gunId.equals(lastRequestedGun) || currentTick - lastRequestTick >= 20L) {
+        if (!gunId.equals(lastRequestedGun) || currentTick < lastRequestTick || currentTick - lastRequestTick >= 20L) {
             lastRequestedGun = gunId;
             lastRequestTick = currentTick;
             AntarchyNetwork.sendToServer(new PortalGunIndicatorRequestPayload(gunId));

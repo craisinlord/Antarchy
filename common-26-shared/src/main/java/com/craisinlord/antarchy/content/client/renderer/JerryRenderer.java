@@ -7,6 +7,7 @@ import com.craisinlord.antarchy.content.entity.JerryEntity;
 import com.craisinlord.antarchy.content.entity.jerry.JerryBody;
 import com.craisinlord.antarchy.content.entity.jerry.JerryGrip;
 import com.craisinlord.antarchy.content.entity.jerry.JerryMove;
+import com.craisinlord.antarchy.content.util.DisplayEntities;
 import com.craisinlord.anthology.legs.LegPose;
 import com.geckolib.animation.state.BoneSnapshot;
 import com.geckolib.constant.dataticket.DataTicket;
@@ -76,7 +77,7 @@ public class JerryRenderer extends GeoEntityRenderer<JerryEntity, LivingEntityRe
         EntityRenderState arrowState = null;
         if (jerry.caughtArrows() > 0) {
             if (this.arrow == null || this.arrow.level() != jerry.level()) {
-                this.arrow = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("arrow")).create(jerry.level(), EntitySpawnReason.COMMAND);
+                this.arrow = DisplayEntities.withId(BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.withDefaultNamespace("arrow")).create(jerry.level(), EntitySpawnReason.COMMAND));
             }
             if (this.arrow != null) {
                 this.arrow.setYRot(180.0F);

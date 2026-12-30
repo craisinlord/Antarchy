@@ -30,6 +30,7 @@ import com.craisinlord.antarchy.content.fluid.AntarchyFluidChecks;
 import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
+import com.craisinlord.antarchy.content.item.GravityGunHolds;
 import com.craisinlord.antarchy.content.item.AttitudeAdjusterItem;
 import com.craisinlord.antarchy.content.item.AttitudeAdjusterSlamManager;
 import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
@@ -233,6 +234,7 @@ public final class AntarchyFabricEvents {
                 tickBloodglassRecharge(level);
                 AttitudeAdjusterSlamManager.tick(level);
                 RoyalStrikes.tick(level);
+                GravityGunHolds.tick(level);
                 for (ServerPlayer player : level.players()) {
                     ScorpionWhipTetherManager.tick(player);
                     WormHookTetherManager.tick(player);

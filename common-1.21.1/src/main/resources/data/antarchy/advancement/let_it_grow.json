@@ -1,7 +1,7 @@
 {
   "parent": "antarchy:let_it_die",
   "criteria": {
-    "grow_truffalo_sapling": {
+    "impossible": {
       "trigger": "minecraft:impossible"
     }
   },
@@ -22,7 +22,7 @@
   },
   "requirements": [
     [
-      "grow_truffalo_sapling"
+      "impossible"
     ]
   ],
   "sends_telemetry_event": true

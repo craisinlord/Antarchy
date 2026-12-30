@@ -148,6 +148,7 @@ public final class HerculesChooser {
             case RAID -> new AirRaid(this.fight);
             case BURROW -> new BurrowAttack(this.fight);
             case LIFT -> new BigLift(this.fight);
+            case SMASH -> new RockSmash(this.fight);
         };
     }
 
@@ -178,6 +179,9 @@ public final class HerculesChooser {
         if (stage == 3 && this.movesSinceLift >= LIFT_PAUSE) {
             order.add(Move.LIFT);
         }
+        if (stage >= 2 && this.last == Move.THROW) {
+            order.add(Move.SMASH);
+        }
         if (this.movesSinceRaid >= RAID_OVERDUE) {
             order.add(Move.RAID);
         }
@@ -192,6 +196,7 @@ public final class HerculesChooser {
         this.add(pool, Move.SLAMS, distance <= SLAM_RANGE ? 4 : 0);
         this.add(pool, Move.RAID, this.movesSinceRaid < RAID_GAP ? 0 : seasoned ? 6 : 3);
         this.add(pool, Move.BURROW, stage >= 2 ? 3 : 0);
+        this.add(pool, Move.SMASH, stage >= 2 && !standing.isEmpty() ? 5 : 0);
         while (!pool.isEmpty()) {
             Move pick = pool.get(this.fight.random().nextInt(pool.size()));
             order.add(pick);
@@ -249,7 +254,8 @@ public final class HerculesChooser {
         SLAMS,
         RAID,
         BURROW,
-        LIFT
+        LIFT,
+        SMASH
     }
 
     public enum Trick {

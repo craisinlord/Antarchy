@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.block.state.BlockState;
@@ -246,7 +247,8 @@ public final class HerculesFight {
     }
 
     private void hit(HerculesStrike strike, LivingEntity victim) {
-        if (!victim.hurt(AntarchyDamageSources.herculesBeetleObliteration(this.level, this.boss), this.boss.pierce(victim, strike.damage))) {
+        DamageSource source = AntarchyDamageSources.herculesBeetleObliteration(this.level, this.boss);
+        if (!victim.hurt(source, this.boss.pierce(victim, source, strike.damage))) {
             return;
         }
         Vec3 away = BossGeometry.awayFrom(strike.mark, victim, LANE_PUSH_FORWARD);

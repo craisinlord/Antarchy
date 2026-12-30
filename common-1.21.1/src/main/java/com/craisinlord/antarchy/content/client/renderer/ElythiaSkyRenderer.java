@@ -88,7 +88,7 @@ public final class ElythiaSkyRenderer {
         float blue = (float) skyColor.z;
         float rainLevel = level.getRainLevel(partialTick);
         float starBrightness = level.getStarBrightness(partialTick) * (1.0F - rainLevel);
-        double timeDegrees = (level.getDayTime() + partialTick) * (360.0D / 24000.0D);
+        double timeDegrees = (level.getDayTime() + (double) partialTick) * (360.0D / 24000.0D);
 
         float nightPurpleR = 0.055F;
         float nightPurpleG = 0.010F;

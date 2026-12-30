@@ -74,7 +74,7 @@ public final class ElythiaCloudRenderer {
 
         Matrix4f modelViewMatrix = new Matrix4f(poseStack.last().pose());
         Vec3 cloudColor = level.getCloudColor(partialTick);
-        double time = level.getGameTime() + partialTick;
+        double time = level.getGameTime() + (double) partialTick;
         double[] wind = ElythiaWind.displacement(time);
         float terrainFogStart = RenderSystem.getShaderFogStart();
         float terrainFogEnd = RenderSystem.getShaderFogEnd();

@@ -1,5 +1,7 @@
 package com.craisinlord.antarchy.content.bloodglass;
 
+import net.minecraft.world.damagesource.DamageSource;
+
 public interface BloodglassAccess {
     int antarchy$getArmorShieldsActive();
     void antarchy$setArmorShieldsActive(int count);
@@ -14,6 +16,9 @@ public interface BloodglassAccess {
     void antarchy$setAppleShieldLostCount(int count);
     int antarchy$getAppleRechargeTimer();
     void antarchy$setAppleRechargeTimer(int ticks);
+
+    boolean antarchy$isSafeFrom(DamageSource source, float amount);
+    void antarchy$startSafeTime(float amount);
 
     default int antarchy$getTotalShieldsActive() {
         return antarchy$getArmorShieldsActive() + antarchy$getAppleShieldsActive();

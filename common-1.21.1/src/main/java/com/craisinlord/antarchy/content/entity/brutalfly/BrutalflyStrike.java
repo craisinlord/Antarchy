@@ -79,6 +79,7 @@ final class BrutalflyStrike {
         WING(1.2F, 1.8D, 0.5D, AntarchyDamageTypes.BRUTALFLY_SLAM, 0, false, null, 0, 0),
         DEBRIS(0.2F, 0.0D, 0.0D, AntarchyDamageTypes.BRUTALFLY_SLAM, 0, false, null, 0, 0),
         SHOVE(0.0F, 2.6D, 0.55D, null, 0, false, null, 0, 0),
+        GUST(0.0F, 1.0D, 0.25D, null, 0, false, null, 0, 0),
         SCREECH(0.5F, 3.0D, 0.6D, AntarchyDamageTypes.BRUTALFLY_SLAM, 0, false, null, 0, 0),
         STICKY(0.0F, 0.0D, 0.0D, null, 10, true, MobEffects.MOVEMENT_SLOWDOWN, 30, 3),
         BLADE(1.2F, 1.2D, 0.4D, AntarchyDamageTypes.BRUTALFLY_RAZOR, 0, false, null, 0, 0),

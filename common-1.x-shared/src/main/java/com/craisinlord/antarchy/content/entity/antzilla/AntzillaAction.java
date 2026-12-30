@@ -34,7 +34,11 @@ public enum AntzillaAction {
     SIT(3.4D, Cut.fast(0.0D, "attack.stomp_waltz", 3.3D, 1.0D), Cut.fast(2.6D, "attack.stomp_waltz", 5.9D, 3.0D)),
     SWAT_LEFT(3.3D, Cut.play(0.0D, "attack.abdomen_swat_left"), Cut.fast(2.4D, "attack.abdomen_swat_left", 2.4D, 1.8D)),
     CHARGE_LOOKBACK_LEFT(7.9D, Cut.idle(0.0D), Cut.play(1.0D, "attack.charge_windup"), Cut.loop(3.3D, "attack.charge_run", 0.4D),
-            Cut.play(4.3D, "attack.charge_skid"), Cut.play(4.6D, "attack.abdomen_swat_left"), Cut.fast(7.0D, "attack.abdomen_swat_left", 2.4D, 1.8D));
+            Cut.play(4.3D, "attack.charge_skid"), Cut.play(4.6D, "attack.abdomen_swat_left"), Cut.fast(7.0D, "attack.abdomen_swat_left", 2.4D, 1.8D)),
+    PULSE(6.6D, Cut.fast(0.0D, "roar", 0.0D, 0.4D / 2.2D), Cut.fast(2.2D, "roar", 0.4D, 1.0D),
+            Cut.fast(3.0D, "roar", 2.05D, 1.875D), Cut.play(3.4D, "roar"),
+            Cut.fast(4.6D, "roar", 2.05D, 1.875D), Cut.play(5.0D, "roar"),
+            Cut.fast(6.2D, "roar", 2.05D, 1.875D));
 
     private static final AntzillaAction[] VALUES = values();
 

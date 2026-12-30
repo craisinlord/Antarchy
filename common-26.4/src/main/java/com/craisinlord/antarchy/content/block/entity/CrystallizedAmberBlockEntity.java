@@ -8,6 +8,7 @@ import com.craisinlord.antarchy.content.block.CrystallizedAmberBlock;
 import com.craisinlord.antarchy.content.brood.BroodCathedralMap;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
 import com.craisinlord.antarchy.content.item.AntarchySpawnEggs;
+import com.craisinlord.antarchy.content.util.DisplayEntities;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -420,7 +421,7 @@ public class CrystallizedAmberBlockEntity extends BlockEntity {
         if (this.displayEntity == null || !ItemStack.isSameItem(this.displayEntityFor, shown)) {
             this.displayEntityFor = shown.copy();
             EntityType<?> type = AntarchySpawnEggs.type(shown);
-            this.displayEntity = type == null ? null : type.create(level, EntitySpawnReason.TRIGGERED);
+            this.displayEntity = type == null ? null : DisplayEntities.withId(type.create(level, EntitySpawnReason.TRIGGERED));
         }
         return this.displayEntity;
     }

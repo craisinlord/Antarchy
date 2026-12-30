@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.block;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
 import com.craisinlord.antarchy.content.portal.PermanentPortalTeleporter;
 import com.craisinlord.antarchy.content.portal.PermanentPortalType;
+import com.craisinlord.antarchy.content.portal.PortalArrivals;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -85,7 +86,7 @@ public final class AntDimensionPortalBlock extends Block {
         if (level.isClientSide() || !entity.isAlive() || !entity.canChangeDimensions()) {
             return;
         }
-        if (!(level instanceof ServerLevel)) {
+        if (!(level instanceof ServerLevel serverLevel)) {
             return;
         }
 
@@ -108,7 +109,8 @@ public final class AntDimensionPortalBlock extends Block {
         }
 
         int ticks = continuing ? previous.ticks() + 1 : 1;
-        if (ticks < PORTAL_TRANSITION_TICKS) {
+        boolean ready = PortalArrivals.isReady(serverLevel, entity, this.type);
+        if (ticks < PORTAL_TRANSITION_TICKS || !ready) {
             PORTAL_ENTRIES.put(id, new PortalEntry(gameTime, ticks));
             return;
         }

@@ -19,10 +19,13 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.HopperMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.ChestBlock;
+import net.minecraft.world.level.block.ShulkerBoxBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.entity.RandomizableContainerBlockEntity;
+import net.minecraft.world.level.block.entity.ShulkerBoxBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -148,9 +151,12 @@ public class UpperBlockEntity extends RandomizableContainerBlockEntity {
     }
 
     private static ItemStack addItem(Container container, ItemStack stack) {
+        if (container instanceof ShulkerBoxBlockEntity && Block.byItem(stack.getItem()) instanceof ShulkerBoxBlock) {
+            return stack;
+        }
         for (int slot = 0; slot < container.getContainerSize() && !stack.isEmpty(); slot++) {
             ItemStack existing = container.getItem(slot);
-            if (!existing.isEmpty() && ItemStack.isSameItemSameTags(existing, stack)) {
+            if (!existing.isEmpty() && container.canPlaceItem(slot, stack) && ItemStack.isSameItemSameTags(existing, stack)) {
                 int limit = Math.min(existing.getMaxStackSize(), container.getMaxStackSize());
                 int room = limit - existing.getCount();
                 if (room > 0) {

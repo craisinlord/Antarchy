@@ -4,11 +4,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.InteractionHand;
-import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BonemealableBlock;
@@ -16,29 +12,11 @@ import net.minecraft.world.level.block.DoublePlantBlock;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
-import net.minecraft.world.phys.BlockHitResult;
 
 public final class GlimmeringReedBlock extends DoublePlantBlock implements BonemealableBlock {
 
     public GlimmeringReedBlock(BlockBehaviour.Properties properties) {
         super(properties);
-    }
-
-    @Override
-    public InteractionResult use(
-            BlockState state,
-            Level level,
-            BlockPos pos,
-            Player player,
-            InteractionHand hand,
-            BlockHitResult hitResult
-    ) {
-        if (player.getItemInHand(hand).is(Items.BONE_MEAL)) {
-            popResource(level, pos, new ItemStack(state.getBlock().asItem(), 1));
-            return InteractionResult.PASS;
-        }
-
-        return super.use(state, level, pos, player, hand, hitResult);
     }
 
     @Override
@@ -53,6 +31,7 @@ public final class GlimmeringReedBlock extends DoublePlantBlock implements Bonem
 
     @Override
     public void performBonemeal(ServerLevel level, RandomSource random, BlockPos pos, BlockState state) {
+        popResource(level, pos, new ItemStack(this));
     }
 
     @Override

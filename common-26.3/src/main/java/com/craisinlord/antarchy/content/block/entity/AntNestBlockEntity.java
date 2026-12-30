@@ -9,6 +9,7 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.ComponentSerialization;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.ProblemReporter;
@@ -26,6 +27,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class AntNestBlockEntity extends BlockEntity {
     private static final String STORED_ANTS = "StoredAnts";
+    private static final String CUSTOM_NAME = "CustomName";
     private static final String NBT_INITIALIZED = "Initialized";
     private static final String NBT_PLAYER_PLACED = "PlayerPlaced";
     private static final String NBT_REBROOD_COOLDOWN = "RebroodCooldown";
@@ -242,6 +244,7 @@ public class AntNestBlockEntity extends BlockEntity {
     private static CompoundTag saveAntData(BaseAntEntity antEntity) {
         TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, antEntity.registryAccess());
         antEntity.addAdditionalSaveData(output);
+        output.storeNullable(CUSTOM_NAME, ComponentSerialization.CODEC, antEntity.getCustomName());
         return output.buildResult();
     }
 
@@ -287,7 +290,9 @@ public class AntNestBlockEntity extends BlockEntity {
                 return null;
             }
 
-            antEntity.readAdditionalSaveData(TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), this.data.copy()));
+            ValueInput input = TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), this.data.copy());
+            antEntity.readAdditionalSaveData(input);
+            input.read(CUSTOM_NAME, ComponentSerialization.CODEC).ifPresent(antEntity::setCustomName);
             return antEntity;
         }
     }

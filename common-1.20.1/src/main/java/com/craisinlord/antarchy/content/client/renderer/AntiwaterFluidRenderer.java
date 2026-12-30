@@ -172,11 +172,11 @@ public final class AntiwaterFluidRenderer {
             TextureAtlasSprite sideSprite = flowSprite;
 
             float u0 = sideSprite.getU(0.0F);
-            float u1 = sideSprite.getU(0.5F);
-            float lowerVLeft = sideSprite.getV(0.5F);
-            float lowerVRight = sideSprite.getV(0.5F);
-            float upperVLeft = sideSprite.getV(leftBottom * 0.5F);
-            float upperVRight = sideSprite.getV(rightBottom * 0.5F);
+            float u1 = sideSprite.getU(8.0F);
+            float lowerVLeft = sideSprite.getV(8.0F);
+            float lowerVRight = sideSprite.getV(8.0F);
+            float upperVLeft = sideSprite.getV(16.0F * leftBottom * 0.5F);
+            float upperVRight = sideSprite.getV(16.0F * rightBottom * 0.5F);
             float sideShade = direction.getAxis() == Direction.Axis.Z ? shadeNorth : shadeWest;
             float r = shadeUp * sideShade * red;
             float g = shadeUp * sideShade * green;
@@ -228,8 +228,8 @@ public final class AntiwaterFluidRenderer {
             u0 = stillSprite.getU(0.0F);
             v0 = stillSprite.getV(0.0F);
             u1 = u0;
-            v1 = stillSprite.getV(1.0F);
-            u2 = stillSprite.getU(1.0F);
+            v1 = stillSprite.getV(16.0F);
+            u2 = stillSprite.getU(16.0F);
             v2 = v1;
             u3 = u2;
             v3 = v0;
@@ -237,14 +237,14 @@ public final class AntiwaterFluidRenderer {
             float angle = (float) Mth.atan2(flow.z, flow.x) + (float) (Math.PI / 2);
             float sin = Mth.sin(angle) * 0.25F;
             float cos = Mth.cos(angle) * 0.25F;
-            u0 = flowSprite.getU(0.5F + (-cos - sin));
-            v0 = flowSprite.getV(0.5F + (-cos + sin));
-            u1 = flowSprite.getU(0.5F + (-cos + sin));
-            v1 = flowSprite.getV(0.5F + (cos + sin));
-            u2 = flowSprite.getU(0.5F + (cos + sin));
-            v2 = flowSprite.getV(0.5F + (cos - sin));
-            u3 = flowSprite.getU(0.5F + (cos - sin));
-            v3 = flowSprite.getV(0.5F + (-cos - sin));
+            u0 = flowSprite.getU(16.0F * (0.5F + (-cos - sin)));
+            v0 = flowSprite.getV(16.0F * (0.5F + (-cos + sin)));
+            u1 = flowSprite.getU(16.0F * (0.5F + (-cos + sin)));
+            v1 = flowSprite.getV(16.0F * (0.5F + (cos + sin)));
+            u2 = flowSprite.getU(16.0F * (0.5F + (cos + sin)));
+            v2 = flowSprite.getV(16.0F * (0.5F + (cos - sin)));
+            u3 = flowSprite.getU(16.0F * (0.5F + (cos - sin)));
+            v3 = flowSprite.getV(16.0F * (0.5F + (-cos - sin)));
         }
 
         int light = getLightColor(level, pos.below());

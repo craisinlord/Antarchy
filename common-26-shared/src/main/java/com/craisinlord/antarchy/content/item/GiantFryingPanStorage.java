@@ -1,6 +1,8 @@
 package com.craisinlord.antarchy.content.item;
 
 import com.craisinlord.antarchy.config.AntarchySettings;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import java.util.Optional;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
@@ -27,6 +29,7 @@ public final class GiantFryingPanStorage implements Container {
     private static final String SLOT = "Slot";
     private static final String ITEM = "Item";
     private static final String START = "Start";
+    private static final Cache<CustomData, Long> EARLIEST_START = CacheBuilder.newBuilder().weakKeys().build();
     private final Player player;
     private final int panSlot;
     private final ItemStack fixedPan;
@@ -87,14 +90,22 @@ public final class GiantFryingPanStorage implements Container {
         if (!(level instanceof ServerLevel serverLevel) || !(pan.getItem() instanceof GiantFryingPanItem)) {
             return;
         }
-        if (!pan.has(DataComponents.CUSTOM_DATA)) {
-            return;
-        }
-        GiantFryingPanStorage storage = new GiantFryingPanStorage(pan, player);
-        if (storage.isEmpty()) {
+        CustomData data = pan.get(DataComponents.CUSTOM_DATA);
+        if (data == null) {
             return;
         }
         long now = level.getGameTime();
+        Long earliest = EARLIEST_START.getIfPresent(data);
+        if (earliest != null && now - earliest < cookTime()) {
+            return;
+        }
+        GiantFryingPanStorage storage = new GiantFryingPanStorage(pan, player);
+        if (earliest == null) {
+            EARLIEST_START.put(data, storage.earliestStart());
+        }
+        if (storage.isEmpty()) {
+            return;
+        }
         boolean changed = false;
         for (int slot = 0; slot < SLOT_COUNT; slot++) {
             ItemStack input = storage.items.get(slot);
@@ -118,6 +129,16 @@ public final class GiantFryingPanStorage implements Container {
             }
         }
         if (changed) storage.setChanged();
+    }
+
+    private long earliestStart() {
+        long earliest = Long.MAX_VALUE;
+        for (int slot = 0; slot < SLOT_COUNT; slot++) {
+            if (!this.items.get(slot).isEmpty()) {
+                earliest = Math.min(earliest, this.startTimes[slot]);
+            }
+        }
+        return earliest;
     }
 
     public static boolean isCampfireInput(Player player, ItemStack stack) {

@@ -41,16 +41,29 @@ final class AntMarching {
             return;
         }
 
-        if (this.entity.isMarchLeader()) {
-            return;
-        }
-
         if (!(this.entity.level() instanceof ServerLevel serverLevel)) {
-            this.leaveMarch();
+            if (!this.entity.isMarchLeader()) {
+                this.leaveMarch();
+            }
             return;
         }
 
-        BaseAntEntity leader = this.entity.marchManager(serverLevel).getLeader(this.entity.marchLeaderUuid);
+        AntMarchManager manager = this.entity.marchManager(serverLevel);
+        if (this.entity.isMarchLeader()) {
+            if (manager.getLeader(this.entity.marchLeaderUuid) != this.entity) {
+                manager.register(this.entity.marchLeaderUuid, 0, this.entity);
+            }
+            return;
+        }
+
+        if (manager.getPredecessor(this.entity.marchLeaderUuid, this.entity.marchOrder + 1) != this.entity) {
+            this.entity.marchLeaderUuid = null;
+            this.entity.marchOrder = -1;
+            this.entity.nextMarchFollowRepathTick = 0;
+            return;
+        }
+
+        BaseAntEntity leader = manager.getLeader(this.entity.marchLeaderUuid);
         if (leader == null || !leader.isAlive() || !this.entity.canShareMarchWith(leader)) {
             this.leaveMarch();
             return;

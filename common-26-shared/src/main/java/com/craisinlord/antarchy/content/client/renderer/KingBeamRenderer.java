@@ -27,6 +27,7 @@ public class KingBeamRenderer extends EntityRenderer<KingBeamEntity, KingBeamRen
     private static final float GLOW_REPEAT = 6.0F;
     private static final float CORE_SCROLL = 0.2F;
     private static final float GLOW_SCROLL = 0.15F;
+    private static final double SCROLL_LOOP_TICKS = 20.0D;
     private static final float WIDER_THAN_IT_HITS = 1.1F;
     private static final float END_SIZE = 1.5F;
     private static final float END_BACK = 1.5F;
@@ -108,7 +109,7 @@ public class KingBeamRenderer extends EntityRenderer<KingBeamEntity, KingBeamRen
         float length = (float) reach;
         float radius = state.half * WIDER_THAN_IT_HITS * width;
         float splash = END_SIZE * Mth.sqrt(state.half) * width;
-        float scroll = (float) state.time;
+        float scroll = (float) (state.time % SCROLL_LOOP_TICKS);
         poseStack.pushPose();
         poseStack.translate(state.start.x, state.start.y, state.start.z);
         poseStack.last().rotate(Axis.YP.rotation(Mth.HALF_PI - (float) Math.atan2(state.axis.z, state.axis.x)));

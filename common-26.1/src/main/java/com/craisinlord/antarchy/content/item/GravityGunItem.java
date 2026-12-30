@@ -271,7 +271,7 @@ public class GravityGunItem extends Item implements GeoItem {
         setHeldTarget(stack, target.getUUID());
         setHeldDistance(stack, DEFAULT_HOLD_DISTANCE);
         target.setDeltaMovement(Vec3.ZERO);
-        target.setNoGravity(true);
+        GravityGunHolds.hold(target);
         target.hurtMarked = true;
         this.beginAnimationTransition(this.serverAnimationStates, level, player, stack, GeoItem.getOrAssignId(stack, level), true);
         playGravityGunSound(level, player, AntarchySoundEvents.GRAVITY_GUN_PICKUP.get(), 0.20F, 1.0F);
@@ -318,7 +318,7 @@ public class GravityGunItem extends Item implements GeoItem {
         setHeldTarget(stack, fallingBlock.getUUID());
         setHeldDistance(stack, DEFAULT_HOLD_DISTANCE);
         fallingBlock.setDeltaMovement(Vec3.ZERO);
-        fallingBlock.setNoGravity(true);
+        GravityGunHolds.hold(fallingBlock);
         fallingBlock.setHurtsEntities(1.0F, 40);
         fallingBlock.hurtMarked = true;
         this.beginAnimationTransition(this.serverAnimationStates, level, player, stack, GeoItem.getOrAssignId(stack, level), true);
@@ -339,7 +339,7 @@ public class GravityGunItem extends Item implements GeoItem {
         }
 
         Vec3 launch = getLaunchVector(player).scale(AntarchySettings.gravityGunThrowStrength());
-        heldTarget.setNoGravity(false);
+        GravityGunHolds.release(heldTarget);
         heldTarget.setDeltaMovement(launch);
         heldTarget.hurtMarked = true;
         clearHeldTarget(stack);
@@ -391,7 +391,7 @@ public class GravityGunItem extends Item implements GeoItem {
         Vec3 holdPosition = player.getEyePosition().add(getHoldVector(player).scale(getHeldDistance(stack)));
         Vec3 movement = holdPosition.subtract(currentPosition);
         Vec2 holdRotation = getHoldRotation(player);
-        heldTarget.setNoGravity(true);
+        GravityGunHolds.hold(heldTarget);
 
         if (movement.lengthSqr() > 16.0D) {
             heldTarget.snapTo(holdPosition.x, holdPosition.y, holdPosition.z, holdRotation.x, holdRotation.y);
@@ -418,7 +418,7 @@ public class GravityGunItem extends Item implements GeoItem {
 
         Entity heldTarget = level.getEntity(heldTargetId);
         if (heldTarget != null) {
-            heldTarget.setNoGravity(false);
+            GravityGunHolds.release(heldTarget);
             if (throwIt) {
                 heldTarget.setDeltaMovement(getLaunchVector(player).scale(AntarchySettings.gravityGunThrowStrength()));
                 heldTarget.hurtMarked = true;

@@ -911,6 +911,10 @@ public class BrutalflyEntity extends Monster implements GeoEntity, GlimmerEcho, 
         return this.isGlimmerEcho() ? Component.translatable("entity.antarchy.brutalfly.glimmer") : super.getTypeName();
     }
 
+    boolean watched() {
+        return !this.bossEvent.getPlayers().isEmpty();
+    }
+
     private boolean tickGlimmerAbandonment() {
         if (this.tickCount % 20 != 0) {
             return false;

@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.brutalfly;
 
 import com.craisinlord.antarchy.content.boss.BossGeometry;
 import com.craisinlord.anthology.boss.ground.GroundMark;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -32,13 +33,21 @@ final class WingCharge extends BrutalflyAttack {
     private static final double SLAM_LENGTH = 1.8D;
     private static final double OPENING = 1.6D;
     private static final double SETTLE = 0.1D;
+    private static final double PULL_UP = 0.15D;
+    private static final double[][] COME_ROUND = {{19.0D, 0.0D, 4.0D}, {29.0D, 6.0D, 8.0D}, {33.0D, 15.0D, 9.0D}, {26.0D, 19.0D, 9.0D}};
 
     private final Set<UUID> rammed = new HashSet<>();
+    private boolean comesBack;
     private long skimFrom = Long.MAX_VALUE;
     private long skimTo = Long.MIN_VALUE;
 
     WingCharge(BrutalflyFight fight) {
+        this(fight, false);
+    }
+
+    WingCharge(BrutalflyFight fight, boolean comesBack) {
         super(fight);
+        this.comesBack = comesBack;
     }
 
     @Override
@@ -62,6 +71,12 @@ final class WingCharge extends BrutalflyAttack {
         Vec3 end = this.fight.inCourt(this.fight.onFloor(BossGeometry.off(target, line, PAST)));
         this.show(BrutalflyAction.CHARGE, lock);
         this.sound(BrutalflySounds.WHOOSH, 3.0F, 0.8F);
+        this.rammed.clear();
+        if (this.comesBack) {
+            this.comesBack = false;
+            this.diveThrough(target, line, end);
+            return;
+        }
         BrutalflyFlight dive = this.fly(List.of(
                 this.air(BossGeometry.off(target, line, -DROP_OUT), DROP_HEIGHT),
                 this.air(BossGeometry.off(target, line, -SKIM_OUT), SKIM),
@@ -72,6 +87,24 @@ final class WingCharge extends BrutalflyAttack {
         double stop = this.seconds(dive.end());
         this.at(stop, () -> this.slam(stop, end));
         this.until(stop + SETTLE);
+    }
+
+    private void diveThrough(Vec3 target, double line, Vec3 past) {
+        double side = this.fight.random().nextBoolean() ? 1.0D : -1.0D;
+        List<Vec3> points = new ArrayList<>();
+        points.add(this.air(BossGeometry.off(target, line, -DROP_OUT), DROP_HEIGHT));
+        points.add(this.air(BossGeometry.off(target, line, -SKIM_OUT), SKIM));
+        points.add(this.air(past, SKIM));
+        for (double[] turn : COME_ROUND) {
+            points.add(this.inSky(BossGeometry.off(target, line, turn[0], turn[1] * side), turn[2]));
+        }
+        BrutalflyFlight flight = this.fly(points, DIVE_SPEED, COME_SPEED);
+        this.skimFrom = this.fight.now();
+        this.skimTo = flight.passing(past);
+        this.showAt(this.seconds(this.skimTo) + PULL_UP, BrutalflyAction.FLY);
+        double lock = this.seconds(flight.end());
+        this.at(lock, () -> this.dive(lock));
+        this.until(lock + SETTLE);
     }
 
     private void slam(double stop, Vec3 at) {

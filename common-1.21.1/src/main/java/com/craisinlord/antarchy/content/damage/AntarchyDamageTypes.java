@@ -25,6 +25,7 @@ public final class AntarchyDamageTypes {
     public static final ResourceKey<DamageType> ANTZILLA_EMERGE = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_emerge"));
     public static final ResourceKey<DamageType> ANTZILLA_LASER = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_laser"));
     public static final ResourceKey<DamageType> ANTZILLA_MELTDOWN = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_meltdown"));
+    public static final ResourceKey<DamageType> ANTZILLA_PULSE = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("antzilla_pulse"));
     public static final ResourceKey<DamageType> BRUTALFLY_SLAM = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_slam"));
     public static final ResourceKey<DamageType> BRUTALFLY_POISON = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_poison"));
     public static final ResourceKey<DamageType> BRUTALFLY_RAZOR = ResourceKey.create(Registries.DAMAGE_TYPE, Antarchy.id("brutalfly_razor"));

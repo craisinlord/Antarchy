@@ -34,6 +34,7 @@ final class AntzillaFight {
     private final AntzillaChooser chooser;
     private final StrayMeteors strays;
     private final HiveFeeding feeding;
+    private final AntzillaFlyers flyers;
     private final List<AntzillaStrike> strikes = new ArrayList<>();
     private final List<Entity> props = new ArrayList<>();
 
@@ -52,6 +53,7 @@ final class AntzillaFight {
         this.chooser = new AntzillaChooser(this);
         this.strays = new StrayMeteors(this);
         this.feeding = new HiveFeeding(this);
+        this.flyers = new AntzillaFlyers(this);
     }
 
     AntzillaEntity boss() {
@@ -123,6 +125,7 @@ final class AntzillaFight {
         }
         this.feeding.tick();
         this.runStrikes(now);
+        this.flyers.tick(now);
         this.props.removeIf(Entity::isRemoved);
         this.sendMarks();
     }
@@ -163,6 +166,7 @@ final class AntzillaFight {
             ended.stop();
         }
         this.strikes.clear();
+        this.flyers.callOff();
         this.props.forEach(Entity::discard);
         this.props.clear();
         this.marksChanged = true;
@@ -214,6 +218,12 @@ final class AntzillaFight {
             EntityMotionSync.mark(victim);
         }
         return hurt;
+    }
+
+    void throwDown(Player player, double speed) {
+        player.setDeltaMovement(0.0D, -speed, 0.0D);
+        EntityMotionSync.mark(player);
+        player.resetFallDistance();
     }
 
     void strike(AntzillaStrike strike) {

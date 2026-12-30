@@ -26,6 +26,7 @@ public class KingBeamRenderer extends EntityRenderer<KingBeamEntity> {
     private static final float GLOW_REPEAT = 6.0F;
     private static final float CORE_SCROLL = 0.2F;
     private static final float GLOW_SCROLL = 0.15F;
+    private static final double SCROLL_LOOP_TICKS = 20.0D;
     private static final float WIDER_THAN_IT_HITS = 1.1F;
     private static final float END_SIZE = 1.5F;
     private static final float END_BACK = 1.5F;
@@ -89,7 +90,7 @@ public class KingBeamRenderer extends EntityRenderer<KingBeamEntity> {
         poseStack.mulPose(Axis.ZP.rotationDegrees(45.0F));
         Matrix4f pose = poseStack.last().pose();
         float radius = entity.half() * WIDER_THAN_IT_HITS * width;
-        float scroll = (float) time;
+        float scroll = (float) (time % SCROLL_LOOP_TICKS);
         QueenBeamRenderer.drawTube(buffers.getBuffer(QueenBeamRenderer.swirl(look.inner())), pose, (float) length, CORE_RADIUS * radius, CORE_REPEAT, -scroll * CORE_SCROLL, look.core(), width);
         QueenBeamRenderer.drawTube(buffers.getBuffer(QueenBeamRenderer.swirl(look.outer())), pose, (float) length, radius, GLOW_REPEAT, -scroll * GLOW_SCROLL, look.glow(), width);
         RenderType splash = BeamRenderTypes.beam(look.ends()[(Mth.floor(time) / 2) % 2]);

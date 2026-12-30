@@ -57,6 +57,9 @@ public final class AntTeleportHelper {
         Mob vehicle = player.getVehicle() instanceof Mob mob ? mob : null;
         List<Mob> companions = collectCompanions(player);
         player.teleportTo(destination, destinationPos.x, destinationPos.y, destinationPos.z, player.getYRot(), player.getXRot());
+        if (player.level() != destination) {
+            return;
+        }
         Mob movedVehicle = null;
         for (Mob companion : companions) {
             Mob moved = moveCompanion(companion, destination, destinationPos);

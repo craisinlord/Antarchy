@@ -3,6 +3,7 @@ package com.craisinlord.antarchy.content.block;
 import com.craisinlord.antarchy.content.portal.PermanentPortalManager;
 import com.craisinlord.antarchy.content.portal.PermanentPortalTeleporter;
 import com.craisinlord.antarchy.content.portal.PermanentPortalType;
+import com.craisinlord.antarchy.content.portal.PortalArrivals;
 import com.mojang.serialization.MapCodec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -36,6 +37,8 @@ public final class AntDimensionPortalBlock extends Block implements Portal {
     public static final EnumProperty<Direction.Axis> AXIS = BlockStateProperties.HORIZONTAL_AXIS;
     private static final VoxelShape X_SHAPE = Block.box(0.0D, 0.0D, 6.0D, 16.0D, 16.0D, 10.0D);
     private static final VoxelShape Z_SHAPE = Block.box(6.0D, 0.0D, 0.0D, 10.0D, 16.0D, 16.0D);
+
+    private static final int TRANSITION_TICKS = 20;
 
     private final PermanentPortalType type;
     private final MapCodec<AntDimensionPortalBlock> codec;
@@ -101,7 +104,7 @@ public final class AntDimensionPortalBlock extends Block implements Portal {
 
     @Override
     public int getPortalTransitionTime(ServerLevel level, Entity entity) {
-        return 20;
+        return PortalArrivals.isReady(level, entity, this.type) ? TRANSITION_TICKS : Integer.MAX_VALUE;
     }
 
     @Override

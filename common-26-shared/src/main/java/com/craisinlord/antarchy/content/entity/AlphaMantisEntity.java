@@ -1,11 +1,11 @@
 package com.craisinlord.antarchy.content.entity;
 
+import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
-import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.boss.BossSyncTags;
 import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
@@ -811,7 +811,7 @@ public class AlphaMantisEntity extends MantisEntity implements GroundMarkSource 
         DamageSource source = this.damageSources().mobAttack(this);
         float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
         boolean hit = this.level() instanceof ServerLevel serverLevel
-                && target.hurtServer(serverLevel, source, BossFightCore.atLeast(serverLevel, target, source, damage, LEAST_LANDED));
+                && target.hurtServer(serverLevel, source, BossArmor.atLeast(serverLevel, target, source, damage, LEAST_LANDED));
         if (hit) {
             this.setLastHurtMob(target);
             float yawRadians = this.committedAttackYaw * Mth.DEG_TO_RAD;

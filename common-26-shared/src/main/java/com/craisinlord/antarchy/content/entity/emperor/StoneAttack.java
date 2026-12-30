@@ -12,8 +12,8 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 final class StoneAttack extends EmperorAttack {
-    private static final int STINGS_TO_BREAK = 3;
-    private static final double PATIENCE_SECONDS = 15.0D;
+    private static final int CRACKS_TO_BREAK = 3;
+    private static final double PATIENCE_SECONDS = 9.0D;
     private static final int RING = 4;
     private static final double RING_RADIUS = 8.2D;
     private static final double BODY = 2.6D;
@@ -23,12 +23,17 @@ final class StoneAttack extends EmperorAttack {
     private static final double TELL = 1.3D;
     private static final double PAUSE = 0.35D;
     private static final int FEWEST = 2;
-    private static final float HEALED = 0.04F;
+    private static final float CRACK_SHARE = 0.06F;
+    private static final int CRACK_GAP_TICKS = 12;
+    private static final int CHIP_FEEDBACK_TICKS = 5;
     private static final double BURST = 2.2D;
 
     private final Map<ScorpionEntity, Vec3> posts = new HashMap<>();
     private final Vec3[] ring = new Vec3[RING];
-    private int stings;
+    private int cracks;
+    private float chipped;
+    private long crackedAt;
+    private long chippedAt;
     private int turn;
     private boolean over;
 
@@ -185,18 +190,38 @@ final class StoneAttack extends EmperorAttack {
         return reach < 1.5D || reach > LINE ? -1.0D : reach;
     }
 
+    boolean chip(LivingEntity attacker, float amount) {
+        if (this.over || !this.boss.skin().stone() || amount <= 0.0F) {
+            return false;
+        }
+        long now = this.fight.now();
+        Vec3 at = EmperorFight.off(this.boss.position(), EmperorFight.angleTo(this.boss.position(), attacker.position()), BODY).add(0.0D, 1.4D, 0.0D);
+        float needed = this.boss.getMaxHealth() * CRACK_SHARE;
+        this.chipped = Math.min(needed, this.chipped + amount);
+        if (this.chipped >= needed && now - this.crackedAt >= CRACK_GAP_TICKS) {
+            this.crack(at);
+        } else if (now - this.chippedAt >= CHIP_FEEDBACK_TICKS) {
+            this.chippedAt = now;
+            this.fight.effects().chips(at);
+            this.sound(BlockSounds.vanilla("block.stone.hit"), 1.5F, 0.7F);
+        }
+        return true;
+    }
+
     private void crack(Vec3 at) {
         if (this.over) {
             return;
         }
-        this.stings++;
+        this.chipped = 0.0F;
+        this.crackedAt = this.fight.now();
+        this.cracks++;
         this.boss.showSkin(this.boss.skin().cracked());
         this.show(EmperorAction.STONE_HIT);
         this.fight.effects().chips(at);
         this.boss.shake(0.45F, 7);
-        this.sound(BlockSounds.vanilla("block.stone.break"), 2.5F, 0.6F + this.stings * 0.15F);
+        this.sound(BlockSounds.vanilla("block.stone.break"), 2.5F, 0.6F + this.cracks * 0.15F);
         this.sound(AntarchySoundEvents.EMPEROR_SCORPION_HURT.get(), 1.5F, 0.9F);
-        if (this.stings >= STINGS_TO_BREAK) {
+        if (this.cracks >= CRACKS_TO_BREAK) {
             this.over = true;
             this.after(0.3D, this::breakOpen);
         }
@@ -238,7 +263,6 @@ final class StoneAttack extends EmperorAttack {
         }
         this.at(strike, () -> {
             this.boss.showSkin(EmperorSkin.NORMAL);
-            this.boss.heal(this.boss.getMaxHealth() * HEALED);
             this.fight.effects().shatter(center, 1.2D);
             this.boss.shake(0.9F, 12);
             this.sound(BlockSounds.vanilla("block.deepslate.break"), 3.0F, 0.4F);

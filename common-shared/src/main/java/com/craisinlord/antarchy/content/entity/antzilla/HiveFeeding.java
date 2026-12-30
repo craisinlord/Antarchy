@@ -91,7 +91,7 @@ final class HiveFeeding {
 
     private boolean calm() {
         return switch (this.boss.action()) {
-            case BURIED, EMERGE, SCREAM, SCREAM_BREAK, LASER, LASER_SLOW, MISFIRE -> false;
+            case BURIED, EMERGE, SCREAM, SCREAM_BREAK, LASER, LASER_SLOW, MISFIRE, PULSE -> false;
             default -> true;
         };
     }
@@ -230,6 +230,10 @@ final class HiveFeeding {
             this.boss.showCharges(this.charged);
             this.savours = true;
         }
+    }
+
+    int pulses() {
+        return this.feasted ? Integer.bitCount(this.kept) : 0;
     }
 
     boolean takeSavour() {

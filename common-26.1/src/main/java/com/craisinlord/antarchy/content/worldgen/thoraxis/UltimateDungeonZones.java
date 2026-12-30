@@ -80,7 +80,7 @@ public final class UltimateDungeonZones {
         for (int dx = -radius; dx <= radius; dx++) {
             for (int dz = -radius; dz <= radius; dz++) {
                 ChunkPos chunk = new ChunkPos(center.x() + dx, center.z() + dz);
-                if (!level.hasChunk(chunk.x(), chunk.z())) {
+                if (level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) == null) {
                     continue;
                 }
                 for (BoundingBox box : boxesIn(level, chunk)) {
@@ -107,7 +107,7 @@ public final class UltimateDungeonZones {
         Set<BoundingBox> known = SERVER.computeIfAbsent(level, ignored -> new LinkedHashSet<>());
         ChunkPos chunk = new ChunkPos(blockX >> 4, blockZ >> 4);
         Set<ChunkPos> checked = CHECKED_CHUNKS.computeIfAbsent(level, ignored -> new HashSet<>());
-        if (!checked.contains(chunk) && level.hasChunk(chunk.x(), chunk.z())) {
+        if (!checked.contains(chunk) && level.getChunkSource().getChunkNow(chunk.x(), chunk.z()) != null) {
             if (checked.size() >= MAX_CHECKED_CHUNKS) {
                 checked.clear();
             }

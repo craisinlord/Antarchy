@@ -125,7 +125,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
         }
         var state = this.encounter.state();
         return BroodBirth.of(this.worldPosition, this.getBlockState().getValue(BroodWombBlock.FACING), state.queuedPosition(),
-                state.nextBirth(), this.level.getGameTime() + partialTick, state.queuedSlot() < 0 ? this.eggs() : 0);
+                state.nextBirth(), this.level.getGameTime() + (double) partialTick, state.queuedSlot() < 0 ? this.eggs() : 0);
     }
 
     @Nullable
@@ -224,7 +224,7 @@ public class BroodWombBlockEntity extends BlockEntity implements GeoBlockEntity,
     }
 
     public float renderedProgress(float partialTick) {
-        double now = this.level == null ? 0 : this.level.getGameTime() + partialTick;
+        double now = this.level == null ? 0 : this.level.getGameTime() + (double) partialTick;
         float target = this.progressFraction();
         if (this.lastRenderTime < 0) {
             this.renderedProgress = target;

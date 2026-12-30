@@ -184,6 +184,8 @@ public class QueenEntity extends SteadfastMonster implements GeoEntity, GlimmerE
     private static final int SHORE_STEP = 8;
     private static final int SHORE_REACH = 96;
     private static final int SHORE_SEARCH_TICKS = 40;
+    private static final int LONGEST_SHORE_WAIT = 160;
+    private static final double SHORE_MISS_MOVED = 4.0D;
     private static final int SETTLE_MISS_TICKS = 10;
     private static final double FALL_ACCELERATION = 0.08D;
     private static final double LOOT_CREDIT_RANGE = 96.0D;
@@ -221,6 +223,9 @@ public class QueenEntity extends SteadfastMonster implements GeoEntity, GlimmerE
     private boolean grounded;
     private long landsAt = Long.MAX_VALUE;
     private long shoreSearchAt;
+    @Nullable
+    private Vec3 shoreMissAt;
+    private int shoreWait;
     @Nullable
     private QueenHead struckHead;
     private int lastFeedbackTick = -FEEDBACK_INTERVAL_TICKS;
@@ -757,12 +762,16 @@ public class QueenEntity extends SteadfastMonster implements GeoEntity, GlimmerE
             double surface = this.fluidAbove(here, floor, up);
             hovers = !Double.isNaN(surface);
             spot = new Vec3(here.x, hovers ? surface + ABOVE_FLUID * up : floor, here.z);
-        } else if (now >= this.shoreSearchAt && !this.fight.busy()) {
+        } else if (now >= this.shoreSearchAt + this.shoreWait(here) && !this.fight.busy()) {
             this.shoreSearchAt = now + SHORE_SEARCH_TICKS;
             Vec3 shore = this.nearestShore(here);
             if (shore != null) {
+                this.shoreMissAt = null;
                 hovers = false;
                 spot = shore;
+            } else {
+                this.shoreWait = this.missedShoreNear(here) ? Math.min(LONGEST_SHORE_WAIT, this.shoreWait + SHORE_SEARCH_TICKS) : 0;
+                this.shoreMissAt = here;
             }
         }
         double way = spot.distanceTo(here);
@@ -785,6 +794,14 @@ public class QueenEntity extends SteadfastMonster implements GeoEntity, GlimmerE
             this.setFlying(true);
             this.landsAt = hovers || !drops ? Long.MAX_VALUE : now + ticks;
         }
+    }
+
+    private int shoreWait(Vec3 here) {
+        return this.engaged || !this.missedShoreNear(here) ? 0 : this.shoreWait;
+    }
+
+    private boolean missedShoreNear(Vec3 here) {
+        return this.shoreMissAt != null && this.shoreMissAt.distanceToSqr(here) < SHORE_MISS_MOVED * SHORE_MISS_MOVED;
     }
 
     private double fluidAbove(Vec3 at, double floor, double up) {
@@ -1508,6 +1525,7 @@ public class QueenEntity extends SteadfastMonster implements GeoEntity, GlimmerE
         float before = this.getHealth();
         super.actuallyHurt(serverLevel, source, amount);
         if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+            this.heads.matchTotal(this.getHealth());
             return;
         }
         QueenHead head = this.struckHead;

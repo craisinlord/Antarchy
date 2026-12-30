@@ -12,15 +12,19 @@ public class AlphaMantisModel extends GeoModel<AlphaMantisEntity> {
     private static final ResourceLocation TORN_TEXTURE = skin("alpha_mantis_torn");
     private static final ResourceLocation GLIMMER_TEXTURE = skin("alpha_mantis_glimmer");
     private static final ResourceLocation TORN_GLIMMER_TEXTURE = skin("alpha_mantis_torn_glimmer");
-    private static final ResourceLocation EMISSIVE_TEXTURE = skin("alpha_mantis_glimmer_emissive");
-    private static final ResourceLocation TORN_EMISSIVE_TEXTURE = skin("alpha_mantis_torn_glimmer_emissive");
+    private static final ResourceLocation EMISSIVE_TEXTURE = skin("alpha_mantis_emissive");
+    private static final ResourceLocation GLIMMER_EMISSIVE_TEXTURE = skin("alpha_mantis_glimmer_emissive");
+    private static final ResourceLocation TORN_GLIMMER_EMISSIVE_TEXTURE = skin("alpha_mantis_torn_glimmer_emissive");
 
     private static ResourceLocation skin(String name) {
         return Antarchy.id("textures/entity/alpha_mantis/" + name + ".png");
     }
 
     public static ResourceLocation emissiveTexture(AlphaMantisEntity animatable) {
-        return animatable.isTorn() ? TORN_EMISSIVE_TEXTURE : EMISSIVE_TEXTURE;
+        if (!animatable.isGlimmerEcho()) {
+            return EMISSIVE_TEXTURE;
+        }
+        return animatable.isTorn() ? TORN_GLIMMER_EMISSIVE_TEXTURE : GLIMMER_EMISSIVE_TEXTURE;
     }
 
     @Override

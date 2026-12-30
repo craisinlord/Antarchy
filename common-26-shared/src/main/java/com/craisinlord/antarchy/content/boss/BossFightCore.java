@@ -8,18 +8,12 @@ import java.util.List;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.tags.DamageTypeTags;
-import net.minecraft.world.damagesource.CombatRules;
-import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class BossFightCore {
-    private static final float MOST_RAISED = 40.0F;
     public static final int SKIPPED_TICKS_LIMIT = 10;
     private static final double FAIRNESS_MARGIN = 6.0D;
 
@@ -134,75 +128,5 @@ public final class BossFightCore {
     }
 
     private record Cue(long at, Runnable action) {
-    }
-
-    public static float throughArmor(ServerLevel level, LivingEntity victim, DamageSource source, float damage, double softening, float mostRaised) {
-        if (damage <= 0.0F || softening >= 1.0D) {
-            return damage;
-        }
-        float kept = absorbed(level, victim, source, damage);
-        float wanted = (float) (damage * Math.pow(Math.max(kept, 0.001F) / damage, Math.max(0.0D, softening)));
-        return raisedTo(level, victim, source, damage, wanted, mostRaised);
-    }
-
-    public static float atLeast(ServerLevel level, LivingEntity victim, DamageSource source, float damage, double share) {
-        if (damage <= 0.0F || !(victim instanceof Player)) {
-            return damage;
-        }
-        return raisedTo(level, victim, source, damage, (float) (damage * share), MOST_RAISED);
-    }
-
-    private static float raisedTo(ServerLevel level, LivingEntity victim, DamageSource source, float damage, float wanted, float mostRaised) {
-        if (absorbed(level, victim, source, damage) >= wanted) {
-            return damage;
-        }
-        float low = damage;
-        float high = damage * mostRaised;
-        for (int i = 0; i < 24; i++) {
-            float middle = (low + high) * 0.5F;
-            if (absorbed(level, victim, source, middle) < wanted) {
-                low = middle;
-            } else {
-                high = middle;
-            }
-        }
-        return high;
-    }
-
-    public static float capLanded(ServerLevel level, LivingEntity victim, DamageSource source, float damage, double share) {
-        if (damage <= 0.0F || share >= 1.0D) {
-            return damage;
-        }
-        float most = (float) (victim.getMaxHealth() * share);
-        if (victim instanceof Player && source.scalesWithDifficulty()) {
-            most /= switch (level.getDifficulty()) {
-                case HARD -> 1.5F;
-                default -> 1.0F;
-            };
-        }
-        if (absorbed(level, victim, source, damage) <= most) {
-            return damage;
-        }
-        float low = 0.0F;
-        float high = damage;
-        for (int i = 0; i < 24; i++) {
-            float middle = (low + high) * 0.5F;
-            if (absorbed(level, victim, source, middle) <= most) {
-                low = middle;
-            } else {
-                high = middle;
-            }
-        }
-        return low;
-    }
-
-    private static float absorbed(ServerLevel level, LivingEntity victim, DamageSource source, float damage) {
-        if (!source.is(DamageTypeTags.BYPASSES_ARMOR)) {
-            damage = CombatRules.getDamageAfterAbsorb(victim, damage, source, victim.getArmorValue(), (float) victim.getAttributeValue(Attributes.ARMOR_TOUGHNESS));
-        }
-        if (!source.is(DamageTypeTags.BYPASSES_ENCHANTMENTS)) {
-            damage = CombatRules.getDamageAfterMagicAbsorb(damage, EnchantmentHelper.getDamageProtection(level, victim, source));
-        }
-        return damage;
     }
 }

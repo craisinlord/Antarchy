@@ -103,7 +103,7 @@ public final class ThoraxisUndersideSkyRenderer {
         VertexBuffer.unbind();
         RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
 
-        double time = minecraft.level == null ? 0.0D : minecraft.level.getGameTime() + partialTick;
+        double time = minecraft.level == null ? 0.0D : minecraft.level.getGameTime() + (double) partialTick;
         renderEyeStars(poseStack.last().pose(), projectionMatrix, time, partialTick);
         renderEyeSuns(poseStack.last().pose(), projectionMatrix, time, partialTick);
 

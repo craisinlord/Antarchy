@@ -126,8 +126,11 @@ public class PortalGunPortalBaseBlockEntity extends BlockEntity implements Porta
             level.removeBlock(pos, false);
             return;
         }
-        if (!(level.getEntity(blockEntity.portalId) instanceof PortalGunPortalEntity portal)
-                || portal.isRemoved()
+        // the master puts a portal back that isnt loaded yet or removes itself
+        if (!(level.getEntity(blockEntity.portalId) instanceof PortalGunPortalEntity portal)) {
+            return;
+        }
+        if (portal.isRemoved()
                 || !portal.containsPortalSpot(pos)
                 || blockEntity.ownerId == null
                 || !blockEntity.ownerId.equals(portal.getOwnerId())

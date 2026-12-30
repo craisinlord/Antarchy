@@ -46,7 +46,7 @@ public class CritterCageRenderer implements BlockEntityRenderer<CritterCageBlock
 
         displayEntity.tickCount = (int) (level.getGameTime() & Integer.MAX_VALUE);
         float scale = 0.36F / Math.max(Math.max(displayEntity.getBbWidth(), displayEntity.getBbHeight()), 0.5F);
-        float rotation = ((level.getGameTime() + partialTick) * 4.0F) % 360.0F;
+        float rotation = (float) (((level.getGameTime() + (double) partialTick) * 4.0D) % 360.0D);
 
         if (displayEntity instanceof LivingEntity living) {
             living.yBodyRot = rotation;

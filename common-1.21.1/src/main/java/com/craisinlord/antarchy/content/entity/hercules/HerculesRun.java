@@ -8,6 +8,7 @@ import com.craisinlord.antarchy.content.entity.HerculesBeetleEntity;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.function.BiConsumer;
 import java.util.function.IntConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
@@ -54,6 +55,8 @@ final class HerculesRun {
     private double tumbleScale = 1.0D;
     private final List<HerculesRockEntity> broken = new ArrayList<>();
     private double hopAt = -1.0D;
+    @Nullable
+    private BiConsumer<HerculesRockEntity, Double> onSmash;
 
     private HerculesRun(HerculesFight fight, Vec3 from, double angle, double limit) {
         this.fight = fight;
@@ -120,6 +123,16 @@ final class HerculesRun {
         return run.lane >= SHORTEST_LANE || run.trap != null ? run : null;
     }
 
+    @Nullable
+    static HerculesRun through(HerculesFight fight, HerculesRockEntity rock, BiConsumer<HerculesRockEntity, Double> onSmash) {
+        Vec3 from = fight.spot();
+        double distance = HerculesFight.flatDistance(from, rock.base());
+        HerculesRun run = new HerculesRun(fight, from, HerculesFight.angleTo(from, rock.base()), Math.min(LONGEST_LANE, Math.max(20.0D, distance + PAST_TARGET)));
+        run.onSmash = onSmash;
+        run.resolve(distance);
+        return run.lane >= SHORTEST_LANE && run.broken.contains(rock) ? run : null;
+    }
+
     private void resolve(double targetDistance) {
         this.travel = this.clear - (this.wall ? HerculesFight.HORN_DOWN : HerculesFight.HORN_LEVEL);
         this.lane = Math.min(this.clear, this.travel + HerculesFight.HORN_LEVEL);
@@ -138,7 +151,7 @@ final class HerculesRun {
             double along = this.along(rock);
             boolean between = along < targetDistance + 0.6D;
             boolean ledge = rock.shape() == HerculesRockShape.LEDGE;
-            if (between && (ledge ? this.canFlip(rock) : this.canStick(rock))) {
+            if (this.onSmash == null && between && (ledge ? this.canFlip(rock) : this.canStick(rock))) {
                 if (hopOver != null && this.hopAt + HOP_LANDING >= this.travel) {
                     this.broken.add(hopOver);
                     this.hopAt = -1.0D;
@@ -322,6 +335,9 @@ final class HerculesRun {
         progress[0] = Math.max(progress[0], rear);
         for (HerculesRockEntity rock : List.copyOf(this.broken)) {
             if (this.along(rock) - this.reachAlong(rock) <= tip) {
+                if (this.onSmash != null && rock.shape() == HerculesRockShape.SLAB && !rock.isRemoved()) {
+                    this.onSmash.accept(rock, this.angle);
+                }
                 rock.crumble();
                 this.broken.remove(rock);
                 this.fight.lookAgain();

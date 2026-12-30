@@ -144,10 +144,7 @@ public class DiamondMinecartEntity extends Minecart {
         }
 
         if (this.lastBlockPos == null) {
-            if (rider != null) {
-                this.facingDir = getLookFacing(rider, Direction.SOUTH);
-            }
-            this.lastBlockPos = this.blockPosition();
+            this.lastBlockPos = this.getRailPos();
         }
 
         if (hasRider) {
@@ -162,12 +159,17 @@ public class DiamondMinecartEntity extends Minecart {
             boolean forward = (this.inputFlags & 0x01) != 0;
             boolean back = (this.inputFlags & 0x02) != 0;
 
-            float targetSpeed = forward ? maxSpeed : cruiseSpeed;
-            if (back && !forward) {
-                targetSpeed = Math.max(0.0F, cruiseSpeed - decel);
-            }
+            boolean braking = back && !forward;
+            float targetSpeed = forward ? maxSpeed : braking ? 0.0F : cruiseSpeed;
 
-            if (this.currentSpeed < targetSpeed) {
+            if (this.currentSpeed <= 0.0F && targetSpeed > 0.0F) {
+                BlockPos startPos = this.getRailPos();
+                this.currentSpeed = Math.min(accel, targetSpeed);
+                this.planRoute(startPos, this.getStartEntry(startPos, rider), rider);
+                this.lastBlockPos = startPos;
+            } else if (braking) {
+                this.currentSpeed = Math.max(this.currentSpeed - decel, 0.0F);
+            } else if (this.currentSpeed < targetSpeed) {
                 this.currentSpeed = Math.min(this.currentSpeed + accel, targetSpeed);
             } else if (this.currentSpeed > targetSpeed) {
                 this.currentSpeed = Math.max(this.currentSpeed - coast, targetSpeed);
@@ -178,18 +180,14 @@ public class DiamondMinecartEntity extends Minecart {
             this.railWarningCooldown = false;
         }
 
-        this.entityData.set(SYNCED_SPEED, this.currentSpeed);
-        this.entityData.set(SYNCED_FACING, facingDirectionIndex(this.facingDir));
-
-        BlockPos currentPos = this.blockPosition();
+        BlockPos currentPos = this.getRailPos();
         if (!currentPos.equals(this.lastBlockPos)) {
-            this.onEnteredNewBlock(currentPos, rider);
+            this.planRoute(currentPos, this.facingDir, rider);
             this.lastBlockPos = currentPos;
         }
 
-        if (AntarchySettings.diamondMinecartPlacesRails() && hasRider) {
-            this.ensureRailAt(currentPos, this.level().getBlockState(currentPos), getStockShape(this.facingDir), false);
-        }
+        this.entityData.set(SYNCED_SPEED, this.currentSpeed);
+        this.entityData.set(SYNCED_FACING, facingDirectionIndex(this.facingDir));
 
         if (AntarchySettings.diamondMinecartMobDamageEnabled() && this.currentSpeed > 0.15F && hasRider) {
             this.applyMobCollisionDamage();
@@ -207,118 +205,223 @@ public class DiamondMinecartEntity extends Minecart {
         );
     }
 
-    private void onEnteredNewBlock(BlockPos currentPos, @Nullable Player rider) {
-        Direction previousFacing = this.facingDir;
-        if (rider != null) {
-            Direction steeredFacing = getSteeredFacing(rider, this.facingDir);
-            if (steeredFacing != this.facingDir.getOpposite()) {
-                this.facingDir = steeredFacing;
+    private void planRoute(BlockPos pos, Direction entry, @Nullable Player rider) {
+        boolean laysRails = rider != null && AntarchySettings.diamondMinecartPlacesRails();
+        BlockState state = this.level().getBlockState(pos);
+        if (laysRails && !BaseRailBlock.isRail(state) && canPlaceRailAt(pos)) {
+            if (!this.layRail(pos, getStockShape(entry), rider)) {
+                return;
             }
+            state = this.level().getBlockState(pos);
         }
 
-        boolean turned = this.facingDir != previousFacing;
-        if (!AntarchySettings.diamondMinecartPlacesRails() || rider == null) {
+        if (!BaseRailBlock.isRail(state)) {
+            this.facingDir = rider != null ? this.getSteeredFacing(rider, entry) : entry;
             return;
         }
 
-        RailPlan railPlan = this.buildRailPlan(currentPos, previousFacing, turned);
-        if (railPlan == null) {
+        RailShape shape = shapeOf(state);
+        Direction exit = getExit(shape, entry.getOpposite());
+        boolean bendable = laysRails && state.getBlock() instanceof RailBlock && getRise(shape) == null;
+        Direction heading = this.chooseHeading(pos, shape, entry, exit, bendable, rider);
+        if (!laysRails) {
+            this.facingDir = heading;
             return;
         }
 
-        this.ensureRailAt(currentPos, this.level().getBlockState(currentPos), railPlan.currentShape(), false);
-        this.placeRailAt(railPlan.nextPos(), railPlan.nextShape(), rider);
-        this.refreshRailConnections(currentPos);
-        this.refreshRailConnections(railPlan.nextPos());
+        RailPlan plan = this.buildRailPlan(pos, shape, entry, heading, bendable);
+        if (plan == null) {
+            this.facingDir = heading;
+            if (this.isWall(pos.relative(heading))) {
+                this.currentSpeed = 0.0F;
+            }
+            return;
+        }
+
+        BlockState next = this.level().getBlockState(plan.nextPos());
+        if (BaseRailBlock.isRail(next)) {
+            if (!meets(shapeOf(next), plan.nextShape(), heading.getOpposite())) {
+                this.setRailShapeAt(plan.nextPos(), plan.nextShape(), rider);
+            }
+        } else if (!this.layRail(plan.nextPos(), plan.nextShape(), rider)) {
+            return;
+        }
+        this.setRailShapeAt(pos, plan.currentShape(), rider);
+        this.facingDir = heading;
+    }
+
+    private Direction chooseHeading(BlockPos pos, RailShape shape, Direction entry, @Nullable Direction exit, boolean bendable, @Nullable Player rider) {
+        if (!bendable) {
+            return exit != null ? exit : entry;
+        }
+        if (this.isSteering()) {
+            return this.getSteeredFacing(rider, entry);
+        }
+        if (exit != null && (exit != entry || this.leadsOn(pos, shape, exit))) {
+            return exit;
+        }
+        Direction look = this.getSteeredFacing(rider, entry);
+        return look == entry.getOpposite() ? entry : look;
     }
 
     @Nullable
-    private RailPlan buildRailPlan(BlockPos currentPos, Direction previousFacing, boolean turned) {
-        BlockPos flatAhead = currentPos.relative(this.facingDir);
-        if (canPlaceRailAt(flatAhead)) {
-            RailShape currentShape = turned ? getTurnShape(previousFacing, this.facingDir) : getStockShape(this.facingDir);
-            return new RailPlan(currentShape, flatAhead, getStockShape(this.facingDir));
+    private RailPlan buildRailPlan(BlockPos pos, RailShape shape, Direction entry, Direction heading, boolean bendable) {
+        BlockPos ahead = pos.relative(heading);
+        Direction rise = getRise(shape);
+        if (rise == heading) {
+            return canPlaceRailAt(ahead.above()) ? new RailPlan(shape, ahead.above(), getStockShape(heading)) : null;
         }
 
-        if (!turned) {
-            BlockPos upAhead = flatAhead.above();
-            if (canPlaceRailAt(upAhead)) {
-                return new RailPlan(getAscendingShape(this.facingDir), upAhead, getStockShape(this.facingDir));
-            }
-
-            BlockPos downAhead = flatAhead.below();
-            if (canPlaceRailAt(downAhead)) {
-                return new RailPlan(getDescendingEntryShape(this.facingDir), downAhead, getStockShape(this.facingDir));
-            }
+        RailShape currentShape = shape;
+        if (bendable && getExit(shape, entry.getOpposite()) != heading) {
+            currentShape = heading == entry ? getStockShape(heading) : getTurnShape(entry, heading);
         }
-
+        if (canPlaceRailAt(ahead)) {
+            return new RailPlan(currentShape, ahead, getStockShape(heading));
+        }
+        if (bendable && heading == entry && canPlaceRailAt(ahead.above()) && this.hasRoomAbove(pos)) {
+            return new RailPlan(getAscendingShape(heading), ahead.above(), getStockShape(heading));
+        }
+        if (!this.isWall(ahead) && canPlaceRailAt(ahead.below())) {
+            return new RailPlan(currentShape, ahead.below(), getAscendingShape(heading.getOpposite()));
+        }
         return null;
     }
 
-    private void placeRailAt(BlockPos pos, RailShape shape, Player rider) {
-        BlockState existing = this.level().getBlockState(pos);
-        if (BaseRailBlock.isRail(existing)) {
-            this.setRailShapeAt(pos, shape);
-            return;
+    private Direction getStartEntry(BlockPos pos, Player rider) {
+        Direction look = getLookFacing(rider, this.facingDir);
+        BlockState state = this.level().getBlockState(pos);
+        if (!BaseRailBlock.isRail(state)) {
+            return look;
         }
 
-        if (!canPlaceRailAt(pos, existing)) {
-            return;
+        RailShape shape = shapeOf(state);
+        Direction first = getFirstEnd(shape);
+        Direction second = getExit(shape, first);
+        if (look == first) {
+            return second.getOpposite();
+        }
+        if (look == second) {
+            return first.getOpposite();
         }
 
+        boolean firstLeadsOn = this.leadsOn(pos, shape, first);
+        boolean secondLeadsOn = this.leadsOn(pos, shape, second);
+        if (firstLeadsOn != secondLeadsOn) {
+            return (firstLeadsOn ? first : second).getOpposite();
+        }
+        if (!firstLeadsOn && AntarchySettings.diamondMinecartPlacesRails() && state.getBlock() instanceof RailBlock && getRise(shape) == null) {
+            return look;
+        }
+        Vec3 view = Vec3.directionFromRotation(0.0F, rider.getYRot());
+        double towardsFirst = view.x * first.getStepX() + view.z * first.getStepZ();
+        double towardsSecond = view.x * second.getStepX() + view.z * second.getStepZ();
+        return (towardsFirst > towardsSecond ? second : first).getOpposite();
+    }
+
+    private boolean leadsOn(BlockPos pos, RailShape shape, Direction exit) {
+        BlockPos ahead = pos.relative(exit);
+        if (getRise(shape) == exit) {
+            return BaseRailBlock.isRail(this.level().getBlockState(ahead.above()));
+        }
+        return BaseRailBlock.isRail(this.level().getBlockState(ahead))
+                || BaseRailBlock.isRail(this.level().getBlockState(ahead.below()));
+    }
+
+    private boolean isWall(BlockPos pos) {
+        return !this.level().getBlockState(pos).getCollisionShape(this.level(), pos).isEmpty();
+    }
+
+    private boolean hasRoomAbove(BlockPos pos) {
+        return !this.isWall(pos.above()) && !this.isWall(pos.above(2));
+    }
+
+    private BlockPos getRailPos() {
+        BlockPos pos = this.blockPosition();
+        return BaseRailBlock.isRail(this.level().getBlockState(pos.below())) ? pos.below() : pos;
+    }
+
+    private boolean layRail(BlockPos pos, RailShape shape, Player rider) {
+        if (!this.mayBuildAt(pos, rider)) {
+            this.currentSpeed = 0.0F;
+            return false;
+        }
         if (!consumeRailFromInventory(rider)) {
+            this.currentSpeed = 0.0F;
             if (!this.railWarningCooldown) {
                 rider.displayClientMessage(
                         Component.translatable("message.antarchy.diamond_minecart.out_of_rails"),
                         true
                 );
                 this.railWarningCooldown = true;
-                this.currentSpeed = 0.0F;
             }
-            return;
+            return false;
         }
 
         this.railWarningCooldown = false;
         this.level().setBlock(pos, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape), 3);
-        this.refreshRailConnections(pos);
+        this.setRailShapeAt(pos, shape, rider);
+        return true;
     }
 
-    private void ensureRailAt(BlockPos pos, BlockState existing, RailShape shape, boolean consume) {
-        if (BaseRailBlock.isRail(existing)) {
-            this.setRailShapeAt(pos, shape);
-            return;
-        }
-
-        if (!canPlaceRailAt(pos, existing)) {
-            return;
-        }
-
-        Player rider = this.getRidingPlayer();
-        if (consume && rider != null && !consumeRailFromInventory(rider)) {
-            return;
-        }
-
-        this.level().setBlock(pos, Blocks.RAIL.defaultBlockState().setValue(RailBlock.SHAPE, shape), 3);
-        this.refreshRailConnections(pos);
-    }
-
-    private void setRailShapeAt(BlockPos pos, RailShape shape) {
+    private void setRailShapeAt(BlockPos pos, RailShape shape, Player rider) {
         BlockState state = this.level().getBlockState(pos);
-        if (state.getBlock() instanceof RailBlock) {
+        if (state.getBlock() instanceof RailBlock && state.getValue(RailBlock.SHAPE) != shape && this.mayBuildAt(pos, rider)) {
             this.level().setBlock(pos, state.setValue(RailBlock.SHAPE, shape), 3);
-            this.refreshRailConnections(pos);
         }
     }
 
-    private void refreshRailConnections(BlockPos pos) {
-        this.level().updateNeighborsAt(pos, Blocks.RAIL);
-        this.level().updateNeighborsAt(pos.above(), Blocks.RAIL);
-        this.level().updateNeighborsAt(pos.below(), Blocks.RAIL);
-        for (Direction direction : Direction.Plane.HORIZONTAL) {
-            this.level().updateNeighborsAt(pos.relative(direction), Blocks.RAIL);
-            this.level().updateNeighborsAt(pos.relative(direction).above(), Blocks.RAIL);
-            this.level().updateNeighborsAt(pos.relative(direction).below(), Blocks.RAIL);
+    private boolean mayBuildAt(BlockPos pos, Player rider) {
+        return this.level().mayInteract(rider, pos) && rider.mayUseItemAt(pos, Direction.UP, new ItemStack(Items.RAIL));
+    }
+
+    private boolean isSteering() {
+        return ((this.inputFlags & 0x04) != 0) != ((this.inputFlags & 0x08) != 0);
+    }
+
+    private static RailShape shapeOf(BlockState state) {
+        return state.getValue(((BaseRailBlock) state.getBlock()).getShapeProperty());
+    }
+
+    private static boolean meets(RailShape existing, RailShape wanted, Direction side) {
+        if (getRise(wanted) != null) {
+            return existing == wanted;
         }
+        return getExit(existing, side) != null && getRise(existing) != side;
+    }
+
+    private static Direction getFirstEnd(RailShape shape) {
+        return switch (shape) {
+            case EAST_WEST, ASCENDING_EAST, ASCENDING_WEST, NORTH_EAST, SOUTH_EAST -> Direction.EAST;
+            case NORTH_WEST, SOUTH_WEST -> Direction.WEST;
+            default -> Direction.NORTH;
+        };
+    }
+
+    private static Direction getSecondEnd(RailShape shape) {
+        return switch (shape) {
+            case EAST_WEST, ASCENDING_EAST, ASCENDING_WEST -> Direction.WEST;
+            case NORTH_EAST, NORTH_WEST -> Direction.NORTH;
+            default -> Direction.SOUTH;
+        };
+    }
+
+    @Nullable
+    private static Direction getExit(RailShape shape, Direction side) {
+        Direction first = getFirstEnd(shape);
+        Direction second = getSecondEnd(shape);
+        return side == first ? second : side == second ? first : null;
+    }
+
+    @Nullable
+    private static Direction getRise(RailShape shape) {
+        return switch (shape) {
+            case ASCENDING_NORTH -> Direction.NORTH;
+            case ASCENDING_SOUTH -> Direction.SOUTH;
+            case ASCENDING_EAST -> Direction.EAST;
+            case ASCENDING_WEST -> Direction.WEST;
+            default -> null;
+        };
     }
 
     private boolean consumeRailFromInventory(Player player) {
@@ -372,26 +475,15 @@ public class DiamondMinecartEntity extends Minecart {
         };
     }
 
-    private static RailShape getDescendingEntryShape(Direction facing) {
-        return getAscendingShape(facing.getOpposite());
-    }
-
-    private static boolean isWithinRailBuildHeight(BlockPos pos) {
-        return pos.getY() >= -64 && pos.getY() < 320;
-    }
-
     private boolean canPlaceRailAt(BlockPos pos) {
-        return canPlaceRailAt(pos, this.level().getBlockState(pos));
-    }
-
-    private boolean canPlaceRailAt(BlockPos pos, BlockState existing) {
-        if (!isWithinRailBuildHeight(pos)
+        if (this.level().isOutsideBuildHeight(pos)
                 || !this.level().hasChunkAt(pos)
-                || !this.level().getWorldBorder().isWithinBounds(pos)
-                || !this.level().getBlockState(pos.below()).isSolid()) {
+                || !this.level().getWorldBorder().isWithinBounds(pos)) {
             return false;
         }
-        return BaseRailBlock.isRail(existing) || existing.isAir() || existing.canBeReplaced();
+        BlockState existing = this.level().getBlockState(pos);
+        return BaseRailBlock.isRail(existing)
+                || (existing.isAir() || existing.canBeReplaced()) && Blocks.RAIL.defaultBlockState().canSurvive(this.level(), pos);
     }
 
     private void applyMobCollisionDamage() {

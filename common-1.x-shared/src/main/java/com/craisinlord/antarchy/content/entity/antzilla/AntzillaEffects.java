@@ -106,6 +106,11 @@ final class AntzillaEffects {
         this.slam(at, radius * 0.4D);
     }
 
+    void pulse(Vec3 at, double radius) {
+        this.paint("pulse", at, radius);
+        this.slam(at, radius * 0.35D);
+    }
+
     void smoulder(Vec3 at) {
         this.sendFar(smoke(), at, 4, 2.5D, 1.5D, 0.04D);
         this.sendFar(hot(), at, 2, 2.0D, 1.0D, 0.03D);

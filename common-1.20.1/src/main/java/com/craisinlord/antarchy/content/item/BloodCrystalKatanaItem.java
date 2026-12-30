@@ -77,7 +77,7 @@ public class BloodCrystalKatanaItem extends SwordItem {
     public static void performDash(ServerPlayer player, boolean fullSwing) {
         long now = player.level().getGameTime();
         Long last = LAST_DASH_TICK.get(player.getUUID());
-        if (last != null && now - last < AntarchySettings.bloodCrystalKatanaDashCooldownTicks()) {
+        if (last != null && now >= last && now - last < AntarchySettings.bloodCrystalKatanaDashCooldownTicks()) {
             return;
         }
         LAST_DASH_TICK.put(player.getUUID(), now);
@@ -116,7 +116,8 @@ public class BloodCrystalKatanaItem extends SwordItem {
         if (until == null) {
             return false;
         }
-        if (entity.level().getGameTime() >= until) {
+        long remaining = until - entity.level().getGameTime();
+        if (remaining <= 0L || remaining > AntarchySettings.bloodCrystalKatanaTrailDurationTicks()) {
             DASH_UNTIL_TICK.remove(entity.getUUID());
             return false;
         }

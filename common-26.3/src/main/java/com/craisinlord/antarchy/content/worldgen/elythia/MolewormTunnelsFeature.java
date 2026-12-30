@@ -725,7 +725,7 @@ public class MolewormTunnelsFeature implements Feature {
     }
 
     private static boolean canAccess(WorldGenLevel level, BlockPos pos) {
-        return !(level instanceof WorldGenRegion region) || region.ensureCanWrite(pos);
+        return !(level instanceof WorldGenRegion region) || region.isWithinWriteZone(pos) && region.ensureCanWrite(pos);
     }
 
     private void removeFloatingBlocks(WorldGenLevel level, BlockPos center, int radius, int surfaceY) {

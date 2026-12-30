@@ -1103,7 +1103,7 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
     private void collectGroundFood(ItemEntity itemEntity) {
         this.rememberRecentGroundFood(itemEntity.blockPosition());
         this.invalidateGroundFoodCache();
-        ItemStack itemStack = itemEntity.getItem();
+        ItemStack itemStack = itemEntity.getItem().copy();
         ItemStack carriedStack = itemStack.copyWithCount(1);
         itemStack.shrink(1);
         if (itemStack.isEmpty()) {
@@ -1563,6 +1563,15 @@ public abstract class BaseAntEntity extends Animal implements GeoEntity {
                 return false;
             }
             return super.canUse();
+        }
+
+        @Override
+        public void start() {
+            super.start();
+            Path path = getNavigation().getPath();
+            if (path == null || !path.canReach()) {
+                this.nextForcedStrollTick = tickCount + FORCED_STROLL_RETRY_TICKS;
+            }
         }
 
         @Override

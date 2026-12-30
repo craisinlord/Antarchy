@@ -26,6 +26,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.NaturalSpawner;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -344,7 +345,8 @@ public final class ThoraxisEvents extends SavedData {
                 }
             } else if (field != null) {
                 field.setPos(position);
-            } else if (level.isLoaded(BlockPos.containing(position))) {
+            } else if (ready(level, BlockPos.containing(position))
+                    && level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(position)))) {
                 this.createField(level, bubble, position, time);
             }
         }
@@ -388,7 +390,7 @@ public final class ThoraxisEvents extends SavedData {
 
     private static ThoraxisBubble bounce(ServerLevel level, ThoraxisBubble bubble, long time) {
         Vec3 center = bubble.position(time);
-        if (!level.isLoaded(BlockPos.containing(center))) {
+        if (!ready(level, BlockPos.containing(center))) {
             return bubble;
         }
         double down = bubble.down();
@@ -465,12 +467,16 @@ public final class ThoraxisEvents extends SavedData {
         return bubble.rebase(time, Vec3.ZERO, vx, lands ? -bubble.down() * MIN_HOP_SPEED : fall, vz, lands || into < 0.0D);
     }
 
+    private static boolean ready(ServerLevel level, BlockPos pos) {
+        return level.isLoaded(pos) && level.getChunkSource().getChunkNow(pos.getX() >> 4, pos.getZ() >> 4) != null;
+    }
+
     private static boolean blocked(ServerLevel level, Vec3 point) {
         return blocked(level, BlockPos.containing(point));
     }
 
     private static boolean blocked(ServerLevel level, BlockPos pos) {
-        if (!level.isLoaded(pos)) {
+        if (!ready(level, pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
@@ -545,7 +551,7 @@ public final class ThoraxisEvents extends SavedData {
 
     private static Double findGround(ServerLevel level, double x, double y, double z, double down) {
         BlockPos.MutableBlockPos cursor = BlockPos.containing(x, y - down * GROUND_SEARCH_OFFSET, z).mutable();
-        if (!level.isLoaded(cursor)) {
+        if (!ready(level, cursor)) {
             return null;
         }
         int step = down < 0.0D ? -1 : 1;
@@ -612,7 +618,7 @@ public final class ThoraxisEvents extends SavedData {
         double distance = 16.0D + random.nextDouble() * 16.0D;
         BlockPos pos = BlockPos.containing(player.getX() + Math.cos(angle) * distance,
                 player.getY() + random.nextInt(9) - 4, player.getZ() + Math.sin(angle) * distance);
-        if (level.isLoaded(pos) && level.isInWorldBounds(pos)) {
+        if (ready(level, pos) && level.isInWorldBounds(pos)) {
             NaturalSpawner.spawnCategoryForPosition(MobCategory.MONSTER, level, pos);
         }
     }

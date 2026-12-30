@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.worldgen.elythia;
 
 import com.craisinlord.antarchy.content.block.CranberryLeavesBlock;
 import com.craisinlord.antarchy.content.block.ElythiaPalette;
+import com.craisinlord.antarchy.content.worldgen.WorldgenWriteZone;
 import com.mojang.serialization.Codec;
 import java.util.Map;
 import java.util.Set;
@@ -67,7 +68,7 @@ public final class CranberryTreeFeature extends Feature<NoneFeatureConfiguration
     }
 
     private static boolean canReplace(WorldGenLevel level, BlockPos pos) {
-        if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY() + 1 || level instanceof WorldGenRegion region && !region.ensureCanWrite(pos)) {
+        if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY() + 1 || level instanceof WorldGenRegion region && !(WorldgenWriteZone.contains(region, pos) && region.ensureCanWrite(pos))) {
             return false;
         }
         BlockState state = level.getBlockState(pos);

@@ -77,6 +77,8 @@ public class OctopusBombEntity extends Monster implements GeoEntity, GlimmerEcho
     private static final EntityDataAccessor<Boolean> GLIMMER_ECHO = SynchedEntityData.defineId(OctopusBombEntity.class, EntityDataSerializers.BOOLEAN);
     private static final String GLIMMER_ECHO_OWNER_KEY = "GlimmerEchoOwner";
     private static final String KRAKEN_OWNER_KEY = "KrakenOwner";
+    private static final String EXPLOSIVE_IMPACT_KEY = "ExplosiveImpact";
+    private static final String EXPLOSIVE_LAUNCHER_KEY = "ExplosiveLauncher";
     private static final int KRAKEN_OWNER_GRACE_TICKS = 200;
     private static final double GRAB_MAX_PULL_SPEED = 1.2D;
     private static final double GRAB_CORRECTION_DISTANCE_SQR = 64.0D;
@@ -371,7 +373,11 @@ public class OctopusBombEntity extends Monster implements GeoEntity, GlimmerEcho
 
     @Override
     public boolean removeWhenFarAway(double distanceToClosestPlayer) {
-        return false;
+        return !this.spawnedByKraken
+                && this.krakenOwner == null
+                && !this.canFly()
+                && !this.isGlimmerEcho()
+                && !this.explosiveImpact;
     }
 
     @Override
@@ -403,6 +409,10 @@ public class OctopusBombEntity extends Monster implements GeoEntity, GlimmerEcho
         output.putInt("LastAttackState", this.lastAttackState);
         output.putBoolean("CanFly", this.canFly());
         output.putBoolean("SpawnedByKraken", this.spawnedByKraken);
+        output.putBoolean(EXPLOSIVE_IMPACT_KEY, this.explosiveImpact);
+        if (this.explosiveLauncherId != null) {
+            output.store(EXPLOSIVE_LAUNCHER_KEY, UUIDUtil.CODEC, this.explosiveLauncherId);
+        }
         output.putInt("AnimationState", this.getAnimationState());
         output.putBoolean(GlimmerEchoes.SAVE_KEY, this.isGlimmerEcho());
         if (this.glimmerEchoOwner != null) {
@@ -421,6 +431,8 @@ public class OctopusBombEntity extends Monster implements GeoEntity, GlimmerEcho
         this.lastAttackState = input.getIntOr("LastAttackState", ATTACK_NONE);
         this.setCanFly(input.getBooleanOr("CanFly", false));
         this.spawnedByKraken = input.getBooleanOr("SpawnedByKraken", false);
+        this.explosiveImpact = input.getBooleanOr(EXPLOSIVE_IMPACT_KEY, false);
+        this.explosiveLauncherId = input.read(EXPLOSIVE_LAUNCHER_KEY, UUIDUtil.CODEC).orElse(null);
         this.setGlimmerEcho(input.getBooleanOr(GlimmerEchoes.SAVE_KEY, false));
         this.glimmerEchoOwner = input.read(GLIMMER_ECHO_OWNER_KEY, UUIDUtil.CODEC).orElse(null);
         this.krakenOwner = input.read(KRAKEN_OWNER_KEY, UUIDUtil.CODEC).orElse(null);

@@ -4,6 +4,8 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchyGameRules;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
@@ -27,6 +29,7 @@ import org.jetbrains.annotations.Nullable;
 import software.bernie.geckolib.animatable.GeoEntity;
 
 public class TermiteEntity extends BaseAntEntity implements GeoEntity {
+    private static final Map<Block, Boolean> STRIPPED_WOOD = new ConcurrentHashMap<>();
     private static final int WOOD_BITE_ANIMATION_TICKS = 8;
     private static final int WOOD_BITE_COOLDOWN_TICKS = 20 * 3;
     private static final int WOOD_SEARCH_INTERVAL_TICKS = 20;
@@ -369,7 +372,11 @@ public class TermiteEntity extends BaseAntEntity implements GeoEntity {
     }
 
     private boolean isStrippedWoodState(BlockState state) {
-        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        return STRIPPED_WOOD.computeIfAbsent(state.getBlock(), TermiteEntity::isStrippedWood);
+    }
+
+    private static boolean isStrippedWood(Block block) {
+        ResourceLocation blockId = BuiltInRegistries.BLOCK.getKey(block);
         if (blockId == null) {
             return false;
         }

@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.item.ultimate;
 
 import com.craisinlord.antarchy.Antarchy;
 import com.craisinlord.antarchy.config.AntarchySettings;
+import java.util.List;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
@@ -17,6 +18,13 @@ import net.minecraft.world.item.enchantment.ItemEnchantments;
 public final class UltimateGearHelper {
     public static final String ULTIMATE_BOW_ARROW_TAG = Antarchy.MODID + ".ultimate_bow_arrow";
     public static final String ULTIMATE_CROSSBOW_PROJECTILE_TAG = Antarchy.MODID + ".ultimate_crossbow_projectile";
+    private static final List<ResourceKey<Enchantment>> ARMOR_ENCHANTMENTS = List.of(
+            Enchantments.PROTECTION,
+            Enchantments.FIRE_PROTECTION,
+            Enchantments.PROJECTILE_PROTECTION,
+            Enchantments.BLAST_PROTECTION
+    );
+    private static final List<ResourceKey<Enchantment>> BOW_ENCHANTMENTS = List.of(Enchantments.FLAME);
 
     private UltimateGearHelper() {
     }
@@ -37,6 +45,9 @@ public final class UltimateGearHelper {
         if (!AntarchySettings.ultimateArmorComesEnchanted()) {
             return;
         }
+        if (hasEnchantmentLevels(stack, registries, 5, ARMOR_ENCHANTMENTS)) {
+            return;
+        }
         ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(stack.getEnchantments());
         setEnchantmentLevel(enchantments, registries, Enchantments.PROTECTION, 5);
         setEnchantmentLevel(enchantments, registries, Enchantments.FIRE_PROTECTION, 5);
@@ -50,9 +61,28 @@ public final class UltimateGearHelper {
             return;
         }
 
+        if (hasEnchantmentLevels(stack, registries, 1, BOW_ENCHANTMENTS)) {
+            return;
+        }
         ItemEnchantments.Mutable enchantments = new ItemEnchantments.Mutable(stack.getEnchantments());
         setEnchantmentLevel(enchantments, registries, Enchantments.FLAME, 1);
         EnchantmentHelper.setEnchantments(stack, enchantments.toImmutable());
+    }
+
+    private static boolean hasEnchantmentLevels(
+            ItemStack stack,
+            HolderLookup.Provider registries,
+            int level,
+            List<ResourceKey<Enchantment>> enchantmentKeys
+    ) {
+        var lookup = registries.lookupOrThrow(Registries.ENCHANTMENT);
+        ItemEnchantments enchantments = stack.getEnchantments();
+        for (ResourceKey<Enchantment> enchantmentKey : enchantmentKeys) {
+            if (enchantments.getLevel(lookup.getOrThrow(enchantmentKey)) < level) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static void setEnchantmentLevel(

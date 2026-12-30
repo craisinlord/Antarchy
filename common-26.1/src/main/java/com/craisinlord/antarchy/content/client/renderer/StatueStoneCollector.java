@@ -139,7 +139,18 @@ public class StatueStoneCollector implements OrderedSubmitNodeCollector {
     }
 
     private static Swap swap(RenderType renderType) {
-        return SWAPS.computeIfAbsent(renderType, StatueStoneCollector::resolve);
+        Swap swap = SWAPS.get(renderType);
+        if (swap == null) {
+            swap = resolve(renderType);
+            if (swap.kind != Kind.SKIP) {
+                SWAPS.put(renderType, swap);
+            }
+        }
+        return swap;
+    }
+
+    static void forget() {
+        SWAPS.clear();
     }
 
     private static Swap resolve(RenderType renderType) {

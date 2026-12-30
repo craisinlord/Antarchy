@@ -2,14 +2,13 @@ package com.craisinlord.antarchy.content.client;
 
 import com.craisinlord.antarchy.content.item.PortalGunItem;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.Options;
 import net.minecraft.world.item.ItemStack;
 
 public final class PortalGunZoomClientState {
     private static final int MAX_PROGRESS = 5;
     private static int progress;
     private static boolean zooming;
-    private static Double originalSensitivity;
+    private static double sensitivityFactor = 1.0D;
 
     private PortalGunZoomClientState() {
     }
@@ -18,7 +17,7 @@ public final class PortalGunZoomClientState {
         if (minecraft.player == null || minecraft.level == null) {
             zooming = false;
             progress = 0;
-            restoreSensitivity(minecraft.options);
+            sensitivityFactor = 1.0D;
             return;
         }
 
@@ -27,25 +26,19 @@ public final class PortalGunZoomClientState {
         boolean holdingPortalGun = held && (main.getItem() instanceof PortalGunItem || off.getItem() instanceof PortalGunItem);
         if (togglePressed && holdingPortalGun) {
             zooming = !zooming;
-            if (zooming && originalSensitivity == null) {
-                originalSensitivity = minecraft.options.sensitivity().get();
-            }
         }
         if (!holdingPortalGun) {
             zooming = false;
         }
 
         progress = Math.max(0, Math.min(MAX_PROGRESS, progress + (zooming ? 1 : -1)));
-        if (originalSensitivity != null) {
-            if (progress == 0) {
-                restoreSensitivity(minecraft.options);
-            }
+        if (progress == 0) {
+            sensitivityFactor = 1.0D;
         }
     }
 
-    public static double applyFov(double fov, float partialTick, Options options) {
+    public static double applyFov(double fov, float partialTick) {
         if (progress == 0 && !zooming) {
-            restoreSensitivity(options);
             return fov;
         }
         double tickProgress = Math.max(0.0D, Math.min(1.0D, partialTick));
@@ -56,10 +49,12 @@ public final class PortalGunZoomClientState {
                         : progress + 1.0D - tickProgress;
         easedProgress = Math.max(0.0D, Math.min(MAX_PROGRESS, easedProgress));
         double zoomFactor = zoomFactor(easedProgress);
-        if (originalSensitivity != null) {
-            options.sensitivity().set(originalSensitivity * zoomFactor);
-        }
+        sensitivityFactor = zoomFactor;
         return fov * zoomFactor;
+    }
+
+    public static double applySensitivity(double sensitivity) {
+        return sensitivity * sensitivityFactor;
     }
 
     private static double zoomFactor(double progress) {
@@ -69,12 +64,5 @@ public final class PortalGunZoomClientState {
 
     private static double zoomFactor(int progress) {
         return zoomFactor((double) progress);
-    }
-
-    private static void restoreSensitivity(Options options) {
-        if (originalSensitivity != null) {
-            options.sensitivity().set(originalSensitivity);
-            originalSensitivity = null;
-        }
     }
 }

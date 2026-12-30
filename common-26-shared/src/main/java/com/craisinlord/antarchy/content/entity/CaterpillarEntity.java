@@ -375,7 +375,7 @@ public class CaterpillarEntity extends Animal implements GeoEntity {
 
         ItemEntity itemEntity = this.findFoodEntityByUuid(this.eatingFoodEntityId);
         if (itemEntity != null) {
-            ItemStack stack = itemEntity.getItem();
+            ItemStack stack = itemEntity.getItem().copy();
             if (stack.is(AntarchyTags.Items.CATERPILLAR_FOODS)) {
                 stack.shrink(1);
                 if (stack.isEmpty()) {

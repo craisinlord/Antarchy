@@ -460,7 +460,7 @@ public class MolewormCaveEntranceFeature implements Feature {
     }
 
     private static boolean canAccess(WorldGenLevel level, BlockPos pos) {
-        return !(level instanceof WorldGenRegion region) || region.ensureCanWrite(pos);
+        return !(level instanceof WorldGenRegion region) || region.isWithinWriteZone(pos) && region.ensureCanWrite(pos);
     }
 
     private static BlockState rootedDirtVariant(RandomSource random) {

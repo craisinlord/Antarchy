@@ -67,8 +67,6 @@ public class GlimmerSigilItem extends Item {
         }
         if (level instanceof ServerLevel serverLevel && player instanceof ServerPlayer serverPlayer) {
             String failure = this.validate(serverLevel, serverPlayer).failure();
-            Antarchy.LOGGER.info("[GlimmerSigil] use {} by {} at {}: {}", this.target.bossKey(), player.getName().getString(),
-                    player.blockPosition(), failure == null ? "channel" : failure);
             if (failure != null) {
                 this.fail(serverPlayer, failure);
                 return InteractionResult.FAIL;
@@ -98,15 +96,10 @@ public class GlimmerSigilItem extends Item {
 
     @Override
     public ItemStack finishUsingItem(ItemStack stack, Level level, LivingEntity user) {
-        if (!level.isClientSide()) {
-            Antarchy.LOGGER.info("[GlimmerSigil] finishUsingItem reached for {}", this.target.bossKey());
-        }
         if (!(level instanceof ServerLevel serverLevel) || !(user instanceof ServerPlayer player)) {
             return stack;
         }
         Validation validation = this.validate(serverLevel, player);
-        Antarchy.LOGGER.info("[GlimmerSigil] finish {} at {}: {}", this.target.bossKey(), player.blockPosition(),
-                validation.failure() == null ? "valid" : validation.failure());
         if (validation.failure() != null) {
             this.fail(player, validation.failure());
             return stack;
@@ -131,9 +124,7 @@ public class GlimmerSigilItem extends Item {
         }
         boss.setPersistenceRequired();
         boss.setTarget(player);
-        boolean added = serverLevel.addFreshEntity(boss);
-        Antarchy.LOGGER.info("[GlimmerSigil] {} spawn at {} (site center {}): added={}", this.target.bossKey(),
-                BlockPos.containing(spawn), validation.site().spawnCenter(), added);
+        serverLevel.addFreshEntity(boss);
         GlimmerEchoes.burst(serverLevel, spawn.add(0.0D, boss.getBbHeight() * 0.5D, 0.0D), boss.getBbWidth(), 80);
         serverLevel.playSound(null, spawn.x, spawn.y, spawn.z, SoundEvents.BEACON_ACTIVATE, SoundSource.HOSTILE, 2.0F, 0.8F);
         player.sendSystemMessage(Component.translatable("message.antarchy.glimmer_sigil.summoned").withStyle(ChatFormatting.AQUA));
@@ -142,14 +133,6 @@ public class GlimmerSigilItem extends Item {
         }
         player.getCooldowns().addCooldown(BuiltInRegistries.ITEM.getKey(this), 40);
         return stack;
-    }
-
-    @Override
-    public boolean releaseUsing(ItemStack stack, Level level, LivingEntity user, int timeLeft) {
-        if (!level.isClientSide()) {
-            Antarchy.LOGGER.info("[GlimmerSigil] released {} with {} ticks left", this.target.bossKey(), timeLeft);
-        }
-        return false;
     }
 
     @Override

@@ -5,7 +5,6 @@ import com.craisinlord.antarchy.config.AntarchySettings;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
 import com.craisinlord.antarchy.content.boss.BossCombatUtil;
-import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.boss.BossSyncTags;
 import com.craisinlord.antarchy.content.boss.BossVfx;
 import com.craisinlord.antarchy.content.boss.EntityLinkedServerBossEvent;
@@ -21,6 +20,7 @@ import com.craisinlord.antarchy.content.glimmerecho.GlimmerEcho;
 import com.craisinlord.antarchy.content.glimmerecho.GlimmerEchoes;
 import com.craisinlord.antarchy.content.network.AntarchyNetwork;
 import com.craisinlord.antarchy.content.network.HerculesBeetleImpactShakePayload;
+import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.anthology.boss.BossClock;
 import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.anthology.boss.ground.GroundMarkSource;
@@ -75,6 +75,7 @@ import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.SpawnGroupData;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
@@ -182,6 +183,7 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
     private static final int OPEN_WINGS_TICKS = 10;
     private static final int CLOSE_WINGS_TICKS = 5;
     private static final int CHARGE_START_TICKS = 16;
+    private static final float FOOD_HEAL_SHARE = 0.15F;
     private static final int KNOCKED_DOWN_TICKS = 30;
     private static final int GET_UP_TICKS = 25;
     private static final int DEATH_TICKS = 30;
@@ -205,7 +207,6 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
     private static final int AIRBORNE_ANIMATION_HYSTERESIS_TICKS = 4;
     private static final double FLIGHT_SPEED = 1.38D;
     private static final double GROUND_SPEED = 0.55D;
-    private static final float MOST_PIERCED = 40.0F;
     private static final int TARGET_MEMORY_TICKS = 600;
     private static final double CHARGE_SPEED = 1.5D;
     private static final double CHARGE_DISTANCE = 10.0D;
@@ -648,7 +649,9 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
             this.tickBusyAnimation();
         } else {
             this.tickFlightState();
-            this.updateAmbientAnimation();
+            if (!this.isInBusyAnimation()) {
+                this.updateAmbientAnimation();
+            }
         }
 
         if (this.isVehicle()) {
@@ -1014,7 +1017,12 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
     }
 
     private void tickFlightState() {
-        if (!this.isVehicle() && this.isFlying() && this.onGround() && this.groundedTicks > 10 && this.getTarget() == null) {
+        if (this.isVehicle() || !this.isFlying() || this.getTarget() != null) {
+            return;
+        }
+        boolean landed = this.onGround() && this.groundedTicks > 10;
+        boolean leftHovering = this.isTame() && !this.onGround() && this.tickCount % 5 == 0 && this.hoversOverGround();
+        if (landed || leftHovering) {
             this.requestFlightStop();
         }
     }
@@ -1306,6 +1314,18 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
         }
 
         if (this.isTame()) {
+            if (this.isFood(stack) && this.getHealth() < this.getMaxHealth()) {
+                if (!this.level().isClientSide()) {
+                    if (!player.getAbilities().instabuild) {
+                        stack.shrink(1);
+                    }
+                    this.heal(this.getMaxHealth() * FOOD_HEAL_SHARE);
+                    this.playSound(SoundEvents.GENERIC_EAT.value(), 1.0F, 0.7F);
+                    this.level().broadcastEntityEvent(this, (byte) 7);
+                }
+                return InteractionResult.SUCCESS;
+            }
+
             if (!this.hasSaddle() && stack.is(Items.SADDLE) && this.isOwnedBy(player)) {
                 if (!this.level().isClientSide()) {
                     this.setSaddled(true);
@@ -1326,7 +1346,7 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
                 return InteractionResult.SUCCESS;
             }
 
-            if (this.hasSaddle() && stack.isEmpty() && !player.isPassengerOfSameVehicle(this) && !this.isKnockedDown()) {
+            if (this.hasSaddle() && stack.isEmpty() && this.isOwnedBy(player) && !player.isPassengerOfSameVehicle(this) && !this.isKnockedDown()) {
                 if (!this.level().isClientSide()) {
                     player.startRiding(this);
                 }
@@ -1340,6 +1360,11 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
     @Override
     public boolean isFood(ItemStack stack) {
         return stack.is(AntarchyTags.Items.HERCULES_BEETLE_FOOD);
+    }
+
+    @Override
+    public boolean canFallInLove() {
+        return false;
     }
 
     public boolean hasSaddle() {
@@ -1474,21 +1499,20 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
         this.playSound(AntarchySoundEvents.HERCULES_BEETLE_ATTACK.get(), 1.2F, flyingAttack ? 1.1F : 0.9F);
     }
 
-    public float pierce(LivingEntity victim, float damage) {
+    public float pierce(LivingEntity victim, DamageSource source, float damage) {
         if (this.isTame() || !(this.level() instanceof ServerLevel serverLevel)) {
             return damage;
         }
-        DamageSource source = AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this);
-        float raised = BossFightCore.throughArmor(serverLevel, victim, source, damage, 1.0D - AntarchySettings.herculesBeetleArmorPierce(), MOST_PIERCED);
-        return BossFightCore.capLanded(serverLevel, victim, source, raised, AntarchySettings.herculesBeetleMostHealthPerHit());
+        return BossArmor.soften(serverLevel, victim, source, damage, 1.0D - AntarchySettings.herculesBeetleArmorPierce(), AntarchySettings.herculesBeetleMostHealthPerHit());
     }
 
     private boolean hurtAndLaunchTarget(LivingEntity target, double knockback) {
         if (!(this.level() instanceof ServerLevel serverLevel) || !this.canHarm(target)) {
             return false;
         }
-        float damage = this.pierce(target, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
-        if (!target.hurtServer(serverLevel, AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), damage)) {
+        DamageSource source = AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this);
+        float damage = this.pierce(target, source, (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE));
+        if (!target.hurtServer(serverLevel, source, damage)) {
             return false;
         }
         this.launch(target, this.getLookAngle(), knockback, 1.25D);
@@ -1554,7 +1578,8 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
         AABB impactBox = this.getBoundingBox().inflate(3.0D, 2.0D, 3.0D);
         float damage = (float) AntarchySettings.herculesBeetleChargeDamage() * this.glimmerEchoDamageMultiplier();
         for (LivingEntity victim : this.level().getEntitiesOfClass(LivingEntity.class, impactBox, this::canHarm)) {
-            if (victim.hurtServer(serverLevel, AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this), this.pierce(victim, damage))) {
+            DamageSource source = AntarchyDamageSources.herculesBeetleObliteration(serverLevel, this);
+            if (victim.hurtServer(serverLevel, source, this.pierce(victim, source, damage))) {
                 this.launch(victim, this.chargeDirection, 1.25D, 0.9D);
             }
         }
@@ -1587,7 +1612,19 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
     }
 
     boolean overGround() {
-        double ground = GroundSurface.height(this.level(), this.getBlockX(), this.getBlockZ(), this.getY());
+        return this.isDryFloor(GroundSurface.height(this.level(), this.getBlockX(), this.getBlockZ(), this.getY()));
+    }
+
+    private boolean hoversOverGround() {
+        double ground = Double.NaN;
+        // the search only reaches a few blocks down and he can hover higher than that
+        for (double y = this.getY(); Double.isNaN(ground) && y > this.level().getMinY(); y -= GroundSurface.REACH_DOWN) {
+            ground = GroundSurface.height(this.level(), this.getBlockX(), this.getBlockZ(), y);
+        }
+        return this.isDryFloor(ground);
+    }
+
+    private boolean isDryFloor(double ground) {
         return !Double.isNaN(ground) && this.level().getFluidState(BlockPos.containing(this.getX(), ground + 0.01D, this.getZ())).isEmpty();
     }
 
@@ -1880,10 +1917,10 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
 
     @Override
     public boolean canAttack(LivingEntity target) {
+        if (this.isPackmate(target)) {
+            return false;
+        }
         if (target instanceof Player player) {
-            if (this.isTame() && this.isOwnedBy(player)) {
-                return false;
-            }
             return !player.isCreative() && !player.isSpectator() && super.canAttack(target);
         }
         return super.canAttack(target);
@@ -1893,13 +1930,38 @@ public class HerculesBeetleEntity extends SteadfastFlyingAnimal implements GeoEn
         if (target == null || !target.isAlive() || target == this || target == this.getControllingPassenger()) {
             return false;
         }
+        if (this.isPackmate(target) || this.isBystander(target)) {
+            return false;
+        }
         if (target instanceof Player player) {
-            if (this.isTame() && this.isOwnedBy(player)) {
-                return false;
-            }
             return !player.isCreative() && !player.isSpectator();
         }
         return target.canBeSeenAsEnemy();
+    }
+
+    private boolean isPackmate(LivingEntity target) {
+        if (!this.isTame()) {
+            return false;
+        }
+        if (this.hasPassenger(target) || this.isOwnedBy(target) || this.isAlliedTo(target)) {
+            return true;
+        }
+        if (target instanceof Player player && this.getOwner() instanceof Player owner && !owner.canHarmPlayer(player)) {
+            return true;
+        }
+        return this.getOwnerReference() != null
+                && target instanceof OwnableEntity pet
+                && pet.getOwnerReference() != null
+                && this.getOwnerReference().getUUID().equals(pet.getOwnerReference().getUUID());
+    }
+
+    private boolean isBystander(LivingEntity target) {
+        if (!this.isTame() || !(target instanceof Player) && !(target instanceof OwnableEntity pet && pet.getOwnerReference() != null)) {
+            return false;
+        }
+        LivingEntity owner = this.getOwner();
+        return target != this.getTarget()
+                && (owner == null || target != owner.getLastHurtByMob() && target != owner.getLastHurtMob());
     }
 
     private void lookInDirection(Vec3 direction) {

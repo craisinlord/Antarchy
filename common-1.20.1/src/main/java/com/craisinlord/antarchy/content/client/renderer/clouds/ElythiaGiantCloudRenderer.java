@@ -179,7 +179,7 @@ final class ElythiaGiantCloudRenderer {
     ) {
         float strength = ElythiaEventClient.strength(ElythiaEvent.TOWERING_CLOUDS, partialTick);
         long seed = ElythiaEventClient.seed();
-        double now = level.getGameTime() + partialTick;
+        double now = level.getGameTime() + (double) partialTick;
         updateClearing(now, anchored && anchorSeed == seed && strength > 0.0F && anyBuilt());
         clearingCount = 0;
         updateSwirls(level, camX, camZ);

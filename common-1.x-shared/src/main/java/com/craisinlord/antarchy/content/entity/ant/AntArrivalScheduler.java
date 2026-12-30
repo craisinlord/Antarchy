@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.ant;
 
+import com.craisinlord.antarchy.content.portal.PortalArrivals;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.Iterator;
@@ -36,6 +37,13 @@ public final class AntArrivalScheduler {
         PENDING.put(player.getUUID(), arrival);
     }
 
+    // call every tick until its true or the chunks unload again
+    public static boolean loadArea(ServerLevel destination, BlockPos center, int chunkRadius) {
+        ChunkPos centerChunk = new ChunkPos(center);
+        destination.getChunkSource().addRegionTicket(ARRIVAL_TICKET, centerChunk, chunkRadius, centerChunk);
+        return isLoaded(destination, centerChunk, chunkRadius);
+    }
+
     public static void tick(MinecraftServer server) {
         if (PENDING.isEmpty()) {
             return;
@@ -61,6 +69,19 @@ public final class AntArrivalScheduler {
 
     public static void clear() {
         PENDING.clear();
+        PortalArrivals.clear();
+    }
+
+    private static boolean isLoaded(ServerLevel destination, ChunkPos center, int chunkRadius) {
+        ServerChunkCache chunks = destination.getChunkSource();
+        for (int chunkX = center.x - chunkRadius; chunkX <= center.x + chunkRadius; chunkX++) {
+            for (int chunkZ = center.z - chunkRadius; chunkZ <= center.z + chunkRadius; chunkZ++) {
+                if (chunks.getChunkNow(chunkX, chunkZ) == null) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     private static final class PendingArrival {
@@ -80,15 +101,7 @@ public final class AntArrivalScheduler {
         }
 
         private boolean isLoaded() {
-            ServerChunkCache chunks = this.destination.getChunkSource();
-            for (int chunkX = this.center.x - this.chunkRadius; chunkX <= this.center.x + this.chunkRadius; chunkX++) {
-                for (int chunkZ = this.center.z - this.chunkRadius; chunkZ <= this.center.z + this.chunkRadius; chunkZ++) {
-                    if (chunks.getChunkNow(chunkX, chunkZ) == null) {
-                        return false;
-                    }
-                }
-            }
-            return true;
+            return AntArrivalScheduler.isLoaded(this.destination, this.center, this.chunkRadius);
         }
     }
 }

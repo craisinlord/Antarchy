@@ -4,6 +4,7 @@ import com.craisinlord.antarchy.mixins.client.CompositeRenderTypeAccessor;
 import com.craisinlord.antarchy.mixins.client.CompositeStateAccessor;
 import com.craisinlord.antarchy.mixins.client.EmptyTextureStateShardAccessor;
 import com.craisinlord.antarchy.mixins.client.RenderStateShardAccessor;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import java.util.IdentityHashMap;
 import java.util.Map;
@@ -29,13 +30,23 @@ public final class StatueStoneBufferSource implements MultiBufferSource {
 
     @Override
     public VertexConsumer getBuffer(RenderType renderType) {
-        Swap swap = SWAPS.computeIfAbsent(renderType, StatueStoneBufferSource::resolve);
+        Swap swap = SWAPS.get(renderType);
+        if (swap == null) {
+            swap = resolve(renderType);
+            if (swap.kind != Kind.SKIP) {
+                SWAPS.put(renderType, swap);
+            }
+        }
         return switch (swap.kind) {
             case PASS -> this.delegate.getBuffer(renderType);
             case SKIP -> NoOpVertexConsumer.INSTANCE;
             case STONE -> new GreyscaleVertexConsumer(this.delegate.getBuffer(swap.renderType));
             case TINT -> new GreyscaleVertexConsumer(this.delegate.getBuffer(renderType));
         };
+    }
+
+    static void forget() {
+        SWAPS.clear();
     }
 
     private static Swap resolve(RenderType renderType) {
@@ -47,6 +58,13 @@ public final class StatueStoneBufferSource implements MultiBufferSource {
             if (name.contains(skipped)) {
                 return Swap.SKIP;
             }
+        }
+        // letters dont fill the entity vertex format so a floating name would crash
+        if (name.startsWith("text")) {
+            return Swap.SKIP;
+        }
+        if (renderType.format() != DefaultVertexFormat.NEW_ENTITY) {
+            return Swap.PASS;
         }
         Optional<ResourceLocation> texture = texture(renderType);
         if (texture.isEmpty()) {

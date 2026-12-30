@@ -108,7 +108,7 @@ final class BrutalflyChooser {
 
     @Nullable
     private BrutalflyAttack inAir(LivingEntity target, double distance) {
-        boolean storm = this.boss.stage() >= BrutalflyEntity.STORM;
+        boolean storm = this.stormy();
         if (storm && !this.stormTaught) {
             return this.teach(Move.STORM, distance, () -> this.stormTaught = true);
         }
@@ -117,10 +117,10 @@ final class BrutalflyChooser {
         }
         List<Choice> choices = new ArrayList<>();
         this.offer(choices, Move.BOMBING, 3.0D, distance);
-        this.offer(choices, Move.RAZOR, 2.5D, distance);
-        this.offer(choices, Move.CHARGE, 2.5D, distance);
+        this.offer(choices, Move.RAZOR, storm ? 3.5D : 2.5D, distance);
+        this.offer(choices, Move.CHARGE, storm ? 3.5D : 2.5D, distance);
         this.offer(choices, Move.STRAFE, 2.0D, distance);
-        this.offer(choices, Move.GUST, 2.0D, distance);
+        this.offer(choices, Move.GUST, storm ? 3.5D : 2.0D, distance);
         this.offer(choices, Move.SWOOP, this.fight.stuck(target) ? 2.0D * STUCK_WEIGHT : 2.0D, distance);
         this.offer(choices, Move.LAND, 2.5D, distance);
         this.offer(choices, Move.BROOD, 2.0D, distance);
@@ -208,6 +208,10 @@ final class BrutalflyChooser {
         return Math.max(SHORTEST_REST, (int) Math.round(ticks * AntarchySettings.glimmerBrutalflyCooldownMultiplier()));
     }
 
+    private boolean stormy() {
+        return this.boss.stage() >= BrutalflyEntity.STORM;
+    }
+
     private BrutalflyAttack make(Move move) {
         return switch (move) {
             case STING -> new StingAttack(this.fight);
@@ -215,10 +219,10 @@ final class BrutalflyChooser {
             case BITE -> new BiteAttack(this.fight);
             case POLLEN -> new PollenAttack(this.fight);
             case BOMBING -> new BombingRun(this.fight);
-            case RAZOR -> new RazorPass(this.fight);
-            case CHARGE -> new WingCharge(this.fight);
+            case RAZOR -> new RazorPass(this.fight, this.stormy() ? 1 : 0);
+            case CHARGE -> new WingCharge(this.fight, this.stormy());
             case STRAFE -> new StrafeAttack(this.fight);
-            case GUST -> new GustAttack(this.fight);
+            case GUST -> new GustAttack(this.fight, this.stormy());
             case SWOOP -> new SwoopAttack(this.fight);
             case LAND -> new Landing(this.fight);
             case BROOD -> new BroodPass(this.fight);

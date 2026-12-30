@@ -32,7 +32,7 @@ final class StrayMeteors {
                 this.fight.effects().acid(pool.at(), pool.radius(), POOL_PUFF);
             }
         }
-        if (now < this.next || this.fight.feeding().feasting()) {
+        if (now < this.next || this.fight.feeding().feasting() || this.fight.boss().action() == AntzillaAction.PULSE) {
             return;
         }
         this.next = now + SHORTEST_GAP + this.fight.random().nextInt(GAP_SPREAD);

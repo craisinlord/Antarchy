@@ -7,7 +7,6 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.util.Mth;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -84,12 +83,8 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
         return this.entityData.get(START);
     }
 
-    public float width(double time) {
-        double start = this.entityData.get(START);
-        double until = this.entityData.get(UNTIL);
-        float grow = (float) Mth.clamp(time - start, 0.0D, 1.0D);
-        float fade = (float) Mth.clamp(1.0D - (time - until) / FADE_TICKS, 0.0D, 1.0D);
-        return Math.min(grow, fade);
+    public double until() {
+        return this.entityData.get(UNTIL);
     }
 
     @Override

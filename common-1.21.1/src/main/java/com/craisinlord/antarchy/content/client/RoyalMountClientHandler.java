@@ -81,7 +81,7 @@ public final class RoyalMountClientHandler {
     }
 
     private static void reset() {
-        if (wasAscend || wasDescend) {
+        if ((wasAscend || wasDescend) && Minecraft.getInstance().getConnection() != null) {
             AntarchyNetwork.sendToServer(new RoyalMountVerticalPayload(false, false));
         }
         wasAttack = false;

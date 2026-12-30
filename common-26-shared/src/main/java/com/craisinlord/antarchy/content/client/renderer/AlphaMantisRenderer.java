@@ -29,7 +29,7 @@ public class AlphaMantisRenderer extends GeoEntityRenderer<AlphaMantisEntity, Li
     public AlphaMantisRenderer(EntityRendererProvider.Context context) {
         super(context, new AlphaMantisModel());
         this.shadowRadius = 1.5F;
-        this.withRenderLayer(new GlimmerLayer(this));
+        this.withRenderLayer(new EmissiveLayer(this));
         this.withRenderLayer(new AlphaMantisOpeningLayer(this));
         this.withRenderLayer(BladeStreaks.alphaMantis(this));
     }
@@ -91,18 +91,18 @@ public class AlphaMantisRenderer extends GeoEntityRenderer<AlphaMantisEntity, Li
                 : super.getRenderType(renderState, texture);
     }
 
-    private static final class GlimmerLayer extends GeoRenderLayer<AlphaMantisEntity, Void, LivingEntityRenderState> {
-        private GlimmerLayer(GeoRenderer<AlphaMantisEntity, Void, LivingEntityRenderState> renderer) {
+    private static final class EmissiveLayer extends GeoRenderLayer<AlphaMantisEntity, Void, LivingEntityRenderState> {
+        private EmissiveLayer(GeoRenderer<AlphaMantisEntity, Void, LivingEntityRenderState> renderer) {
             super(renderer);
         }
 
         @Override
         public void submitRenderTask(RenderPassInfo<LivingEntityRenderState> pass, SubmitNodeCollector collector) {
-            if (!pass.willRender() || !pass.getOrDefaultGeckolibData(AlphaMantisModel.GLIMMER_ECHO, false)) {
+            if (!pass.willRender()) {
                 return;
             }
             BoneSubmits.model(pass, collector, RenderTypes.eyes(AlphaMantisModel.emissiveTexture(pass.renderState())), 1, 0xF000F0,
-                    OverlayTexture.NO_OVERLAY, GlimmerEchoRendering.emissiveColor());
+                    OverlayTexture.NO_OVERLAY, pass.getOrDefaultGeckolibData(AlphaMantisModel.GLIMMER_ECHO, false) ? GlimmerEchoRendering.emissiveColor() : 0xFFFFFFFF);
         }
     }
 }

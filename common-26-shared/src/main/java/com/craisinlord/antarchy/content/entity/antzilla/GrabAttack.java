@@ -98,7 +98,7 @@ final class GrabAttack extends AntzillaAttack {
         LivingEntity victim = this.held;
         this.held = null;
         this.boss.hold(null);
-        if (victim == null) {
+        if (victim == null || victim.level() != this.boss.level()) {
             return;
         }
         Vec3 down = this.fight.onFloor(this.claw(SLAM));

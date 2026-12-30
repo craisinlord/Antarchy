@@ -43,7 +43,7 @@ public final class ThoraxisBubbleRenderer {
             return List.of();
         }
         float solidity = ThoraxisEventClient.strength(partialTick);
-        double time = minecraft.level.getGameTime() + partialTick;
+        double time = minecraft.level.getGameTime() + (double) partialTick;
         Vec3 cameraPos = camera.getPosition();
         List<TemporalShellDrawer.Shell> shells = new ArrayList<>();
         for (ThoraxisBubble bubble : bubbles) {

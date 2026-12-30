@@ -61,11 +61,14 @@ public final class UndertrialSpawnerBlockEntity extends BlockEntity implements U
     }
 
     public static void serverTick(ServerLevel level, BlockPos pos, BlockState state, UndertrialSpawnerBlockEntity blockEntity) {
-        Set<UUID> before = new HashSet<>();
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(16.0D))) {
-            before.add(mob.getUUID());
-        }
         UndertrialSpawnerState previousState = blockEntity.getState();
+        boolean canSpawn = previousState == UndertrialSpawnerState.ACTIVE;
+        Set<UUID> before = new HashSet<>();
+        if (canSpawn) {
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(16.0D))) {
+                before.add(mob.getUUID());
+            }
+        }
         boolean ominous = state.getValue(UndertrialSpawnerBlock.OMINOUS);
         boolean rewardReady = previousState == UndertrialSpawnerState.EJECTING_REWARD
                 && blockEntity.trialSpawner.getData().isReadyToEjectItems(level, 30.0F, blockEntity.trialSpawner.getTargetCooldownLength());
@@ -75,9 +78,11 @@ public final class UndertrialSpawnerBlockEntity extends BlockEntity implements U
         if (rewardReady && blockEntity.getState() == UndertrialSpawnerState.EJECTING_REWARD) {
             blockEntity.ejectReward(level, pos, ominous);
         }
-        for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(16.0D))) {
-            if (!before.contains(mob.getUUID())) {
-                blockEntity.applyUndertrialEffects(mob);
+        if (canSpawn) {
+            for (Mob mob : level.getEntitiesOfClass(Mob.class, new AABB(pos).inflate(16.0D))) {
+                if (!before.contains(mob.getUUID())) {
+                    blockEntity.applyUndertrialEffects(mob);
+                }
             }
         }
     }

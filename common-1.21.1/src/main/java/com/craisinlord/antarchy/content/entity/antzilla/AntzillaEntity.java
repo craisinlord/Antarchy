@@ -1032,7 +1032,7 @@ public class AntzillaEntity extends Monster implements GeoEntity, GroundMarkSour
     }
 
     public boolean canTargetEntity(@Nullable LivingEntity entity) {
-        if (entity == null || !entity.isAlive() || entity == this || entity instanceof AntzillaEntity) {
+        if (entity == null || !entity.isAlive() || entity == this || entity.level() != this.level() || entity instanceof AntzillaEntity) {
             return false;
         }
         if (entity instanceof Player player) {

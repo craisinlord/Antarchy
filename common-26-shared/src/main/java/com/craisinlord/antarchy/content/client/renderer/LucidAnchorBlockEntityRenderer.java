@@ -45,7 +45,7 @@ public class LucidAnchorBlockEntityRenderer implements BlockEntityRenderer<Lucid
         }
         state.beamLength = blockEntity.getBeamLength();
         state.beamSections = List.copyOf(blockEntity.getBeamSections());
-        state.scroll = (blockEntity.getLevel().getGameTime() + partialTick) * 0.02F;
+        state.scroll = (float) (((blockEntity.getLevel().getGameTime() + (double) partialTick) * 0.02D) % 1.0D);
     }
 
     @Override

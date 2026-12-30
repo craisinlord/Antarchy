@@ -11,6 +11,7 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
@@ -21,6 +22,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class AntNestBlockEntity extends BlockEntity {
     private static final String STORED_ANTS = "StoredAnts";
+    private static final String CUSTOM_NAME = "CustomName";
     private static final String NBT_INITIALIZED = "Initialized";
     private static final String NBT_PLAYER_PLACED = "PlayerPlaced";
     private static final String NBT_REBROOD_COOLDOWN = "RebroodCooldown";
@@ -143,6 +145,9 @@ public class AntNestBlockEntity extends BlockEntity {
         antEntity.onEnterNest();
         CompoundTag antTag = new CompoundTag();
         antEntity.addAdditionalSaveData(antTag);
+        if (antEntity.hasCustomName()) {
+            antTag.putString(CUSTOM_NAME, Component.Serializer.toJson(antEntity.getCustomName()));
+        }
         this.storedAnts.add(new StoredAnt(antEntity.getType(), antTag));
         this.releaseCooldown = Math.max(this.releaseCooldown, ENTER_NEST_COOLDOWN);
         antEntity.discard();
@@ -273,6 +278,9 @@ public class AntNestBlockEntity extends BlockEntity {
             }
 
             antEntity.readAdditionalSaveData(this.data.copy());
+            if (this.data.contains(CUSTOM_NAME)) {
+                antEntity.setCustomName(Component.Serializer.fromJson(this.data.getString(CUSTOM_NAME)));
+            }
             return antEntity;
         }
     }

@@ -689,7 +689,7 @@ public class BedBugEntity extends Animal implements GeoEntity {
             }
 
             if (distanceSqr <= 2.0D) {
-                ItemStack stack = this.targetFood.getItem();
+                ItemStack stack = this.targetFood.getItem().copy();
                 stack.shrink(1);
                 if (stack.isEmpty()) {
                     this.targetFood.discard();

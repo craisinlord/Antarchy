@@ -27,7 +27,7 @@ public class AlphaMantisRenderer extends GeoEntityRenderer<AlphaMantisEntity> {
     public AlphaMantisRenderer(EntityRendererProvider.Context context) {
         super(context, new AlphaMantisModel());
         this.shadowRadius = 1.5F;
-        this.addRenderLayer(new GlimmerLayer(this));
+        this.addRenderLayer(new EmissiveLayer(this));
         this.addRenderLayer(new AlphaMantisOpeningLayer(this));
         this.addRenderLayer(this.streaks);
     }
@@ -69,20 +69,17 @@ public class AlphaMantisRenderer extends GeoEntityRenderer<AlphaMantisEntity> {
         return GlimmerEchoRendering.renderColor(animatable, super.getRenderColor(animatable, partialTick, packedLight));
     }
 
-    private static final class GlimmerLayer extends GeoRenderLayer<AlphaMantisEntity> {
-        private GlimmerLayer(GeoEntityRenderer<AlphaMantisEntity> renderer) {
+    private static final class EmissiveLayer extends GeoRenderLayer<AlphaMantisEntity> {
+        private EmissiveLayer(GeoEntityRenderer<AlphaMantisEntity> renderer) {
             super(renderer);
         }
 
         @Override
         public void render(PoseStack poseStack, AlphaMantisEntity animatable, BakedGeoModel bakedModel, @Nullable RenderType renderType,
                            MultiBufferSource bufferSource, @Nullable VertexConsumer buffer, float partialTick, int packedLight, int packedOverlay) {
-            if (!animatable.isGlimmerEcho()) {
-                return;
-            }
             RenderType glow = RenderType.eyes(AlphaMantisModel.emissiveTexture(animatable));
             this.getRenderer().reRender(bakedModel, poseStack, bufferSource, animatable, glow, bufferSource.getBuffer(glow), partialTick,
-                    GLOW_LIGHT, OverlayTexture.NO_OVERLAY, GlimmerEchoRendering.GLIMMER_EMISSIVE_COLOR);
+                    GLOW_LIGHT, OverlayTexture.NO_OVERLAY, animatable.isGlimmerEcho() ? GlimmerEchoRendering.GLIMMER_EMISSIVE_COLOR : 0xFFFFFFFF);
         }
     }
 }

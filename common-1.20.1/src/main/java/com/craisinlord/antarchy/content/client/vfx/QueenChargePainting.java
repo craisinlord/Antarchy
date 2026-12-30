@@ -17,15 +17,18 @@ import net.minecraft.world.phys.Vec3;
 public final class QueenChargePainting implements VfxPainting {
     private static final double SIZE = 0.75D;
     private static final double DRAWS_IN = 0.35D;
-    private static final double FLASH = 0.45D;
     private static final double[] BEATS = {0.25D, 0.5D, 0.7D};
 
     private final QueenBeamEntity beam;
-    private final String folder;
+    private final QueenLaser laser;
 
     private QueenChargePainting(QueenBeamEntity beam) {
         this.beam = beam;
-        this.folder = "queen_charge/" + (beam.isGlimmerEcho() ? "glimmer" : switch (beam.head()) {
+        this.laser = new QueenLaser(beam);
+    }
+
+    private String folder() {
+        return "queen_charge/" + (this.beam.isGlimmerEcho() ? "glimmer" : switch (this.beam.head()) {
             case RIGHT -> "red";
             case LEFT -> "purple";
             case CENTER -> "black";
@@ -43,16 +46,17 @@ public final class QueenChargePainting implements VfxPainting {
 
     @Override
     public Vec3 center() {
-        return this.beam.position().add(this.beam.start(1.0F));
+        return this.laser.center();
     }
 
     @Override
     public void tick() {
+        this.laser.tick();
     }
 
     @Override
     public boolean over() {
-        return this.beam.isRemoved();
+        return this.laser.over();
     }
 
     @Override
@@ -63,11 +67,11 @@ public final class QueenChargePainting implements VfxPainting {
         Vec3 near = this.beam.getPosition(partialTick).add(this.beam.start(partialTick));
         Vec3 throat = QueenRenderer.throat(this.beam.head(), near, now);
         Vec3 mouth = throat == null ? near : throat;
-        pen.from(this.folder);
         if (left <= 0.0D) {
-            star(pen, mouth, 5.0D * SIZE, -left, FLASH);
+            this.laser.paint(pen, mouth, this.beam.getPosition(partialTick).add(this.beam.end(partialTick)), now);
             return;
         }
+        pen.from(this.folder());
         double length = Math.max(0.1D, (this.beam.fires() - this.beam.began()) / 20.0D);
         double part = clamp(1.0D - left / length);
         pen.at("glow", mouth).size((1.2D + part * 3.2D) * SIZE).alpha(0.5D + part * 0.5D).draw();

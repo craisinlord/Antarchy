@@ -9,6 +9,9 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 class FindNutGoal extends Goal {
+    private static final int GIVE_UP_TICKS = 200;
+    private static final int REST_TICKS = 200;
+
     private final FlyingSquirrelEntity squirrel;
     @Nullable
     private ItemEntity targetNut;
@@ -18,6 +21,11 @@ class FindNutGoal extends Goal {
     private BlockPos acornStandPos;
     private int repathDelay;
     private int searchCooldown;
+    @Nullable
+    private BlockPos chased;
+    private double closest;
+    private int chaseTicks;
+    private boolean gaveUp;
 
     FindNutGoal(FlyingSquirrelEntity squirrel) {
         this.squirrel = squirrel;
@@ -70,7 +78,8 @@ class FindNutGoal extends Goal {
 
     @Override
     public boolean canContinueToUse() {
-        if (this.squirrel.isGliding()
+        if (this.gaveUp
+                || this.squirrel.isGliding()
                 || this.squirrel.isClimbingTrunk()
                 || this.squirrel.isOrderedToSit()) {
             return false;
@@ -89,6 +98,7 @@ class FindNutGoal extends Goal {
     public void start() {
         this.repathDelay = 0;
         this.searchCooldown = 0;
+        this.gaveUp = false;
     }
 
     @Override
@@ -97,7 +107,7 @@ class FindNutGoal extends Goal {
         this.targetAcorn = null;
         this.acornStandPos = null;
         this.repathDelay = 0;
-        this.searchCooldown = 10;
+        this.searchCooldown = this.gaveUp ? this.adjustedTickDelay(REST_TICKS) : 10;
         if (!this.squirrel.isGliding()) {
             this.squirrel.cancelTravel();
         }
@@ -121,6 +131,9 @@ class FindNutGoal extends Goal {
             if (this.squirrel.distanceToSqr(this.targetNut) <= 2.1D) {
                 this.squirrel.collectNut(this.targetNut);
                 this.targetNut = null;
+                this.chased = null;
+            } else {
+                this.trackChase(this.targetNut.blockPosition());
             }
             return;
         }
@@ -139,13 +152,30 @@ class FindNutGoal extends Goal {
             if (this.squirrel.harvestAcorn(this.targetAcorn)) {
                 this.targetAcorn = null;
                 this.acornStandPos = null;
+                this.chased = null;
             }
             return;
         }
+        this.trackChase(this.targetAcorn);
 
         if (--this.repathDelay <= 0 && !this.squirrel.isGliding()) {
             boolean moved = this.squirrel.requestTravelTo(this.acornStandPos, 1.1D, "forage_acorn");
             this.repathDelay = moved ? 10 : 0;
+        }
+    }
+
+    private void trackChase(BlockPos target) {
+        double distance = Math.sqrt(this.squirrel.distanceToSqr(Vec3.atCenterOf(target)));
+        if (this.chased == null || !this.chased.closerThan(target, 2.0D) || distance < this.closest - 0.5D) {
+            this.chased = target.immutable();
+            this.closest = distance;
+            this.chaseTicks = 0;
+            return;
+        }
+        if (++this.chaseTicks >= this.adjustedTickDelay(GIVE_UP_TICKS)) {
+            this.squirrel.rememberUnreachableNut(target);
+            this.chased = null;
+            this.gaveUp = true;
         }
     }
 }

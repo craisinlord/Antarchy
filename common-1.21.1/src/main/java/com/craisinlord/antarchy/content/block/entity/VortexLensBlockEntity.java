@@ -43,6 +43,9 @@ public class VortexLensBlockEntity extends BlockEntity {
     }
 
     public void removeActiveVortex() {
+        if (this.activeVortexUuid == null) {
+            return;
+        }
         if (this.level instanceof ServerLevel serverLevel) {
             WindVortexEntity vortex = this.getActiveVortex(serverLevel);
             if (vortex != null) {

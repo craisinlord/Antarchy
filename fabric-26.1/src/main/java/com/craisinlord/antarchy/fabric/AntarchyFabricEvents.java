@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.fabric;
 
 import com.craisinlord.antarchy.content.fossil.FossilPools;
+import com.craisinlord.antarchy.content.item.GravityGunHolds;
 import com.craisinlord.antarchy.content.item.ScorpionWhipTetherManager;
 import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.network.BileDigestionRecipesPayload;
@@ -255,6 +256,7 @@ public final class AntarchyFabricEvents {
                 tickBloodglassRecharge(level);
                 AttitudeAdjusterSlamManager.tick(level);
                 RoyalStrikes.tick(level);
+                GravityGunHolds.tick(level);
                 for (ServerPlayer player : level.players()) {
                     WormHookTetherManager.tick(player);
                     ScorpionWhipTetherManager.tick(player);

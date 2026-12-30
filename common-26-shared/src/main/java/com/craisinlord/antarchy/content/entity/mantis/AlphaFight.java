@@ -1,5 +1,6 @@
 package com.craisinlord.antarchy.content.entity.mantis;
 
+import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.boss.BossGeometry;
 import com.craisinlord.antarchy.content.entity.AlphaMantisEntity;
@@ -258,7 +259,7 @@ public final class AlphaFight {
 
     boolean wound(LivingEntity victim, MantisEntity by, float damage) {
         DamageSource source = this.level.damageSources().mobAttack(by);
-        return victim.hurtServer(this.level, source, BossFightCore.atLeast(this.level, victim, source, damage, AlphaMantisEntity.LEAST_LANDED));
+        return victim.hurtServer(this.level, source, BossArmor.atLeast(this.level, victim, source, damage, AlphaMantisEntity.LEAST_LANDED));
     }
 
     float damage(double share) {

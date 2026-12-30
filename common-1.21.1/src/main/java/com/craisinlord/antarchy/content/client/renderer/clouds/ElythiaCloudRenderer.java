@@ -73,7 +73,7 @@ public final class ElythiaCloudRenderer {
         }
 
         Vec3 cloudColor = level.getCloudColor(partialTick);
-        double time = level.getGameTime() + partialTick;
+        double time = level.getGameTime() + (double) partialTick;
         double[] wind = ElythiaWind.displacement(time);
         float terrainFogStart = RenderSystem.getShaderFogStart();
         float terrainFogEnd = RenderSystem.getShaderFogEnd();

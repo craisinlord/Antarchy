@@ -32,6 +32,8 @@ public abstract class PlayerTemporalTunerMixin implements TemporalTunerAccess {
 
     @Inject(method = "readAdditionalSaveData", at = @At("TAIL"))
     private void antarchy$loadTemporalTunerRate(CompoundTag tag, CallbackInfo ci) {
-        antarchy$temporalTunerRate = TimeDilationMath.clampRate(tag.getDouble("AntarchyTemporalTunerRate"));
+        antarchy$temporalTunerRate = tag.contains("AntarchyTemporalTunerRate")
+                ? TimeDilationMath.clampRate(tag.getDouble("AntarchyTemporalTunerRate"))
+                : TimeDilationMath.NORMAL_RATE;
     }
 }

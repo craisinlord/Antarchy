@@ -8,6 +8,7 @@ import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.AntarchyObjects;
 import com.craisinlord.antarchy.content.AntarchySoundEvents;
 import com.craisinlord.antarchy.content.AntarchyTags;
+import com.craisinlord.antarchy.content.item.GravityGunHolds;
 import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.rules.TamedBossRules;
 import com.craisinlord.antarchy.content.bloodglass.BloodglassAccess;
@@ -190,6 +191,7 @@ public final class AntarchyForgeEvents {
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::tickOverheadInversion);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleDreadDeath);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleFallenKingCrownKill);
+        MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::resetSizeRayScaleOnMilk);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleDreadBedSleep);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleStartTracking);
         MinecraftForge.EVENT_BUS.addListener(AntarchyForgeEvents::handleTigerEyeLogout);
@@ -442,6 +444,14 @@ public final class AntarchyForgeEvents {
         }
 
         entity.removeEffect(AntarchyForgeMisc.DREAD.get());
+    }
+
+    static void resetSizeRayScaleOnMilk(LivingEntityUseItemEvent.Finish event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide() || !event.getItem().is(Items.MILK_BUCKET)) {
+            return;
+        }
+        SizeRayProjectileEntity.resetScale(entity);
     }
 
     static void handleFallenKingCrownKill(LivingDeathEvent event) {
@@ -823,9 +833,10 @@ public final class AntarchyForgeEvents {
 
         BloodglassAccess access = (BloodglassAccess) player;
         int totalActive = access.antarchy$getTotalShieldsActive();
-        if (totalActive <= 0) {
+        if (totalActive <= 0 || access.antarchy$isSafeFrom(event.getSource(), event.getAmount())) {
             return;
         }
+        access.antarchy$startSafeTime(event.getAmount());
 
         if (access.antarchy$getAppleShieldsActive() > 0) {
             access.antarchy$setAppleShieldsActive(access.antarchy$getAppleShieldsActive() - 1);
@@ -1158,6 +1169,7 @@ public final class AntarchyForgeEvents {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             AttitudeAdjusterSlamManager.tick(level);
             RoyalStrikes.tick(level);
+            GravityGunHolds.tick(level);
         }
     }
 

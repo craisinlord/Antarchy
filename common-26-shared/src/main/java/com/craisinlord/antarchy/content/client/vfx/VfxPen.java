@@ -27,6 +27,15 @@ final class VfxPen {
 
     private record Ink(Identifier id, VfxRenderType.Layer layer, boolean lit, int frames, int rows) {
         static Ink of(String folder, String name) {
+            if (folder.startsWith(QueenLaser.FOLDER)) {
+                int sheet = switch (name) {
+                    case "stream", "origin", "blast" -> 8;
+                    case "explosion" -> 6;
+                    case "after" -> 4;
+                    default -> 1;
+                };
+                return new Ink(Antarchy.id("vfx/" + folder + name), name.equals("spark") ? VfxRenderType.GLOW : VfxRenderType.SOFT, false, sheet, sheet);
+            }
             VfxRenderType.Layer layer = VfxRenderType.of(name, glows(name));
             int frames = switch (name) {
                 case "green", "hot", "smoke", "ash" -> 24;
@@ -68,6 +77,7 @@ final class VfxPen {
     private double alpha;
     private double frame;
     private double turn;
+    private double crop;
 
     void begin(ClientLevel level, VfxRenderState state, Camera camera, VfxRenderType.Layer layer) {
         this.level = level;
@@ -103,6 +113,7 @@ final class VfxPen {
         this.alpha = 1.0D;
         this.frame = 0.0D;
         this.turn = 0.0D;
+        this.crop = 1.0D;
         this.right.set(-this.cameraLeft.x(), -this.cameraLeft.y(), -this.cameraLeft.z());
         this.up.set(this.cameraUp.x(), this.cameraUp.y(), this.cameraUp.z());
         return this;
@@ -129,6 +140,11 @@ final class VfxPen {
 
     VfxPen frame(double share) {
         this.frame = share;
+        return this;
+    }
+
+    VfxPen crop(double share) {
+        this.crop = share;
         return this;
     }
 
@@ -195,7 +211,7 @@ final class VfxPen {
         TextureAtlasSprite sprite = this.atlas.getSprite(this.ink.id);
         int row = this.ink.frames == 1 ? 0 : (int) (Math.clamp(this.frame, 0.0D, 0.999D) * this.ink.frames);
         float u0 = sprite.getU(0.0F);
-        float u1 = sprite.getU(1.0F);
+        float u1 = sprite.getU((float) this.crop);
         float v0 = sprite.getV(row / (float) this.ink.rows);
         float v1 = sprite.getV((row + 1) / (float) this.ink.rows);
         float a = (float) Math.min(1.0D, this.alpha);

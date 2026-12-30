@@ -78,6 +78,7 @@ public final class ManticoreWingsItem extends Item {
                 living != player && living.isAlive() && !player.isAlliedTo(living) && !living.isAlliedTo(player))) {
             long availableAt = LAST_COLLISION_DAMAGE.getOrDefault(target.getUUID(), 0L);
             if (availableAt <= gameTime && target.hurtServer(level, level.damageSources().playerAttack(player), collisionDamage)) {
+                LAST_COLLISION_DAMAGE.values().removeIf(readyAt -> readyAt <= gameTime);
                 LAST_COLLISION_DAMAGE.put(target.getUUID(), gameTime + DAMAGE_COOLDOWN_TICKS);
             }
         }

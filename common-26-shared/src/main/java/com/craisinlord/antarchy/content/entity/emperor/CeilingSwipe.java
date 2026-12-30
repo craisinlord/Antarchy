@@ -1,9 +1,11 @@
 package com.craisinlord.antarchy.content.entity.emperor;
 
+import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.anthology.gravity.GravityApi;
 import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import net.minecraft.util.Mth;
+import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.phys.Vec3;
@@ -54,12 +56,13 @@ final class CeilingSwipe extends EmperorAttack {
     }
 
     private void swipe() {
-        float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * EmperorStrike.Kind.CLAW.damage;
+        float damage = (float) this.boss.getAttributeValue(Attributes.ATTACK_DAMAGE) * EmperorStrike.Kind.CLAW.damage * EmperorFight.HIT_SCALE;
         for (LivingEntity foe : this.fight.foes()) {
             Vec3 at = this.local(foe);
             double off = Mth.wrapDegrees(Math.toDegrees(EmperorFight.angleTo(Vec3.ZERO, at) - this.boss.facingAngle()));
             if (at.horizontalDistance() <= REACH && Math.abs(at.y) <= HEIGHT && Math.abs(Math.toRadians(off)) <= ARC) {
-                foe.hurtServer(this.fight.level(), this.fight.level().damageSources().mobAttack(this.boss), damage);
+                DamageSource source = this.fight.level().damageSources().mobAttack(this.boss);
+                foe.hurtServer(this.fight.level(), source, BossArmor.soften(this.fight.level(), foe, source, damage));
             }
         }
     }

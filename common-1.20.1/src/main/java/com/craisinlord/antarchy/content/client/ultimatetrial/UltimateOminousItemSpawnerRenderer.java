@@ -40,8 +40,8 @@ public class UltimateOminousItemSpawnerRenderer extends EntityRenderer<UltimateO
             poseStack.scale(scale, scale, scale);
         }
         Level level = entity.level();
-        float previous = Mth.wrapDegrees((float) (level.getGameTime() - 1L)) * ROTATION_SPEED;
-        float current = Mth.wrapDegrees((float) level.getGameTime()) * ROTATION_SPEED;
+        float previous = Mth.wrapDegrees((float) ((level.getGameTime() - 1L) % 360L)) * ROTATION_SPEED;
+        float current = Mth.wrapDegrees((float) (level.getGameTime() % 360L)) * ROTATION_SPEED;
         poseStack.mulPose(Axis.YP.rotationDegrees(Mth.rotLerp(partialTick, previous, current)));
         UltimateTrialRendering.renderMultipleFromCount(this.itemRenderer, poseStack, buffer, 15728880, stack, level.random, level);
         poseStack.popPose();

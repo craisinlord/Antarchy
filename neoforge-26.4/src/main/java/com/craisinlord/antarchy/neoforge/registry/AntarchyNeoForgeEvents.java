@@ -12,6 +12,7 @@ import com.craisinlord.antarchy.content.entity.*;
 import com.craisinlord.antarchy.content.entity.ant.AntArrivalScheduler;
 import com.craisinlord.antarchy.content.entity.kraken.KrakenSquidSummons;
 import com.craisinlord.antarchy.content.fossil.FossilPools;
+import com.craisinlord.antarchy.content.item.GravityGunHolds;
 import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
 import com.craisinlord.antarchy.content.portalgun.PortalGunChunkLoader;
 import com.craisinlord.antarchy.content.entity.ant.RainbowAntEntity;
@@ -660,9 +661,10 @@ public final class AntarchyNeoForgeEvents {
 
         BloodglassAccess access = (BloodglassAccess) player;
         int totalActive = access.antarchy$getTotalShieldsActive();
-        if (totalActive <= 0) {
+        if (totalActive <= 0 || access.antarchy$isSafeFrom(event.getSource(), event.getAmount())) {
             return;
         }
+        access.antarchy$startSafeTime(event.getAmount());
 
         if (access.antarchy$getAppleShieldsActive() > 0) {
             access.antarchy$setAppleShieldsActive(access.antarchy$getAppleShieldsActive() - 1);
@@ -846,6 +848,7 @@ public final class AntarchyNeoForgeEvents {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             AttitudeAdjusterSlamManager.tick(level);
             RoyalStrikes.tick(level);
+            GravityGunHolds.tick(level);
         }
     }
 

@@ -36,6 +36,7 @@ import com.craisinlord.antarchy.content.entity.vortex.VortexEntity;
 import com.craisinlord.antarchy.content.fossil.FossilPools;
 import com.craisinlord.antarchy.content.horde.CavarynCreatureSpawner;
 import com.craisinlord.antarchy.content.horde.CavarynHordeManager;
+import com.craisinlord.antarchy.content.item.GravityGunHolds;
 import com.craisinlord.antarchy.content.item.*;
 import com.craisinlord.antarchy.content.item.BasiliskChiselItem;
 import com.craisinlord.antarchy.content.item.royal.RoyalStrikes;
@@ -78,6 +79,8 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.ai.attributes.AttributeInstance;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.npc.VillagerProfession;
 import net.minecraft.world.entity.npc.VillagerTrades;
 import net.minecraft.world.entity.player.Player;
@@ -183,6 +186,7 @@ public final class AntarchyNeoForgeEvents {
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::tickOverheadInversion);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleDreadDeath);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleFallenKingCrownKill);
+        NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::resetSizeRayScaleOnMilk);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleDreadBedSleep);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleStartTracking);
         NeoForge.EVENT_BUS.addListener(AntarchyNeoForgeEvents::handleTigerEyeLogout);
@@ -366,6 +370,17 @@ public final class AntarchyNeoForgeEvents {
         }
 
         entity.removeEffect(AntarchyNeoforgeMisc.DREAD);
+    }
+
+    static void resetSizeRayScaleOnMilk(LivingEntityUseItemEvent.Finish event) {
+        LivingEntity entity = event.getEntity();
+        if (entity.level().isClientSide() || !event.getItem().is(Items.MILK_BUCKET)) {
+            return;
+        }
+        AttributeInstance scaleAttribute = entity.getAttribute(Attributes.SCALE);
+        if (scaleAttribute != null) {
+            SizeRayProjectileEntity.writeModifier(scaleAttribute, 0.0D);
+        }
     }
 
     static void handleFallenKingCrownKill(LivingDeathEvent event) {
@@ -729,9 +744,10 @@ public final class AntarchyNeoForgeEvents {
 
         BloodglassAccess access = (BloodglassAccess) player;
         int totalActive = access.antarchy$getTotalShieldsActive();
-        if (totalActive <= 0) {
+        if (totalActive <= 0 || access.antarchy$isSafeFrom(event.getSource(), event.getAmount())) {
             return;
         }
+        access.antarchy$startSafeTime(event.getAmount());
 
         if (access.antarchy$getAppleShieldsActive() > 0) {
             access.antarchy$setAppleShieldsActive(access.antarchy$getAppleShieldsActive() - 1);
@@ -932,6 +948,7 @@ public final class AntarchyNeoForgeEvents {
         for (ServerLevel level : event.getServer().getAllLevels()) {
             AttitudeAdjusterSlamManager.tick(level);
             RoyalStrikes.tick(level);
+            GravityGunHolds.tick(level);
         }
     }
 

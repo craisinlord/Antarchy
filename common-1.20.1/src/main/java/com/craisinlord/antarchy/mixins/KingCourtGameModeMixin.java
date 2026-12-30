@@ -28,7 +28,8 @@ public abstract class KingCourtGameModeMixin {
 
     @Inject(method = "destroyBlock", at = @At("HEAD"), cancellable = true)
     private void antarchy$guardTheCourt(BlockPos pos, CallbackInfoReturnable<Boolean> cir) {
-        if (!this.player.isCreative() && KingPlace.guards(this.level, pos)) {
+        // block entities here are graves and other player stuff
+        if (!this.player.isCreative() && !this.level.getBlockState(pos).hasBlockEntity() && KingPlace.guards(this.level, pos)) {
             cir.setReturnValue(false);
         }
     }

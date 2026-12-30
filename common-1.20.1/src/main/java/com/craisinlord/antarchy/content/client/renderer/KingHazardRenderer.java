@@ -617,7 +617,7 @@ public class KingHazardRenderer extends EntityRenderer<KingHazardEntity> {
         }
 
         private void sides(TextureAtlasSprite sprite, double x, double y, double z, double height) {
-            float top = sprite.getV((float) (1.0D - height));
+            float top = sprite.getV(16.0D * (1.0D - height));
             this.sheet(sprite, x - 0.5D, z - 0.5D, x + 0.5D, z - 0.5D, y, height, top, 0.8F);
             this.sheet(sprite, x - 0.5D, z + 0.5D, x + 0.5D, z + 0.5D, y, height, top, 0.8F);
             this.sheet(sprite, x - 0.5D, z - 0.5D, x - 0.5D, z + 0.5D, y, height, top, 0.65F);

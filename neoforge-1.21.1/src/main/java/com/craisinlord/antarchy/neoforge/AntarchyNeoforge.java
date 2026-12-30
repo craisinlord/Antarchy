@@ -30,10 +30,10 @@ import net.neoforged.neoforge.registries.RegisterEvent;
 @Mod(Antarchy.MODID)
 public class AntarchyNeoforge {
     public AntarchyNeoforge(IEventBus modEventBus, ModContainer modContainer) {
-        if (Boolean.getBoolean("antarchy.dimfuzz")) {
+        if (!FMLEnvironment.production && Boolean.getBoolean("antarchy.dimfuzz")) {
             DimFuzz.initIfEnabled();
         }
-        if (System.getProperty("antarchy.upgradestructures") != null) {
+        if (!FMLEnvironment.production && System.getProperty("antarchy.upgradestructures") != null) {
             StructureUpgrade.initIfEnabled();
         }
         if (!FMLEnvironment.production && System.getProperty(BossHarness.PROPERTY) != null) {

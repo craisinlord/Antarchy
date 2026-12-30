@@ -641,7 +641,7 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
     }
 
     public boolean canTargetEntity(@Nullable LivingEntity entity) {
-        if (entity == null || !entity.isAlive() || entity == this) {
+        if (entity == null || !entity.isAlive() || entity == this || entity.level() != this.level()) {
             return false;
         }
         if (entity instanceof KingEntity || entity instanceof RoyalMountEntity || entity instanceof QueenEntity) {
@@ -714,6 +714,10 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
         if (this.isDeadOrDying() || this.fight == null) {
             return;
         }
+        if (this.broken(KingHead.CROWN)) {
+            this.finishDeath();
+            return;
+        }
         if (this.isGlimmerEcho()) {
             GlimmerEchoes.tickAmbient(this, 3, 6);
             if (this.tickGlimmerAbandonment()) {
@@ -731,6 +735,20 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
             this.entityData.set(gazeKey(head), watched == null ? -1 : watched.getId());
         }
         this.getNavigation().stop();
+    }
+
+    // no crown head means he already died once, so finish it
+    private void finishDeath() {
+        this.setHealth(0.0F);
+        this.deathTime = 0;
+        if (!this.dead && !this.holdingLoot) {
+            DamageSource last = this.getLastDamageSource();
+            this.die(last != null ? last : this.damageSources().generic());
+            return;
+        }
+        this.fight.cancel();
+        this.fight.defeat().begin(false);
+        this.fight.clearLeftovers();
     }
 
     private void tickEncounter() {
@@ -1044,6 +1062,11 @@ public class KingEntity extends Monster implements GeoEntity, GlimmerEcho, Multi
     }
 
     private void lose(@Nullable KingHead head, float before, float lost) {
+        // a hit inside this hit can already have killed him, dont bring him back
+        if (this.dead || this.broken(KingHead.CROWN)) {
+            this.setHealth(0.0F);
+            return;
+        }
         int stage = this.stage();
         if (stage < LAST_STAGE) {
             float end = this.getMaxHealth() * ACT_ENDS[stage - 1];

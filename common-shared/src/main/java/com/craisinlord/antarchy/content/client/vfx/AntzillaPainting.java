@@ -74,6 +74,10 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
         private static final double CHARGES_FROM = 0.5D;
         private static final double FAST = 12.0D;
         private static final double BIG_SHOT_RADIUS = 5.0D;
+        private static final int PULSES = 3;
+        private static final double PULSE_FIRST = 2.6D;
+        private static final double PULSE_GAP = 1.6D;
+        private static final double PULSE_GATHERS = 0.7D;
         private static final double TRANCE_ENDS = 14.6D;
         private static final double SWAT_REACH = 9.5D;
         private static final double SWAT_SWINGS = 1.65D;
@@ -136,6 +140,7 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
                 case GRAB -> this.grab(pen, time);
                 case GRAB_CAUGHT -> star(pen, this.point(1.2D, 1.8D, 12.0D), 2.4D, time - 1.75D, 0.4D);
                 case VOLLEY -> this.bigShot(pen, time, clock);
+                case PULSE -> this.pulse(pen, time, clock);
                 case LASER -> this.laser(pen, time, FIRES, clock, partialTick);
                 case LASER_SLOW -> this.laser(pen, time, FIRES_SLOW, clock, partialTick);
                 case MISFIRE -> this.down(pen, time, clock);
@@ -307,6 +312,15 @@ abstract class AntzillaPainting<T extends Entity> implements VfxPainting {
             for (int i = 0; i < streaks; i++) {
                 pen.at("wind", this.point((rnd(i) - 0.5D) * 5.0D, 1.0D + rnd(i + 4) * 3.4D, 3.0D + s * 22.0D + rnd(i + 8) * 6.0D)).size(3.0D, 0.7D)
                         .along(this.ahead).alpha(1.0D - s * 2.0D).draw();
+            }
+        }
+
+        private void pulse(VfxPen pen, double time, double clock) {
+            Vec3 heart = this.point(0.0D, 7.0D, 0.0D);
+            this.charge(pen, heart, time, 0.2D, PULSE_FIRST, 2.2D, clock);
+            for (int i = 1; i < PULSES; i++) {
+                double bursts = PULSE_FIRST + PULSE_GAP * i;
+                this.charge(pen, heart, time, bursts - PULSE_GATHERS, bursts, 2.2D, clock);
             }
         }
 

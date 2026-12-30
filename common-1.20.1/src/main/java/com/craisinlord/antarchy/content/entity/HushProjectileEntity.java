@@ -88,11 +88,10 @@ public class HushProjectileEntity extends ThrowableItemProjectile {
             return;
         }
 
-        LivingEntity target = this.level().getEntitiesOfClass(
-                LivingEntity.class,
-                this.getBoundingBox().inflate(48.0D),
-                entity -> entity.isAlive() && entity.getUUID().equals(this.targetUuid)
-        ).stream().findFirst().orElse(null);
+        LivingEntity target = this.level() instanceof ServerLevel serverLevel
+                && serverLevel.getEntity(this.targetUuid) instanceof LivingEntity living
+                && living.isAlive()
+                && living.getBoundingBox().intersects(this.getBoundingBox().inflate(48.0D)) ? living : null;
 
         if (target == null) {
             target = this.findReplacementTarget();

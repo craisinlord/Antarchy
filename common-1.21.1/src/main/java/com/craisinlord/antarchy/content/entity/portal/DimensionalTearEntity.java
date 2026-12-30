@@ -79,7 +79,7 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
     private static final double PORTAL_RADIUS = 1.35D;
     private static final double EXIT_OFFSET = 2.4D;
     private static final Map<UUID, Long> TELEPORT_COOLDOWNS = new HashMap<>();
-    private static long lastTeleportCooldownCleanupTick = Long.MIN_VALUE;
+    private static long lastTeleportCooldownCleanupTick = -TELEPORT_COOLDOWN_TICKS * 4L;
     private static final Map<UUID, Set<UUID>> QUEEN_TEAR_IDS = new HashMap<>();
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
@@ -377,7 +377,7 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
         UUID uuid = entity.getUUID();
         long gameTime = this.level().getGameTime();
         long cooldownUntil = TELEPORT_COOLDOWNS.getOrDefault(uuid, 0L);
-        if (cooldownUntil <= gameTime) {
+        if (!isCoolingDown(cooldownUntil, gameTime)) {
             TELEPORT_COOLDOWNS.remove(uuid);
             return true;
         }
@@ -405,12 +405,15 @@ public class DimensionalTearEntity extends Entity implements GeoEntity, GlimmerE
     }
 
     private static void cleanupTeleportCooldowns(long gameTime) {
-        if (gameTime <= lastTeleportCooldownCleanupTick
-                || gameTime - lastTeleportCooldownCleanupTick < TELEPORT_COOLDOWN_TICKS * 4L) {
+        if (Math.abs(gameTime - lastTeleportCooldownCleanupTick) < TELEPORT_COOLDOWN_TICKS * 4L) {
             return;
         }
         lastTeleportCooldownCleanupTick = gameTime;
-        TELEPORT_COOLDOWNS.entrySet().removeIf(entry -> entry.getValue() <= gameTime);
+        TELEPORT_COOLDOWNS.entrySet().removeIf(entry -> !isCoolingDown(entry.getValue(), gameTime));
+    }
+
+    private static boolean isCoolingDown(long cooldownUntil, long gameTime) {
+        return cooldownUntil > gameTime && cooldownUntil <= gameTime + TELEPORT_COOLDOWN_TICKS;
     }
 
     private Vec3 exitPosition() {

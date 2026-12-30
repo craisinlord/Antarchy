@@ -1,6 +1,7 @@
 package com.craisinlord.antarchy.content.worldgen.elythia;
 
 import com.craisinlord.antarchy.content.AntarchyObjects;
+import com.craisinlord.antarchy.content.worldgen.WorldgenWriteZone;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -384,7 +385,7 @@ public class MolewormWarrensFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean canAccess(WorldGenLevel level, BlockPos pos) {
-        return !(level instanceof WorldGenRegion region) || region.ensureCanWrite(pos);
+        return !(level instanceof WorldGenRegion region) || WorldgenWriteZone.contains(region, pos) && region.ensureCanWrite(pos);
     }
 
     private static BlockState rootedDirtVariant(RandomSource random) {

@@ -9,7 +9,6 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3f;
 import org.joml.Vector3fc;
@@ -83,12 +82,8 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
         return this.entityData.get(START);
     }
 
-    public float width(double time) {
-        double start = this.entityData.get(START);
-        double until = this.entityData.get(UNTIL);
-        float grow = (float) Math.clamp(time - start, 0.0D, 1.0D);
-        float fade = (float) Math.clamp(1.0D - (time - until) / FADE_TICKS, 0.0D, 1.0D);
-        return Math.min(grow, fade);
+    public double until() {
+        return this.entityData.get(UNTIL);
     }
 
     @Override
@@ -105,10 +100,6 @@ public class QueenBeamEntity extends QueenPropEntity implements GlimmerEcho {
         if (now >= this.entityData.get(UNTIL) + FADE_TICKS || this.tickCount > MAX_LIFE_TICKS) {
             this.discard();
         }
-    }
-
-    public AABB span() {
-        return new AABB(this.position().add(this.start(1.0F)), this.position().add(this.end(1.0F))).inflate(this.radius());
     }
 
     @Override

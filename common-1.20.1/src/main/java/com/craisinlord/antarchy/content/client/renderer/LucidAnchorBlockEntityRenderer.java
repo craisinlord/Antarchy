@@ -29,7 +29,7 @@ public class LucidAnchorBlockEntityRenderer implements BlockEntityRenderer<Lucid
         }
 
         long gameTime = blockEntity.getLevel().getGameTime();
-        float scroll = (gameTime + partialTick) * 0.02F;
+        float scroll = (float) (((gameTime + (double) partialTick) * 0.02D) % 1.0D);
         float startY = START_OFFSET;
         float endY = START_OFFSET - blockEntity.getBeamLength();
 

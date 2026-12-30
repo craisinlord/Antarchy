@@ -30,6 +30,9 @@
     "PortalGunZombieMixin",
     "MobGearScalingMixin",
     "SkeletonModdedBowMixin",
+    "RangedArcMixin",
+    "SnowGolemAimMixin",
+    "WitchAimMixin",
     "LucidEyeParticlesMixin",
     "RangedBowAttackGoalModdedBowMixin",
     "ProjectileUtilModdedBowMixin",
@@ -130,6 +133,7 @@
     "time.PlayerTemporalTunerMixin",
     "BrushableBlockEntityAccessor",
     "BrushItemAmberMixin",
+    "gravity.GravityGunHeldEntityMixin",
     "VilliConveyorEntityMixin"
   ],
   "client": [
@@ -181,6 +185,8 @@
     "client.MountedVehicleCameraMixin",
     "client.ParalyzedMouseTurnMixin",
     "client.PortalGunZoomFovMixin",
+    "client.PortalGunZoomSensitivityMixin",
+    "client.StatueTextureReloadMixin",
     "client.AntzillaFovMixin",
     "client.ScreenEffectRendererFireVisualMixin",
     "client.GlimmeringTranslucencyMixin",

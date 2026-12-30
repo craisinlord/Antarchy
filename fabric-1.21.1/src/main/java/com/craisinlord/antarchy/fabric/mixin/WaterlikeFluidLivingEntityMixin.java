@@ -7,6 +7,7 @@ import com.craisinlord.anthology.gravity.GravityDirection;
 import com.craisinlord.anthology.gravity.GravityRotationUtil;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.animal.FlyingAnimal;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -19,6 +20,9 @@ public abstract class WaterlikeFluidLivingEntityMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void antarchy$moveInCustomFluid(Vec3 travelVector, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
+        if (!entity.isControlledByLocalInstance() || entity instanceof Player player && player.getAbilities().flying) {
+            return;
+        }
         int touching = CustomFluidPhysicsChecks.classifyTouchingFluid(entity);
         if (touching == CustomFluidPhysicsChecks.TOUCHING_NONE) {
             return;
@@ -29,6 +33,7 @@ public abstract class WaterlikeFluidLivingEntityMixin {
         } else {
             antarchy$moveInWaterlikeFluid(entity, travelVector);
         }
+        entity.calculateEntityAnimation(entity instanceof FlyingAnimal);
         ci.cancel();
     }
 
@@ -59,10 +64,7 @@ public abstract class WaterlikeFluidLivingEntityMixin {
         if (antiwaterFlow.lengthSqr() > 1.0E-6D) {
             worldMotion = worldMotion.add(antiwaterFlow.normalize().scale(0.02D));
         }
-        boolean flying = entity instanceof Player player && player.getAbilities().flying;
-        if (!flying) {
-            worldMotion = worldMotion.add(0.0D, 0.005D + verticalInput * 0.04D, 0.0D);
-        }
+        worldMotion = worldMotion.add(0.0D, 0.005D + verticalInput * 0.04D, 0.0D);
 
         entity.setDeltaMovement(
                 gravityDirection.isInverted()
@@ -109,11 +111,7 @@ public abstract class WaterlikeFluidLivingEntityMixin {
             motion = new Vec3(motion.x, 0.2D, motion.z);
         }
 
-        boolean flying = entity instanceof Player player && player.getAbilities().flying;
-        double verticalDrift = verticalInput * 0.04D;
-        if (!flying) {
-            verticalDrift -= 0.004D;
-        }
+        double verticalDrift = verticalInput * 0.04D - 0.004D;
 
         Vec3 nextMotion = new Vec3(
                 motion.x * 0.8D,

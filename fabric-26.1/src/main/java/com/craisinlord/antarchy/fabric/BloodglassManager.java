@@ -47,9 +47,10 @@ public final class BloodglassManager {
             }
 
             BloodglassAccess access = (BloodglassAccess) player;
-            if (access.antarchy$getTotalShieldsActive() <= 0) {
+            if (access.antarchy$getTotalShieldsActive() <= 0 || access.antarchy$isSafeFrom(source, amount)) {
                 return true;
             }
+            access.antarchy$startSafeTime(amount);
 
             if (access.antarchy$getAppleShieldsActive() > 0) {
                 access.antarchy$setAppleShieldsActive(access.antarchy$getAppleShieldsActive() - 1);

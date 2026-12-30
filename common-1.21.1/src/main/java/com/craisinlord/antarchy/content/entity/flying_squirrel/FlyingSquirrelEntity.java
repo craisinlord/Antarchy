@@ -115,6 +115,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     static final int CLIMB_APPROACH_TIMEOUT_TICKS = 120;
     static final int CLIMB_NO_PROGRESS_LIMIT = 25;
     private static final int FAILED_CLIMB_TARGET_COOLDOWN = 80;
+    private static final int UNREACHABLE_NUT_TICKS = 1200;
+    private static final double UNREACHABLE_NUT_RANGE = 3.0D;
     private static final int GROUND_STALL_FORCE_WANDER_TICKS = 100;
     private static final int QUIRK_1_DURATION_TICKS = 40;
     private static final int QUIRK_2_DURATION_TICKS = 30;
@@ -196,6 +198,9 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     ItemEntity cachedNutItem;
     @Nullable
     BlockPos cachedHarvestableAcorn;
+    @Nullable
+    private BlockPos unreachableNut;
+    private int unreachableNutUntil;
     private int quirkCooldownTicks;
     private int lastTriggeredQuirkVariant = QUIRK_NONE;
     final SquirrelGlideTargets glideTargets = new SquirrelGlideTargets(this);
@@ -721,11 +726,6 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     }
 
     @Override
-    public boolean shouldBeSaved() {
-        return super.shouldBeSaved() && !this.isOnShoulder() && !this.isClimbingToShoulder();
-    }
-
-    @Override
     protected SoundEvent getAmbientSound() {
         return AntarchySoundEvents.FLYING_SQUIRREL_IDLE.get();
     }
@@ -1150,7 +1150,7 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
                     for (int z = fromZ; z <= toZ; z++) {
                         for (int y = fromY; y <= toY; y++) {
                             for (int x = fromX; x <= toX; x++) {
-                                if (!isHarvestableAcorn(reader.getBlockState(x, y, z))) {
+                                if (!isHarvestableAcorn(reader.getBlockState(x, y, z)) || this.isUnreachableNut(new BlockPos(x, y, z))) {
                                     continue;
                                 }
 
@@ -1180,7 +1180,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         ItemEntity bestMatch = null;
         double bestDistance = Double.MAX_VALUE;
         for (ItemEntity itemEntity : this.level().getEntitiesOfClass(ItemEntity.class, this.getBoundingBox().inflate(NUT_SEARCH_RANGE))) {
-            if (!itemEntity.isAlive() || !itemEntity.getItem().is(AntarchyTags.Items.FLYING_SQUIRREL_NUTS)) {
+            if (!itemEntity.isAlive() || !itemEntity.getItem().is(AntarchyTags.Items.FLYING_SQUIRREL_NUTS)
+                    || this.isUnreachableNut(itemEntity.blockPosition())) {
                 continue;
             }
 
@@ -1231,7 +1232,7 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
     }
 
     public void collectNut(ItemEntity itemEntity) {
-        ItemStack itemStack = itemEntity.getItem();
+        ItemStack itemStack = itemEntity.getItem().copy();
         if (itemStack.isEmpty()) {
             itemEntity.discard();
             return;
@@ -1244,6 +1245,8 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
         itemStack.shrink(1);
         if (itemStack.isEmpty()) {
             itemEntity.discard();
+        } else {
+            itemEntity.setItem(itemStack);
         }
         this.wanderCooldown = 30 + this.random.nextInt(80);
         this.playSound(AntarchySoundEvents.FLYING_SQUIRREL_NUT.get(), 0.35F, 0.95F + this.random.nextFloat() * 0.2F);
@@ -1447,6 +1450,18 @@ public class FlyingSquirrelEntity extends TamableAnimal implements GeoEntity {
             }
         }
         return null;
+    }
+
+    void rememberUnreachableNut(BlockPos pos) {
+        this.unreachableNut = pos.immutable();
+        this.unreachableNutUntil = this.tickCount + UNREACHABLE_NUT_TICKS;
+        this.nextNutScanTick = 0;
+    }
+
+    private boolean isUnreachableNut(BlockPos pos) {
+        return this.unreachableNut != null
+                && this.tickCount < this.unreachableNutUntil
+                && this.unreachableNut.closerThan(pos, UNREACHABLE_NUT_RANGE);
     }
 
     void refreshNutCache() {

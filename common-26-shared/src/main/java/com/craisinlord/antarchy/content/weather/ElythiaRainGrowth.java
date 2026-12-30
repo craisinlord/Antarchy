@@ -34,7 +34,7 @@ public final class ElythiaRainGrowth {
             BlockPos origin = player.blockPosition();
             for (int i = 0; i < columns; i++) {
                 cursor.set(origin.getX() + random.nextInt(RADIUS * 2 + 1) - RADIUS, 0, origin.getZ() + random.nextInt(RADIUS * 2 + 1) - RADIUS);
-                if (!level.hasChunkAt(cursor)) {
+                if (level.getChunkSource().getChunkNow(cursor.getX() >> 4, cursor.getZ() >> 4) == null) {
                     continue;
                 }
                 BlockPos pos = level.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING, cursor);

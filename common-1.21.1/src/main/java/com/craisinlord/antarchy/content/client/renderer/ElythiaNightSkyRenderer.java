@@ -112,7 +112,7 @@ public final class ElythiaNightSkyRenderer {
 
         long dayTime = level.getDayTime();
         float timeOfDay = Math.floorMod(dayTime, 24000L) + partialTick;
-        double time = level.getGameTime() + partialTick;
+        double time = level.getGameTime() + (double) partialTick;
 
         if (constellationStars == null) {
             constellationStars = buildConstellationStars();
@@ -189,12 +189,12 @@ public final class ElythiaNightSkyRenderer {
 
             for (int j = 0; j < AURORA_COLUMNS; j++) {
                 float u = j / (float) (AURORA_COLUMNS - 1);
-                float azimuth = azimuthStart + u * span + 6.0F * Mth.sin((float) (u * 9.0F + time * 0.004D * speed + curtain));
-                float bottom = baseElevation + 2.5F * Mth.sin((float) (u * 7.0F + time * 0.006D * speed));
-                float shimmer = 0.55F + 0.45F * Mth.sin((float) (j * 0.9F + time * 0.05D * speed + curtain))
-                        * Mth.sin((float) (j * 0.23F - time * 0.021D * speed));
+                float azimuth = azimuthStart + u * span + 6.0F * Mth.sin((float) ((u * 9.0F + time * 0.004D * speed + curtain) % Mth.TWO_PI));
+                float bottom = baseElevation + 2.5F * Mth.sin((float) ((u * 7.0F + time * 0.006D * speed) % Mth.TWO_PI));
+                float shimmer = 0.55F + 0.45F * Mth.sin((float) ((j * 0.9F + time * 0.05D * speed + curtain) % Mth.TWO_PI))
+                        * Mth.sin((float) ((j * 0.23F - time * 0.021D * speed) % Mth.TWO_PI));
                 float alpha = intensity * alphaScale * Mth.sin(Mth.PI * u) * shimmer;
-                float hue = style.prism() ? (float) (u * 1.3F + curtain * 0.27F + time * 0.0015D) : 0.0F;
+                float hue = style.prism() ? (float) ((u * 1.3F + curtain * 0.27F + time * 0.0015D) % 1.0D) : 0.0F;
                 for (int row = 0; row < AURORA_ROWS; row++) {
                     skyPoint(azimuth, bottom + AURORA_ROW_OFFSETS[row], AURORA_POINTS[j][row]).mul(RADIUS);
                     float[] color = AURORA_COLORS[j][row];
@@ -304,7 +304,7 @@ public final class ElythiaNightSkyRenderer {
         buffer.addVertex(tail.x, tail.y, tail.z).setColor(tailColor[0], tailColor[1], tailColor[2], 0.0F);
         buffer.addVertex(tail.x, tail.y, tail.z).setColor(tailColor[0], tailColor[1], tailColor[2], 0.0F);
         if (bolide) {
-            skyQuad(buffer, head, 1.4F * Mth.sin(Mth.PI * progress), (float) time * 0.2F, 1.0F, 1.0F, 1.0F, alpha * 0.8F);
+            skyQuad(buffer, head, 1.4F * Mth.sin(Mth.PI * progress), (float) (time * 0.2D % Mth.TWO_PI), 1.0F, 1.0F, 1.0F, alpha * 0.8F);
         }
         return true;
     }

@@ -36,12 +36,15 @@ public final class UltimateGearHelper {
         if (!AntarchySettings.ultimateArmorComesEnchanted()) {
             return;
         }
-        Map<Enchantment, Integer> enchantments = new HashMap<>(EnchantmentHelper.getEnchantments(stack));
+        Map<Enchantment, Integer> existing = EnchantmentHelper.getEnchantments(stack);
+        Map<Enchantment, Integer> enchantments = new HashMap<>(existing);
         setEnchantmentLevel(enchantments, Enchantments.ALL_DAMAGE_PROTECTION, 5);
         setEnchantmentLevel(enchantments, Enchantments.FIRE_PROTECTION, 5);
         setEnchantmentLevel(enchantments, Enchantments.PROJECTILE_PROTECTION, 5);
         setEnchantmentLevel(enchantments, Enchantments.BLAST_PROTECTION, 5);
-        EnchantmentHelper.setEnchantments(enchantments, stack);
+        if (!enchantments.equals(existing)) {
+            EnchantmentHelper.setEnchantments(enchantments, stack);
+        }
     }
 
     public static void ensureUltimateBowEnchantments(ItemStack stack, HolderLookup.Provider registries) {
@@ -49,9 +52,12 @@ public final class UltimateGearHelper {
             return;
         }
 
-        Map<Enchantment, Integer> enchantments = new HashMap<>(EnchantmentHelper.getEnchantments(stack));
+        Map<Enchantment, Integer> existing = EnchantmentHelper.getEnchantments(stack);
+        Map<Enchantment, Integer> enchantments = new HashMap<>(existing);
         setEnchantmentLevel(enchantments, Enchantments.FLAMING_ARROWS, 1);
-        EnchantmentHelper.setEnchantments(enchantments, stack);
+        if (!enchantments.equals(existing)) {
+            EnchantmentHelper.setEnchantments(enchantments, stack);
+        }
     }
 
     private static void setEnchantmentLevel(Map<Enchantment, Integer> enchantments, Enchantment enchantment, int level) {

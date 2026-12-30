@@ -276,7 +276,10 @@ public final class AntTransit {
                     }
                     return true;
                 }
-                arrive(player, state);
+                if (!arrive(player, state)) {
+                    fail(player, state, ARRIVAL_FAILED);
+                    return false;
+                }
             }
             return true;
         }
@@ -351,8 +354,11 @@ public final class AntTransit {
         }
     }
 
-    private static void arrive(ServerPlayer player, State state) {
+    private static boolean arrive(ServerPlayer player, State state) {
         AntTeleportHelper.teleportPlayerWithCompanions(player, state.destination, state.arrival);
+        if (player.level() != state.destination) {
+            return false;
+        }
         boolean glide = false;
         switch (state.style) {
             case ELYTHIA_HOME -> {
@@ -378,6 +384,7 @@ public final class AntTransit {
             }
         }
         arrived(player, state, glide);
+        return true;
     }
 
     private static void arrived(ServerPlayer player, State state, boolean glide) {

@@ -10,6 +10,10 @@ final class Cruise extends BrutalflyAttack {
     private static final double STEP = 0.45D;
     private static final double SPEED = 13.0D;
     private static final double SHORTEST = 0.3D;
+    private static final double UNSEEN_WAIT = 30.0D;
+
+    private double lap;
+    private boolean waits;
 
     Cruise(BrutalflyFight fight) {
         super(fight);
@@ -30,13 +34,23 @@ final class Cruise extends BrutalflyAttack {
         Vec3 center = this.quarrySpot();
         double from = BossGeometry.angleTo(center, this.boss.position());
         BrutalflyFlight flight = this.fly(this.orbit(center, RADIUS, from, this.way(center) * TURN, HEIGHT, STEP), SPEED, SPEED);
-        this.until(this.seconds(flight.end()));
+        this.lap = this.seconds(flight.end());
+        this.waits = this.unseen();
+        this.until(this.waits ? this.lap + UNSEEN_WAIT : this.lap);
     }
 
     @Override
     protected void everyTick(long now) {
+        if (this.waits && !this.unseen()) {
+            this.waits = false;
+            this.until(Math.max(this.lap, this.elapsed()));
+        }
         if (this.elapsed() >= SHORTEST && this.fight.chooser().rested() && this.fight.target() != null) {
             this.endNow();
         }
+    }
+
+    private boolean unseen() {
+        return !this.boss.watched() && this.fight.target() == null;
     }
 }

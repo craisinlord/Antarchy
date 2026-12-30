@@ -106,7 +106,7 @@ public final class AttitudeAdjusterSlamManager {
         if (player.onGround() || player.isInWater() || player.isInLava() || player.isFallFlying() || player.getAbilities().flying || PLAYER_SLAMS.containsKey(player.getUUID())) {
             return false;
         }
-        PLAYER_SLAMS.put(player.getUUID(), new PlayerSlamState(player.getUUID(), hand, player.level().dimension().identifier().toString(), player.level().getGameTime() + SLAM_TIMEOUT_TICKS, player.fallDistance));
+        PLAYER_SLAMS.put(player.getUUID(), new PlayerSlamState(player.getUUID(), player.getItemInHand(hand).copy(), player.level().dimension().identifier().toString(), player.level().getGameTime() + SLAM_TIMEOUT_TICKS, player.fallDistance));
         GravityDirection gravityDirection = GravityRotationUtil.getGravityDownDirection(player) == Direction.UP ? GravityDirection.UP : GravityDirection.DOWN;
         Vec3 motion = player.getDeltaMovement();
         Vec3 localMotion = GravityRotationUtil.vecWorldToPlayer(motion, gravityDirection);
@@ -198,10 +198,7 @@ public final class AttitudeAdjusterSlamManager {
             if (AntarchySettings.attitudeAdjusterBreaksBlocks()) {
                 breakBlocks(level, player, groundPos, gravityDown);
             }
-            ItemStack slamStack = player.getItemInHand(state.hand);
-            if (slamStack.getItem() instanceof AttitudeAdjusterItem) {
-                player.getCooldowns().addCooldown(slamStack, PLAYER_SLAM_COOLDOWN_TICKS);
-            }
+            player.getCooldowns().addCooldown(state.stack, PLAYER_SLAM_COOLDOWN_TICKS);
             iterator.remove();
         }
     }
@@ -322,14 +319,14 @@ public final class AttitudeAdjusterSlamManager {
 
     private static final class PlayerSlamState {
         private final UUID playerId;
-        private final InteractionHand hand;
+        private final ItemStack stack;
         private final String dimensionId;
         private final long expiresAt;
         private final double startFallDistance;
 
-        private PlayerSlamState(UUID playerId, InteractionHand hand, String dimensionId, long expiresAt, double startFallDistance) {
+        private PlayerSlamState(UUID playerId, ItemStack stack, String dimensionId, long expiresAt, double startFallDistance) {
             this.playerId = playerId;
-            this.hand = hand;
+            this.stack = stack;
             this.dimensionId = dimensionId;
             this.expiresAt = expiresAt;
             this.startFallDistance = startFallDistance;

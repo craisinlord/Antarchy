@@ -23,7 +23,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -106,7 +106,7 @@ public final class AttitudeAdjusterSlamManager {
         if (player.onGround() || player.isInWaterOrBubble() || player.isInLava() || player.isFallFlying() || player.getAbilities().flying || PLAYER_SLAMS.containsKey(player.getUUID())) {
             return false;
         }
-        PLAYER_SLAMS.put(player.getUUID(), new PlayerSlamState(player.getUUID(), hand, player.serverLevel().dimension().location().toString(), player.serverLevel().getGameTime() + SLAM_TIMEOUT_TICKS, player.fallDistance));
+        PLAYER_SLAMS.put(player.getUUID(), new PlayerSlamState(player.getUUID(), player.getItemInHand(hand).getItem(), player.serverLevel().dimension().location().toString(), player.serverLevel().getGameTime() + SLAM_TIMEOUT_TICKS, player.fallDistance));
         GravityDirection gravityDirection = GravityRotationUtil.getGravityDownDirection(player) == Direction.UP ? GravityDirection.UP : GravityDirection.DOWN;
         Vec3 motion = player.getDeltaMovement();
         Vec3 localMotion = GravityRotationUtil.vecWorldToPlayer(motion, gravityDirection);
@@ -198,10 +198,7 @@ public final class AttitudeAdjusterSlamManager {
             if (AntarchySettings.attitudeAdjusterBreaksBlocks()) {
                 breakBlocks(level, player, groundPos, gravityDown);
             }
-            ItemStack slamStack = player.getItemInHand(state.hand);
-            if (slamStack.getItem() instanceof AttitudeAdjusterItem item) {
-                player.getCooldowns().addCooldown(item, PLAYER_SLAM_COOLDOWN_TICKS);
-            }
+            player.getCooldowns().addCooldown(state.item, PLAYER_SLAM_COOLDOWN_TICKS);
             iterator.remove();
         }
     }
@@ -322,14 +319,14 @@ public final class AttitudeAdjusterSlamManager {
 
     private static final class PlayerSlamState {
         private final UUID playerId;
-        private final InteractionHand hand;
+        private final Item item;
         private final String dimensionId;
         private final long expiresAt;
         private final float startFallDistance;
 
-        private PlayerSlamState(UUID playerId, InteractionHand hand, String dimensionId, long expiresAt, float startFallDistance) {
+        private PlayerSlamState(UUID playerId, Item item, String dimensionId, long expiresAt, float startFallDistance) {
             this.playerId = playerId;
-            this.hand = hand;
+            this.item = item;
             this.dimensionId = dimensionId;
             this.expiresAt = expiresAt;
             this.startFallDistance = startFallDistance;

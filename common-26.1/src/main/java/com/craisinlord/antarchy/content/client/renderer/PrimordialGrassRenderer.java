@@ -751,7 +751,7 @@ public final class PrimordialGrassRenderer {
             publishDynamic(minecraft);
             if (!DRAW_LIST.isEmpty() && spritesReady) {
                 refreshVanillaVisibility();
-                drawSections(minecraft, eye, camera.getCullFrustum(), level.getGameTime() + partialTick, partialTick);
+                drawSections(minecraft, eye, camera.getCullFrustum(), level.getGameTime() + (double) partialTick, partialTick);
             }
         } catch (RuntimeException | LinkageError exception) {
             PrimordialGrassGpuPass.fail(exception);

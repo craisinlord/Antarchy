@@ -5,9 +5,11 @@ import com.craisinlord.antarchy.content.entity.ant.AntTeleportHelper;
 import com.craisinlord.antarchy.content.throwback.ThrowbackZones;
 import com.craisinlord.antarchy.content.worldgen.elythia.ElythiaArrival;
 import java.util.Comparator;
-import java.util.LinkedHashSet;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CompletableFuture;
+import net.minecraft.Util;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.chat.Component;
@@ -34,27 +36,29 @@ import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public final class PermanentPortalTeleporter {
-    private static final int SEARCH_RADIUS = 24;
+    static final int SEARCH_RADIUS = 24;
     private static final int VERTICAL_SEARCH = 24;
-    private static final int EXISTING_PORTAL_SEARCH_RADIUS = 128;
+    static final int EXISTING_PORTAL_SEARCH_RADIUS = 128;
     private static final int BORDER_MARGIN = SEARCH_RADIUS + 8;
     private static final int ELYTHIA_MIN_ARRIVAL_Y = ElythiaArrival.MIN_ARRIVAL_Y;
 
     private PermanentPortalTeleporter() {
     }
 
+    @Nullable
     public static DimensionTransition createTransition(ServerLevel sourceLevel, Entity entity, BlockPos portalPos, PermanentPortalType type) {
         ServerLevel destination = resolveDestination(sourceLevel, type);
         if (destination == null) {
-            return new DimensionTransition(sourceLevel, entity, DimensionTransition.DO_NOTHING);
+            return null;
         }
 
-        Vec3 arrival = findArrivalPosition(sourceLevel, entity, destination, portalPos, type);
+        PortalArrivals.Prepared prepared = PortalArrivals.take(sourceLevel, entity, type);
+        Vec3 arrival = findArrivalPosition(entity, destination, prepared != null ? prepared.target() : scaledTarget(sourceLevel, destination, portalPos), prepared != null ? prepared.searchCenter() : null, type);
         if (arrival == null) {
             if (entity instanceof ServerPlayer player) {
                 player.displayClientMessage(Component.translatable("message.antarchy.teleport_arrival_failed"), true);
             }
-            return new DimensionTransition(sourceLevel, entity, DimensionTransition.DO_NOTHING);
+            return null;
         }
         DimensionTransition.PostDimensionTransition postTransition = DimensionTransition.PLAY_PORTAL_SOUND;
         if (entity instanceof ServerPlayer player) {
@@ -73,7 +77,7 @@ public final class PermanentPortalTeleporter {
     }
 
     @Nullable
-    private static ServerLevel resolveDestination(ServerLevel sourceLevel, PermanentPortalType type) {
+    static ServerLevel resolveDestination(ServerLevel sourceLevel, PermanentPortalType type) {
         if (sourceLevel.dimension() == type.primaryDimension()) {
             return sourceLevel.getServer().overworld();
         }
@@ -81,17 +85,14 @@ public final class PermanentPortalTeleporter {
     }
 
     @Nullable
-    private static Vec3 findArrivalPosition(ServerLevel source, Entity entity, ServerLevel destination, BlockPos preferredPos, PermanentPortalType type) {
-        double scale = DimensionType.getTeleportationScale(source.dimensionType(), destination.dimensionType());
-        preferredPos = clampInsideBorder(destination, preferredPos.getX() * scale, preferredPos.getY(), preferredPos.getZ() * scale);
+    private static Vec3 findArrivalPosition(Entity entity, ServerLevel destination, BlockPos preferredPos, @Nullable BlockPos searchCenter, PermanentPortalType type) {
         PermanentPortalShape existing = findExistingPortal(destination, preferredPos, type);
         if (existing != null) {
             Vec3 safePortalPosition = tryFindSafePosition(entity, destination, BlockPos.containing(existing.center()));
             return safePortalPosition != null ? safePortalPosition : existing.center();
         }
 
-        preferredPos = ElythiaArrival.nearestPlateau(destination, preferredPos);
-        preferredPos = clampInsideBorder(destination, preferredPos.getX(), preferredPos.getY(), preferredPos.getZ());
+        preferredPos = searchCenter != null ? searchCenter : searchCenter(destination, preferredPos);
         AntTeleportHelper.loadArrivalSearchArea(destination, preferredPos, SEARCH_RADIUS);
         Vec3 safe = findSafeArrivalPosition(entity, destination, preferredPos, type);
         if (safe != null) {
@@ -103,6 +104,20 @@ public final class PermanentPortalTeleporter {
         }
 
         return createFallbackPortal(destination, fallbackArrivalPos(destination, preferredPos, type), type);
+    }
+
+    static BlockPos scaledTarget(ServerLevel source, ServerLevel destination, BlockPos portalPos) {
+        double scale = DimensionType.getTeleportationScale(source.dimensionType(), destination.dimensionType());
+        return clampInsideBorder(destination, portalPos.getX() * scale, portalPos.getY(), portalPos.getZ() * scale);
+    }
+
+    static BlockPos searchCenter(ServerLevel destination, BlockPos target) {
+        BlockPos plateau = ElythiaArrival.nearestPlateau(destination, target);
+        return clampInsideBorder(destination, plateau.getX(), plateau.getY(), plateau.getZ());
+    }
+
+    static CompletableFuture<BlockPos> searchCenterAsync(ServerLevel destination, BlockPos target) {
+        return CompletableFuture.supplyAsync(() -> searchCenter(destination, target), Util.backgroundExecutor());
     }
 
     private static BlockPos clampInsideBorder(ServerLevel destination, double x, double y, double z) {
@@ -133,17 +148,11 @@ public final class PermanentPortalTeleporter {
     }
 
     @Nullable
-    private static PermanentPortalShape findExistingPortal(ServerLevel level, BlockPos center, PermanentPortalType type) {
+    static PermanentPortalShape findExistingPortal(ServerLevel level, BlockPos center, PermanentPortalType type) {
         PoiManager poiManager = level.getPoiManager();
         poiManager.ensureLoadedAndValid(level, center, EXISTING_PORTAL_SEARCH_RADIUS);
         Block portalBlock = type.portalBlock();
-        List<BlockPos> candidates = poiManager.getInSquare(
-                        holder -> holder.is(type.poiKey()), center, EXISTING_PORTAL_SEARCH_RADIUS, PoiManager.Occupancy.ANY)
-                .map(PoiRecord::getPos)
-                .filter(level.getWorldBorder()::isWithinBounds)
-                .sorted(Comparator.<BlockPos>comparingDouble(pos -> horizontalDistanceSqr(pos, center))
-                        .thenComparingInt(pos -> Math.abs(pos.getY() - center.getY())))
-                .toList();
+        List<BlockPos> candidates = portalCandidates(level, center, type);
         for (BlockPos pos : candidates) {
             BlockState state = level.getBlockState(pos);
             if (!state.is(portalBlock) || !state.hasProperty(BlockStateProperties.HORIZONTAL_AXIS)) {
@@ -155,6 +164,16 @@ public final class PermanentPortalTeleporter {
             }
         }
         return null;
+    }
+
+    static List<BlockPos> portalCandidates(ServerLevel level, BlockPos center, PermanentPortalType type) {
+        return level.getPoiManager().getInSquare(
+                        holder -> holder.is(type.poiKey()), center, EXISTING_PORTAL_SEARCH_RADIUS, PoiManager.Occupancy.ANY)
+                .map(PoiRecord::getPos)
+                .filter(level.getWorldBorder()::isWithinBounds)
+                .sorted(Comparator.<BlockPos>comparingDouble(pos -> horizontalDistanceSqr(pos, center))
+                        .thenComparingInt(pos -> Math.abs(pos.getY() - center.getY())))
+                .toList();
     }
 
     private static double horizontalDistanceSqr(BlockPos a, BlockPos b) {
@@ -170,10 +189,13 @@ public final class PermanentPortalTeleporter {
             return findSafeArrivalPositionInYRange(entity, destination, preferredPos, yRange[0], yRange[1]);
         }
 
-        Set<BlockPos> candidates = new LinkedHashSet<>();
+        Set<BlockPos> tried = new HashSet<>();
         boolean elythia = destination.dimension() == PermanentPortalType.ELYTHIA.primaryDimension();
         if (!elythia) {
-            addCandidate(candidates, preferredPos);
+            Vec3 safe = tryAround(entity, destination, preferredPos, tried);
+            if (safe != null) {
+                return safe;
+            }
         }
 
         for (int radius = 0; radius <= SEARCH_RADIUS; radius++) {
@@ -183,43 +205,45 @@ public final class PermanentPortalTeleporter {
                         continue;
                     }
 
-                    BlockPos horizontalPos = preferredPos.offset(xOff, 0, zOff);
-                    if (destination.hasChunkAt(horizontalPos)) {
-                        BlockPos surface = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, horizontalPos);
-                        if (elythia) {
-                            candidates.add(surface);
-                            candidates.add(surface.above());
-                        } else {
-                            addCandidate(candidates, surface);
-                            addCandidate(candidates, destination.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, horizontalPos));
-                        }
-                    }
-                    if (!elythia) {
-                        for (int yOff = 0; yOff <= VERTICAL_SEARCH; yOff++) {
-                            addCandidate(candidates, horizontalPos.above(yOff));
-                            if (yOff > 0) {
-                                addCandidate(candidates, horizontalPos.below(yOff));
-                            }
-                        }
+                    Vec3 safe = tryColumn(entity, destination, preferredPos.offset(xOff, 0, zOff), elythia, tried);
+                    if (safe != null) {
+                        return safe;
                     }
                 }
             }
         }
 
-        if (elythia) {
-            addCandidate(candidates, preferredPos);
-        }
+        return elythia ? tryAround(entity, destination, preferredPos, tried) : null;
+    }
 
-        for (BlockPos candidate : candidates) {
-            if (elythia && candidate.getY() < ELYTHIA_MIN_ARRIVAL_Y) {
-                continue;
+    @Nullable
+    private static Vec3 tryColumn(Entity entity, ServerLevel destination, BlockPos column, boolean elythia, Set<BlockPos> tried) {
+        if (destination.hasChunkAt(column)) {
+            BlockPos surface = destination.getHeightmapPos(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, column);
+            if (elythia) {
+                Vec3 safe = tryCandidate(entity, destination, surface, tried);
+                return safe != null ? safe : tryCandidate(entity, destination, surface.above(), tried);
             }
-            Vec3 safe = tryFindSafePosition(entity, destination, candidate);
+            Vec3 safe = tryAround(entity, destination, surface, tried);
+            if (safe == null) {
+                safe = tryAround(entity, destination, destination.getHeightmapPos(Heightmap.Types.WORLD_SURFACE, column), tried);
+            }
             if (safe != null) {
                 return safe;
             }
         }
-
+        if (elythia) {
+            return null;
+        }
+        for (int yOff = 0; yOff <= VERTICAL_SEARCH; yOff++) {
+            Vec3 safe = tryAround(entity, destination, column.above(yOff), tried);
+            if (safe == null && yOff > 0) {
+                safe = tryAround(entity, destination, column.below(yOff), tried);
+            }
+            if (safe != null) {
+                return safe;
+            }
+        }
         return null;
     }
 
@@ -246,16 +270,24 @@ public final class PermanentPortalTeleporter {
         return null;
     }
 
-    private static void addCandidate(Set<BlockPos> candidates, @Nullable BlockPos pos) {
-        if (pos == null) {
-            return;
+    @Nullable
+    private static Vec3 tryAround(Entity entity, ServerLevel destination, BlockPos pos, Set<BlockPos> tried) {
+        Vec3 safe = tryCandidate(entity, destination, pos, tried);
+        if (safe == null) {
+            safe = tryCandidate(entity, destination, pos.above(), tried);
         }
+        return safe != null ? safe : tryCandidate(entity, destination, pos.below(), tried);
+    }
 
-        candidates.add(pos);
-        candidates.add(pos.above());
-        if (pos.getY() > Integer.MIN_VALUE) {
-            candidates.add(pos.below());
+    @Nullable
+    private static Vec3 tryCandidate(Entity entity, ServerLevel destination, BlockPos pos, Set<BlockPos> tried) {
+        if (!tried.add(pos)) {
+            return null;
         }
+        if (destination.dimension() == PermanentPortalType.ELYTHIA.primaryDimension() && pos.getY() < ELYTHIA_MIN_ARRIVAL_Y) {
+            return null;
+        }
+        return tryFindSafePosition(entity, destination, pos);
     }
 
     @Nullable

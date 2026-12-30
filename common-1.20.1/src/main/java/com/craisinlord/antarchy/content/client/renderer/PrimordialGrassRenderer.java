@@ -749,7 +749,7 @@ public final class PrimordialGrassRenderer {
             refreshVanillaVisibility();
             Frustum frustum = new Frustum(modelViewMatrix, projectionMatrix);
             frustum.prepare(eye.x, eye.y, eye.z);
-            drawSections(minecraft, eye, frustum, modelViewMatrix, level.getGameTime() + partialTick, partialTick);
+            drawSections(minecraft, eye, frustum, modelViewMatrix, level.getGameTime() + (double) partialTick, partialTick);
         }
         frameNanos += (System.nanoTime() - started - frameNanos) * TIME_SMOOTHING;
     }

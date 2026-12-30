@@ -10,6 +10,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.stats.Stats;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
@@ -139,16 +140,17 @@ public class AntNestBlock extends BaseEntityBlock {
     public void playerDestroy(Level level, Player player, BlockPos pos, BlockState state, BlockEntity blockEntity, ItemStack stack) {
         var silkTouch = level.registryAccess().lookupOrThrow(Registries.ENCHANTMENT).getOrThrow(Enchantments.SILK_TOUCH);
         boolean hasSilkTouch = EnchantmentHelper.getItemEnchantmentLevel(silkTouch, stack) > 0;
-        ItemStack droppedNest = hasSilkTouch ? this.getCloneItemStack(level, pos, state) : ItemStack.EMPTY;
 
-        super.playerDestroy(level, player, pos, state, blockEntity, stack);
-
-        if (hasSilkTouch) {
-            if (!droppedNest.isEmpty() && level instanceof ServerLevel serverLevel) {
-                Block.popResource(serverLevel, pos, droppedNest);
-            }
+        if (hasSilkTouch && this.populateInitialAnts && blockEntity instanceof AntNestBlockEntity silkedNest) {
+            player.awardStat(Stats.BLOCK_MINED.get(this));
+            player.causeFoodExhaustion(0.005F);
+            ItemStack droppedNest = new ItemStack(this);
+            BlockItem.setBlockEntityData(droppedNest, AntarchyObjects.ANT_NEST_BLOCK_ENTITY.get(), silkedNest.saveWithoutMetadata(level.registryAccess()));
+            Block.popResource(level, pos, droppedNest);
             return;
         }
+
+        super.playerDestroy(level, player, pos, state, blockEntity, stack);
 
         if (blockEntity instanceof AntNestBlockEntity nestBlockEntity && level instanceof ServerLevel serverLevel) {
             nestBlockEntity.releaseAll(serverLevel);

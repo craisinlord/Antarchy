@@ -17,14 +17,30 @@ final class GustAttack extends BrutalflyAttack {
     private static final double LEAVE_SPEED = 6.0D;
     private static final double OUT_SPEED = 16.0D;
     private static final double SETTLE = 0.1D;
+    private static final double FIRST_DROP = 1.0D;
+    private static final double DROP_GAP = 0.4D;
+    private static final double DROP_FALL = 1.0D;
+    private static final double PUDDLES_BEHIND = 6.5D;
+    private static final double PUDDLES_APART = 2.5D;
+    private static final double BLAST_AFTER = 0.9D;
+    private static final double BLAST_REACH = 24.0D;
+    private static final double BLAST_HALF_ANGLE = 0.3D;
+    private static final double BLAST_HOLD = 0.15D;
+
+    private final boolean blast;
 
     GustAttack(BrutalflyFight fight) {
+        this(fight, false);
+    }
+
+    GustAttack(BrutalflyFight fight, boolean blast) {
         super(fight);
+        this.blast = blast;
     }
 
     @Override
     protected BrutalflyAction action() {
-        return BrutalflyAction.GLIDE;
+        return BrutalflyAction.FLY;
     }
 
     @Override
@@ -37,6 +53,9 @@ final class GustAttack extends BrutalflyAttack {
         double arrive = this.seconds(flight.end());
         double gust = arrive + FACE;
         double out = gust + PEEL;
+        if (this.blast) {
+            this.layPuddles(target, BossGeometry.angleTo(hover, target), Math.max(BrutalflyGlobs.SHOT_FLASH, arrive - FIRST_DROP));
+        }
         this.at(arrive, () -> {
             this.show(BrutalflyAction.HOVER, arrive);
             this.track();
@@ -48,10 +67,31 @@ final class GustAttack extends BrutalflyAttack {
         this.until(out + SETTLE);
     }
 
+    private void layPuddles(Vec3 target, double back, double release) {
+        Vec3 sticky = this.fight.onFloor(BossGeometry.off(target, back, PUDDLES_BEHIND, PUDDLES_APART));
+        Vec3 poison = this.fight.onFloor(BossGeometry.off(target, back, PUDDLES_BEHIND, -PUDDLES_APART));
+        BrutalflyGlobs.bomb(this, release, DROP_FALL, sticky, BrutalflyOrbEntity.Variant.STICKY);
+        BrutalflyGlobs.bomb(this, release + DROP_GAP, DROP_FALL, poison, BrutalflyOrbEntity.Variant.POISON);
+    }
+
+    private void blast(double gust, Vec3 under, double angle) {
+        double blow = gust + BLAST_AFTER;
+        this.fight.strike(new BrutalflyStrike(this.wedge(under, BLAST_REACH, BLAST_HALF_ANGLE, angle, gust, blow, BLAST_HOLD), BrutalflyStrike.Kind.GUST, () -> {
+            this.sound(BrutalflySounds.WHOOSH, 3.0F, 0.6F);
+            for (double ahead = 5.0D; ahead < BLAST_REACH; ahead += 5.0D) {
+                this.fight.effects().wingDust(this.fight.onFloor(BossGeometry.off(under, angle, ahead)), ahead * BLAST_HALF_ANGLE);
+            }
+        }));
+    }
+
     private void gust(double gust) {
         this.hold();
         Vec3 under = this.ground();
-        this.fight.twist(new BrutalflyTwister(this.fight, this.tick(gust), under, BossGeometry.angleTo(under, this.quarrySpot())));
+        double angle = BossGeometry.angleTo(under, this.quarrySpot());
+        this.fight.twist(new BrutalflyTwister(this.fight, this.tick(gust), under, angle));
+        if (this.blast) {
+            this.blast(gust, under, angle);
+        }
         this.sound(BrutalflySounds.WINGS, 3.0F, 1.1F);
         this.fight.effects().wingDust(this.ground(), BrutalflyTwister.RADIUS);
     }

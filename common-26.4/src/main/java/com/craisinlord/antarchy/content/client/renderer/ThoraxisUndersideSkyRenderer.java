@@ -92,7 +92,7 @@ public final class ThoraxisUndersideSkyRenderer {
         }
         Minecraft minecraft = Minecraft.getInstance();
         boolean skip = minecraft.gameRenderer.mainCamera() != camera;
-        double time = minecraft.level == null ? 0.0D : minecraft.level.getGameTime() + partialTick;
+        double time = minecraft.level == null ? 0.0D : minecraft.level.getGameTime() + (double) partialTick;
         STATES.put(skyState, new State(skip, time, partialTick));
     }
 

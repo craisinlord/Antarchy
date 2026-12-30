@@ -46,7 +46,7 @@ public class LucidEyeProjectileEntity extends ThrowableItemProjectile {
         super.onHit(hitResult);
 
         if (this.level() instanceof ServerLevel serverLevel) {
-            LivingEntity owner = this.getOwner() instanceof LivingEntity le ? le : null;
+            LivingEntity owner = this.getOwner() instanceof LivingEntity le && le.level() == serverLevel ? le : null;
             if (owner != null) {
                 Vec3 destination = hitResult.getLocation();
                 owner.resetFallDistance();

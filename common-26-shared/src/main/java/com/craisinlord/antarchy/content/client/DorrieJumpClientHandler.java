@@ -44,13 +44,13 @@ public final class DorrieJumpClientHandler {
     }
 
     private static void resetAll() {
-        if (wasPressingJump) {
+        if (wasPressingJump && Minecraft.getInstance().getConnection() != null) {
             AntarchyNetwork.sendToServer(new DorrieJumpInputPayload(false));
-            wasPressingJump = false;
         }
-        if (wasPressingCharge) {
+        if (wasPressingCharge && Minecraft.getInstance().getConnection() != null) {
             AntarchyNetwork.sendToServer(new DorrieChargeJumpPayload(false));
-            wasPressingCharge = false;
         }
+        wasPressingJump = false;
+        wasPressingCharge = false;
     }
 }

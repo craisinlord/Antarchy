@@ -42,6 +42,7 @@ final class AntzillaChooser {
     private static final double ROAR_ROOM = 18.0D;
     private static final float ROAR_CHANCE = 0.12F;
     private static final int ROAR_COOLDOWN_TICKS = 40 * 20;
+    private static final int PULSE_COOLDOWN_TICKS = 45 * 20;
     private static final double CHARGED_WEIGHT = 3.0D;
     private static final double BAIT_WEIGHT = 6.0D;
 
@@ -57,6 +58,7 @@ final class AntzillaChooser {
     private long restUntil;
     private long lastLaser = Long.MIN_VALUE / 2;
     private long lastRoar;
+    private long lastPulse;
     private long turnsAgain;
     private boolean justSat;
     private boolean justLeft;
@@ -156,7 +158,7 @@ final class AntzillaChooser {
             return this.fromMiddle(new FeedingMoves.CallFeast(this.fight));
         }
         if (feeding.takeSavour()) {
-            return new SmallMoves.Roar(this.fight);
+            return this.pulse();
         }
         if (this.someoneUnder()) {
             return this.shakeOff(eating);
@@ -192,6 +194,9 @@ final class AntzillaChooser {
             this.lastRoar = this.fight.now();
             return new SmallMoves.Roar(this.fight);
         }
+        if (!eating && this.pulseDue()) {
+            return this.pulse();
+        }
         double distance = target.distanceTo(this.boss) - Math.max(0.0D, target.getBbWidth() * 0.5D - GroundMark.PLAYER_PADDING);
         if (this.boss.stage() == AntzillaEntity.CLAWS && this.lesson < LESSONS.length) {
             AntzillaAttack taught = this.teach(distance);
@@ -225,6 +230,21 @@ final class AntzillaChooser {
             this.offer(choices, Move.VOLLEY, distance > 14.0D ? 4.0D : 2.0D, distance);
         }
         return this.drawOr(choices, distance);
+    }
+
+    private boolean pulseDue() {
+        if (this.boss.stage() != AntzillaEntity.CLOSE_QUARTERS || this.fight.feeding().pulses() == 0 || this.fight.players().isEmpty()) {
+            return false;
+        }
+        if (this.lastPulse == 0L) {
+            this.lastPulse = this.fight.now();
+        }
+        return this.fight.now() - this.lastPulse >= PULSE_COOLDOWN_TICKS;
+    }
+
+    private AntzillaAttack pulse() {
+        this.lastPulse = this.fight.now();
+        return this.fromMiddle(new PulseAttack(this.fight, this.fight.feeding().pulses()));
     }
 
     private boolean roomToRoar() {

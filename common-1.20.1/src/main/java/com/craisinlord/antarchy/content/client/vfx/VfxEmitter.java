@@ -495,10 +495,10 @@ public final class VfxEmitter extends Particle implements VfxKeyed {
             right.mul(sx);
             upward.mul(sy);
             float[] box = this.uvBox(bit, scope);
-            float u0 = fx.sprite.getU(box[0]);
-            float u1 = fx.sprite.getU(box[1]);
-            float v0 = fx.sprite.getV(box[2]);
-            float v1 = fx.sprite.getV(box[3]);
+            float u0 = fx.sprite.getU(16.0F * box[0]);
+            float u1 = fx.sprite.getU(16.0F * box[1]);
+            float v0 = fx.sprite.getV(16.0F * box[2]);
+            float v1 = fx.sprite.getV(16.0F * box[3]);
             float red = 1.0F;
             float green = 1.0F;
             float blue = 1.0F;

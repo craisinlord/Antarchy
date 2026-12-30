@@ -113,9 +113,9 @@ public final class ElythiaSkyRenderer {
         state.rainLevel = rainLevel;
         state.starBrightness = starBrightness;
         state.dayTime = level.getOverworldClockTime();
-        state.gameTime = level.getGameTime() + partialTick;
+        state.gameTime = level.getGameTime() + (double) partialTick;
         state.partialTick = partialTick;
-        state.timeDegrees = (dayTime + partialTick) * (360.0D / 24000.0D);
+        state.timeDegrees = (dayTime + (double) partialTick) * (360.0D / 24000.0D);
         state.sunAngle = timeOfDay * Mth.TWO_PI;
         state.sunriseColor = sunriseColor(timeOfDay);
         float renderDistance = Math.max(minecraft.options.getEffectiveRenderDistance() * 16.0F, 32.0F);

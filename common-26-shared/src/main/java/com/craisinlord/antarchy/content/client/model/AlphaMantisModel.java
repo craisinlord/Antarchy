@@ -15,15 +15,19 @@ public class AlphaMantisModel extends GeoModel<AlphaMantisEntity> {
     private static final Identifier TORN_TEXTURE = skin("alpha_mantis_torn");
     private static final Identifier GLIMMER_TEXTURE = skin("alpha_mantis_glimmer");
     private static final Identifier TORN_GLIMMER_TEXTURE = skin("alpha_mantis_torn_glimmer");
-    private static final Identifier EMISSIVE_TEXTURE = skin("alpha_mantis_glimmer_emissive");
-    private static final Identifier TORN_EMISSIVE_TEXTURE = skin("alpha_mantis_torn_glimmer_emissive");
+    private static final Identifier EMISSIVE_TEXTURE = skin("alpha_mantis_emissive");
+    private static final Identifier GLIMMER_EMISSIVE_TEXTURE = skin("alpha_mantis_glimmer_emissive");
+    private static final Identifier TORN_GLIMMER_EMISSIVE_TEXTURE = skin("alpha_mantis_torn_glimmer_emissive");
 
     private static Identifier skin(String name) {
         return Antarchy.id("textures/entity/alpha_mantis/" + name + ".png");
     }
 
     public static Identifier emissiveTexture(GeoRenderState renderState) {
-        return renderState.getOrDefaultGeckolibData(TORN, false) ? TORN_EMISSIVE_TEXTURE : EMISSIVE_TEXTURE;
+        if (!renderState.getOrDefaultGeckolibData(GLIMMER_ECHO, false)) {
+            return EMISSIVE_TEXTURE;
+        }
+        return renderState.getOrDefaultGeckolibData(TORN, false) ? TORN_GLIMMER_EMISSIVE_TEXTURE : GLIMMER_EMISSIVE_TEXTURE;
     }
 
     @Override

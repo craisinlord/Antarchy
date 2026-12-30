@@ -6,81 +6,21 @@
         "items": [
           {
             "items": [
-              "antarchy:white_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:orange_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:magenta_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:light_blue_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:yellow_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:lime_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:pink_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:gray_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:light_gray_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:cyan_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:purple_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:blue_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:brown_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:green_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
-              "antarchy:red_truffalo_tuft"
-            ]
-          },
-          {
-            "items": [
+              "antarchy:white_truffalo_tuft",
+              "antarchy:orange_truffalo_tuft",
+              "antarchy:magenta_truffalo_tuft",
+              "antarchy:light_blue_truffalo_tuft",
+              "antarchy:yellow_truffalo_tuft",
+              "antarchy:lime_truffalo_tuft",
+              "antarchy:pink_truffalo_tuft",
+              "antarchy:gray_truffalo_tuft",
+              "antarchy:light_gray_truffalo_tuft",
+              "antarchy:cyan_truffalo_tuft",
+              "antarchy:purple_truffalo_tuft",
+              "antarchy:blue_truffalo_tuft",
+              "antarchy:brown_truffalo_tuft",
+              "antarchy:green_truffalo_tuft",
+              "antarchy:red_truffalo_tuft",
               "antarchy:black_truffalo_tuft"
             ]
           }

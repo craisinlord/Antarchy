@@ -101,13 +101,11 @@ public final class AntzillaFeeding {
 
     private void takeHeart(Player player, ItemStack stack) {
         if (this.ant.level().getDifficulty() == Difficulty.PEACEFUL) {
-            this.ant.playSound(SoundEvents.VILLAGER_NO, 1.0F, 0.5F);
-            this.puff(6);
+            this.refuse(player, "peaceful");
             return;
         }
-        if (!AntzillaEntity.canBreakBlocks(this.ant.level()) && !this.roomAbove()) {
-            this.ant.playSound(SoundEvents.VILLAGER_NO, 1.0F, 0.5F);
-            this.puff(6);
+        if (!AntzillaEntity.canBuildArena() && !this.roomAbove()) {
+            this.refuse(player, "no_room");
             return;
         }
         if (!player.getAbilities().instabuild) {
@@ -119,6 +117,12 @@ public final class AntzillaFeeding {
         }
         this.ant.getNavigation().stop();
         this.ant.playSound(SoundEvents.WARDEN_HEARTBEAT, 2.0F, 0.7F);
+    }
+
+    private void refuse(Player player, String reason) {
+        this.ant.playSound(SoundEvents.VILLAGER_NO, 1.0F, 0.5F);
+        this.puff(6);
+        player.displayClientMessage(Component.translatable("message.antarchy.fission_heart." + reason), true);
     }
 
     private boolean roomAbove() {

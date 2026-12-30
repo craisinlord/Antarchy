@@ -2,6 +2,7 @@ package com.craisinlord.antarchy.content.entity.emperor;
 
 import com.craisinlord.antarchy.content.boss.BossFightCore;
 import com.craisinlord.antarchy.content.boss.BossGeometry;
+import com.craisinlord.anthology.boss.BossArmor;
 import com.craisinlord.anthology.boss.ground.FightFloor;
 import com.craisinlord.anthology.boss.ground.GroundMark;
 import com.craisinlord.antarchy.content.damage.AntarchyDamageSources;
@@ -27,9 +28,7 @@ public final class EmperorFight {
     private static final double[] SPEEDS = {1.1D, 1.18D, 1.25D};
     private static final double FOE_RANGE = 48.0D;
     private static final float VENOMED_DAMAGE = 1.35F;
-    private static final float HIT_SCALE = 2.2F;
-    private static final double ARMOR_SOFTENING = 0.5D;
-    private static final float MOST_RAISED = 40.0F;
+    static final float HIT_SCALE = 2.2F;
     private static final double SHELL_CLEARANCE = 3.4D;
     private static final int FLOOR_STALE_TICKS = 60;
     private static final double LANE_PUSH_FORWARD = 0.5D;
@@ -238,7 +237,7 @@ public final class EmperorFight {
         if (kind == EmperorStrike.Kind.SWEEP && victim instanceof Player player && player.isBlocking()) {
             player.disableShield();
         }
-        boolean hurt = victim.hurt(source, this.throughArmor(victim, source, damage));
+        boolean hurt = victim.hurt(source, BossArmor.soften(this.level, victim, source, damage));
         if (kind.venom && (hurt || kind == EmperorStrike.Kind.POOL)) {
             this.venom.mark(victim);
         }
@@ -248,10 +247,6 @@ public final class EmperorFight {
         Vec3 away = BossGeometry.awayFrom(strike.mark, victim, LANE_PUSH_FORWARD);
         victim.push(away.x * kind.knockback, 0.3D, away.z * kind.knockback);
         victim.hurtMarked = true;
-    }
-
-    private float throughArmor(LivingEntity victim, DamageSource source, float damage) {
-        return BossFightCore.throughArmor(this.level, victim, source, damage, ARMOR_SOFTENING, MOST_RAISED);
     }
 
     private boolean canHit(LivingEntity entity) {
@@ -305,6 +300,10 @@ public final class EmperorFight {
             reach = Math.max(reach, mark.reach());
         }
         return BossFightCore.staysFair(this.level, this::floor, this.boss::canTargetEntity, before, added, reach, true, this.now(), -1);
+    }
+
+    public boolean hitStone(LivingEntity attacker, float amount) {
+        return this.attack instanceof StoneAttack stone && stone.chip(attacker, amount);
     }
 
     void addProp(Entity entity) {

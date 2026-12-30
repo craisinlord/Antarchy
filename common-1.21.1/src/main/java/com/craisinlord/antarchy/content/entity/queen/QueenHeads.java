@@ -41,6 +41,13 @@ public final class QueenHeads {
         }
     }
 
+    public void matchTotal(float left) {
+        float total = this.total();
+        if (this.split && total > 0.0F && left > 0.0F) {
+            this.scale(left / total);
+        }
+    }
+
     public float total() {
         float total = 0.0F;
         for (float left : this.health) {

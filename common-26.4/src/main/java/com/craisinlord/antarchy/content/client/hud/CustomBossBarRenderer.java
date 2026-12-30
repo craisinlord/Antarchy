@@ -18,6 +18,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Util;
 import net.minecraft.world.BossEvent;
 import net.minecraft.world.entity.Entity;
 
@@ -25,7 +26,9 @@ public final class CustomBossBarRenderer {
     private static final int BAR_WIDTH = 182;
     private static final int BAR_HEIGHT = 5;
     private static final int GLOBAL_Y_OFFSET = 15;
+    private static final long MISS_MILLIS = 500L;
     private static final Map<UUID, Textures> TEXTURES_BY_BOSS_ID = new HashMap<>();
+    private static final Map<UUID, Long> MISSED_AT = new HashMap<>();
 
     private static final Map<Class<? extends Entity>, Textures> BY_ENTITY_CLASS = Map.of(
             KrakenEntity.class, textures("blue", "kraken", 204, 56, 4),
@@ -83,6 +86,11 @@ public final class CustomBossBarRenderer {
         if (cached != null) {
             return cached;
         }
+        long now = Util.getMillis();
+        Long missed = MISSED_AT.get(bossEvent.getId());
+        if (missed != null && now - missed < MISS_MILLIS) {
+            return null;
+        }
 
         Entity entity = findEntity(bossEvent.getId());
         if (entity != null) {
@@ -96,6 +104,8 @@ public final class CustomBossBarRenderer {
         Textures fallback = BY_LOCALIZED_NAME_AND_COLOR.get(key(bossEvent.getName().getString(), bossEvent.getColor()));
         if (fallback != null) {
             TEXTURES_BY_BOSS_ID.put(bossEvent.getId(), fallback);
+        } else {
+            MISSED_AT.put(bossEvent.getId(), now);
         }
         return fallback;
     }

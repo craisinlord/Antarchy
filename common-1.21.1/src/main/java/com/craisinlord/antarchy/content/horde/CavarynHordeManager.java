@@ -451,7 +451,7 @@ public final class CavarynHordeManager {
                 data.setDirty();
             }
             if (encounter.phase == Phase.RECOVERY && gameTime >= encounter.recoveryEndsAt) {
-                fadeAttentionNear(data, encounter.center, 70);
+                fadeAttentionNear(level, data, encounter.center, 70);
                 iterator.remove();
                 data.setDirty();
             }
@@ -932,8 +932,10 @@ public final class CavarynHordeManager {
             data.encounters.clear();
             dirty = true;
         }
-        for (ServerPlayer player : level.players()) {
-            AntarchyNetwork.sendToPlayer(player, new HordeIntensityPayload(0.0F));
+        if (dirty || level.getGameTime() % PLAYER_CHECK_INTERVAL == 0L) {
+            for (ServerPlayer player : level.players()) {
+                AntarchyNetwork.sendToPlayer(player, new HordeIntensityPayload(0.0F));
+            }
         }
         if (dirty) {
             data.setDirty();
@@ -987,9 +989,12 @@ public final class CavarynHordeManager {
         return new BlockPos(x / count, y / count, z / count);
     }
 
-    private static void fadeAttentionNear(HordeData data, BlockPos center, int amount) {
-        for (PlayerAttention attention : data.players.values()) {
-            if (BlockPos.of(attention.areaKey).distSqr(center) <= GROUP_RADIUS_BLOCKS * GROUP_RADIUS_BLOCKS) {
+    private static void fadeAttentionNear(ServerLevel level, HordeData data, BlockPos center, int amount) {
+        for (Map.Entry<UUID, PlayerAttention> entry : data.players.entrySet()) {
+            PlayerAttention attention = entry.getValue();
+            var player = level.getPlayerByUUID(entry.getKey());
+            BlockPos pos = player != null ? player.blockPosition() : BlockPos.of(attention.areaKey);
+            if (pos.distSqr(center) <= GROUP_RADIUS_BLOCKS * GROUP_RADIUS_BLOCKS) {
                 attention.attention = Math.max(0, attention.attention - amount);
             }
         }

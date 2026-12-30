@@ -66,7 +66,7 @@ final class AntzillaStrike {
     AABB area() {
         double reach = this.mark.reach() + 1.0D;
         return new AABB(this.mark.x() - reach, this.mark.y() - REACH_DOWN, this.mark.z() - reach,
-                this.mark.x() + reach, this.mark.y() + REACH_UP, this.mark.z() + reach);
+                this.mark.x() + reach, this.mark.y() + (this.kind.dome ? reach : REACH_UP), this.mark.z() + reach);
     }
 
     boolean touches(LivingEntity victim, AntzillaGround ground, long now) {
@@ -75,6 +75,13 @@ final class AntzillaStrike {
             return false;
         }
         double height = victim.getY() - this.mark.y();
+        if (this.kind.dome) {
+            double reach = this.mark.reach() + (victim instanceof Player ? GroundMark.PLAYER_PADDING : victim.getBbWidth() * 0.5D);
+            double x = victim.getX() - this.mark.x();
+            double z = victim.getZ() - this.mark.z();
+            double up = Math.max(0.0D, height);
+            return height >= -REACH_DOWN && x * x + up * up + z * z <= reach * reach;
+        }
         if (height > REACH_UP || height < -REACH_DOWN) {
             return false;
         }
@@ -114,7 +121,9 @@ final class AntzillaStrike {
         BELLY(0.65F, 2.6D, 0.8D, AntarchyDamageTypes.ANTZILLA_BELLY, 0, 0),
         EMERGE(0.4F, 1.4D, 0.6D, AntarchyDamageTypes.ANTZILLA_EMERGE, 0, 0),
         LASER(0.4F, 0.2D, 0.1D, AntarchyDamageTypes.ANTZILLA_LASER, 100, 1),
-        MELTDOWN(3.0F, 3.0D, 1.0D, AntarchyDamageTypes.ANTZILLA_MELTDOWN, 200, 2);
+        FLAK(0.35F, 0.0D, 0.0D, AntarchyDamageTypes.ANTZILLA_SHOT, 60, 0),
+        PULSE(1.0F, 1.4D, 0.4D, AntarchyDamageTypes.ANTZILLA_PULSE, 160, 1, true),
+        MELTDOWN(3.0F, 3.0D, 1.0D, AntarchyDamageTypes.ANTZILLA_MELTDOWN, 200, 2, true);
 
         final float damage;
         final double knockback;
@@ -122,14 +131,20 @@ final class AntzillaStrike {
         final ResourceKey<DamageType> type;
         final int irradiates;
         final int irradiateLevel;
+        final boolean dome;
 
         Kind(float damage, double knockback, double lift, ResourceKey<DamageType> type, int irradiates, int irradiateLevel) {
+            this(damage, knockback, lift, type, irradiates, irradiateLevel, false);
+        }
+
+        Kind(float damage, double knockback, double lift, ResourceKey<DamageType> type, int irradiates, int irradiateLevel, boolean dome) {
             this.type = type;
             this.irradiates = irradiates;
             this.irradiateLevel = irradiateLevel;
             this.damage = damage;
             this.knockback = knockback;
             this.lift = lift;
+            this.dome = dome;
         }
     }
 }

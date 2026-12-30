@@ -384,9 +384,9 @@ final class KrakenWaterRenderer {
             switch (direction) {
                 case UP -> {
                     float u0 = this.still.getU(0.0F);
-                    float u1 = this.still.getU(1.0F);
+                    float u1 = this.still.getU(16.0F);
                     float v0 = this.still.getV(0.0F);
-                    float v1 = this.still.getV(1.0F);
+                    float v1 = this.still.getV(16.0F);
                     this.vertex(x0, y1, z0, u0, v0, nx, ny, nz);
                     this.vertex(x0, y1, z1, u0, v1, nx, ny, nz);
                     this.vertex(x1, y1, z1, u1, v1, nx, ny, nz);
@@ -394,9 +394,9 @@ final class KrakenWaterRenderer {
                 }
                 case DOWN -> {
                     float u0 = this.still.getU(0.0F);
-                    float u1 = this.still.getU(1.0F);
+                    float u1 = this.still.getU(16.0F);
                     float v0 = this.still.getV(0.0F);
-                    float v1 = this.still.getV(1.0F);
+                    float v1 = this.still.getV(16.0F);
                     this.vertex(x0, y0, z0, u0, v0, nx, ny, nz);
                     this.vertex(x1, y0, z0, u1, v0, nx, ny, nz);
                     this.vertex(x1, y0, z1, u1, v1, nx, ny, nz);
@@ -404,9 +404,9 @@ final class KrakenWaterRenderer {
                 }
                 default -> {
                     float u0 = this.flowing.getU(0.0F);
-                    float u1 = this.flowing.getU(0.5F);
-                    float v0 = this.flowing.getV((1.0F - top) * 0.5F);
-                    float v1 = this.flowing.getV(0.5F);
+                    float u1 = this.flowing.getU(8.0F);
+                    float v0 = this.flowing.getV(16.0F * (1.0F - top) * 0.5F);
+                    float v1 = this.flowing.getV(8.0F);
                     float ax = direction == Direction.EAST ? x1 : x0;
                     float az = direction == Direction.SOUTH ? z1 : z0;
                     if (direction == Direction.NORTH || direction == Direction.SOUTH) {

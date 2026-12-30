@@ -15,6 +15,9 @@ public abstract class WaterlikeFluidLivingEntityMixin {
     @Inject(method = "travel", at = @At("HEAD"), cancellable = true)
     private void antarchy$moveInCustomWaterlikeFluid(Vec3 travelVector, CallbackInfo ci) {
         LivingEntity entity = (LivingEntity) (Object) this;
+        if (entity instanceof Player player && player.getAbilities().flying) {
+            return;
+        }
         if (CustomFluidPhysicsChecks.isTouchingAntiwater(entity) || !CustomFluidPhysicsChecks.isTouchingWaterlikeFluid(entity)) {
             return;
         }
@@ -34,11 +37,7 @@ public abstract class WaterlikeFluidLivingEntityMixin {
             motion = new Vec3(motion.x, 0.2D, motion.z);
         }
 
-        boolean flying = entity instanceof Player player && player.getAbilities().flying;
-        double verticalDrift = verticalInput * 0.04D;
-        if (!flying) {
-            verticalDrift -= 0.004D;
-        }
+        double verticalDrift = verticalInput * 0.04D - 0.004D;
 
         Vec3 nextMotion = new Vec3(
                 motion.x * 0.8D,

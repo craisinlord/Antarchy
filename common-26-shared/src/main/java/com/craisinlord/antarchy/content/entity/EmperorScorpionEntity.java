@@ -856,6 +856,12 @@ public class EmperorScorpionEntity extends SteadfastMonster implements GeoEntity
         if (BossCombatUtil.isMagicWarded(this) && BossCombatUtil.isMagicBurstSource(source)) {
             amount *= (1.0F - (float) AntarchySettings.bossMagicWardReductionFraction());
         }
+        if (this.skin().stone() && source.getEntity() instanceof LivingEntity hitter && !(hitter instanceof ScorpionEntity)) {
+            double range = AntarchySettings.emperorScorpionDamageRange();
+            if (this.fight.hitStone(hitter, amount * BossCombatUtil.damageRangeMultiplier(this, source, range, range * RANGE_FALLOFF_MAX_RATIO))) {
+                return false;
+            }
+        }
         if (this.isSealed()) {
             this.clink();
             if (this.isAsleep() && this.isAlive() && source.getEntity() instanceof LivingEntity attacker && this.canTargetEntity(attacker)) {

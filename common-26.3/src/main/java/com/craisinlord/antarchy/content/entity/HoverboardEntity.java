@@ -70,9 +70,11 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
     private static final double RANGED_KEEP_DISTANCE = 9.0D;
     private static final double RANGED_BACK_OFF_DISTANCE = 5.0D;
     private static final double MOB_SPEED_FACTOR = 0.7D;
+    private static final int ABANDONED_BREAK_TICKS = 60;
 
     private final AnimatableInstanceCache geoCache = GeckoLibUtil.createInstanceCache(this);
     private boolean dropsItem = true;
+    private int abandonedTicks;
 
     public HoverboardEntity(EntityType<? extends HoverboardEntity> entityType, Level level) {
         super(entityType, level);
@@ -117,6 +119,20 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
         board.setColor(rider.getRandom().nextInt(4) == 0 ? null : colors[rider.getRandom().nextInt(colors.length)]);
         level.addFreshEntity(board);
         return rider.startRiding(board, true, true);
+    }
+
+    @Override
+    public void tick() {
+        super.tick();
+        if (this.level().isClientSide() || !this.isAlive()) {
+            return;
+        }
+        if (this.dropsItem || this.isVehicle()) {
+            this.abandonedTicks = 0;
+        } else if (++this.abandonedTicks >= ABANDONED_BREAK_TICKS) {
+            this.playSound(SoundEvents.WOOD_BREAK, 1.0F, 1.0F);
+            this.discard();
+        }
     }
 
     @Override
@@ -170,7 +186,9 @@ public class HoverboardEntity extends PathfinderMob implements GeoEntity {
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (!this.isVehicle() && !player.isSecondaryUseActive()) {
             if (!this.level().isClientSide()) {
-                player.startRiding(this);
+                if (player.startRiding(this)) {
+                    this.dropsItem = true;
+                }
                 this.playSound(AntarchySoundEvents.HOVERBOARD_MOUNT.get(), 1.0F, 1.0F);
             }
             return InteractionResult.SUCCESS;

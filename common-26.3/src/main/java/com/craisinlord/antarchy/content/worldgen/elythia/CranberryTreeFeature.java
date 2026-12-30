@@ -64,7 +64,7 @@ public final class CranberryTreeFeature implements Feature {
     }
 
     private static boolean canReplace(WorldGenLevel level, BlockPos pos) {
-        if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY() + 1 || level instanceof WorldGenRegion region && !region.ensureCanWrite(pos)) {
+        if (pos.getY() < level.getMinY() || pos.getY() >= level.getMaxY() + 1 || level instanceof WorldGenRegion region && !(region.isWithinWriteZone(pos) && region.ensureCanWrite(pos))) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
